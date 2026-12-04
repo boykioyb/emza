@@ -1202,3 +1202,9 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 - `docs/delivery/runs/M2/review.md` was translated with machine assistance after the parallel documentation worker ran out of quota, then scanned and corrected for leftover Vietnamese prose.
 - Commands: `git diff --check 89a0c91..HEAD` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings); Vietnamese-letter scan found only intentional exact strings; focused scan for common unaccented Vietnamese prose found 13 lines in 11 files, each an exact fixture/output/test identifier or embedded script diagnostic.
 - Docs-only change after the already validated UI localization merge; no Rust source or behavior changed in this branch.
+
+## Supervisor policy unit tests (M2-R2-13 partial) (2026-12-04)
+**SUBMITTED**, partial test-phase evidence only. The process-level SUP acceptance matrix remains pending.
+- Added 11 deterministic unit tests for `emza-supervisor`: exit-code restart classification, exponential backoff with jitter/cap/reset, sliding crash-window breaker, never-bound/unresponsive/stall/start-timeout/provider-down/draining judgement, non-fatal unknown or unsupported health states, CLI threshold floor, `--unsafe-thresholds`, and malformed arguments.
+- Commands: `cargo test -p emza-supervisor --locked` exit 0 (11 passed); `cargo clippy -p emza-supervisor --all-targets --locked -- -D warnings` exit 0; `cargo fmt --all -- --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings).
+- Not covered here: process restart integration, SIGSTOP/SIGKILL cleanup, log-canary scan, same-name process safety, disk-full behavior, provider grandchild behavior, or end-to-end `scripts/supervisor-check.sh`; those SUP rows must remain NOT RUN/PARTIAL until separately evidenced.
