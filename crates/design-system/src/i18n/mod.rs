@@ -130,21 +130,25 @@ impl Translator {
             .copied()
     }
 
-    /// Keys that break "English is the source": a `vi` or `ja` key that `en` lacks, and an `en` key
-    /// (other than a `.one` plural form) that `vi` lacks. Empty when the catalogs are whole.
+    /// Missing and extra keys in each translation, relative to English. A missing English `.one`
+    /// variant is allowed because Vietnamese and Japanese use a single form.
     pub fn catalog_gaps(&self) -> Vec<(Locale, &'static str)> {
         let en = self.table(Locale::En);
-        let vi = self.table(Locale::Vi);
-        let mut gaps: Vec<(Locale, &'static str)> = [Locale::Vi, Locale::Ja]
-            .into_iter()
-            .flat_map(|l| self.table(l).keys().map(move |k| (l, *k)))
-            .filter(|(_, k)| !en.contains_key(k))
-            .chain(
+        let mut gaps = Vec::new();
+        for locale in [Locale::Vi, Locale::Ja] {
+            let translation = self.table(locale);
+            gaps.extend(
+                translation
+                    .keys()
+                    .filter(|k| !en.contains_key(*k))
+                    .map(|k| (locale, *k)),
+            );
+            gaps.extend(
                 en.keys()
-                    .filter(|k| !k.ends_with(".one") && !vi.contains_key(*k))
-                    .map(|k| (Locale::En, *k)),
-            )
-            .collect();
+                    .filter(|k| !k.ends_with(".one") && !translation.contains_key(*k))
+                    .map(|k| (locale, *k)),
+            );
+        }
         gaps.sort();
         gaps
     }
@@ -227,8 +231,27 @@ mod tests {
     use super::*;
 
     #[test]
-    fn english_is_the_source_of_every_component_key() {
+    fn component_catalogs_cover_every_required_english_key() {
         assert_eq!(COMPONENTS.catalog_gaps(), Vec::new());
+    }
+
+    #[test]
+    fn a_missing_japanese_key_is_detected_even_when_lookup_falls_back() {
+        let translator = Translator::new(Catalogs {
+            vi: &[&[("test.items", "{count} mục")]],
+            ja: &[],
+            en: &[&[
+                ("test.items", "{count} items"),
+                ("test.items.one", "{count} item"),
+            ]],
+        });
+
+        assert_eq!(translator.catalog_gaps(), vec![(Locale::Ja, "test.items")]);
+        assert_eq!(
+            translator.lookup(Locale::Ja, "test.items"),
+            Some("{count} items")
+        );
+        assert_eq!(translator.lookup(Locale::Ja, "test.missing"), None);
     }
 
     #[test]
@@ -240,6 +263,10 @@ mod tests {
         );
         assert_eq!(
             COMPONENTS.singular(Locale::Vi, "ds.run_footer.steps", &args),
+            None
+        );
+        assert_eq!(
+            COMPONENTS.singular(Locale::Ja, "ds.run_footer.steps", &args),
             None
         );
         assert_eq!(
