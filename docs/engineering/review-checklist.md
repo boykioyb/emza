@@ -6,7 +6,7 @@
 - [ ] Database constraints/indexes/transactions/migrations and rollback reviewed where relevant.
 - [ ] Protocol compatibility, idempotency, replay and stale lease tests where relevant.
 - [ ] UI design tokens, responsive layout, accessibility, loading/error/offline states where relevant.
-- [ ] UI dùng component Rune kit qua `emza_design_system::kit` (ADR-0017): không tự vẽ control/overlay/input/tab/list mà kit đã có; chỗ tự vẽ có `GAP-NN` trong `docs/ui/rune-kit-gap-audit.md` và marker `// kit-gap:`; baseline `check-ui-kit` chỉ giảm; slice UI có ảnh ghép [hiện tại | sau | demo kit].
+- [ ] The UI uses Rune kit components via `emza_design_system::kit` (ADR-0017). Use kit controls, overlays, inputs, tabs, and lists where available. Each custom component has a `GAP-NN` entry in `docs/ui/rune-kit-gap-audit.md` and a `// kit-gap:` marker. The `check-ui-kit` baseline can only decrease. A UI slice includes a composite image [current | after | kit demo].
 - [ ] Plugin contracts, capabilities, versions and uninstall behavior where relevant.
 - [ ] Unit/integration/negative tests and CI gates pass; real POC evidence for capability claims.
 - [ ] Performance measured for hot paths; no unbounded queue/cache/process; cleanup protects active references.
