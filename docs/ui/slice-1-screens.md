@@ -128,60 +128,60 @@ queued → starting → streaming ⇄ tool-running → completed
 ```
 | State | Display | Controls |
 |---|---|---|
-| Empty thread | "Bắt đầu với Leader-A" + 3 gợi ý prompt (tĩnh) + hint ⌘N | Composer enabled |
-| Loading history | 4 skeleton message; composer enabled | — |
-| Queued/starting | Bubble bot "Đang khởi động…" (spinner), hiện sau ≤ 100 ms | Nút **Stop** |
-| Streaming | Text append theo delta, con trỏ ▍, header ● Running; tự cuộn nếu user đang ở đáy | **Stop** (thay Gửi) |
-| Tool-running | Dòng `▸ Tool: <tên> …` spinner + thời gian chạy | Stop |
-| Completed | Bỏ ▍, footer hiện; header ● Idle | — |
-| Interrupting | "Đang dừng…" (≤ 5 s, quá thời gian → "Dừng chưa xác nhận" + Thử lại/ Bỏ qua) | Stop disabled |
-| Interrupted | Giữ nguyên text đã nhận + nhãn "Đã dừng bởi bạn" + nút Retry. Tool đã chạy xong **không** bị hoàn tác; ghi chú "Side effect đã xảy ra không được hoàn tác" nếu có tool ghi | Retry |
-| Failed | Khối lỗi trong bubble: mã lỗi + câu dễ hiểu (vd "Provider từ chối: quota" / "Hết thời gian") + [Retry] [Xem chi tiết → S5 Raw]. Text partial giữ lại | Retry |
-| Disconnected giữa stream | Bubble gắn "Mất kết nối — run có thể vẫn đang chạy trên runtime" (không nói đã dừng); S6 hiện; khi nối lại → đồng bộ lại từ log: Streaming tiếp / Completed / Lost | — |
-| Lost (không khôi phục được) | "Không xác định được kết quả run" + giữ partial + Retry; không giả Completed | Retry |
+| Empty thread | "Start with Leader-A" + 3 prompt suggestions (static) + ⌘N hint | Composer enabled |
+| Loading history | 4 skeleton messages; composer enabled | — |
+| Queued/starting | Bot bubble "Starting…" (spinner), shown within ≤ 100 ms | **Stop** button |
+| Streaming | Text appended per delta, ▍ cursor, header ● Running; auto-scrolls if the user is at the bottom | **Stop** (replaces Send) |
+| Tool-running | Line `▸ Tool: <name> …` spinner + run time | Stop |
+| Completed | ▍ removed, footer shown; header ● Idle | — |
+| Interrupting | "Stopping…" (≤ 5 s; past the timeout → "Stop not confirmed" + Retry/ Dismiss) | Stop disabled |
+| Interrupted | Keeps the received text + label "Stopped by you" + Retry button. Tools that already finished are **not** rolled back; note "Side effects that already happened are not rolled back" if a writing tool ran | Retry |
+| Failed | Error block in the bubble: error code + a plain sentence (e.g. "Provider refused: quota" / "Timed out") + [Retry] [View details → S5 Raw]. Partial text is kept | Retry |
+| Disconnected mid-stream | Bubble tagged "Connection lost — the run may still be running on the runtime" (does not say it stopped); S6 shown; on reconnect → resync from the log: Streaming continues / Completed / Lost | — |
+| Lost (cannot be recovered) | "The run result could not be determined" + partial kept + Retry; never fakes Completed | Retry |
 
-**Interrupt:** Stop (nút hoặc Esc khi composer focus) gửi lệnh interrupt; UI chuyển Interrupting ngay (optimistic), chốt Interrupted chỉ khi runtime xác nhận. Gửi tin mới khi đang chạy: slice 1 chỉ **“Dừng rồi gửi”** (interrupt & send) — hoặc xếp hàng nếu runtime hỗ trợ queue; **steer** ẩn trừ khi provider báo hỗ trợ (Unknown → không hiện).
+**Interrupt:** Stop (the button, or Esc while the composer has focus) sends an interrupt command; the UI switches to Interrupting immediately (optimistic) and settles on Interrupted only when the runtime confirms. Sending a new message while running: slice 1 offers only **“Stop and send”** (interrupt & send) — or queueing if the runtime supports a queue; **steer** is hidden unless the provider reports support (Unknown → not shown).
 
-**Acceptance S3**
-- S3-1 Gửi tin → bubble user xuất hiện ngay (≤ 50 ms), bubble bot "starting" ≤ 100 ms, delta đầu hiển thị khi nhận (không đệm toàn bộ).
-- S3-2 Streaming 5.000 ký tự không giật; UI thread không block > 16 ms/frame ở máy chuẩn (đo bằng POC Rune).
-- S3-3 User cuộn lên khi đang stream → không bị kéo xuống; hiện nút "↓ Tin mới"; click về đáy và bật auto-follow.
-- S3-4 Stop khi streaming: ≤ 300 ms hiện "Đang dừng…"; khi runtime xác nhận → Interrupted, text partial còn nguyên; không còn delta nào append sau đó.
-- S3-5 Stop mà runtime không xác nhận trong 5 s → hiện "Dừng chưa xác nhận", không tự coi là đã dừng.
-- S3-6 Lỗi provider (inject lỗi giả) → khối lỗi có mã + Retry; Retry tạo run mới, không ghi đè message lỗi.
-- S3-7 Ngắt kết nối runtime giữa stream: S6 hiện ≤ 2 s; draft composer không mất; sau reconnect trạng thái khớp runtime (Streaming/Completed/Lost), không trùng lặp text.
-- S3-8 Đóng cửa sổ rồi mở lại khi run đang chạy → thấy run tiếp tục (R02), nếu runtime hỗ trợ; nếu chưa → hiển thị Lost/Unknown, không im lặng.
-- S3-9 Code block copy hoạt động; bảng rộng cuộn ngang trong khối; message Việt/Nhật xuống dòng đúng, không clip.
-- S3-10 Thread rỗng, thread 2.000 message (virtualized, cuộn mượt), thread đang loading đều có trạng thái đúng.
-- S3-11 Screen reader: vùng stream là `aria-live=polite`, đọc theo khối (không đọc từng ký tự); trạng thái run được đọc ("Đang trả lời", "Đã dừng", "Lỗi").
-- S3-12 Không có UI nào gợi ý chain-of-thought ẩn; "Thinking" chỉ hiện nếu provider phát ra như nội dung hiển thị được.
+**S3 acceptance**
+- S3-1 Sending a message → the user bubble appears immediately (≤ 50 ms), the bot "starting" bubble ≤ 100 ms, the first delta is shown when received (no buffering of the whole answer).
+- S3-2 Streaming 5,000 characters without stutter; the UI thread never blocks > 16 ms/frame on the reference machine (measured with the Rune POC).
+- S3-3 The user scrolls up while streaming → not pulled down; a "↓ New messages" button appears; clicking it returns to the bottom and turns auto-follow on.
+- S3-4 Stop while streaming: "Stopping…" shown within ≤ 300 ms; when the runtime confirms → Interrupted, the partial text stays intact; no further delta is appended.
+- S3-5 Stop without runtime confirmation within 5 s → shows "Stop not confirmed", never assumes it stopped.
+- S3-6 Provider error (injected fake error) → error block with code + Retry; Retry creates a new run and does not overwrite the failed message.
+- S3-7 Runtime disconnect mid-stream: S6 shown within ≤ 2 s; the composer draft is not lost; after reconnect the state matches the runtime (Streaming/Completed/Lost), with no duplicated text.
+- S3-8 Closing the window and reopening while a run is active → the run is seen continuing (R02), if the runtime supports it; if not → shows Lost/Unknown, never silent.
+- S3-9 Code block copy works; wide tables scroll horizontally inside their block; Vietnamese/Japanese messages wrap correctly, without clipping.
+- S3-10 An empty thread, a 2,000-message thread (virtualised, smooth scrolling) and a loading thread all have the right state.
+- S3-11 Screen reader: the stream region is `aria-live=polite`, read in blocks (not character by character); run states are announced ("Replying", "Stopped", "Error").
+- S3-12 No UI suggests hidden chain-of-thought; "Thinking" is shown only if the provider emits it as displayable content.
 
 ## 5. S4 — Composer
 
 ```
 ┌────────────────────────────────────────────────────────────────────┐
-│ [📎 doc.pdf ✕] [🖼 shot.png ✕]  [Quote: “…” ✕]                    │ chip hàng
+│ [📎 doc.pdf ✕] [🖼 shot.png ✕]  [Quote: “…” ✕]                    │ chip row
 │ ┌────────────────────────────────────────────────────────────────┐ │
-│ │ Nhập tin nhắn… (Enter gửi · Shift+Enter xuống dòng)            │ │ 1–8 dòng, rồi scroll
+│ │ Type a message… (Enter sends · Shift+Enter new line)           │ │ 1–8 lines, then scrolls
 │ └────────────────────────────────────────────────────────────────┘ │
-│ [📎] [@]            Context: Unknown ⓘ   Model: <từ provider>  [➤] │
+│ [📎] [@]            Context: Unknown ⓘ   Model: <provider>     [➤] │
 └────────────────────────────────────────────────────────────────────┘
-                                                      (đang chạy: [■ Stop])
+                                                      (running: [■ Stop])
 ```
-**Slice 1 hỗ trợ:** text nhiều dòng, **IME Việt (Telex/VNI) & Nhật (hiragana→kanji)**, đính kèm file (nút 📎, drag & drop, dán ảnh clipboard), quote một message, giữ draft. **Chưa làm:** rich text @bot/team/worker, #ref, slash commands (gõ `/` là text thường), parallel dispatch, schedule.
-`@` nút là placeholder disabled (1 bot duy nhất = Leader).
+**Slice 1 supports:** multi-line text, **Vietnamese (Telex/VNI) & Japanese (hiragana→kanji) IME**, file attachments (📎 button, drag & drop, pasting clipboard images), quoting a message, keeping drafts. **Not done:** rich text @bot/team/worker, #ref, slash commands (typing `/` is plain text), parallel dispatch, schedule.
+The `@` button is a disabled placeholder (a single bot = Leader).
 
-**Quy tắc gửi:** Enter gửi, Shift+Enter xuống dòng; **khi đang IME composition (có vùng gạch chân/preedit) Enter chỉ xác nhận ký tự, KHÔNG gửi.** Tùy chọn Settings “Cmd+Enter để gửi” (placeholder). Không gửi khi rỗng/chỉ khoảng trắng và không có đính kèm. Giới hạn: tin nhắn > 100.000 ký tự → cảnh báo, không cắt âm thầm.
+**Send rules:** Enter sends, Shift+Enter inserts a new line; **during IME composition (an underlined/preedit region is present) Enter only confirms the characters and does NOT send.** Settings option “Cmd+Enter to send” (placeholder). Nothing is sent when empty/whitespace-only without attachments. Limit: a message > 100,000 characters → warning, never silently truncated.
 
-**Đính kèm:** từ Finder (drag/drop) = *import bản sao vào attachment của thread*; (workspace ref `#file` ngoài slice). Ảnh dán từ clipboard → chip có thumbnail. Chip hiện tên, kích thước, loại, ✕ xoá. Giới hạn mặc định (cấu hình, ghi rõ ở UI): 10 file, 20 MB/file — vượt → chip đỏ "Quá lớn (25 MB > 20 MB)" và chặn gửi tới khi bỏ. Loại không hỗ trợ → chip cảnh báo "Provider có thể không đọc được" (vì khả năng provider Unknown) nhưng vẫn cho gửi. File không đọc được/bị xoá/thiếu quyền → chip lỗi + lý do.
+**Attachments:** from Finder (drag/drop) = *import a copy into the thread's attachments*; (workspace ref `#file` is outside the slice). Images pasted from the clipboard → a chip with a thumbnail. Chips show name, size, type, ✕ to remove. Default limits (configurable, stated in the UI): 10 files, 20 MB/file — exceeding → red chip "Too large (25 MB > 20 MB)" and sending is blocked until it is removed. Unsupported type → warning chip "The provider may not be able to read this" (because provider capability is Unknown) but sending is still allowed. File unreadable/deleted/no permission → error chip + reason.
 
-**Context preview ("Context: Unknown ⓘ")**: hiển thị mức dùng context chỉ khi provider báo giá trị đo được: `Context: 42.1k tokens (provider-reported)`. Không có → chữ **`Unknown`** (xám, không số, không thanh phần trăm). **Lô 15 (2026-12-03, owner):** ở composer là một dòng chữ mờ không nền, bằng tiếng Việt: **"Ngữ cảnh: chưa rõ"** (có giá trị: "Ngữ cảnh: 42.1k tokens (đo được)"); vẫn là chữ, không số, không "—", lý do ở tooltip. Footer run và Inspector còn viết `Unknown`; nhãn "(observed)" nay là "(đo được)" ở mọi nơi. Tooltip: "Provider này không báo mức dùng context." Tuyệt đối không ước lượng ẩn; nếu có ước tính từ client phải gắn nhãn `~ ước tính`.
+**Context preview ("Context: Unknown ⓘ")**: shows context usage only when the provider reports a measured value: `Context: 42.1k tokens (provider-reported)`. Otherwise → the text **`Unknown`** (grey, no number, no percentage bar). **Lô 15 (2026-12-03, owner):** in the composer it is a dim text line with no background, in Vietnamese at the time: **"Ngữ cảnh: chưa rõ"** (with a value: "Ngữ cảnh: 42.1k tokens (đo được)"); since the English source migration (ADR-0033) the English source reads "Context: unknown" / "Context: 42.1k tokens (observed)". It is still text, no number, no "—", reason in the tooltip. The run footer and Inspector still say `Unknown`. Tooltip: "This provider does not report context usage." Never estimate silently; any client-side estimate must be labelled `~ estimate`.
 
-**Trạng thái:** Idle (placeholder) · Focus (viền accent) · Composing IME (preedit hiển thị đúng vị trí con trỏ, cửa sổ ứng viên bám con trỏ) · Has draft (nút Gửi bật) · Sending (disabled ≤ 1 tick, rồi chuyển Stop) · Running (nút **Stop**, vẫn gõ được; Enter → hỏi "Dừng rồi gửi / Xếp hàng(nếu hỗ trợ) / Huỷ") · Disconnected (vẫn gõ được; nút Gửi disabled + tooltip "Chưa kết nối runtime"; draft giữ) · Error gửi (toast + tin giữ nguyên trong composer, không mất) · Attachment uploading (chip có progress; Gửi chờ xong) .
+**States:** Idle (placeholder) · Focus (accent border) · Composing IME (preedit shown at the caret, candidate window follows the caret) · Has draft (Send enabled) · Sending (disabled ≤ 1 tick, then switches to Stop) · Running (**Stop** button, typing still allowed; Enter → asks "Stop and send / Queue (if supported) / Cancel") · Disconnected (typing still allowed; Send disabled + tooltip "Not connected to the runtime"; draft kept) · Send error (toast + the message stays in the composer, not lost) · Attachment uploading (chip with progress; Send waits until done).
 
-**Draft:** lưu theo thread, sống qua chuyển thread/resize/đóng app; xoá khi gửi thành công. Gửi thất bại → draft + đính kèm phục hồi nguyên vẹn.
+**Draft:** saved per thread, survives thread switches/resizes/closing the app; cleared on successful send. A failed send → draft + attachments restored intact.
 
-**Acceptance S4**
+**S4 acceptance**
 - A-IME-1 Telex: gõ `Tiếng Việt` (`Tieesng Vieetj`) ra đúng "Tiếng Việt", không mất/nhân đôi ký tự, không nhảy con trỏ.
 - A-IME-2 VNI: `Tie6ng Vie6t5` → "Tiếng Việt".
 - A-IME-3 Nhật: hiragana → Space chuyển kanji → Enter xác nhận *không gửi tin*; Enter lần hai (sau khi hết preedit) mới gửi. Vùng ứng viên IME xuất hiện sát con trỏ, kể cả khi composer cao nhiều dòng và khi ở rìa dưới màn hình.
