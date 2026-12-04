@@ -1,101 +1,101 @@
 # Design system audit (M2-T18, Design, 2026-12-02)
 
-Nguồn yêu cầu: `docs/ui/workspace.md` mục "Workspace and design system" (dòng 19–20, 22, 24; trong bảng gọi là `W:20` v.v.) và nhận xét của owner: "Giao diện vẫn chưa đạt được theo yêu cầu UI design system".
-Chủ: **Design** = `crates/design-system`, docs; **Dev-7/Dev-8** = `apps/desktop` (dùng lại API ở mục "API cho app").
-Evidence ảnh: `docs/delivery/runs/M2/evidence/T18-design-system/gallery-{dark,light,hc-dark,dark-compact}.png`; app sau T19: `docs/delivery/runs/M2/evidence/T19-app-design-system/` (dark/light/HC × shell idle, chat đã trả lời, inspector mở, ⌘K mở).
-Cập nhật T19 (TL thay Dev-7, 2026-12-02): dòng 5–9, 11–14 và mục 4, 5.
-Cập nhật T24 (2026-12-02): từ ADR-0017, component nào kit Rune đã có thì dùng kit; component tự vẽ trong file này là nợ, gỡ theo lát T25–T31. Danh sách và trạng thái hiện hành ở `docs/ui/rune-kit-gap-audit.md`, tra kit ở `docs/ui/rune-kit-catalog.md`.
+Source of requirements: `docs/ui/workspace.md` section "Workspace and design system" (lines 19–20, 22, 24; referred to as `W:20` etc. in the table) and the owner's remark: "The interface still does not meet the UI design system requirements".
+Owners: **Design** = `crates/design-system`, docs; **Dev-7/Dev-8** = `apps/desktop` (reusing the API in section "API for the app").
+Screenshot evidence: `docs/delivery/runs/M2/evidence/T18-design-system/gallery-{dark,light,hc-dark,dark-compact}.png`; app after T19: `docs/delivery/runs/M2/evidence/T19-app-design-system/` (dark/light/HC × idle shell, answered chat, inspector open, ⌘K open).
+T19 update (TL standing in for Dev-7, 2026-12-02): rows 5–9, 11–14 and sections 4, 5.
+T24 update (2026-12-02): per ADR-0017, any component the Rune kit already has must use the kit; hand-drawn components in this file are debt, removed in slices T25–T31. The current list and status are in `docs/ui/rune-kit-gap-audit.md`; kit reference in `docs/ui/rune-kit-catalog.md`.
 
-## 1. Bảng yêu cầu
+## 1. Requirements table
 
-| # | Yêu cầu (nguồn) | Trạng thái | Evidence | Chủ |
+| # | Requirement (source) | Status | Evidence | Owner |
 |---|---|---|---|---|
-| 1 | Graphite/Emerald, dark + light (W:20) | **Có** (rev 2, xem quyết định mục 2) | `lib.rs` DARK/LIGHT; gallery-dark/light | Design |
-| 2 | Màu status warning/danger/info/AI (W:20) | **Có**, đã chỉnh để đạt AA | test `all_text_tokens_meet_aa_on_all_layers` | Design |
-| 3 | Typography Inter/JetBrains Mono, fallback Việt/Nhật (W:20) | **Một phần**: dùng font của Rune Kit (`Theme::fonts()`), mono + CJK hiển thị đúng trong gallery; chưa bundle Inter (Lô 19: nạp InterVariable và IBM Plex Mono của theme OpenCode qua `AppSpec`, ADR-0026) | gallery "Typography" | Design |
-| 4 | Spacing 4 px, radius 4/6/8/12 (W:20) | **Có** (`space`, `radius`) | gallery "Spacing, radius" | Design |
-| 5 | Density modes (W:20) | **Có** compact/comfortable (row 28/34, gap 4/8, pad 12/16) áp vào thread row, bubble, composer, inspector tab, chip, banner, status bar. **T19:** Settings có `settings-density` (Thoải mái/Gọn), lưu vào prefs thiết bị (`compact=`) | test `compact_density_makes_thread_rows_shorter`; T19 `t19_settings_switch_contrast_and_density_and_save_them` (`apps/desktop/src/shell/tests_t19.rs`); gallery-dark-compact | Design (crate); TL thay Dev-7 (app, xong) |
-| 6 | Lucide icons (W:20) | **Có**: 37 icon Lucide v0.468.0 (ISC, kèm LICENSE), `Icon`, `IconButton` bắt buộc tên truy cập + tooltip. **T19:** titlebar (⌘K, Inspector, Cài đặt), rail, sidebar (Tạo group, Thread mới), composer (Đính kèm, Gửi, Dừng), inspector (Đóng, Sao chép), hover bot (Sao chép, Thử lại, Inspect) đều là `IconButton`; không còn nút chữ ASCII/emoji trong shell. **T20:** ⌘K/Inspector/Cài đặt chuyển vào header của content panel; Tạo group/Thread mới thành dòng icon+nhãn; Gửi (Primary) nền emerald | `icons.rs`, test `bundled_lucide_icons_*`; T19 `t19_titlebar_actions_are_named_icon_buttons`, `t19_sidebar_uses_kit_rows_and_icon_actions`, `t19_composer_toolbar_is_icon_buttons_with_names_and_focus_ring`, `t19_bot_hover_actions_copy_inspect_and_retry_only_when_failed`; ảnh `evidence/T19-app-design-system/` | Design; TL thay Dev-7 (app, xong) |
-| 7 | Keyboard/a11y (W:20) | **Một phần**: focus ring token (2 pt, 3 pt ở HC), nút icon có tên + tooltip + vùng chạm ≥28 pt, tab stop. **T19:** thứ tự Tab sidebar → tab header → message list → composer → inspector kiểm headless; focus ring theo token ở composer, tab header, sidebar row, resize handle. Screen reader thật và IME thật **chưa kiểm** | tests `icon_button_has_accessible_name…`, `focus_ring_has_non_text_contrast…`; T19 `t19_tab_order_reaches_header_tabs_between_sidebar_and_messages` | Design (crate); TL thay Dev-7 (app); còn kiểm thủ công VoiceOver |
-| 8 | Reduced motion (W:20) | **Có** ở crate: cờ `Appearance::reduce_motion`, `Spinner` tĩnh, `Theme::motion/animate`. **T19:** app dựng theme từ `cx.is_reduced_motion()`; Settings ghi rõ trạng thái. Chưa bật/tắt cài đặt macOS trên cửa sổ thật | test `spinner_loops_normally_and_is_static…`; T19 `t19_reduced_motion_follows_the_system` (headless `set_system_reduced_motion`) | Design; TL thay Dev-7 (app, xong headless) |
-| 9 | High contrast (suy ra từ a11y) | **Có**: palette `HC_DARK`/`HC_LIGHT`, AAA ≥7:1 cho chữ và viền, focus ≥3:1. **T19:** công tắc `settings-contrast` trong Settings, lưu prefs (`high_contrast=`), đổi màu shell ngay | test `high_contrast_is_aaa_and_focus_ring_is_visible_everywhere`; T19 `t19_settings_switch_contrast_and_density_and_save_them`; ảnh `hc-*.png` trong `evidence/T19-app-design-system/` | Design; TL thay Dev-7 (app, xong) |
-| 10 | Shared design-system gallery (W:20) | **Có**: `cargo run -p emza-design-system --example gallery [-- --snap f.png --theme dark\|light --size WxH]`, env `EMZA_GALLERY_CONTRAST/DENSITY/REDUCED`, công tắc trong trang | test `gallery_renders_in_all_16_appearances…` | Design |
-| 11 | Sidebar/titlebar/toolbar/tab/split/menu/dialog/toast/text input dùng chung (W:22, W:24) | **Một phần**. **T19 dùng trong shell:** `kit::titlebar`, `SidebarRow`/`SidebarHeader` (Inbox/My Work/Calendar, Cài đặt, header nhóm, dòng palette), `SegmentedControl` dạng tab (header thread, Settings), `Switch`, kit `Button` cho nút chữ. **Không dùng:** `kit::sidebar` container (một Tab stop + `focus_follows` phá S2-3, trùng key `sidebar`) và `kit::split_pane` (theo tỉ lệ, chưa đo ở frame đầu; inspector cần px 320–480 lưu chính xác). Lý do ở mục 4. **T20:** bỏ `kit::titlebar` (không còn dải titlebar, đèn giao thông nằm trên sidebar); tab header thread dùng `TabBar` phẳng của design-system thay `SegmentedControl::as_tabs`; bỏ `SidebarHeader` nhóm và nhãn Cá nhân/Groups | `apps/desktop/src/shell/view.rs`, `shell/header.rs`, `sidebar/view.rs`; T19 tests ở `apps/desktop/src/shell/tests_t19.rs` | Design (crate); TL thay Dev-7 (app) |
-| 12 | Sidebar rail, narrow single pane, breakpoints 1440/1100/800/560 (W:24) | **Có** từ T11: `shell/layout.rs` (`BP_INSPECTOR_DOCK` 1100, `BP_RAIL` 800, `BP_SINGLE` 560), rail 48 px, drawer, inspector nổi dưới 1100. T19 đổi nút rail sang `IconButton` | tests `inspector_overlays_below_1100`, … trong `shell/layout.rs`, `shell/tests.rs` | Dev-7 (T11); TL (T19) |
-| 13 | Command palette ⌘K, ⌘P, ⌘N, ⌘, (W:22) | **Một phần**. **T19:** ⌘K mở palette (Thread mới, Cài đặt, chuyển tới ≤6 thread), ⌘N tạo thread, ⌘, mở Settings, ⌘⇧I bật/tắt inspector. **⌘P chưa làm**; palette chưa có ô tìm kiếm/lọc | T19 `t19_palette_switches_thread_and_cmd_n_creates`, `t19_inspector_toggle_button_and_shortcut_agree`; ảnh `*-palette-open.png` | TL thay Dev-7 |
-| 14 | Tabs Chat/Tasks/Changes/Artifacts/Members, Personal Inbox/My Work/Calendar (W:22) | **Có ở mức khung**. **T19:** header thread = `Breadcrumb` + tab list 5 tab, chỉ Chat bật, 4 tab còn lại disabled với tooltip "Chưa có trong bản này"; sidebar có Inbox/My Work/Calendar dạng kit row disabled (không phải Tab stop). Nội dung các tab ngoài Chat là slice sau | T19 `t19_thread_header_has_breadcrumb_and_chat_tab_only`, `t19_sidebar_uses_kit_rows_and_icon_actions` | TL thay Dev-7 |
-| 15 | Banner, trạng thái unknown, không bịa số (W:22 + CLAUDE.md) | **Có** | gallery "Banners, status, unknown" | Design |
+| 1 | Graphite/Emerald, dark + light (W:20) | **Done** (rev 2, see the decision in section 2) | `lib.rs` DARK/LIGHT; gallery-dark/light | Design |
+| 2 | Status colours warning/danger/info/AI (W:20) | **Done**, adjusted to meet AA | test `all_text_tokens_meet_aa_on_all_layers` | Design |
+| 3 | Typography Inter/JetBrains Mono, Vietnamese/Japanese fallback (W:20) | **Partial**: uses the Rune Kit fonts (`Theme::fonts()`), mono + CJK render correctly in the gallery; Inter not bundled yet (Lô 19: loads the OpenCode theme's InterVariable and IBM Plex Mono through `AppSpec`, ADR-0026) | gallery "Typography" | Design |
+| 4 | 4 px spacing, radius 4/6/8/12 (W:20) | **Done** (`space`, `radius`) | gallery "Spacing, radius" | Design |
+| 5 | Density modes (W:20) | **Done** compact/comfortable (row 28/34, gap 4/8, pad 12/16) applied to thread rows, bubbles, composer, inspector tabs, chips, banners, status bar. **T19:** Settings has `settings-density` (Comfortable/Compact), saved in device prefs (`compact=`) | test `compact_density_makes_thread_rows_shorter`; T19 `t19_settings_switch_contrast_and_density_and_save_them` (`apps/desktop/src/shell/tests_t19.rs`); gallery-dark-compact | Design (crate); TL for Dev-7 (app, done) |
+| 6 | Lucide icons (W:20) | **Done**: 37 Lucide v0.468.0 icons (ISC, LICENSE included), `Icon`, `IconButton` requiring an accessible name + tooltip. **T19:** titlebar (⌘K, Inspector, Settings), rail, sidebar (Create group, New thread), composer (Attach, Send, Stop), inspector (Close, Copy), bot hover (Copy, Retry, Inspect) are all `IconButton`s; no ASCII/emoji text buttons remain in the shell. **T20:** ⌘K/Inspector/Settings moved into the content panel header; Create group/New thread became icon+label rows; Send (Primary) has an emerald background | `icons.rs`, tests `bundled_lucide_icons_*`; T19 `t19_titlebar_actions_are_named_icon_buttons`, `t19_sidebar_uses_kit_rows_and_icon_actions`, `t19_composer_toolbar_is_icon_buttons_with_names_and_focus_ring`, `t19_bot_hover_actions_copy_inspect_and_retry_only_when_failed`; screenshots `evidence/T19-app-design-system/` | Design; TL for Dev-7 (app, done) |
+| 7 | Keyboard/a11y (W:20) | **Partial**: focus ring token (2 pt, 3 pt in HC), icon buttons with name + tooltip + hit area ≥28 pt, tab stops. **T19:** Tab order sidebar → header tabs → message list → composer → inspector checked headless; token focus ring on the composer, header tabs, sidebar rows, resize handle. A real screen reader and real IME are **not checked yet** | tests `icon_button_has_accessible_name…`, `focus_ring_has_non_text_contrast…`; T19 `t19_tab_order_reaches_header_tabs_between_sidebar_and_messages` | Design (crate); TL for Dev-7 (app); manual VoiceOver check outstanding |
+| 8 | Reduced motion (W:20) | **Done** in the crate: `Appearance::reduce_motion` flag, static `Spinner`, `Theme::motion/animate`. **T19:** the app builds the theme from `cx.is_reduced_motion()`; Settings states it clearly. Toggling the macOS setting on a real window not done yet | test `spinner_loops_normally_and_is_static…`; T19 `t19_reduced_motion_follows_the_system` (headless `set_system_reduced_motion`) | Design; TL for Dev-7 (app, done headless) |
+| 9 | High contrast (derived from a11y) | **Done**: `HC_DARK`/`HC_LIGHT` palettes, AAA ≥7:1 for text and borders, focus ≥3:1. **T19:** `settings-contrast` switch in Settings, saved in prefs (`high_contrast=`), recolours the shell immediately | test `high_contrast_is_aaa_and_focus_ring_is_visible_everywhere`; T19 `t19_settings_switch_contrast_and_density_and_save_them`; screenshots `hc-*.png` in `evidence/T19-app-design-system/` | Design; TL for Dev-7 (app, done) |
+| 10 | Shared design-system gallery (W:20) | **Done**: `cargo run -p emza-design-system --example gallery [-- --snap f.png --theme dark\|light --size WxH]`, env `EMZA_GALLERY_CONTRAST/DENSITY/REDUCED`, in-page switches | test `gallery_renders_in_all_16_appearances…` | Design |
+| 11 | Shared sidebar/titlebar/toolbar/tab/split/menu/dialog/toast/text input (W:22, W:24) | **Partial**. **T19 uses in the shell:** `kit::titlebar`, `SidebarRow`/`SidebarHeader` (Inbox/My Work/Calendar, Settings, group headers, palette rows), `SegmentedControl` as tabs (thread header, Settings), `Switch`, kit `Button` for text buttons. **Not used:** the `kit::sidebar` container (one Tab stop + `focus_follows` breaks S2-3, clashes with the `sidebar` key) and `kit::split_pane` (ratio-based, not measured on the first frame; the inspector needs exact saved px 320–480). Reasons in section 4. **T20:** `kit::titlebar` dropped (no titlebar strip any more, traffic lights sit over the sidebar); the thread header tabs use the design system's flat `TabBar` instead of `SegmentedControl::as_tabs`; the group `SidebarHeader` and the Personal/Groups labels dropped | `apps/desktop/src/shell/view.rs`, `shell/header.rs`, `sidebar/view.rs`; T19 tests in `apps/desktop/src/shell/tests_t19.rs` | Design (crate); TL for Dev-7 (app) |
+| 12 | Sidebar rail, narrow single pane, breakpoints 1440/1100/800/560 (W:24) | **Done** since T11: `shell/layout.rs` (`BP_INSPECTOR_DOCK` 1100, `BP_RAIL` 800, `BP_SINGLE` 560), 48 px rail, drawer, floating inspector below 1100. T19 switched the rail buttons to `IconButton` | tests `inspector_overlays_below_1100`, … in `shell/layout.rs`, `shell/tests.rs` | Dev-7 (T11); TL (T19) |
+| 13 | Command palette ⌘K, ⌘P, ⌘N, ⌘, (W:22) | **Partial**. **T19:** ⌘K opens the palette (New thread, Settings, jump to ≤6 threads), ⌘N creates a thread, ⌘, opens Settings, ⌘⇧I toggles the inspector. **⌘P not done**; the palette has no search/filter box yet | T19 `t19_palette_switches_thread_and_cmd_n_creates`, `t19_inspector_toggle_button_and_shortcut_agree`; screenshots `*-palette-open.png` | TL for Dev-7 |
+| 14 | Tabs Chat/Tasks/Changes/Artifacts/Members, Personal Inbox/My Work/Calendar (W:22) | **Done at the frame level**. **T19:** thread header = `Breadcrumb` + a 5-tab list, only Chat enabled, the other 4 disabled with the tooltip "Not in this version yet"; the sidebar has Inbox/My Work/Calendar as disabled kit rows (not Tab stops). The content of the tabs other than Chat is a later slice | T19 `t19_thread_header_has_breadcrumb_and_chat_tab_only`, `t19_sidebar_uses_kit_rows_and_icon_actions` | TL for Dev-7 |
+| 15 | Banners, unknown status, no invented numbers (W:22 + CLAUDE.md) | **Done** | gallery "Banners, status, unknown" | Design |
 
-## 2. Quyết định: giữ palette rev 2, không quay về giá trị gốc
+## 2. Decision: keep palette rev 2, do not revert to the original values
 
-Giá trị gốc trong `workspace.md:20` (light) đo trên nền trắng `#FFFFFF`: accent `#059669` **3.77:1**, danger `#EF4444` **3.76:1**, warning `#F59E0B` **2.15:1**, info `#60A5FA` **2.54:1**, AI `#A78BFA` **2.72:1**; trên elevated `#F0F1F3` còn thấp hơn (1.9–3.3). Đều dưới AA 4.5:1 khi dùng làm chữ. Dark: danger `#EF4444` 4.86 trên window nhưng 3.82 trên elevated (không đạt). Hai lớp nền gốc dark cách nhau 1.15:1, hầu như không phân biệt (nguyên nhân giao diện "phẳng").
-Rev 2 giữ hướng Graphite/Emerald, đạt AA 4.5:1 cho mọi chữ trên cả 4 lớp, và tách lớp rõ hơn. Màu gốc vẫn dùng được cho **nền/chấm/icon lớn** (không phải chữ). Đây là chỉnh giá trị, không đổi hướng thiết kế; ghi ở đây thay vì ADR riêng. **Nếu owner muốn bám đúng hex gốc thì cần ADR chấp nhận ngoại lệ WCAG AA.**
-Ghi chú: HC-light accent chỉnh `#005A3C` → `#004D33` vì `#005A3C` chỉ đạt 6.66:1 trên elevated (cần 7:1).
+The original values in `workspace.md:20` (light) measured on white `#FFFFFF`: accent `#059669` **3.77:1**, danger `#EF4444` **3.76:1**, warning `#F59E0B` **2.15:1**, info `#60A5FA` **2.54:1**, AI `#A78BFA` **2.72:1**; on elevated `#F0F1F3` even lower (1.9–3.3). All below AA 4.5:1 when used as text. Dark: danger `#EF4444` 4.86 on window but 3.82 on elevated (fails). The two original dark background layers differ by 1.15:1, almost indistinguishable (the cause of the "flat" look).
+Rev 2 keeps the Graphite/Emerald direction, meets AA 4.5:1 for all text on all 4 layers, and separates the layers more clearly. The original colours can still be used for **backgrounds/dots/large icons** (not text). This is a value adjustment, not a change of design direction; recorded here instead of a separate ADR. **If the owner wants the exact original hex values, an ADR accepting a WCAG AA exception is needed.**
+Note: HC-light accent changed `#005A3C` → `#004D33` because `#005A3C` only reaches 6.66:1 on elevated (7:1 needed).
 
 ## 3. API cho app
 
-Chỉ import từ `emza_design_system`. `apps/*` không thêm `rune-kit` vào Cargo.toml.
+Import only from `emza_design_system`. `apps/*` do not add `rune-kit` to Cargo.toml.
 
 ```rust
 use emza_design_system::{Appearance, Contrast, Density, Theme, icons, kit};
 use emza_design_system::components::{Icon, IconButton, IconButtonStyle, Spinner};
 
-// 1. Dựng theme từ cài đặt (dark do hệ điều hành/tùy chọn, các cờ còn lại từ Settings).
+// 1. Build the theme from settings (dark from the OS/preference, the other flags from Settings).
 let theme = Theme::from_appearance(
-    Appearance::new(dark)                  // dark = s.dark(cx.system_dark()) như shell hiện tại
+    Appearance::new(dark)                  // dark = s.dark(cx.system_dark()) as in the current shell
         .contrast(Contrast::High)            // Standard | High
         .density(Density::Compact)           // Comfortable | Compact
         .reduce_motion(cx.is_reduced_motion()),
 );
-// Theme::new(dark) cũ vẫn dùng được (Standard, Comfortable, motion bật).
+// The old Theme::new(dark) still works (Standard, Comfortable, motion on).
 
-// 2. Nút icon: tên truy cập bắt buộc (tham số thứ 2), tự có tooltip "Tên  ⌘K".
-IconButton::new(&icons::SETTINGS, "Cài đặt").shortcut("⌘,").view(&theme)
-IconButton::new(&icons::PAPERCLIP, "Đính kèm").disabled("Chưa có trong bản này").view(&theme)
+// 2. Icon buttons: the accessible name is required (2nd argument), with an automatic "Name  ⌘K" tooltip.
+IconButton::new(&icons::SETTINGS, "Settings").shortcut("⌘,").view(&theme)
+IconButton::new(&icons::PAPERCLIP, "Attach").disabled("Not in this version yet").view(&theme)
 IconButton::new(&icons::PANEL_RIGHT, "Inspector").pressed(open).view(&theme)
-IconButton::new(&icons::ARROW_UP, "Gửi").style(IconButtonStyle::Primary).view(&theme)
-Icon::new(&icons::TRIANGLE_ALERT).label("Cảnh báo").view(&theme)   // có nghĩa => có label
-Icon::new(&icons::SEARCH).view(&theme)                              // trang trí => bị ẩn khỏi a11y
-Spinner::new().view(&theme)                                         // tĩnh khi reduced motion
+IconButton::new(&icons::ARROW_UP, "Send").style(IconButtonStyle::Primary).view(&theme)
+Icon::new(&icons::TRIANGLE_ALERT).label("Warning").view(&theme)   // meaningful => has a label
+Icon::new(&icons::SEARCH).view(&theme)                              // decorative => hidden from a11y
+Spinner::new().view(&theme)                                         // static under reduced motion
 
-// 3. rune-kit qua `kit` (build bằng theme.kit()):
-kit::titlebar(&theme, cx.chrome_insets()).leading(..).trailing(..)   // chừa nút cửa sổ macOS
+// 3. rune-kit through `kit` (built with theme.kit()):
+kit::titlebar(&theme, cx.chrome_insets()).leading(..).trailing(..)   // leaves room for the macOS window buttons
 kit::sidebar(&theme)                                                 // SidebarRow/Section/Header
 kit::split_pane(&theme, SplitAxis::Horizontal, 0.7, (main, inspector), "Inspector", (320.0, 280.0))
-// Có sẵn: Toolbar, TabStrip/TabItem, SplitPane, Tooltip, Menu/MenuItem, Popover, Dialog,
+// Available: Toolbar, TabStrip/TabItem, SplitPane, Tooltip, Menu/MenuItem, Popover, Dialog,
 //   Toast/ToastStack, TextInput/TextField/TextArea, Button, Badge, Switch, Select, SegmentedControl…
-// Overlay (Tooltip/Menu/Popover/Dialog/Toast): trả trigger tại chỗ, nội dung đẩy vào layer ở root (xem doc rune-kit).
+// Overlays (Tooltip/Menu/Popover/Dialog/Toast): return the trigger in place, push the content into a layer at the root (see the rune-kit docs).
 
-// 4. Token thay cho số cứng:
+// 4. Tokens instead of hardcoded numbers:
 theme.metrics()       // row_height, gap, pad_x, msg_gap, header_height theo density
-theme.focus_ring(el)  // viền focus 2 pt (3 pt ở HC), màu `Palette.focus` >= 3:1
+theme.focus_ring(el)  // 2 pt focus border (3 pt in HC), colour `Palette.focus` >= 3:1
 theme.motion(ms)      // 0 khi reduced motion
 ```
 
-Component cũ **giữ nguyên chữ ký**. Thêm: `Theme.{contrast,density,reduce_motion,focus}`, `Palette.focus`, `icons::*`, `kit::*`. Không có breaking change cho Dev-7/Dev-8.
+Existing components **keep their signatures**. Added: `Theme.{contrast,density,reduce_motion,focus}`, `Palette.focus`, `icons::*`, `kit::*`. No breaking change for Dev-7/Dev-8.
 
-## 4. Yêu cầu từ app (Dev-7)
+## 4. Requirements from the app (Dev-7)
 
-Trạng thái sau T19 (TL làm thay Dev-7, 2026-12-02):
+Status after T19 (TL standing in for Dev-7, 2026-12-02):
 
-1. Thay icon/ký tự ASCII trong shell bằng `IconButton`/`Icon`; mọi nút chỉ có icon phải có `label`. **Xong** (dòng 6). Còn giữ chữ trạng thái "◐ Đang chạy" trong inspector: đó là nhãn trạng thái, không phải nút, và test hiện có assert nguyên văn.
-2. Dựng `Theme` bằng `Appearance` và nối `cx.is_reduced_motion()`; thêm Settings cho density và high contrast (mặc định Comfortable/Standard). **Xong** (dòng 5, 8, 9). Từ T22, lựa chọn chủ đề (Tự động/Sáng/Tối) cũng lưu vào prefs thiết bị (`theme=` trong `shell-prefs.txt`) cùng density và contrast.
-3. Dùng `kit::titlebar/sidebar/split_pane` thay layout tự dựng. **Một phần**: kit row/switch đã dùng; `kit::titlebar` dùng ở T19, bỏ ở T20 (không còn dải titlebar, xem bổ sung T20 bên dưới). Hai ngoại lệ có chủ ý (dòng 11):
-   - `kit::sidebar` container: sidebar giữ container riêng vì đang có virtualization + điều hướng phím S2-3 nhiều Tab stop; container kit là một Tab stop với `focus_follows` và trùng key `sidebar`.
-   - `kit::split_pane`: inspector giữ handle px riêng (mặc định 360, kẹp 320–480, lưu đúng px, nổi dưới 1100). `SplitPane` chia theo tỉ lệ và chưa có kích thước đo ở frame đầu, nên không giữ được độ rộng px đã lưu. Muốn dùng kit thì cần `SplitPane` hỗ trợ kích thước px cố định cho một pane (yêu cầu cho Design/kit).
-4. Kiểm thứ tự Tab và focus ring trên màn thật, chụp `--snap` cho HC + compact. **Một phần**: thứ tự Tab kiểm headless (`t19_tab_order_…`); ảnh `--snap` dark/light/HC ở `evidence/T19-app-design-system/`. Chưa kiểm bằng bàn phím trên cửa sổ thật, chưa chụp compact trong app.
+1. Replace icons/ASCII characters in the shell with `IconButton`/`Icon`; every icon-only button must have a `label`. **Done** (row 6). The status text "◐ Running" in the inspector is kept: it is a status label, not a button, and the existing tests assert it verbatim.
+2. Build `Theme` with `Appearance` and wire `cx.is_reduced_motion()`; add Settings for density and high contrast (default Comfortable/Standard). **Done** (rows 5, 8, 9). Since T22, the theme choice (Auto/Light/Dark) is also saved in device prefs (`theme=` in `shell-prefs.txt`) together with density and contrast.
+3. Use `kit::titlebar/sidebar/split_pane` instead of the hand-built layout. **Partial**: kit rows/switches are used; `kit::titlebar` used in T19, dropped in T20 (no titlebar strip any more, see the T20 addendum below). Two deliberate exceptions (row 11):
+   - `kit::sidebar` container: the sidebar keeps its own container because it has virtualization + S2-3 keyboard navigation with many Tab stops; the kit container is a single Tab stop with `focus_follows` and clashes with the `sidebar` key.
+   - `kit::split_pane`: the inspector keeps its own px handle (default 360, clamped 320–480, saved exactly in px, floating below 1100). `SplitPane` splits by ratio and has no measured size on the first frame, so it cannot keep the saved px width. Using the kit needs `SplitPane` to support a fixed px size for one pane (a request for Design/kit).
+4. Check Tab order and focus ring on a real screen, take `--snap` for HC + compact. **Partial**: Tab order checked headless (`t19_tab_order_…`); dark/light/HC `--snap` screenshots in `evidence/T19-app-design-system/`. Not yet checked with a keyboard on a real window, compact not captured in the app.
 
-Sửa tối thiểu trong `crates/design-system` do T19 (bắt buộc để app làm đúng; không đổi chữ ký cũ):
+Minimal changes in `crates/design-system` made by T19 (required for the app to work correctly; old signatures unchanged):
 
-- `src/kit.rs:12` thêm `pub use rune_kit::State as KitState;` để app đặt tab "disabled" cho `SegmentedControl::segment_state` mà không phụ thuộc `rune-kit` trực tiếp.
-- `src/components/icon.rs:138` `IconButton::view` gọi `b.disabled(self.disabled.is_some())` trước khi build. Trước đó nút có lý do disabled vẫn vẽ như nút bật (chỉ khác tooltip); giờ kit làm mờ (opacity 0.5) và bỏ khỏi thứ tự Tab.
+- `src/kit.rs:12` adds `pub use rune_kit::State as KitState;` so the app can mark tabs "disabled" for `SegmentedControl::segment_state` without depending on `rune-kit` directly.
+- `src/components/icon.rs:138` `IconButton::view` calls `b.disabled(self.disabled.is_some())` before building. Previously a button with a disabled reason still rendered as enabled (only the tooltip differed); now the kit dims it (opacity 0.5) and removes it from the Tab order.
 
-Bổ sung T20 (TL, 2026-12-02, làm mượt UI theo demo opencode; tối thiểu, không đổi chữ ký cũ):
+T20 addendum (TL, 2026-12-02, smoothing the UI after the opencode demo; minimal, old signatures unchanged):
 
-- Token mới trong `src/lib.rs` mod `size`: `USER_BUBBLE` 560 (bề rộng tối đa bubble user), `TAB_INDICATOR` 2 (gạch dưới tab đang chọn), `CAPTION_ICON` 12 (icon trên dòng caption: chevron "Đã dùng N công cụ", dấu trạng thái thread), `PANEL_INSET` 8 (khoảng cách mép cửa sổ tới content panel). Cỡ chữ giữ nguyên `Fonts`: reading 14/22, ui 13/20, caption 11/16 (test `t20_type_scale_reading_ui_caption`).
-- `components/tab_bar.rs` (mới) `TabBar`: tab chữ phẳng, gạch dưới accent cho tab chọn, tab disabled mờ 0.5 + tooltip lý do, role `tablist`/`tab`, key `segment{i}` giữ như T19. Thay `kit::SegmentedControl::as_tabs` ở header thread (Settings vẫn dùng `SegmentedControl`).
-- `components/breadcrumb.rs`: thêm `crumb(&theme)` (chỉ avatar + project / tiêu đề, không note) để đặt vào header panel cùng tab và nút.
-- `components/icon.rs`: `IconButtonStyle::Primary` tô nền `theme.accent` (emerald), chữ `accent_fg`; đóng câu hỏi màu Primary ở mục 5.
+- New tokens in `src/lib.rs` mod `size`: `USER_BUBBLE` 560 (max user bubble width), `TAB_INDICATOR` 2 (underline of the selected tab), `CAPTION_ICON` 12 (icons on caption rows: the "Used N tools" chevron, thread status marks), `PANEL_INSET` 8 (spacing from the window edge to the content panel). Font sizes keep `Fonts`: reading 14/22, ui 13/20, caption 11/16 (test `t20_type_scale_reading_ui_caption`).
+- `components/tab_bar.rs` (new) `TabBar`: flat text tabs, accent underline on the selected tab, disabled tabs dimmed to 0.5 + reason tooltip, role `tablist`/`tab`, `segment{i}` keys kept as in T19. Replaces `kit::SegmentedControl::as_tabs` in the thread header (Settings still uses `SegmentedControl`).
+- `components/breadcrumb.rs`: adds `crumb(&theme)` (only avatar + project / title, no note) to place in the panel header with tabs and buttons.
+- `components/icon.rs`: `IconButtonStyle::Primary` fills with `theme.accent` (emerald), text `accent_fg`; closes the Primary colour question in section 5.
 - `components/thread_row.rs`: meta (ghim, số trả lời, dấu xong, giờ) ẩn khi nghỉ, hiện khi hover hoặc dòng đang chọn (`hover_group` + `group_opacity`); bỏ `Badge` số đếm; giữ spinner, dấu lỗi, chấm chưa đọc.
 - `components/message_bubble.rs`: bubble user `max_w(USER_BUBBLE)`. `components/composer_frame.rs`: padding MD/SM thay LG.
 - App không còn dùng `kit::titlebar`: T20 bỏ dải titlebar, nút cửa sổ macOS nằm trên sidebar (`Titlebar::new(TITLEBAR_H).traffic_lights(..)`), header panel tự chừa `cx.chrome_insets()`.
