@@ -1,60 +1,60 @@
-# ADR-0031: Account, profile và cô lập
+# ADR-0031: Accounts, profiles and isolation
 
-- **Status:** proposed (chờ owner; mặc định Q1, Q3, Q7 của `docs/delivery/runs/M3/plan.md` mục 10.2 áp dụng khi owner chưa trả lời: không chạy CLI đã đăng nhập; người dùng tự chạy login ở Terminal; gỡ account không xóa profile). Phần env, profile, egress **cần Security duyệt** (break-task M3-T01). Chưa có dòng code nào theo ADR này.
-- **Owner:** TL; phần bảo mật: Security · người quyết: owner, qua session cha
-- **Ngày:** 2026-12-03
-- **Nguồn:** `docs/delivery/runs/M3/plan.md` mục 4, 5.3, 8.1 (G3-3, G3-5), 10.1 (R4 đến R6, R11); `docs/poc/results/P02.md`, `P03.md`, `P04.md`; `docs/architecture/threat-model.md`; task M3-T03, T04, T10 trong `break-task.md`.
-- **Liên quan:** [ADR-0002](ADR-0002-provider-protocol-auth-model-quota.md) (quyết định 3: env allowlist), [ADR-0003](ADR-0003-macos-sandbox-headless-keychain-browser.md) (quyết định 4: LaunchAgent), [ADR-0010](ADR-0010-encryption-key-management.md), [ADR-0013](ADR-0013-cloud-cost-account-terms.md) (subscription-only, pooling tắt, egress), [ADR-0029](ADR-0029-provider-session-pool.md), [ADR-0030](ADR-0030-sdk-additive-extension.md), [ADR-0032](ADR-0032-solo-leader-membership.md).
-- **Không đổi:** `ALLOWED_ENV` tĩnh của plugin-host (`PATH, LANG, LC_ALL, LC_CTYPE, TZ, TMPDIR, EMZA_CHANNEL, EMZA_MOCK_SCENARIO`); quy tắc "secret không đi qua env" của plugin-host; không sao chép credential giữa account (`providers-context.md`).
+- **Status:** proposed (awaiting the owner; the Q1, Q3, Q7 defaults from `docs/delivery/runs/M3/plan.md` section 10.2 apply while the owner has not answered: do not run logged-in CLIs; users run login themselves in Terminal; removing an account does not delete its profile). The env, profile and egress parts **need Security approval** (break-task M3-T01). No code follows this ADR yet.
+- **Owner:** TL; security part: Security · decided by: owner, through the parent session
+- **Date:** 2026-12-03
+- **Sources:** `docs/delivery/runs/M3/plan.md` sections 4, 5.3, 8.1 (G3-3, G3-5), 10.1 (R4 to R6, R11); `docs/poc/results/P02.md`, `P03.md`, `P04.md`; `docs/architecture/threat-model.md`; tasks M3-T03, T04, T10 in `break-task.md`.
+- **Related:** [ADR-0002](ADR-0002-provider-protocol-auth-model-quota.md) (decision 3: env allowlist), [ADR-0003](ADR-0003-macos-sandbox-headless-keychain-browser.md) (decision 4: LaunchAgent), [ADR-0010](ADR-0010-encryption-key-management.md), [ADR-0013](ADR-0013-cloud-cost-account-terms.md) (subscription-only, pooling off, egress), [ADR-0029](ADR-0029-provider-session-pool.md), [ADR-0030](ADR-0030-sdk-additive-extension.md), [ADR-0032](ADR-0032-solo-leader-membership.md).
+- **Unchanged:** plugin-host's static `ALLOWED_ENV` (`PATH, LANG, LC_ALL, LC_CTYPE, TZ, TMPDIR, EMZA_CHANNEL, EMZA_MOCK_SCENARIO`); plugin-host's "secrets never go through env" rule; no copying of credentials between accounts (`providers-context.md`).
 
 ## Context
-- Hôm nay không có khái niệm account trong code hay DB (schema v1 đến v5 không có bảng account). Plugin-host không cho `HOME`, `CLAUDE_CONFIG_DIR`, `CODEX_HOME` (`crates/plugin-host/src/env.rs`). P04 chỉ cô lập bằng secret giả.
-- Cô lập account cần host **tiêm** biến theo từng account, không thừa kế từ daemon.
-- Căn cứ (O = quan sát thật, D = tài liệu, U = Unknown):
-  - Claude: đặt `CLAUDE_CONFIG_DIR` thì `claude auth status` ra `loggedIn:false` dù máy có login thật (O, mức lỗi). Credential thật nằm ở Keychain hay file theo từng config dir: **U**. `--bare` bỏ OAuth và keychain, chỉ API key (trái chính sách); `ANTHROPIC_API_KEY` trong env ở `-p` luôn được dùng nếu có (D, ADR-0002 rủi ro 1, 2).
-  - Codex: `CODEX_HOME` cô lập file auth store, `--strict-config` tắt analytics, `auth.json` vắng trước và sau trên account giả (O). Account thật: **U**.
-  - Egress khi chưa đăng nhập: Claude chỉ `api.anthropic.com:443`, và `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` đưa số CONNECT từ 4 về 0 (O, P02-F01); Codex `chatgpt.com:443`, `github.com:443`, cả hai bị 403 mà RPC vẫn đúng (O, P03-F01). Egress khi đã đăng nhập: **U**.
-- Luồng đăng nhập trong app là **U** cho cả hai CLI (plan mục 4.3).
+- Today there is no account concept in code or DB (schemas v1 to v5 have no account table). Plugin-host does not pass `HOME`, `CLAUDE_CONFIG_DIR`, `CODEX_HOME` (`crates/plugin-host/src/env.rs`). P04 only isolates with fake secrets.
+- Account isolation needs the host to **inject** variables per account, not inherit them from the daemon.
+- Basis (O = real observation, D = documentation, U = Unknown):
+  - Claude: setting `CLAUDE_CONFIG_DIR` makes `claude auth status` report `loggedIn:false` even when the machine has a real login (O, at the error level). Whether real credentials live in the Keychain or in a file per config dir: **U**. `--bare` drops OAuth and the keychain, API key only (against policy); `ANTHROPIC_API_KEY` in the env is always used in `-p` if present (D, ADR-0002 risks 1, 2).
+  - Codex: `CODEX_HOME` isolates the auth store file, `--strict-config` turns analytics off, `auth.json` absent before and after with a fake account (O). Real account: **U**.
+  - Egress when not logged in: Claude only `api.anthropic.com:443`, and `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` brings the CONNECT count from 4 to 0 (O, P02-F01); Codex `chatgpt.com:443`, `github.com:443`, both 403 while RPC still works (O, P03-F01). Egress when logged in: **U**.
+- The in-app login flow is **U** for both CLIs (plan section 4.3).
 
-## Phương án
+## Options
 
-| # | Phương án | Ưu | Nhược |
+| # | Option | Pros | Cons |
 |---|---|---|---|
-| A | **Account là bản ghi tham chiếu**; profile dir do Emza sở hữu, 0700; host tiêm biến theo từng lần spawn, tên cố định; login do người dùng tự chạy ở Terminal | Không lưu credential trong DB; không đổi allowlist tĩnh; không cần biết lệnh login của CLI | Người dùng phải chạy một lệnh tay; Keychain còn là U |
-| B | Emza chạy login giúp trong app | Trải nghiệm liền mạch | Lệnh login của cả hai CLI là U; có thể đụng credential và trình duyệt; vượt phạm vi M3 |
-| C | Lưu token của account trong vault hoặc DB rồi tiêm qua env | Tự động hóa cao | Trái "secret không qua env" và ADR-0002 quyết định 3; mở rộng bề mặt lộ secret |
-| D | Dùng profile mặc định của người dùng (`~/.claude`, `~/.codex`) | Không cần login lại | Không cô lập; hai "account" dùng chung credential; trái G3-3 |
+| A | **The account is a reference record**; the profile dir is owned by Emza, 0700; the host injects variables per spawn, with fixed names; users run login themselves in Terminal | No credentials in the DB; the static allowlist is unchanged; no need to know the CLIs' login commands | Users must run one command by hand; the Keychain is still U |
+| B | Emza runs login for the user inside the app | Seamless experience | Both CLIs' login commands are U; may touch credentials and the browser; beyond M3 scope |
+| C | Store account tokens in the vault or DB and inject them through env | Highly automated | Contradicts "secrets never go through env" and ADR-0002 decision 3; widens the secret exposure surface |
+| D | Use the user's default profile (`~/.claude`, `~/.codex`) | No need to log in again | No isolation; two "accounts" share credentials; contradicts G3-3 |
 
-## Quyết định
-Chọn **A**.
-1. **Bảng `account` chỉ chứa tham chiếu và trạng thái:** id, provider, nhãn, chế độ (`subscription` | `api_key`), `profile_ref` (đường dẫn **tương đối**), trạng thái, thời điểm kiểm cuối, thời điểm tạo, version. **Không cột nào chứa token, API key hay nội dung credential**; một test cấu trúc bảng khẳng định điều này. Bảng `account_model` giữ model đã khám phá (nguồn, thời điểm, entitlement, ghi chú chi phí).
-2. **Profile dir `0700`** tại `<data>/accounts/<id>/{config,home}`, do daemon tạo. Đường dẫn tiêm phải nằm dưới thư mục dữ liệu, là thư mục 0700 thật, không symlink thoát ra ngoài.
-3. **Tiêm env theo từng lần spawn, danh sách tên cố định.** `SpawnSpec` nhận mảng tiêm có tên: `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, và `HOME`/`TMPDIR` trỏ vào profile **chỉ nếu** thử nghiệm cho thấy CLI cần (U, chọn ở M3-T12/T13 và ghi vào evidence). Tên ngoài danh sách bị từ chối. `ALLOWED_ENV` tĩnh giữ nguyên. Hai spawn khác account có env khác nhau; cwd không lẫn.
-4. **Không bao giờ vào env:** `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, mọi `*_TOKEN`, `*_KEY`, `HTTP(S)_PROXY` tùy ý (ADR-0002 quyết định 3, ADR-0013). Adapter tự kiểm env trước khi spawn CLI (R6). Test âm ở M3-T43.
-5. **Chế độ chi phí.** Account là `subscription` hay `api_key`. **Mặc định M3: chỉ subscription.** `api_key` chỉ khi owner cấp ngân sách rõ cho account đó (ADR-0013 mục 3, `USER-accounts-spend`). Không cấp thì không tạo được account `api_key`.
-6. **Không hỗ trợ `CLAUDE_CODE_OAUTH_TOKEN`** (token sinh từ `claude setup-token`) trong M3: đưa token qua env mâu thuẫn "secret không qua env". Ghi **Unknown** về cách nào khác an toàn hơn; mở lại bằng ADR khác nếu owner muốn.
-7. **Đăng nhập (Q3 mặc định).** App **không** tự thực hiện login. Onboarding tạo account (profile dir), hiện đúng **một lệnh** để người dùng tự chạy trong Terminal với biến trỏ vào profile, rồi nút "Kiểm tra lại" gọi lệnh đã quan sát (`claude auth status`; Codex `account/read`). Bước 1 của M3-T12 và M3-T13 là chạy `claude auth --help` và `codex login --help` (không cần account, không tốn chi phí) để ghi lệnh login thật vào evidence **trước** khi viết văn bản hướng dẫn.
-8. **Gỡ account** bỏ bản ghi và **không xóa profile dir**: đánh dấu mồ côi. Xóa thư mục là hành động riêng có xác nhận (nằm ngoài phạm vi ADR). Ghi `audit_event` (R2-02) khi tạo, liên kết, gỡ account; nếu R2-02 chưa gộp thì ghi log cấu trúc có mã và **không** tuyên bố audit append-only.
-9. **`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` là ứng viên**, bật mặc định chỉ sau khi đo lại ở lần chạy BLOCKED-USER (tác động lên suy luận thật là U). Egress allowlist theo ADR-0013; M3 không có proxy egress bắt buộc.
-10. **Ranh giới còn lại, nói thẳng.** Plugin chạy **cùng uid** với daemon, nên quyền 0700 **không** chặn một tiến trình độc hại đọc profile của account khác nếu đoán được đường dẫn. Cô lập mạnh cần sandbox OS (P08, Unknown). Test cô lập của M3 chứng minh **env và cwd không lẫn**, không chứng minh sandbox, không chứng minh cô lập Keychain.
-11. **Keychain.** Hành vi theo từng config dir với login thật là **U** (P04 chỉ dùng Keychain tạm với secret giả). Không tuyên bố cô lập Keychain; UI cảnh báo. Ưu tiên file auth store của Codex (P03). ADR-0003 quyết định 4 (LaunchAgent trong user session) giữ nguyên; M3 chỉ chạy trên MacBook của owner.
+## Decision
+Choose **A**.
+1. **The `account` table holds only references and state:** id, provider, label, mode (`subscription` | `api_key`), `profile_ref` (a **relative** path), status, last check time, creation time, version. **No column holds tokens, API keys or credential content**; a table structure test asserts this. The `account_model` table keeps discovered models (source, time, entitlement, cost notes).
+2. **Profile dir `0700`** at `<data>/accounts/<id>/{config,home}`, created by the daemon. Injected paths must be under the data directory, be real 0700 directories, and have no symlink escaping outside.
+3. **Env injection per spawn, a fixed list of names.** `SpawnSpec` accepts a named injection array: `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, and `HOME`/`TMPDIR` pointing into the profile **only if** experiments show the CLI needs them (U, chosen in M3-T12/T13 and recorded in the evidence). Names outside the list are rejected. The static `ALLOWED_ENV` is unchanged. Two spawns for different accounts have different envs; cwd does not mix.
+4. **Never in the env:** `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, any `*_TOKEN`, `*_KEY`, arbitrary `HTTP(S)_PROXY` (ADR-0002 decision 3, ADR-0013). The adapter checks the env itself before spawning the CLI (R6). Negative tests in M3-T43.
+5. **Cost mode.** An account is `subscription` or `api_key`. **M3 default: subscription only.** `api_key` only when the owner grants an explicit budget for that account (ADR-0013 item 3, `USER-accounts-spend`). Without a grant, an `api_key` account cannot be created.
+6. **`CLAUDE_CODE_OAUTH_TOKEN` is not supported** (the token produced by `claude setup-token`) in M3: passing a token through env contradicts "secrets never go through env". Recorded as **Unknown** whether a safer alternative exists; reopened with another ADR if the owner wants it.
+7. **Login (Q3 default).** The app does **not** log in by itself. Onboarding creates the account (profile dir), shows exactly **one command** for the user to run in Terminal with variables pointing at the profile, then a "Check again" button calls the observed command (`claude auth status`; Codex `account/read`). Step 1 of M3-T12 and M3-T13 runs `claude auth --help` and `codex login --help` (no account needed, no cost) to record the real login commands in the evidence **before** writing the instruction text.
+8. **Removing an account** drops the record and **does not delete the profile dir**: it is marked orphaned. Deleting the directory is a separate confirmed action (outside this ADR). An `audit_event` (R2-02) is written when an account is created, linked or removed; if R2-02 is not merged yet, a structured log with a code is written and append-only audit is **not** claimed.
+9. **`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` is a candidate**, enabled by default only after re-measuring in the BLOCKED-USER run (its effect on real inference is U). Egress allowlist per ADR-0013; M3 has no mandatory egress proxy.
+10. **Remaining boundary, stated plainly.** Plugins run with the **same uid** as the daemon, so 0700 permissions do **not** stop a malicious process from reading another account's profile if it can guess the path. Strong isolation needs an OS sandbox (P08, Unknown). M3's isolation tests prove **env and cwd do not mix**; they do not prove sandboxing or Keychain isolation.
+11. **Keychain.** Behaviour per config dir with a real login is **U** (P04 only used a temporary Keychain with a fake secret). Keychain isolation is not claimed; the UI warns. Codex's file auth store is preferred (P03). ADR-0003 decision 4 (LaunchAgent in the user session) is unchanged; M3 only runs on the owner's MacBook.
 
-## Hệ quả
-- **Code:** M3-T03 (plugin-host env), M3-T04 (migration + `AccountRepository`), M3-T10 (account service), M3-T09 (redact đường dẫn profile, id account).
-- **Migration:** thêm `account` và `account_model` (M3-T04), từ v11 trở đi, số cấp lúc gộp; kèm test `persistence.md` (cài mới, nâng từ bước liền trước, từ chối DB mới hơn, ngắt giữa chừng) trong cùng commit. Gộp sau task giữ số liền trước.
-- **Wire:** lệnh account mới ở M3-T11 kèm fixture round-trip cùng commit.
-- **Tài liệu:** `docs/engineering/plugin-conventions.md` ghi ngoại lệ có chủ đích của mảng tiêm (M3-T03).
-- **Test:** G3-3 trên sentinel kiểu P04 (hai account cùng provider không lẫn env, cwd, profile); G3-5 sentinel trong account dir và stderr giả.
-- **Non-goals:** login trong app; pooling hay routing account; lưu secret; xóa profile; sandbox OS; proxy egress bắt buộc.
+## Consequences
+- **Code:** M3-T03 (plugin-host env), M3-T04 (migration + `AccountRepository`), M3-T10 (account service), M3-T09 (redacting profile paths and account ids).
+- **Migration:** adds `account` and `account_model` (M3-T04), v11 onwards, number assigned at merge; with `persistence.md` tests (fresh install, upgrade from the previous step, newer DB refused, interrupted midway) in the same commit. A later merge keeps the preceding number.
+- **Wire:** new account commands in M3-T11 with round-trip fixtures in the same commit.
+- **Docs:** `docs/engineering/plugin-conventions.md` records the deliberate exception of the injection array (M3-T03).
+- **Tests:** G3-3 on P04-style sentinels (two accounts of the same provider do not mix env, cwd or profile); G3-5 sentinels in the account dir and fake stderr.
+- **Non-goals:** in-app login; account pooling or routing; storing secrets; deleting profiles; OS sandboxing; a mandatory egress proxy.
 
 ## Rollback
-Gỡ mảng tiêm khỏi `SpawnSpec` và revert M3-T10 đưa plugin-host về allowlist tĩnh. Bảng `account` có thể để nguyên (không chứa secret). Profile dir không bị xóa bởi rollback; người dùng tự xóa nếu muốn.
+Removing the injection array from `SpawnSpec` and reverting M3-T10 returns plugin-host to the static allowlist. The `account` table can stay (it holds no secrets). Rollback does not delete profile dirs; users delete them if they want.
 
-## Chưa biết
-- Lệnh login thật của `claude auth` và `codex login`; có cần `HOME`/`TMPDIR` riêng hay không.
-- Credential của Claude thật nằm ở Keychain hay file theo từng `CLAUDE_CONFIG_DIR`; hai account có thực sự tách rời không (R4, `P04.real`).
-- Egress của cả hai CLI khi đã đăng nhập; tác động của `DISABLE_NONESSENTIAL_TRAFFIC` lên suy luận thật.
-- Cách an toàn hơn `CLAUDE_CODE_OAUTH_TOKEN` để dùng token dài hạn (nếu có).
-- `--max-budget-usd` có áp cho đăng nhập subscription hay không.
-- Sandbox OS (P08) và ADR-0003: chưa đóng; ADR-0002, 0003, 0013 vẫn `proposed`.
-- Cách `codex login --help` và `account/login/start` hành xử với `CODEX_HOME` riêng.
+## Unknown
+- The real login commands of `claude auth` and `codex login`; whether separate `HOME`/`TMPDIR` are needed.
+- Whether real Claude credentials live in the Keychain or in a file per `CLAUDE_CONFIG_DIR`; whether two accounts are truly separate (R4, `P04.real`).
+- Egress of both CLIs when logged in; the effect of `DISABLE_NONESSENTIAL_TRAFFIC` on real inference.
+- A safer alternative to `CLAUDE_CODE_OAUTH_TOKEN` for long-lived tokens (if any).
+- Whether `--max-budget-usd` applies to subscription logins.
+- OS sandbox (P08) and ADR-0003: not closed; ADR-0002, 0003, 0013 are still `proposed`.
+- How `codex login --help` and `account/login/start` behave with a separate `CODEX_HOME`.
