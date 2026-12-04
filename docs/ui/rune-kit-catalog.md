@@ -89,7 +89,7 @@ Reference of `rune-kit` components for replacing hand-drawn UI in Emza. Lists on
 
 ### 2.4 Feedback
 
-Toast nằm ở 2.2 (module `overlays`).
+Toast is in 2.2 (module `overlays`).
 
 | API | Source file | Demo | Feature | When to use in Emza | Built-in a11y/keyboard |
 |---|---|---|---|---|---|
@@ -100,7 +100,7 @@ Toast nằm ở 2.2 (module `overlays`).
 
 ### 2.5 Shell
 
-Ngoài root, các type sau chỉ có ở `rune_kit::shell::*`: `PaneMotion`, `SidebarPeek`, `is_sidebar_toggle`, `SidebarToggle`, `RowStatus`, `INDENT`, `ROW_HEIGHT`, `TOOLBAR_HEIGHT`, `BAND_PAST`, các type `Tab*` (trừ `TabStrip`), `TearOutSpec` (`shell/mod.rs:19-26`) và icon `SIDEBAR`, `INSPECTOR` (`:31`, `:37`).
+Outside the root, the following types exist only in `rune_kit::shell::*`: `PaneMotion`, `SidebarPeek`, `is_sidebar_toggle`, `SidebarToggle`, `RowStatus`, `INDENT`, `ROW_HEIGHT`, `TOOLBAR_HEIGHT`, `BAND_PAST`, the `Tab*` types (except `TabStrip`), `TearOutSpec` (`shell/mod.rs:19-26`) and the icons `SIDEBAR`, `INSPECTOR` (`:31`, `:37`).
 
 | API | Source file | Demo | Feature | When to use in Emza | Built-in a11y/keyboard |
 |---|---|---|---|---|---|
@@ -133,7 +133,7 @@ Ngoài root, các type sau chỉ có ở `rune_kit::shell::*`: `PaneMotion`, `Si
 
 | API | Source file | Demo | Feature | When to use in Emza | Built-in a11y/keyboard |
 |---|---|---|---|---|---|
-| `Markdown`: `new`, `highlights`, `highlight_key`, `autolink`, `block_keys`, `style`, `reveal`, `streaming`, `on_task(_tx)`, `tasks_read_only`, `selectable`, `copy_source`, `dir_tentative`, `scroll_wide`, `wrap_anywhere`, `hard_breaks`, `diagram_frame`, `code_frame`, `diff_frame`, `wrap_code`, `code_wrap`, `quote_frame`, `highlight`, `highlighter`, `trailing_on_last_line`, `render`; link: `on_link(_tx)`, `link_menu`, `on_link_secondary`, `on_link_hover`, `link_style`, `link_ring`, `link_help`, `code_link`; ảnh: `images`, `image_frame`; task: `task_checkbox`, `task_active`; `emoji`; `table_*` (`markdown/table.rs:178-326`); `MarkdownStyle` (`from_kit`, `neutral`) | `markdown.rs:280` (style `markdown/style.rs:12`; links `markdown/links.rs:20-152`, images `markdown/image.rs:41`, `:61`, task `markdown/task.rs:86`, `:96`, emoji `markdown/emoji.rs:38`) | `markdown-code-{light,dark}.png`, `scroll-x.png` | markdown | Message content: `streaming` while receiving, `hard_breaks` for user-typed text (:489), `trailing_on_last_line` for the send time (:623) | Roles blockquote, list/listitem, heading, code, note, table/row, image; task checkboxes focusable when interactive; a running task reads as mixed. Test `tests/a11y/docs.rs:52`, `:62`, `:106` |
+| `Markdown`: `new`, `highlights`, `highlight_key`, `autolink`, `block_keys`, `style`, `reveal`, `streaming`, `on_task(_tx)`, `tasks_read_only`, `selectable`, `copy_source`, `dir_tentative`, `scroll_wide`, `wrap_anywhere`, `hard_breaks`, `diagram_frame`, `code_frame`, `diff_frame`, `wrap_code`, `code_wrap`, `quote_frame`, `highlight`, `highlighter`, `trailing_on_last_line`, `render`; links: `on_link(_tx)`, `link_menu`, `on_link_secondary`, `on_link_hover`, `link_style`, `link_ring`, `link_help`, `code_link`; images: `images`, `image_frame`; task: `task_checkbox`, `task_active`; `emoji`; `table_*` (`markdown/table.rs:178-326`); `MarkdownStyle` (`from_kit`, `neutral`) | `markdown.rs:280` (style `markdown/style.rs:12`; links `markdown/links.rs:20-152`, images `markdown/image.rs:41`, `:61`, task `markdown/task.rs:86`, `:96`, emoji `markdown/emoji.rs:38`) | `markdown-code-{light,dark}.png`, `scroll-x.png` | markdown | Message content: `streaming` while receiving, `hard_breaks` for user-typed text (:489), `trailing_on_last_line` for the send time (:623) | Roles blockquote, list/listitem, heading, code, note, table/row, image; task checkboxes focusable when interactive; a running task reads as mixed. Test `tests/a11y/docs.rs:52`, `:62`, `:106` |
 | `CodeFrame`, `QuoteFrame`, `DiffFrame`, `DiagramFrame`, `ImageFrame` | `markdown.rs:205`, `:197`, `:255`, `:268`; `markdown/image.rs:16` | `markdown-code-{light,dark}.png` | markdown (`DiagramFrame`: mermaid) | Customise code block frames (copy, language name), quotes, diffs, images in messages | not found in the source (follows `Markdown`) |
 | Module `markdown`: `Highlight`, `HighlightItem`, `Case` {`Insensitive`, `Sensitive`, `Folded(Fold)`}, `TableShrink` {`Proportional`, `WidestFirst`}, `TaskActiveMark` {`Dot`, `Dash`, `Ring`}, fn `find`, `parse`, `parse_cached`, `Rendered`, `Style`, `Inline`, `Block`, `Table` | `markdown.rs:95-110` (re-export), `markdown/highlight.rs:12`, `markdown/find.rs:15`, `markdown/table.rs:34`, `markdown/task.rs:33`, `markdown.rs:127-173` | — | markdown | Find and highlight results in a thread, shrink tables, mark running tasks | n/a (data) |
 | `Note` (`notes::Note`: `new`, `key`, `gap`, `build`); fn `notes::render_note` | `notes.rs:51` (fn :78) | — | markdown | Fact/step/callout notes | list/listitem/group/code/note (:326-556). Test `tests/a11y/docs.rs:234` |
@@ -153,7 +153,7 @@ Ngoài root, các type sau chỉ có ở `rune_kit::shell::*`: `PaneMotion`, `Si
 
 ### 2.9 Tokens / Metrics / Glyphs
 
-Chi tiết field ở mục 3.
+Field details in section 3.
 
 | API | Source file | Demo | Feature | When to use in Emza | Built-in a11y/keyboard |
 |---|---|---|---|---|---|
@@ -183,7 +183,7 @@ Chi tiết field ở mục 3.
 | Module `line_selection`: `LinePoint` (trait), `Lines`, `Column`, `LineSelection` (`selected`, `tracking`, `step`), `LineEvent`, `LineEffect` | `line_selection.rs:14`, `:29`, `:43`, `:51`, `:75`, `:89` | — | always | Select a line range in the gutter to comment on diffs/code | not found in the source (state machine) |
 | `list_nav` (internal: `mod list_nav`, `NavPolicy`/`NavStep` are `pub(crate)`) | `list_nav.rs` | — | always | Not callable from Emza; the behaviour is exposed through `Combobox`, `PopupList`, `List`, `Select` | Up/Down, PageUp/PageDown, Home/End, Enter, Escape, Ctrl-N/P (`list_nav.rs`) |
 
-## 3. Theme và token
+## 3. Theme and tokens
 
 ### 3.1 `Kit` (`tokens/kit.rs:359`)
 
@@ -204,11 +204,11 @@ Chi tiết field ở mục 3.
 | `forced` | `Option<Color>` | Forced colors |
 | `metrics` | `Metrics` | Component sizes (3.3) |
 
-**Hàm khởi tạo:** `Kit::neutral(dark)` (`tokens/neutral.rs:17`), `Kit::from_palette(seed)` (`tokens/palette.rs:110`), `Kit::from_palette_focus(seed, focus)` (`:123`). Theme OpenCode có `rune_theme_opencode::kit(dark)` (`themes/opencode/src/lib.rs:90`), Emza không dùng.
+**Constructors:** `Kit::neutral(dark)` (`tokens/neutral.rs:17`), `Kit::from_palette(seed)` (`tokens/palette.rs:110`), `Kit::from_palette_focus(seed, focus)` (`:123`). The OpenCode theme has `rune_theme_opencode::kit(dark)` (`themes/opencode/src/lib.rs:90`), not used by Emza.
 
-**Method `pub`:** `interactive`, `interactive_with`, `elevate`, `alpha`, `selection`, `on`, `shadow_layers`, `light_on`, `light`, `dark_a`, `scroll_bar` (`tokens/kit.rs:402-567`). `focus_ring`, `disabled_dim` và các accessor metrics (`button_metrics`, `dialog_metrics`, ...) là `pub(crate)`, Emza không gọi được; Emza dùng `Theme::focus_ring` riêng.
+**Method `pub`:** `interactive`, `interactive_with`, `elevate`, `alpha`, `selection`, `on`, `shadow_layers`, `light_on`, `light`, `dark_a`, `scroll_bar` (`tokens/kit.rs:402-567`). `focus_ring`, `disabled_dim` and the metrics accessors (`button_metrics`, `dialog_metrics`, ...) are `pub(crate)` and not callable by Emza; Emza uses its own `Theme::focus_ring`.
 
-### 3.2 `Palette` (`tokens/kit.rs:23`, 68 field, `Color` trừ khi ghi khác)
+### 3.2 `Palette` (`tokens/kit.rs:23`, 68 field, `Color` unless noted otherwise)
 
 | Group | Field |
 |---|---|
@@ -223,11 +223,11 @@ Chi tiết field ở mục 3.
 | Surface | `surface_base`, `surface_weak`, `surface_hover`, `surface_raised`, `surface_raised_base`, `surface_raised_hover`, `surface_float`, `surface_disabled` |
 | Standard | `std_border`, `std_icon`, `std_icon_invert`, `std_icon_strong`, `std_text` |
 
-### 3.3 `Metrics` (`tokens/metrics.rs:615`, mọi field là `Option`, `None` = mặc định kit)
+### 3.3 `Metrics` (`tokens/metrics.rs:615`, every field is an `Option`, `None` = kit default)
 
 `button: BySize<ButtonMetrics>`, `icon_button: BySize<IconButtonMetrics>`, `switch: BySize<SwitchMetrics>`, `switch_look: SwitchLook`, `field: FieldMetrics`, `text_area: TextAreaMetrics`, `checkbox: CheckboxColors`, `segmented: SegmentedMetrics`, `disclosure_header_height: f32`, `progress: ProgressMetrics`, `divider_thickness: f32`, `keybind: KeybindMetrics`, `text_area_min_height: f32`, `standard_switch: StandardSwitchMetrics`, `dialog: DialogMetrics`, `popup_row: PopupRowMetrics`, `select: SelectMetrics`, `popover: PopoverMetrics`, `menu: MenuMetrics`, `popup_backdrop: PopupBackdrop`.
 
-Ví dụ field: `SegmentedMetrics` {`height`, `padding_x`, `radius`, `inset`, `gap`}; `SwitchLook` {`sheen`, `knob_depth`, `track_border`, `track_border_off`, `track_border_on`} (`flat` :164); `DialogMetrics` {`radius`, `padding`, `title`}; `PopupBackdrop` {`sigma`, `fill_alpha`, `fill`} (`NONE` :548, `frosted` :557, `tinted` :562). Phần lớn struct có constructor `kit()`.
+Example fields: `SegmentedMetrics` {`height`, `padding_x`, `radius`, `inset`, `gap`}; `SwitchLook` {`sheen`, `knob_depth`, `track_border`, `track_border_off`, `track_border_on`} (`flat` :164); `DialogMetrics` {`radius`, `padding`, `title`}; `PopupBackdrop` {`sigma`, `fill_alpha`, `fill`} (`NONE` :548, `frosted` :557, `tinted` :562). Most structs have a `kit()` constructor.
 
 ### 3.4 `PaletteSeed` / `PaletteFocus` (`tokens/palette.rs`)
 
@@ -236,7 +236,7 @@ Ví dụ field: `SegmentedMetrics` {`height`, `padding_x`, `radius`, `inset`, `g
 | `PaletteSeed` (:10) | `bg`, `fg`, `accent` (`Color` opaque) |
 | `PaletteFocus` (:23) | `Blue` (default), `Accent`, `Ink`, `Custom(Color)` |
 
-### 3.5 Field Emza ghi đè
+### 3.5 Fields overridden by Emza
 
 | Location (`crates/design-system/src/`) | Field | Value |
 |---|---|---|
@@ -248,9 +248,9 @@ Ví dụ field: `SegmentedMetrics` {`height`, `padding_x`, `radius`, `inset`, `g
 | `kit.rs:212` `switch` | `metrics.switch_look`; `c.knob`, `c.knob_on` | {`sheen: false`, `knob_depth: false`, `track_border: 1`, off `border_strong`, on `TRANSPARENT`}; `c.white` |
 | `components/icon.rs:158` | `c.icon_muted` | `theme.text_secondary` |
 
-## 4. Ngoài rune-kit nhưng liên quan UI
+## 4. Outside rune-kit but UI-related
 
-Crate trong `.../71add23/crates/` và `themes/`. License `workspace` = MIT. Cột Emza theo `Cargo.lock` của Emza.
+Crates in `.../71add23/crates/` and `themes/`. Licence `workspace` = MIT. The Emza column follows Emza's `Cargo.lock`.
 
 | Crate | Package | Purpose (per `description`) | License | Used by Emza? |
 |---|---|---|---|---|
@@ -267,7 +267,7 @@ Crate trong `.../71add23/crates/` và `themes/`. License `workspace` = MIT. Cộ
 | `crates/rune-kit` | `rune-kit` | Themable components that read only `Kit` tokens | MIT | Direct, only `emza-design-system` (`Cargo.toml:62`, `default-features = false`) |
 | `crates/rune-knobs` | `rune-knobs` | Live tweak values and the ⌘⇧K panel | MIT | None |
 | `crates/rune-light` | `rune-light` | Real-time lighting: SDF soft shadows, bevel, god rays, GI | MIT | None |
-| `crates/rune-luau` | `rune-luau` | Scripting Luau sandbox cho UI, hot reload | MIT | None |
+| `crates/rune-luau` | `rune-luau` | Sandboxed Luau scripting for UI, hot reload | MIT | None |
 | `crates/rune-mac` | `rune-mac` | macOS helpers: remember the window frame, full screen, relaunch, notifications | MIT | None |
 | `crates/rune-media` | `rune-media` | Video/audio playback, zero-copy native surfaces, audio recording | MIT | Indirect (through `rune`) |
 | `crates/rune-mermaid` | `rune-mermaid` | Native Mermaid diagrams (flowchart, sequence, state) | MIT | No (feature `mermaid` off) |
@@ -282,9 +282,9 @@ Crate trong `.../71add23/crates/` và `themes/`. License `workspace` = MIT. Cộ
 | `crates/rune-text` | `rune-text` | Shaping, text layout, font lookup, glyph rasterisation, icons | MIT | Indirect (through `rune`, `rune-edit`) |
 | `themes/opencode` | `rune-theme-opencode` | The OpenCode design language (`@opencode/ui` tokens, fonts, icons) as a rune-kit theme | MIT; the `assets/fonts` fonts have their own licences (`Inter-LICENSE.txt`, `IBMPlexMono-LICENSE.txt`) | None |
 
-Ghi chú: `Cargo.lock` còn `rune-tiny-skia-path` 0.11.4 (nguồn `vendor/tiny-skia-path`, ngoài `crates/`), gián tiếp qua `rune-text`. Feature `math` của rune-kit kèm font KaTeX theo SIL OFL 1.1 (`THIRD_PARTY_NOTICES.md:9-12`).
+Note: `Cargo.lock` also has `rune-tiny-skia-path` 0.11.4 (source `vendor/tiny-skia-path`, outside `crates/`), indirectly through `rune-text`. The rune-kit `math` feature ships KaTeX fonts under SIL OFL 1.1 (`THIRD_PARTY_NOTICES.md:9-12`).
 
-## 5. Tổng kết
+## 5. Summary
 
 | Metric | Value |
 |---|---|
@@ -295,12 +295,12 @@ Ghi chú: `Cargo.lock` còn `rune-tiny-skia-path` 0.11.4 (nguồn `vendor/tiny-s
 | Table rows per group | Controls 16, Overlays 11, Containers 7, Feedback 4, Shell 14, Tree/List 5, Text/Content 9, Canvas 3, Tokens 12, Helpers 8 (89 total) |
 | Ảnh demo | `demo/kit` 34 (all assigned in the Demo column; `index-*` are gallery index pages); additionally `settings-*` 2, `demo/opencode` 8, `demo/light` 5, `demo/text` 21 |
 
-### Gap: chat desktop cần nhưng kit không có
+### Gap: what a desktop chat needs but the kit lacks
 
 | Need | Source lookup result | Approach |
 |---|---|---|
 | Chat bubble / message row | No type; grepping `bubble`, `Message` finds no component. There are `Markdown` (`streaming`, `hard_breaks` :489, `trailing_on_last_line` :623), `Card`, `Collapsible` | Keep Emza's `components/message_bubble.rs`, using `Markdown` inside once the feature is enabled |
-| IME trong composer | The kit does not implement IME; Rune core/`rune-edit` handle it. IME commit is tested into `TextArea::plain` (`tests/integration/text_area_chrome.rs:58`), `on_submit` commits the composition (`text_input/mod.rs:331`), Combobox Enter is safe while composing. No preedit (marked text) test found và vị trí candidate window cho `TextArea` | Telex/VNI behaviour in the composer: UNKNOWN until a dedicated POC |
+| IME in the composer | The kit does not implement IME; Rune core/`rune-edit` handle it. IME commit is tested into `TextArea::plain` (`tests/integration/text_area_chrome.rs:58`), `on_submit` commits the composition (`text_input/mod.rs:331`), Combobox Enter is safe while composing. No test found for preedit (marked text) or candidate window placement for `TextArea` | Telex/VNI behaviour in the composer: UNKNOWN until a dedicated POC |
 | Avatar | No `Avatar` type; only an `avatar(El)` slot on `SidebarRow` (`shell/sidebar.rs:380`) and `TabItem` (`shell/tab_strip.rs:219`) | Use Emza's `components::Avatar` (`crates/design-system/src/components/avatar.rs`), plug the `El` into the slot |
 | Connection status banner | No `Banner` (grepping `banner` finds only markdown tests) | Keep `components/connection_banner.rs`; can be composed from `Card` (accent) or `Toast` |
 | Command palette | No dedicated component (grepping `CommandPalette` finds nothing; `ScrollBarStyle::menu_scroll` only mentions the name in docs :263-264). `Combobox` is a trigger-attached select with a search box; `PopupList` lets the app keep its own field, `build_list` can be embedded in its own panel (rune-kit `README.md:107-113`) | Compose `Dialog` + `TextInput` + `PopupList::build_list` |
@@ -308,4 +308,4 @@ Ghi chú: `Cargo.lock` còn `rune-tiny-skia-path` 0.11.4 (nguồn `vendor/tiny-s
 | Standalone attachment chip | Only pills inside `TextInput`/`TextArea` (`pill_*`) | Keep `components/attachment_chip.rs` |
 | Localised a11y labels | `ToastRegion` has a fixed label `"Notifications"` (`overlays/toast/mod.rs:133`); the `SplitView` regions are fixed as `"Sidebar"`/`"Inspector"` (`shell/split.rs:714`); no setter | Wrap the region or propose upstream; other labels (`SplitPane::label`, `TabStrip::label`, `Dialog::close_label`) can be changed |
 
-Danh sách gap chính thức (có ID, guard đọc được) nằm ở khối `kit-gaps` của [`rune-kit-gap-audit.md`](rune-kit-gap-audit.md) mục 4; bảng trên chỉ là kết quả tra source.
+The official gap list (with IDs, readable by the guard) is in the `kit-gaps` block of [`rune-kit-gap-audit.md`](rune-kit-gap-audit.md) section 4; the table above is only the source lookup result.
