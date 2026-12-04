@@ -233,10 +233,10 @@ From M3 (provider accounts) and M5 (2 Mac Minis), edges into `.real`/`.remote` a
 3. **Non-critical POCs**: P06, P07, P09, P13, P14, P15, P16. `FAIL`/`PARTIAL` does not block M1, but needs an ADR update or a follow-up backlog item, and the matching capability **must not be enabled**.
 4. *(Accepted by the PO, `STATUS.md:68`)*: a non-critical POC with only `PROVISIONAL-mock` or `BLOCKED-USER` is treated as `PARTIAL` under rule 3.
 
-### 2.2 Thứ tự POC: hợp nhất với đề xuất của QA
-Bảng của QA (`test-checklist.md`, "Thứ tự chạy M1") và graph ban đầu của TL lệch nhau ở chiều P02/P03 ↔ P08. **Chọn chiều của QA:** P08 (sandbox cho process bất kỳ: curl, subprocess, file, secret) chạy **trước** P02/P03 vì Claude Code ở chế độ `-p` tự chạy hooks/`.mcp.json` của project mà không hỏi (ADR-0002). Ca "Slack send qua MCP" của P08 dùng MCP client/server stub; sau khi P02/P03 xong chạy lại ca đó với CLI thật (re-check, không phải cạnh trong graph).
+### 2.2 POC order: merged with QA's proposal
+QA's table (`test-checklist.md`, "M1 run order") and the TL's original graph disagreed on the direction P02/P03 ↔ P08. **QA's direction was chosen:** P08 (sandbox for any process: curl, subprocess, files, secrets) runs **before** P02/P03 because Claude Code in `-p` mode runs the project's hooks/`.mcp.json` without asking (ADR-0002). P08's "Slack send through MCP" case uses an MCP client/server stub; once P02/P03 are done, that case is rerun with the real CLI (a re-check, not an edge in the graph).
 
-Thứ tự 1→16 của QA **là một topological order hợp lệ** của các node `Pnn` (script kiểm ở mục 3). Node `.real`/`.remote` chạy ngay khi user cấp tài nguyên, không chen vào thứ tự 1→16.
+QA's order 1→16 **is a valid topological order** of the `Pnn` nodes (checked by the script in section 3). `.real`/`.remote` nodes run as soon as the user provides the resources; they do not slot into the 1→16 order.
 
 ```mermaid
 flowchart LR
