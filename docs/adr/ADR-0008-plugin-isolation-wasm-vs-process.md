@@ -1,46 +1,46 @@
-# ADR-0008: Cô lập plugin — WASM hay process riêng
+# ADR-0008: Plugin isolation — WASM or a separate process
 
-- **Status:** proposed · needs-POC (P13; P08 phần sandbox)
-- **Owner:** TL · POC executor đề xuất: Dev-2 (Backend) · Review bảo mật: Security
-- **Nguồn:** decisions.md (open ADR #8), R10, `plugins-settings.md`, `plugin-conventions.md`, `security.md`
-- **Ngày:** 2026-12-01 (M0-T02)
-- **Gate:** đóng trước M2-08 (package registry, contract SDK) và M3 (provider plugin chạy thật)
+- **Status:** proposed · needs-POC (P13; the sandbox part of P08)
+- **Owner:** TL · proposed POC executor: Dev-2 (Backend) · Security review: Security
+- **Sources:** decisions.md (open ADR #8), R10, `plugins-settings.md`, `plugin-conventions.md`, `security.md`
+- **Date:** 2026-12-01 (M0-T02)
+- **Gate:** closed before M2-08 (package registry, SDK contract) and M3 (provider plugins running for real)
 
 ## Context
-Plugin-first; first-party theo cùng SDK. Cấm truy cập DB trực tiếp, export secret, nạp native dynamic library tùy ý, shell không giới hạn. Ứng viên: isolated process hoặc WASM/WIT; tránh Rust dynamic ABI. Provider plugin (Claude Code, Codex) phải spawn CLI bên ngoài và giữ process sống lâu (ADR-0002).
+Plugin-first; first-party plugins use the same SDK. Forbidden: direct DB access, exporting secrets, loading arbitrary native dynamic libraries, unrestricted shells. Candidates: an isolated process or WASM/WIT; avoid the Rust dynamic ABI. Provider plugins (Claude Code, Codex) must spawn external CLIs and keep long-lived processes (ADR-0002).
 
-Runtime WASM cụ thể (ví dụ wasmtime) và mức hỗ trợ component model: **chưa kiểm upstream lần này → UNKNOWN**.
+A concrete WASM runtime (e.g. wasmtime) and its level of component model support: **upstream not checked this time → UNKNOWN**.
 
 ## Alternatives
-| # | Phương án | Ưu | Nhược |
+| # | Option | Pros | Cons |
 |---|---|---|---|
-| A | Process riêng, nói protocol SDK có version qua stdio/UDS, chạy trong OS sandbox (ADR-0003) | Spawn được CLI; crash isolation tự nhiên; ngôn ngữ tùy ý | Overhead process; cần sandbox OS cho từng plugin |
-| B | WASM component (WIT) chạy in-process | Cô lập bộ nhớ tốt, khởi động nhanh, capability-based | Không spawn process/PTY nếu host không cấp shim; tooling chưa kiểm |
-| C | Native dylib | Nhanh | Cấm theo chuẩn (ABI không ổn định, không cô lập) |
-| D | Chỉ declarative resource | An toàn nhất | Không đủ cho provider/integration |
+| A | Separate process speaking a versioned SDK protocol over stdio/UDS, running in an OS sandbox (ADR-0003) | Can spawn CLIs; natural crash isolation; any language | Process overhead; needs an OS sandbox per plugin |
+| B | WASM component (WIT) running in-process | Good memory isolation, fast startup, capability-based | Cannot spawn processes/PTYs unless the host provides a shim; tooling not checked |
+| C | Native dylib | Fast | Forbidden by the standards (unstable ABI, no isolation) |
+| D | Declarative resources only | Safest | Not enough for providers/integrations |
 
 ## Trade-offs
-Provider và integration cần process/network → A phù hợp. B tốt cho plugin tính toán thuần/viewer nhỏ nhưng chưa cần trong MVP. D luôn dùng cho skill/bot/team/theme/template.
+Providers and integrations need processes/network → A fits. B is good for pure-compute plugins/small viewers but is not needed in the MVP. D is always used for skills/bots/teams/themes/templates.
 
-## Decision dự kiến
-1. Ba tầng: **declarative** (skill, bot, team, workflow, theme, template, knowledge, policy, layout) — không có code; **process plugin** (provider, integration, infrastructure, MCP bridge) — process riêng + OS sandbox + capability đã grant; **WASM** — để dành post-MVP (M9+) cho viewer/mini app, ADR riêng.
-2. IPC plugin: framed message có version SDK, giới hạn kích thước, deadline, health check, quarantine khi crash/timeout.
-3. Plugin không bao giờ nhận handle DB; mọi truy cập dữ liệu qua host API có ACL.
+## Proposed decision
+1. Three tiers: **declarative** (skill, bot, team, workflow, theme, template, knowledge, policy, layout) — no code; **process plugin** (provider, integration, infrastructure, MCP bridge) — separate process + OS sandbox + granted capabilities; **WASM** — reserved for post-MVP (M9+) for viewers/mini apps, with its own ADR.
+2. Plugin IPC: framed messages with an SDK version, size limits, deadlines, health checks, quarantine on crash/timeout.
+3. Plugins never receive a DB handle; all data access goes through the host API with ACLs.
 
 ## Consequences
-SDK MVP = protocol process + manifest `emza.toml`. Mock provider (M2) đi qua cùng contract để test plugin-host. Chi phí: mỗi provider session là một process (được tính trong resource governor).
+The MVP SDK = the process protocol + the `emza.toml` manifest. The mock provider (M2) goes through the same contract to test plugin-host. Cost: each provider session is one process (counted by the resource governor).
 
-## POC để đóng
-- **P13**: cài local plugin, settings động, tool có scope, crash isolation, timeout/quarantine.
-- **P08**: plugin process bị sandbox chặn network/file ngoài grant.
+## POC to close
+- **P13**: install a local plugin, dynamic settings, scoped tools, crash isolation, timeout/quarantine.
+- **P08**: a sandboxed plugin process is blocked from network/files outside its grant.
 
-## POC evidence / rủi ro (M1, cập nhật 2026-12-01)
-Status giữ **proposed · needs-POC**: P13 chưa có kết quả.
-- **P08** (Security, `docs/poc/results/P08.md`) và TL kiểm lại (ADR-0003 mục "POC evidence / rủi ro"):
-  - P08 ghi `(deny default)` abort exit 134 trên macOS 27.0 (26A428). TL tìm ra nguyên nhân: profile thiếu `(allow file-read* (literal "/"))`.
-  - Có baseline đúng thì process trong Seatbelt `(deny default)` chạy được; network, exec ngoài allowlist, đọc file ngoài grant và ghi file đều bị chặn.
-  - Profile thiếu baseline thì plugin chết ngay khi khởi động (fail-closed), không lọt.
-  - Decision dự kiến #1 (process plugin + OS sandbox) giữ nguyên.
-- **Rủi ro read rộng** (ADR-0003, hệ quả 2): grant read của plugin phải sinh từ capability đã duyệt (project root, data dir riêng của plugin) và không bao giờ gồm thư mục DB/vault của Emza. Cùng với #3 (không cấp handle DB), đây là hai lớp thực thi luật "plugin không truy cập DB". Lớp sandbox chặn đọc file DB **chưa kiểm**, chuyển sang P13 / P08 lượt 2.
-- **P14** (Dev-4, `docs/poc/results/P14.md`): `MATCH` thô trên bảng FTS trả 60 dòng của vault khác; cách ly chỉ đúng khi đi qua gateway `search()`. Vậy plugin đọc được file DB là vượt scope vault, củng cố #3.
-- **Fallback:** bản macOS nào Seatbelt không dùng được thì tắt process plugin có capability network/file (E của ADR-0003). Plugin declarative vẫn chạy.
+## POC evidence / risks (M1, updated 2026-12-01)
+Status stays **proposed · needs-POC**: P13 has no result yet.
+- **P08** (Security, `docs/poc/results/P08.md`) and the TL's recheck (see the POC evidence and risks section of ADR-0003):
+  - P08 recorded `(deny default)` aborting with exit 134 on macOS 27.0 (26A428). The TL found the cause: the profile lacked `(allow file-read* (literal "/"))`.
+  - With the right baseline, a process inside Seatbelt `(deny default)` runs; network, exec outside the allowlist, reading files outside the grant and writing files are all blocked.
+  - A profile without the baseline causes the plugin to terminate at startup (fail-closed), without bypassing the sandbox.
+  - Proposed decision #1 (process plugin + OS sandbox) is unchanged.
+- **Broad read risk** (ADR-0003, consequence 2): a plugin's read grant must be generated from approved capabilities (project root, the plugin's own data dir) and never include Emza's DB/vault directories. Together with #3 (no DB handle), these are the two enforcement layers of the "plugins do not access the DB" rule. The sandbox layer blocking DB file reads is **not checked yet**, moved to P13 / P08 round 2.
+- **P14** (Dev-4, `docs/poc/results/P14.md`): a raw `MATCH` on the FTS table returned 60 rows from another vault; isolation only holds through the `search()` gateway. So a plugin able to read the DB file would break vault scope, reinforcing #3.
+- **Fallback:** on macOS versions where Seatbelt is unusable, disable process plugins with network/file capabilities (E in ADR-0003). Declarative plugins still run.

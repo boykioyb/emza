@@ -1,33 +1,33 @@
-# ADR-0009: Web runtime tùy chọn cho HTML/React/Mermaid artifact
+# ADR-0009: Optional web runtime for HTML/React/Mermaid artifacts
 
-- **Status:** proposed (phần MVP: không có web runtime) · deferred (phần M9-04) · needs-POC (P01 cho MVP; POC mới cho M9)
-- **Owner:** TL · **User approval bắt buộc** nếu đưa web runtime vào (thêm web stack)
-- **Nguồn:** decisions.md (open ADR #9), R01 ("web runtime tùy chọn còn cần quyết định"), `composer-workbench.md`, `architecture-rules.md`
-- **Ngày:** 2026-12-01 (M0-T02)
-- **Gate:** phần MVP đóng trước M6 (viewer cơ bản); phần đầy đủ trước M9
+- **Status:** proposed (MVP part: no web runtime) · deferred (M9-04 part) · needs-POC (P01 for the MVP; a new POC for M9)
+- **Owner:** TL · **User approval required** if a web runtime is introduced (adds a web stack)
+- **Sources:** decisions.md (open ADR #9), R01 ("an optional web runtime still needs a decision"), `composer-workbench.md`, `architecture-rules.md`
+- **Date:** 2026-12-01 (M0-T02)
+- **Gate:** close the MVP portion before M6 (basic viewer) and the full decision before M9
 
 ## Context
-MVP chỉ cần viewer cơ bản Markdown/code/image/diff. HTML/React/Mermaid compatibility là optional isolated Web Runtime, native core không đổi. `architecture-rules.md`: không bắt buộc Node/Electron/web runtime; JS artifact runtime cần ADR riêng.
+The MVP only needs a basic Markdown/code/image/diff viewer. HTML/React/Mermaid compatibility is an optional isolated Web Runtime; the native core does not change. `architecture-rules.md`: Node/Electron/a web runtime are not required; a JS artifact runtime needs its own ADR.
 
-Upstream: workspace Rune có crate `rune-mermaid` (thấy trong danh sách `crates/` ở rev `dev` ngày 2026-12-01), nhưng README của crate không tồn tại (HTTP 404) → khả năng thực tế **UNKNOWN**.
+Upstream: the Rune workspace has a `rune-mermaid` crate (seen in the `crates/` listing at rev `dev` on 2026-12-01), but the crate README does not exist (HTTP 404) → actual capability is **UNKNOWN**.
 
 ## Alternatives
-| # | Phương án | Ưu | Nhược |
+| # | Option | Pros | Cons |
 |---|---|---|---|
-| A | MVP không có web runtime; Mermaid native nếu P01 xác nhận, nếu không thì hiển thị source | Đúng R01; không thêm attack surface | Không render được HTML/React artifact |
-| B | WebView hệ thống (WKWebView) trong process riêng, sandbox, không có quyền host | Tương thích HTML cao | Thêm web stack; IPC/bảo mật phức tạp |
-| C | Nhúng engine JS/HTML riêng | Kiểm soát cao | Rất nặng |
+| A | No web runtime in the MVP; native Mermaid if P01 confirms it, otherwise show the source | Matches R01; no added attack surface | Cannot render HTML/React artifacts |
+| B | System WebView (WKWebView) in a separate, sandboxed process with no host privileges | High HTML compatibility | Adds a web stack; complex IPC/security |
+| C | Embed a dedicated JS/HTML engine | High control | Very heavy |
 
 ## Trade-offs
-A giữ MVP gọn và an toàn. B là ứng viên hợp lý cho M9 nhưng là thay đổi stack đáng kể → cần user.
+A keeps the MVP small and safe. B is a reasonable candidate for M9 and requires user approval because it would significantly change the stack.
 
-## Decision dự kiến
-1. **MVP: A.** Không web runtime. Viewer MVP native (Markdown, code, image, diff). Mermaid native là nice-to-have nếu P01 thấy `rune-mermaid` dùng được.
-2. **M9:** đánh giá B trong process cô lập (không truy cập DB/secret, chỉ qua artifact SDK có scope), viết ADR bổ sung và xin user duyệt.
+## Proposed decision
+1. **MVP: A.** No web runtime. Native MVP viewer (Markdown, code, image, diff). Native Mermaid is a nice-to-have if P01 finds `rune-mermaid` usable.
+2. **M9:** evaluate B in an isolated process (no DB/secret access, only through a scoped artifact SDK), write a follow-up ADR and ask the user for approval.
 
 ## Consequences
-Artifact contract cơ bản trong core không phụ thuộc web. Artifact HTML/React trong MVP hiển thị dạng source + export.
+The basic artifact contract in the core does not depend on the web. HTML/React artifacts in the MVP are shown as source + export.
 
-## POC để đóng
-- Phần MVP: **P01** (thử `rune-mermaid` và viewer native).
-- Phần M9: POC mới đề xuất **P17 — web runtime isolation** (chưa thêm vào `docs/poc/plan.md`; cần PO/QA duyệt khi lập kế hoạch M9).
+## POC to close
+- MVP part: **P01** (try `rune-mermaid` and the native viewer).
+- M9 part: a proposed new POC **P17 — web runtime isolation** (not yet added to `docs/poc/plan.md`; needs PO/QA approval when planning M9).
