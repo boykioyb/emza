@@ -646,16 +646,18 @@ def main(argv):
 sys.exit(main(sys.argv))
 ```
 
-## 4. Evidence lần chạy
+## 4. Run evidence
 
-### 4.0 Follow-up Re-review 3: cạnh bắt buộc bị thiếu (2026-12-01 14:21 +07, macOS 27.0, Python 3.9.6, `python3 -I`)
-Bối cảnh: Re-review 3 (`review.md`, bảng "Kiểm chứng độc lập") bỏ `P13` khỏi dòng `M1:` trên bản tạm mà script vẫn exit 0. Nguyên nhân: script chỉ kiểm policy USER/cạnh mềm và cycle; P13 vẫn nằm trong bao đóng cứng của M1 qua `P16: P01 P08 P13`, nên không lỗi nào kích hoạt. Sửa: thêm khối `deps required` (§2.5) và kiểm (d)–(f) ở §3; thêm `--drop-delivery A:B` để tự kiểm cạnh bị thiếu mà không cần sửa file. Không đổi cạnh nào trong `deps delivery`; dòng ≤349 giữ nguyên số dòng (dẫn chiếu `:290–312`, `:332` vẫn đúng). Lệnh từ root repo:
+These runs used the earlier Vietnamese-language version of the script; quoted output is shown in the script's current English wording. Counts and exit codes are unchanged.
+
+### 4.0 Re-review 3 follow-up: missing required edges (2026-12-01 14:21 +07, macOS 27.0, Python 3.9.6, `python3 -I`)
+Context: Re-review 3 (`review.md`, "Independent verification" table) removed `P13` from the `M1:` line in a temporary copy and the script still exited 0. Cause: the script only checked the USER/soft-edge policy and cycles; P13 was still in M1's hard closure through `P16: P01 P08 P13`, so no error fired. Fix: add the `deps required` block (§2.5) and checks (d)–(f) in §3; add `--drop-delivery A:B` to self-check a missing edge without editing the file. No edge in `deps delivery` changed; lines ≤349 keep their line numbers (references `:290–312`, `:332` still hold). Commands from the repo root:
 ```sh
 g=docs/architecture/dependency-graph.md
 script="$(sed -n '/^```python check-graph/,/^```$/p' "$g" | sed '1d;$d')"
-tmp="$(mktemp -d /tmp/emza-graph.XXXXXX)"                           # bản tạm ngoài repo
-awk '!done && /^M1: /{sub(/ P13 /," "); done=1} {print}' "$g" > "$tmp/only-delivery.md"  # chỉ dòng M1: của deps delivery
-sed -E '/^M1: /s/ P13 / /' "$g" > "$tmp/both.md"                    # dòng M1: ở cả delivery và required
+tmp="$(mktemp -d /tmp/emza-graph.XXXXXX)"                           # temporary copy outside the repo
+awk '!done && /^M1: /{sub(/ P13 /," "); done=1} {print}' "$g" > "$tmp/only-delivery.md"  # only the M1: line of deps delivery
+sed -E '/^M1: /s/ P13 / /' "$g" > "$tmp/both.md"                    # the M1: line in both delivery and required
 python3 -I -c "$script" "$g"                                        # 1
 python3 -I -c "$script" "$tmp/only-delivery.md"                     # 2
 python3 -I -c "$script" "$tmp/both.md"                              # 3
@@ -670,24 +672,24 @@ python3 -I -c "$script" "$g" --inject-crate desktop:runtime         # 11
 python3 -I -c "$script" "$g" --drop-delivery M1:P99                 # 12
 ```
 
-| # | Ca | Exit | Kết quả |
+| # | Case | Exit | Result |
 |---|---|---:|---|
-| 1 | Graph thật | 0 | Như 4.1 (crate 30 node/89 cạnh/13 rule; delivery 64 node/171 cạnh, 6 mềm; USER account cứng sớm nhất M3, hardware M5; thứ tự QA hợp lệ) + `Cạnh bắt buộc: 7 node gate, 57 cạnh trực tiếp; M1 cứng tới 16 POC cơ sở` · `RESULT: PASS` |
-| 2 | Bản tạm: bỏ `P13` chỉ ở dòng `M1:` của `deps delivery` (`diff` đúng 1 dòng, dòng 332) | **1** | `ERROR required: thiếu cạnh cứng M1 -> P13 (bảng gate §2.1)` — đúng ca Re-review 3 trước đây exit 0 |
-| 3 | Bản tạm: bỏ `P13` ở cả hai dòng `M1:` (delivery + required) | 1 | `ERROR required: POC P13 có trong delivery nhưng thiếu ở dòng M1 của deps required` |
-| 4 | `--drop-delivery M1:P13` | 1 | Như ca 2 |
-| 5 | `--drop-delivery M3:P05.real` | 1 | `thiếu cạnh cứng M3 -> P05.real` (policy USER không bắt được vì M3 vẫn cứng tới account qua `P02.real`) |
-| 6 | `--drop-delivery M5:P12.remote` | 1 | `thiếu cạnh cứng M5 -> P12.remote` (bao đóng vẫn có qua `ADR-0005.remote`) |
-| 7 | `--drop-delivery ADR-0007:P12` | 1 | `thiếu cạnh cứng ADR-0007 -> P12` |
-| 8 | `--drop-delivery 'M1:~P11.remote'` | 1 | `thiếu cạnh mềm M1 -> ~P11.remote` |
-| 9 | `--inject-delivery P17:M0` (POC mới chưa vào gate M1) | 1 | `POC P17 có trong delivery nhưng thiếu ở dòng M1 của deps required` |
-| 10 | `--inject-delivery 'M1:~P13'` (ca cũ, giữ) | 1 | `policy: M1 -> ~P13 …` + `required: M1 -> P13 phải là cạnh cứng` |
-| 11 | `--inject-crate desktop:runtime` (ca cũ, giữ) | 1 | `FORBIDDEN desktop -> runtime` |
-| 12 | `--drop-delivery M1:P99` (cạnh không tồn tại) | 2 | `usage: …: cạnh không có trong deps delivery` — lỗi cú pháp, không giả làm "bắt được" |
+| 1 | Real graph | 0 | As in 4.1 (crate 30 nodes/89 edges/13 rules; delivery 64 nodes/171 edges, 6 soft; earliest hard USER account dependency M3, hardware M5; QA order valid) + `Required edges: 7 gate nodes, 57 direct edges; M1 hard to 16 base POCs` · `RESULT: PASS` |
+| 2 | Temporary copy: `P13` removed only from the `M1:` line of `deps delivery` (`diff` exactly 1 line, line 332) | **1** | `ERROR required: missing hard edge M1 -> P13 (gate table §2.1)` — exactly the Re-review 3 case that used to exit 0 |
+| 3 | Temporary copy: `P13` removed from both `M1:` lines (delivery + required) | 1 | `ERROR required: POC P13 is in delivery but missing from the M1 line of deps required` |
+| 4 | `--drop-delivery M1:P13` | 1 | Same as case 2 |
+| 5 | `--drop-delivery M3:P05.real` | 1 | `missing hard edge M3 -> P05.real` (the USER policy cannot catch it because M3 is still hard to accounts through `P02.real`) |
+| 6 | `--drop-delivery M5:P12.remote` | 1 | `missing hard edge M5 -> P12.remote` (the closure still has it through `ADR-0005.remote`) |
+| 7 | `--drop-delivery ADR-0007:P12` | 1 | `missing hard edge ADR-0007 -> P12` |
+| 8 | `--drop-delivery 'M1:~P11.remote'` | 1 | `missing soft edge M1 -> ~P11.remote` |
+| 9 | `--inject-delivery P17:M0` (new POC not yet in the M1 gate) | 1 | `POC P17 is in delivery but missing from the M1 line of deps required` |
+| 10 | `--inject-delivery 'M1:~P13'` (old case, kept) | 1 | `policy: M1 -> ~P13 …` + `required: M1 -> P13 must be a hard edge` |
+| 11 | `--inject-crate desktop:runtime` (old case, kept) | 1 | `FORBIDDEN desktop -> runtime` |
+| 12 | `--drop-delivery M1:P99` (edge does not exist) | 2 | `usage: …: edge is not in deps delivery` — a usage error, not passed off as "caught" |
 
-Bản tạm thứ ba: xóa cả khối `deps required` → exit 1 (`thiếu khối deps required (§2.5)` + 16 lỗi POC thiếu ở M1). Hồi quy: chạy lại toàn bộ 15 ca inject của 4.1–4.3 (10 delivery, 5 crate), tất cả exit 1 với lỗi như trước; ba ca hạ cạnh M1 thành mềm (`~P13`, `~P05`, `~P08`) nay có thêm lỗi `required`. Python 3.12.10 cho cùng kết quả ở ca 1 (exit 0) và ca 2 (exit 1).
+Third temporary copy: deleting the whole `deps required` block → exit 1 (`missing the deps required block (§2.5)` + 16 errors for POCs missing from M1). Regression: all 15 inject cases from 4.1–4.3 (10 delivery, 5 crate) were rerun, all exit 1 with the same errors as before; the three cases that downgrade an M1 edge to soft (`~P13`, `~P05`, `~P08`) now also report a `required` error. Python 3.12.10 gives the same results for case 1 (exit 0) and case 2 (exit 1).
 
-Giới hạn: khối `deps required` do người viết, nên sửa đồng thời cả bảng §2.1, khối required và cạnh delivery vẫn qua được script. Đó là đổi chính sách gate, phải qua review/PO, không phải việc của script. Script vẫn không kiểm trạng thái PASS/FAIL của POC.
+Limitation: the `deps required` block is written by hand, so changing the §2.1 table, the required block and the delivery edges together still passes the script. That is a gate policy change, which must go through review/PO; it is not the script's job. The script still does not check POC PASS/FAIL statuses.
 
 ### 4.1 Re-review 2: F10 (2026-12-01 14:05 +07, macOS 27.0, Python 3.9.6, `python3 -I`)
 Thay đổi lần này chỉ ở văn bản (§2.1: ngữ nghĩa cạnh cứng và quy tắc M1; thêm một dòng comment trước `M1:`). Không đổi cạnh nào trong `deps`. Lệnh chạy từ root repo:
