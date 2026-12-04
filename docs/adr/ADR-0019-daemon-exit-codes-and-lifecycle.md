@@ -1,99 +1,99 @@
-# ADR-0019: Hợp đồng mã thoát và vòng đời của daemon (supervisor, `system.health`)
+# ADR-0019: Daemon exit code and lifecycle contract (supervisor, `system.health`)
 
-- **Status:** proposed (subagent chuỗi `m2/r2-supervisor` viết theo mục 5.1 của `run2/plan.md`; TL chốt qua Q7 và Q8, mặc định theo plan) · bảng mã thoát và hợp đồng wire là **chốt**, ngưỡng thời gian là **PROVISIONAL** (chưa đo trên tải thật)
+- **Status:** proposed (written by the `m2/r2-supervisor` chain subagent following section 5.1 of `run2/plan.md`; settled by the TL through Q7 and Q8, defaults per the plan) · the exit code table and wire contract are **settled**, time thresholds are **PROVISIONAL** (not measured under real load)
 - **Owner:** TL
-- **Ngày:** 2026-12-03
-- **Nguồn:** `docs/delivery/runs/M2/run2/plan.md` mục 5.1, 7 (R1, R5), 12 (Q7, Q8); [ADR-0004](ADR-0004-ipc-rpc-transport-versioning.md) (đề xuất 2, bảng exit code của node); [ADR-0028](ADR-0028-features-first-then-tests.md).
-- **Không đổi:** các lệnh wire cũ; việc daemon dọn socket khi dừng; cách chọn provider; `emza-server --version`.
-- **Chưa kiểm chứng (Unknown/PARTIAL, ghi rõ ở mục 6):** daemon bị SIGKILL cùng provider thật có tiến trình cháu; đĩa đầy; mã thoát khi storage báo hỏng/quyền ở bước mở DB.
+- **Date:** 2026-12-03
+- **Sources:** `docs/delivery/runs/M2/run2/plan.md` sections 5.1, 7 (R1, R5), 12 (Q7, Q8); [ADR-0004](ADR-0004-ipc-rpc-transport-versioning.md) (proposal 2, the node exit code table); [ADR-0028](ADR-0028-features-first-then-tests.md).
+- **Unchanged:** existing wire commands; the daemon cleaning up its socket on stop; how the provider is chosen; `emza-server --version`.
+- **Not verified (Unknown/PARTIAL, stated in section 6):** a daemon SIGKILLed together with a real provider that has grandchild processes; a full disk; exit codes when storage reports corruption/permissions at the DB open step.
 
 ## Context
-- Từ run 1, daemon thoát với 0/64/69/70/73/75/78 nhưng không có bảng nào nói **supervisor làm gì** với từng mã. launchd chỉ phân biệt 0 với khác 0 (ADR-0004), nên một DB hỏng hoặc một instance khác đang chạy sẽ bị restart mãi.
-- Daemon chưa nói được nó đang `starting`, `ready` hay đang kẹt. Một worker bị chặn hợp lệ (ghi vào provider chờ tối đa 30 s, SQLite `busy_timeout` 5 s) trông giống một worker treo nếu chỉ nhìn "có trả lời hay không".
-- Daemon mở DB và migrate **trước** khi `bind`: lúc migration dài, supervisor chỉ thấy "connection refused", không phân biệt được với daemon chết.
+- Since run 1, the daemon exits with 0/64/69/70/73/75/78 but no table says **what the supervisor does** with each code. launchd only distinguishes exit code 0 from codes other than 0 (ADR-0004), so a corrupt DB or another running instance would be restarted forever.
+- The daemon cannot yet say whether it is `starting`, `ready` or stuck. A legitimately blocked worker (a provider write waits up to 30 s, SQLite `busy_timeout` 5 s) looks like a hung worker if only "does it answer or not" is observed.
+- The daemon opens the DB and migrates **before** `bind`: during a long migration, the supervisor only sees "connection refused", indistinguishable from a dead daemon.
 
-## Quyết định
+## Decision
 
-### 1. Phương án
-**B của plan 5.1:** `apps/supervisor` (`emza-supervisor`) là tiến trình cha của daemon; launchd/systemd (M8) chỉ giữ supervisor sống. Không dùng A (launchd một mình: không health, không đếm crash-loop), không dùng C (daemon tự giám sát: một process treo không tự thấy mình treo).
+### 1. Option
+**B from plan 5.1:** `apps/supervisor` (`emza-supervisor`) is the daemon's parent process; launchd/systemd (M8) only keeps the supervisor alive. Not A (launchd alone: no health, no crash-loop counting), not C (the daemon supervising itself: a hung process cannot see that it is hung).
 
-### 2. Bảng mã thoát của daemon (`emza-server`)
+### 2. Daemon exit code table (`emza-server`)
 
-| Mã | Tên sysexits | Nguồn sinh ra | Supervisor |
+| Code | sysexits name | Source | Supervisor |
 |---|---|---|---|
-| 0 | `EX_OK` | Dừng sạch: SIGTERM/SIGINT/SIGHUP, hoặc supervisor chết (lifeline EOF, mục 5) | **Không restart.** Supervisor coi là "đã dừng theo yêu cầu" và thoát 0 |
-| 64 | `EX_USAGE` | Tham số sai | Không restart, báo lỗi |
-| 69 | `EX_UNAVAILABLE` | Thiếu `HOME` và không có `--socket` | Không restart, báo lỗi |
-| 70 | `EX_SOFTWARE` | Bất biến vỡ, accept loop lỗi, **wedge storage** (lỗi storage không retry được lúc chạy), lỗi khởi động chưa phân loại được (mục 6) | **Restart có backoff + jitter**, đếm crash-loop |
-| 73 | `EX_CANTCREAT` | Không tạo/mở được socket hoặc đường dẫn DB riêng tư (quyền, đường dẫn) | Không restart, báo lỗi |
-| 75 | `EX_TEMPFAIL` | Một daemon khác đang chạy (socket có người trả lời) hoặc khóa DB đang bị giữ | **Không restart, không giết, không nhận nuôi**; báo "instance khác" |
-| 78 | `EX_CONFIG` | Cấu hình sai (provider không cấu hình được, `EMZA_ATTACH_*` sai); DB mới hơn bản này (`schema_newer`); (đã dự trù) DB hỏng / thiếu bước migration | Không restart, báo lỗi: restart không sửa được |
-| 101 | (panic Rust) | `panic!` | Restart có backoff, đếm crash-loop |
-| chết do tín hiệu | | SIGKILL/SIGSEGV/SIGABRT… không do supervisor gửi | Restart có backoff, đếm crash-loop |
-| mã khác | | Không có trong bảng | Coi như crash (restart có backoff), log mã |
-| (health quá hạn) | | `system.health` không trả lời K lần liên tiếp, `last_tick_age_ms` quá ngưỡng, `starting` quá lâu, hoặc `provider=down` quá hạn | Supervisor **SIGTERM, chờ có hạn, SIGKILL nhóm tiến trình**, rồi xử như crash |
-| (đĩa đầy) | | `SQLITE_FULL` | **Dự trù, chưa có mã:** R2-01 ánh xạ thành lỗi retryable riêng; supervisor sẽ không restart vì đĩa đầy (restart không giúp). Đến lúc đó daemon không thoát |
+| 0 | `EX_OK` | Clean stop: SIGTERM/SIGINT/SIGHUP, or the supervisor died (lifeline EOF, section 5) | **No restart.** The supervisor treats it as "stopped on request" and exits 0 |
+| 64 | `EX_USAGE` | Bad arguments | No restart, report the error |
+| 69 | `EX_UNAVAILABLE` | `HOME` missing and no `--socket` | No restart, report the error |
+| 70 | `EX_SOFTWARE` | Broken invariant, accept loop failure, **storage wedge** (a non-retryable storage error at runtime), unclassified startup failure (section 6) | **Restart with backoff + jitter**, count crash loops |
+| 73 | `EX_CANTCREAT` | Cannot create/open the socket or the private DB path (permissions, path) | No restart, report the error |
+| 75 | `EX_TEMPFAIL` | Another daemon is running (someone answers on the socket) or the DB lock is held | **No restart, no kill, no adoption**; report "another instance" |
+| 78 | `EX_CONFIG` | Bad configuration (provider cannot be configured, bad `EMZA_ATTACH_*`); DB newer than this build (`schema_newer`); (reserved) corrupt DB / missing migration step | No restart, report the error: restarting cannot fix it |
+| 101 | (Rust panic) | `panic!` | Restart with backoff, count crash loops |
+| killed by signal | | SIGKILL/SIGSEGV/SIGABRT… not sent by the supervisor | Restart with backoff, count crash loops |
+| other codes | | Not in the table | Treated as a crash (restart with backoff), log the code |
+| (health overdue) | | `system.health` does not answer K times in a row, `last_tick_age_ms` over threshold, `starting` too long, or `provider=down` overdue | The supervisor **SIGTERMs, waits a bounded time, SIGKILLs the process group**, then handles it as a crash |
+| (disk full) | | `SQLITE_FULL` | **Reserved, no code yet:** R2-01 will map it to a separate retryable error. Once that mapping is in place, the daemon will stay running and the supervisor will leave it running, since restarting cannot help with a full disk |
 
-**Lệch so với `sysexits.h` và ADR-0004:** `sysexits.h` định nghĩa 75 là `EX_TEMPFAIL` (thử lại sau được). Bảng này dùng 75 cho "instance khác đang chạy, **không** restart", theo đúng cách run 1 đã dùng nó. Hệ quả: một công cụ ngoài đọc `sysexits.h` sẽ tưởng 75 là "thử lại"; supervisor của ta thì không. Giữ 75 để không đổi mã đã phát hành. ADR-0004 đặt 77 (bị thu hồi) và 65/76 cho node: chúng thuộc `apps/node` (M5) và không dùng ở daemon cục bộ.
+**Deviation from `sysexits.h` and ADR-0004:** `sysexits.h` defines 75 as `EX_TEMPFAIL` (retry later). This table uses 75 for "another instance is running, **do not** restart", exactly as run 1 already used it. Consequence: an external tool reading `sysexits.h` will think 75 means "retry"; our supervisor does not. 75 is kept so a shipped code does not change. ADR-0004 assigns 77 (revoked) and 65/76 for nodes: they belong to `apps/node` (M5) and are not used by the local daemon.
 
-**Tách mã khởi tạo storage khỏi 70** (đề xuất plan 5.1): lỗi mở DB do quyền/đường dẫn → 73; DB mới hơn, hỏng, thiếu bước migration → 78; 70 chỉ còn cho bất biến vỡ, accept loop, wedge. Phần đã làm: `schema_newer` → 78; `private_db_path` (quyền, đường dẫn) → 73 trước khi mở DB. Phần **chưa làm được trong chuỗi này**: `crates/storage` chỉ báo `E_STORAGE` cho mọi lỗi mở DB khác (hỏng, thiếu bước, SQLite từ chối), nên daemon chưa phân biệt được và để 70. Daemon đã nhận tên mã dự trù `E_DB_CORRUPT`, `E_MIGRATION` (→ 78) và `E_DB_ACCESS` (→ 73) để chuỗi storage (R2-01) chỉ cần phát ra. Tới lúc đó, một DB hỏng bị restart tới khi breaker dừng (mục 4): chậm nhưng không mất dữ liệu.
+**Separate storage initialisation codes from 70** (plan 5.1 proposal): DB open failures due to permissions/paths → 73; newer, corrupt, missing-migration-step DBs → 78; 70 remains only for broken invariants, the accept loop and wedges. Done: `schema_newer` → 78; `private_db_path` (permissions, paths) → 73 before opening the DB. **Not doable in this chain**: `crates/storage` only reports `E_STORAGE` for every other DB open failure (corrupt, missing step, SQLite refusal), so the daemon cannot distinguish them yet and uses 70. The daemon already accepts the reserved code names `E_DB_CORRUPT`, `E_MIGRATION` (→ 78) and `E_DB_ACCESS` (→ 73) so the storage chain (R2-01) only needs to emit them. Until then, a corrupt DB is restarted until the breaker stops (section 4): slow but no data loss.
 
-### 3. Hợp đồng `system.health` (contract 13)
-- Lệnh `system.health` (kiểu `SystemCommand`, tách khỏi `ThreadCommand` để không đổi các `match` của UI), ack mang `result.health`. Thêm vào, không đổi lệnh cũ; daemon cũ trả "unknown command type" và client biến thành `HealthError::Unsupported`.
-- Reply: `protocol`, `daemon_version`, `schema_version?`, `phase` (`starting|ready|draining`), `admitting`, `provider` (`up|down|unknown`), `queue_depth?`, `queue_capacity?`, `last_tick_age_ms?`, `uptime_ms`. Trường chưa biết thì **vắng**, không bao giờ là 0; `phase` hoặc `provider` lạ (daemon mới hơn) decode thành `Unknown`.
-- ≤ 1 KiB (`HEALTH_MAX_BYTES`); không đường dẫn, env, tên provider, nội dung run.
-- **Không đi qua hộp thư lệnh của worker.** Reply đọc các atomics do vòng worker cập nhật mỗi lượt. Nếu đi qua hộp thư (hạn `CALL_TIMEOUT` 10 s) thì không phân biệt được "bận" với "treo".
-- `Backend::health` **không có cài đặt mặc định**: mọi backend, kể cả `MemoryBackend`, cài tường minh. Một mặc định `starting` sẽ khiến supervisor giết một backend khỏe; một mặc định `ready` sẽ che một backend hỏng.
-- **Health trả lời khi 64 kết nối thường đã đầy:** chọn **chừa slot** (không dùng socket thứ hai, vì socket thứ hai cần thêm đường dẫn, quyền, dọn dẹp và một bề mặt tấn công nữa). Khi 64 slot thường đã đầy, tối đa `HEALTH_RESERVED_CONNECTIONS` = 2 kết nối kế tiếp được nhận ở chế độ health-only: chỉ trả lời `system.health` rồi đóng, sống tối đa 5 s, mọi lệnh khác bị từ chối "too many connections". Giới hạn: một client cùng uid chiếm cả 2 slot dự trữ liên tục (mỗi kết nối ≤ 5 s) vẫn có thể làm supervisor thấy `Refused`; supervisor **không** tính `Refused` là daemon treo (chỉ log).
+### 3. The `system.health` contract (contract 13)
+- The `system.health` command (type `SystemCommand`, separate from `ThreadCommand` so the UI's `match`es do not change), with the ack carrying `result.health`. Additive, no existing command changes; old daemons answer "unknown command type" and the client turns that into `HealthError::Unsupported`.
+- Reply: `protocol`, `daemon_version`, `schema_version?`, `phase` (`starting|ready|draining`), `admitting`, `provider` (`up|down|unknown`), `queue_depth?`, `queue_capacity?`, `last_tick_age_ms?`, `uptime_ms`. Unknown fields are **absent**, never 0; an unknown `phase` or `provider` (newer daemon) decodes to `Unknown`.
+- ≤ 1 KiB (`HEALTH_MAX_BYTES`); no paths, env, provider names or run content.
+- **Does not go through the worker's command mailbox.** The reply reads atomics updated by the worker loop on every iteration. Going through the mailbox (`CALL_TIMEOUT` deadline 10 s) would make "busy" indistinguishable from "hung".
+- `Backend::health` has **no default implementation**: every backend, including `MemoryBackend`, implements it explicitly. A `starting` default would make the supervisor kill a healthy backend; a `ready` default would hide a broken one.
+- **Health answers when the 64 normal connections are full:** **reserved slots** are chosen (no second socket, because a second socket needs another path, permissions, cleanup and one more attack surface). When the 64 normal slots are full, at most `HEALTH_RESERVED_CONNECTIONS` = 2 further connections are accepted in health-only mode: they only answer `system.health` then close, live at most 5 s, and every other command is refused with "too many connections". Limitation: a same-uid client continuously holding the 2 reserved slots (each connection ≤ 5 s) can still make the supervisor see `Refused`; the supervisor does **not** count `Refused` as a hung daemon (it only logs).
 - `phase`:
-  - `starting`: socket đã bind, khóa DB đã giữ, đang mở/migrate store và spawn provider; `system.health` trả lời ngay, lệnh khác **chờ `ready` tối đa 10 s** (cùng hạn `CALL_TIMEOUT` của lệnh thường) rồi mới bị từ chối bằng lỗi retryable "daemon is starting". Lý do: `scripts/e2e-slice.sh` và `scripts/dev-desktop.sh` coi "socket tồn tại" là "daemon phục vụ được"; cửa sổ giữa `listening` và `ready` đo được 18 đến 85 ms trên DB trống, và một lệnh đến trong đó không được nhận lỗi;
-  - `ready`: phục vụ lệnh;
-  - `draining`: đang dừng; không nhận run mới.
+  - `starting`: the socket is bound, the DB lock is held, the store is being opened/migrated and the provider spawned; `system.health` answers immediately, other commands **wait for `ready` up to 10 s** (the same `CALL_TIMEOUT` as normal commands) before being refused with the retryable error "daemon is starting". Reason: `scripts/e2e-slice.sh` and `scripts/dev-desktop.sh` treat "the socket exists" as "the daemon can serve"; the window between `listening` and `ready` measured 18 to 85 ms on an empty DB, and a command arriving in it must not get an error;
+  - `ready`: serving commands;
+  - `draining`: stopping; no new runs accepted.
 
-### 4. Thứ tự khởi động và phân loại lỗi trong daemon (R2-11, Q8)
-- **Thứ tự:** phân tích cấu hình (78) → đường dẫn DB riêng tư (73) → **khóa DB** (75/73) → **`bind`** (75/73) → health `starting` → mở store + migrate + quét `lost` + spawn provider → `ready`. Lỗi ở bước sau `bind` được ghi vào atomics và daemon thoát với mã tương ứng (78 hoặc 70).
-- **Lỗi do provider** (crash, timeout, `invalid_provider_event`, event quá cỡ, auth, quota): **fail run, daemon không thoát**; đếm lỗi liên tiếp (chỉ để log); `provider=down` khi tiến trình provider đã chết hoặc đã vi phạm giao thức. Run kế tiếp của một provider đã chết cũng fail ngay. Respawn provider trong tiến trình hoãn tới M3 (Q8).
-- **Lỗi storage/bất biến:** thử lại tối đa 3 lần liên tiếp (lỗi retryable) hoặc ngay (không retry được), rồi `admitting=false`, `phase=draining`, log chỉ có mã, thoát **70**.
-- `Wiring::start` kiểm `admission_error`: sau lỗi đó `run.start` trả lỗi rõ và **không** để run ở `Queued`.
-- `provider=down` kéo dài quá hạn thì supervisor restart daemon (cùng đường khôi phục: khởi động lại, quét `lost`, replay). Provider hỏng tất định thì breaker `crash_loop` dừng và báo.
+### 4. Startup order and error classification in the daemon (R2-11, Q8)
+- **Order:** parse configuration (78) → private DB path (73) → **DB lock** (75/73) → **`bind`** (75/73) → health `starting` → open store + migrate + `lost` sweep + spawn provider → `ready`. Failures after `bind` are written to the atomics and the daemon exits with the matching code (78 or 70).
+- **Provider failures** (crash, timeout, `invalid_provider_event`, oversized event, auth, quota): **fail the run, the daemon does not exit**; consecutive failures are counted (logging only); `provider=down` when the provider process has died or violated the protocol. The next run on a dead provider also fails immediately. In-process provider respawn is deferred to M3 (Q8).
+- **Storage/invariant failures:** retry up to 3 times in a row for retryable errors. If retries fail, or immediately for a non-retryable error, set `admitting=false` and `phase=draining`, log only the code and exit **70**.
+- `Wiring::start` checks `admission_error`: after that error `run.start` returns a clear error and does **not** leave the run `Queued`.
+- If `provider=down` lasts past its deadline, the supervisor restarts the daemon (the same recovery path: restart, `lost` sweep, replay). A deterministically broken provider makes the `crash_loop` breaker stop and report.
 
-### 5. Dọn tiến trình: lifeline supervisor → daemon
-- Supervisor tạo ống `std::io::pipe()` (ổn định từ Rust 1.87, không thêm crate, chạy macOS và Linux) cho mỗi lần spawn, giữ đầu ghi, đưa đầu đọc cho daemon làm **stdin**. Daemon chạy với `--lifeline-stdin` thì có một thread chặn đọc stdin; EOF (supervisor chết, kể cả SIGKILL, vì kernel đóng đầu ghi) → daemon dừng sạch như nhận SIGTERM (thoát 0). Không có cờ thì daemon không đọc stdin (chạy tay trong terminal không bị ảnh hưởng).
-- macOS không có `PDEATHSIG`. Ứng viên kqueue (`nix` feature `event`) **không dùng**: phải thêm feature vào pin `nix` và chưa đọc API.
-- Supervisor chỉ kill `Child` do chính nó giữ: `Command::process_group(0)` cho daemon, `killpg` nhóm đó (nhóm do nó tạo, leader chưa được reap nên pid không thể bị tái sử dụng). Không kill theo tên hay pid lưu file. **Không nhận nuôi** daemon đang chạy từ trước: gặp mã 75 chỉ báo.
-- Daemon → provider: daemon `killpg` nhóm provider khi dừng (T05-F01, đã có ở `PluginHost`).
-- **PARTIAL/Unknown:** daemon bị SIGKILL (không phải dừng sạch) cùng một provider thật có tiến trình cháu: provider ở nhóm riêng nên `killpg` của supervisor không chạm tới. Với mock, provider thoát khi stdin EOF nên ca này PASS mà không chứng minh gì cho provider thật. Cần định danh nhóm + thời điểm khởi tạo trước khi kill (không kill theo pid cũ); giải ở M3 cùng T05-F01. Không tuyên bố đã giải.
+### 5. Process cleanup: the supervisor → daemon lifeline
+- The supervisor creates a `std::io::pipe()` (stable since Rust 1.87, no extra crate, works on macOS and Linux) for each spawn, keeps the write end and gives the read end to the daemon as **stdin**. A daemon run with `--lifeline-stdin` has a thread blocking on stdin reads; EOF (the supervisor died, including SIGKILL, since the kernel closes the write end) → the daemon stops cleanly as on SIGTERM (exit 0). Without the flag the daemon does not read stdin (running it by hand in a terminal is unaffected).
+- macOS has no `PDEATHSIG`. The kqueue candidate (`nix` feature `event`) is **not used**: it needs another feature on the `nix` pin and its API has not been read.
+- The supervisor only kills the `Child` it holds itself: `Command::process_group(0)` for the daemon, `killpg` of that group (a group it created, whose leader is not yet reaped, so the pid cannot be reused). No killing by name or by a pid stored in a file. **No adoption** of an already running daemon: code 75 is only reported.
+- Daemon → provider: the daemon `killpg`s the provider group on stop (T05-F01, already in `PluginHost`).
+- **PARTIAL/Unknown:** a daemon SIGKILLed (not a clean stop) together with a real provider that has grandchild processes: the provider is in its own group, so the supervisor's `killpg` does not reach it. With the mock, the provider exits on stdin EOF, so this case PASSes without proving anything for real providers. Group identity + start time are needed before killing (never kill by an old pid); solved in M3 together with T05-F01. Not claimed as solved.
 
-### 6. Ngưỡng và breaker (PROVISIONAL, cấu hình được bằng cờ của supervisor)
-| Tham số | Mặc định | Lý do |
+### 6. Thresholds and breaker (PROVISIONAL, configurable through supervisor flags)
+| Parameter | Default | Reason |
 |---|---|---|
-| Chu kỳ poll health | 5 s | Đủ thưa để không tạo tải, đủ dày để thấy treo trong một phút |
-| Hạn mỗi lần probe | 3 s | Reply nhỏ và đọc từ atomics |
-| Health không trả lời liên tiếp K | 8 lần (40 s) | **Sàn > 35 s**: worker có thể bị chặn hợp lệ 30 s (ghi provider) + 5 s (`busy_timeout`). Cờ chỉ cho K × chu kỳ dưới 35 s khi có `--unsafe-thresholds` (dành cho test) |
-| `last_tick_age_ms` tối đa khi `ready` | 45 s | Cùng sàn, cộng dư 10 s |
-| `starting` tối đa | 300 s | Migration dài hợp lệ; quá thì coi là kẹt |
-| Chờ socket xuất hiện sau spawn | 30 s | Daemon bind ngay sau khi giữ khóa DB |
-| `provider=down` liên tục | 60 s | Cho một lỗi thoáng qua, rồi restart |
-| Backoff | 1 s gốc, nhân đôi, trần 60 s, jitter ±20% | Jitter lấy từ `RandomState` của std, không thêm crate |
-| Reset bộ đếm backoff | sau khi daemon `ready` liên tục 60 s | |
-| Breaker `crash_loop` | 5 crash trong cửa sổ 300 s | Vượt thì **dừng restart**, log, supervisor thoát 70 |
-| Chờ SIGTERM trước SIGKILL nhóm | 10 s | |
+| Health poll period | 5 s | Sparse enough not to add load, dense enough to see a hang within a minute |
+| Deadline per probe | 3 s | The reply is small and read from atomics |
+| K consecutive unanswered health probes | 8 times (40 s) | **Floor > 35 s**: a worker may be legitimately blocked 30 s (provider write) + 5 s (`busy_timeout`). The flag only allows K × period below 35 s with `--unsafe-thresholds` (for tests) |
+| Maximum `last_tick_age_ms` while `ready` | 45 s | Same floor, plus a 10 s margin |
+| Maximum `starting` | 300 s | Long migrations are legitimate; beyond that it is considered stuck |
+| Wait for the socket after spawn | 30 s | The daemon binds right after taking the DB lock |
+| Continuous `provider=down` | 60 s | Allows one transient failure, then restarts |
+| Backoff | 1 s base, doubling, 60 s cap, ±20% jitter | Jitter taken from std's `RandomState`, no extra crate |
+| Backoff counter reset | after the daemon has been `ready` for 60 s continuously | |
+| `crash_loop` breaker | 5 crashes within a 300 s window | Beyond that, **stop restarting**, log, the supervisor exits 70 |
+| Wait after SIGTERM before SIGKILLing the group | 10 s | |
 
-Không có ngưỡng nào được đo trên tải thật; khi có số đo (R2-13, soak M8) thì sửa bảng này, không sửa lặng lẽ trong code.
+No threshold has been measured under real load; when measurements exist (R2-13, M8 soak) this table is updated, not the code silently.
 
-### 7. Mã thoát của chính supervisor
-0 = dừng theo yêu cầu (SIGTERM/INT/HUP, hoặc daemon thoát 0); mã của daemon (64, 69, 73, 75, 78) khi daemon thoát với mã không restart; 70 = breaker `crash_loop`; 71 (`EX_OSERR`) = không spawn được daemon; 64 = tham số sai.
+### 7. The supervisor's own exit codes
+0 = stopped on request (SIGTERM/INT/HUP, or the daemon exited 0); the daemon's code (64, 69, 73, 75, 78) when the daemon exits with a no-restart code; 70 = the `crash_loop` breaker; 71 (`EX_OSERR`) = the daemon could not be spawned; 64 = bad arguments.
 
-### 8. Log
-Supervisor chỉ log **mã** và lý do cố định (`exit`, `signal`, `reason`, `attempt`, `delay_ms`): không env, không đường dẫn, không nội dung run, không chuyển tiếp stderr của daemon vào log của nó (stderr của daemon vẫn chảy ra stderr chung). Daemon giữ cách log của run 1, trong đó dòng `listening` của transport có đường dẫn socket (đường dẫn người dùng tự chọn bằng `--socket`/`EMZA_SOCKET`; chưa đổi, ghi ở đây để không nói quá).
+### 8. Logs
+The supervisor only logs **codes** and fixed reasons (`exit`, `signal`, `reason`, `attempt`, `delay_ms`): no env, no paths, no run content, and the daemon's stderr is not forwarded into its log (the daemon's stderr still flows to the shared stderr). The daemon keeps run 1's logging, where the transport's `listening` line includes the socket path (a path the user chooses with `--socket`/`EMZA_SOCKET`; unchanged, recorded here to avoid overclaiming).
 
-## Hệ quả
-- Supervisor chỉ phụ thuộc `emza-client`, `emza-protocol`, `emza-telemetry` và `nix`; **không** `storage` hay `runtime` (kiểm bằng `cargo xtask check-architecture`).
-- `crates/client` có thêm một hàm duy nhất, `system_health`, ngoài `Client`: một kết nối ngắn với hạn cứng cho mỗi lần probe.
-- Việc kiểm chứng (R2-13: kill -9 ở từng pha, SIGSTOP, provider chết kéo dài, DB mới hơn, supervisor bị kill -9, migration dài) thuộc pha test (ADR-0028). Đến lúc đó, bảng mục 2 và mục 6 chưa được coi là đã kiểm.
+## Consequences
+- The supervisor only depends on `emza-client`, `emza-protocol`, `emza-telemetry` and `nix`; **not** `storage` or `runtime` (checked with `cargo xtask check-architecture`).
+- `crates/client` gains a single function, `system_health`, outside `Client`: a short connection with a hard deadline per probe.
+- Verification (R2-13: kill -9 in each phase, SIGSTOP, a long-dead provider, a newer DB, the supervisor killed with -9, long migrations) belongs to the test phase (ADR-0028). Until then, the tables in sections 2 and 6 are not considered verified.
 
-## Phương án đã loại
-- **Socket health riêng:** thêm bề mặt (đường dẫn, quyền, dọn socket, kiểm uid lần hai) mà một slot dự trữ đã giải được.
-- **Health đi qua hộp thư worker:** không phân biệt bận với treo.
-- **kqueue cho lifeline:** chỉ macOS, cần thêm feature `nix`, chưa đọc API; ống `std::io::pipe` chạy cả hai OS.
-- **Daemon tự respawn provider:** hoãn M3 (Q8).
+## Rejected options
+- **A separate health socket:** more surface (path, permissions, socket cleanup, a second uid check) for what a reserved slot already solves.
+- **Health through the worker mailbox:** cannot distinguish busy from hung.
+- **kqueue for the lifeline:** macOS only, needs another `nix` feature, API not read; the `std::io::pipe` pipe works on both OSes.
+- **The daemon respawning the provider itself:** deferred to M3 (Q8).
