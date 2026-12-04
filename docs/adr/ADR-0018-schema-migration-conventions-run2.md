@@ -1,33 +1,33 @@
-# ADR-0018: Quy ước schema và migration cho run 2 (giữ rusqlite + `user_version`, thêm sổ bước `schema_step`)
+# ADR-0018: Schema and migration conventions for run 2 (keep rusqlite + `user_version`, add a `schema_step` step ledger)
 
-- **Status:** accepted (cài ở R2-01, nhánh `m2/r2-nen`; chờ session cha gộp)
-- **Owner:** TL (session cha) · người viết: subagent chuỗi "nền"
-- **Ngày:** 2026-12-03
-- **Nguồn:** `docs/delivery/runs/M2/run2/plan.md` mục 5.0, 6.2, R13, R14; `break-task.md` dòng R2-01; ADR-0028 mục 7 (sổ cấp số).
-- **Lệch so với:** `docs/engineering/persistence.md` (tên bảng số nhiều, `created_at`/`updated_at`, migration đặt tên theo timestamp). Ngoại lệ ghi ở mục "Quyết định" 1, không đổi chuẩn MUST khác.
-- **Liên quan:** ADR-0005 (SQLite, một writer), ADR-0024 (v4 một chiều), ADR-0025 (v5), ADR-0028 (số migration phát lại).
+- **Status:** accepted (implemented in R2-01, branch `m2/r2-nen`; awaiting merge by the parent session)
+- **Owner:** TL (parent session) · written by: the "foundation" chain subagent
+- **Date:** 2026-12-03
+- **Sources:** `docs/delivery/runs/M2/run2/plan.md` sections 5.0, 6.2, R13, R14; `break-task.md` row R2-01; ADR-0028 item 7 (number ledger).
+- **Deviates from:** `docs/engineering/persistence.md` (plural table names, `created_at`/`updated_at`, timestamp-named migrations). The exception is recorded in "Decision" item 1; no other MUST standard changes.
+- **Related:** ADR-0005 (SQLite, one writer), ADR-0024 (one-way v4), ADR-0025 (v5), ADR-0028 (reissued migration numbers).
 
 ## Context
-- Storage hiện dùng `rusqlite`, `PRAGMA user_version` làm số bước, một mảng `MIGRATIONS` trong một file, bảng số ít (`grp`, `thread`, `message`...), cột thời gian `*_ms`. v1 đến v5 đã phát hành (thread, `message.run_id`, thread con, project, đính kèm).
-- Run 2 thêm ít nhất bốn bước nữa (audit, settings, package, vault) từ bốn chuỗi việc chạy song song, mỗi chuỗi một nhánh. Hai rủi ro:
-  1. **Số bị đánh lại.** ADR-0028 đã phải phát lại sổ số vì v3 đến v5 chen vào. Một DB dev hay e2e đã chạy bước "7 = settings" rồi đổi thành "7 = audit" thì `user_version` vẫn là 7 và storage chỉ so số nguyên: các bước sau áp lên nền sai mà không báo (R14).
-  2. **Xung đột khi gộp.** Mọi bước cùng nằm trong một mảng ở một file nên bốn nhánh cùng sửa các dòng sát nhau.
-- Chưa có chỗ ghi quyết định về: bước bị ngắt, đĩa đầy, `down`, bản sao trước migration, và việc mọi port mới có dùng chung một kết nối ghi hay không.
+- Storage currently uses `rusqlite`, `PRAGMA user_version` as the step number, a single `MIGRATIONS` array in one file, singular tables (`grp`, `thread`, `message`...), `*_ms` time columns. v1 to v5 have shipped (threads, `message.run_id`, child threads, projects, attachments).
+- Run 2 adds at least four more steps (audit, settings, package, vault) from four work chains running in parallel, each on its own branch. Two risks:
+  1. **Renumbering.** ADR-0028 already had to reissue the number ledger because v3 to v5 cut in. A dev or e2e DB that already ran step "7 = settings", later renamed "7 = audit", still has `user_version` 7, and storage only compares integers: later steps apply on the wrong base without any warning (R14).
+  2. **Merge conflicts.** Every step lives in one array in one file, so four branches edit adjacent lines.
+- There is no recorded decision yet on: interrupted steps, a full disk, `down`, a pre-migration copy, and whether every new port shares one write connection.
 
-## Phương án
-| # | Phương án | Ưu | Nhược |
+## Options
+| # | Option | Pros | Cons |
 |---|---|---|---|
-| A | Giữ rusqlite + `user_version` + bảng số ít + `*_ms`; thêm bảng sổ bước `schema_step`; mỗi bước một module; ADR ghi ngoại lệ so với `persistence.md` | Khớp code đã phát hành và T16c; không viết lại storage; bắt được số bị đánh lại; ít xung đột khi gộp | Lệch chuẩn đã ghi; adapter PostgreSQL (ADR-0005 `.remote`) phải ánh xạ lại tên |
-| B | Bảng mới theo `persistence.md` (số nhiều, `created_at`) | Đúng chuẩn | Hai kiểu tên trong một DB, truy vấn lẫn lộn |
-| C | Chuyển v1 đến v5 sang chuẩn trước | Đồng nhất | Phá migration đã phát hành, đụng làn backend; một chiều trên DB người dùng đã có |
-| D | Đổi sang SQLx (migration theo timestamp) | Đúng chuẩn, có công cụ | Viết lại toàn bộ storage, thêm phụ thuộc lớn, ngoài phạm vi run 2 |
+| A | Keep rusqlite + `user_version` + singular tables + `*_ms`; add a `schema_step` ledger table; one module per step; the ADR records the exception to `persistence.md` | Matches shipped code and T16c; no storage rewrite; catches renumbering; few merge conflicts | Deviates from the written standard; the PostgreSQL adapter (ADR-0005 `.remote`) must remap names |
+| B | New tables follow `persistence.md` (plural, `created_at`) | Matches the standard | Two naming styles in one DB, mixed queries |
+| C | Move v1 to v5 to the standard first | Uniform | Breaks shipped migrations, touches the backend lane; one-way on existing user DBs |
+| D | Switch to SQLx (timestamp migrations) | Matches the standard, has tooling | Rewrites all storage, adds a large dependency, outside run 2 scope |
 
-## Quyết định
-1. **Phương án A.** Giữ rusqlite và `user_version`. Bảng mới đặt tên số ít, thời gian `*_ms` (UTC epoch ms), id văn bản; aggregate có thể sửa có cột `version` (compare-and-swap). Ngoại lệ này là của schema SQLite hiện có; adapter PostgreSQL tương lai ánh xạ tên (ADR-0005).
-2. **Mỗi bước một module** `crates/storage/src/migrations/v<N>_<tên>.rs`, mỗi file xuất đúng một hằng `STEP: Migration`; `MIGRATIONS` chỉ liệt kê chúng theo thứ tự. v1 đến v5 giữ nguyên từng byte SQL (đã kiểm: chuỗi `up` và `down` trùng bản trước khi tách), chỉ thêm tên. Một chuỗi việc thêm bước thì thêm một file, một dòng `mod`, một dòng trong mảng.
-3. **Tên bước cố định:** `Migration.name`, không bao giờ đổi sau khi phát hành.
+## Decision
+1. **Option A.** Keep rusqlite and `user_version`. New tables use singular names, `*_ms` times (UTC epoch ms), text ids; mutable aggregates have a `version` column (compare-and-swap). This exception belongs to the existing SQLite schema; a future PostgreSQL adapter maps the names (ADR-0005).
+2. **One module per step** `crates/storage/src/migrations/v<N>_<name>.rs`, each file exporting exactly one `STEP: Migration` constant; `MIGRATIONS` only lists them in order. v1 to v5 keep their SQL byte for byte (verified: the `up` and `down` strings match the pre-split version), only names are added. A work chain adding a step adds one file, one `mod` line and one array line.
+3. **Fixed step names:** `Migration.name`, never changed after shipping.
 
-   | Số | Tên |
+   | Number | Name |
    |---|---|
    | 1 | `threads_and_messages` |
    | 2 | `message_run_id` |
@@ -37,30 +37,30 @@
    | 6 | `schema_step` |
    | 7 | `audit_event` |
 
-   v8 (settings), v9 (package registry), v10 (vault, FTS5) theo sổ của ADR-0028 mục 7; **số cấp lúc gộp**, không đánh lại sau khi đã có DB dev hay e2e chạy bước đó.
-4. **Sổ bước `schema_step(version, name, applied_ms)`** từ v6:
-   - bước v6 tạo bảng; runner (không phải SQL của bước) ghi một dòng cho mỗi bước tới v6, `applied_ms` = 0 cho v1 đến v5 (chạy trước khi có sổ, không biết giờ) và giờ của SQLite cho v6;
-   - mỗi bước sau ghi dòng của mình **trong cùng giao dịch** với SQL của bước, nên bước bị ngắt không để lại dòng nào; `down` xóa dòng của bước bị rút lại (`down` của v6 xóa cả bảng);
-   - `SqliteStore::open` gọi `verify_steps` **trước khi áp bước nào** (một sổ lệch thì không áp thêm gì lên nền sai) và **sau bước cuối**. Sổ phải có đúng một dòng cho mỗi bước từ v1 đến `user_version`, trùng số và tên với mảng của bản build. Thiếu bảng, thiếu dòng, thừa dòng, tên khác: `E_SCHEMA_MISMATCH` (không retry, file **không bị sửa**, không tự xóa).
-   - DB có `user_version` dưới 6 chưa có sổ: được nâng bình thường, sổ được dựng lúc lên v6.
-5. **Thứ tự kiểm khi mở:** `E_SCHEMA_NEWER` (`user_version` lớn hơn bản build) trước, rồi `E_SCHEMA_MISMATCH`, rồi áp bước. Cả hai là lỗi không-restart ở mức daemon (nối mã thoát thuộc R2-10); R2-01 chỉ đưa ra mã lỗi của storage.
-6. **Một kết nối ghi duy nhất.** `SettingsRepository`, `VaultRepository`, `PackageRegistry`, `AuditLog` đều là port do `SqliteStore` cài, dùng chung kết nối ghi của worker (single authoritative writer, `persistence.md`). Không adapter nào mở kết nối riêng. Giao dịch "đổi settings + ghi audit" nằm trong một `SqliteStore`, một giao dịch.
-7. **`SQLITE_FULL` (đĩa đầy)** ánh xạ thành `E_STORAGE` có `retryable = true`, thông điệp "disk is full" (trước đây là `E_STORAGE` không retry, nên một đĩa đầy trông như hỏng vĩnh viễn). Mã giữ nguyên nên không đổi wire; chỉ cờ `retryable` đổi.
-8. **Chính sách `down` và bản sao DB** (ghi nhận, chưa cài):
-   - `down` chỉ dùng cho dev và test. `down` của bước có dữ liệu thì mất dữ liệu (v3, v4, v5, v6, v7 đều mất), nên không hứa nó là đường khôi phục (`persistence.md`: không hứa down khi mất dữ liệu);
-   - khôi phục thật là chép lại bản sao DB lấy **trước** migration. Việc tự chép bản sao trước khi áp bước (đóng băng WAL, chép file, kiểm) chưa cài ở R2-01; vào danh sách việc của R2-11/R2-12 hoặc M7-05 (backup). Câu hỏi Q10 của plan vẫn mở cho tới lúc đó.
-9. **Mỗi bước mới có đủ ca của `persistence.md`** trong cùng commit (ADR-0028 mục 3): cài mới, nâng từ bước liền trước, nâng từ v1, DB mới hơn bị từ chối, bước bị ngắt giữa chừng (giao dịch rollback, `user_version` và sổ không đổi). Test không hardcode số bước, đọc `SCHEMA_VERSION` và `MIGRATIONS`. Helper `emza_storage::migrate_connection_to` (ẩn khỏi tài liệu) dựng DB ở bước N cho test mà không qua `SqliteStore`.
+   v8 (settings), v9 (package registry), v10 (vault, FTS5) follow the ADR-0028 item 7 ledger; **numbers are assigned at merge time** and never renumbered once a dev or e2e DB has run that step.
+4. **The `schema_step(version, name, applied_ms)` ledger** from v6:
+   - step v6 creates the table; the runner (not the step's SQL) writes one row per step up to v6, `applied_ms` = 0 for v1 to v5 (they ran before the ledger existed, time unknown) and SQLite's time for v6;
+   - every later step writes its own row **in the same transaction** as the step's SQL, so an interrupted step leaves no row; `down` deletes the row of the step being rolled back (`down` of v6 drops the whole table);
+   - `SqliteStore::open` calls `verify_steps` **before applying any step** (a mismatched ledger applies nothing on the wrong base) and **after the last step**. The ledger must have exactly one row per step from v1 to `user_version`, matching the build's array in number and name. A missing table, a missing row, an extra row, a different name: `E_SCHEMA_MISMATCH` (no retry, the file is **not modified**, no automatic deletion).
+   - A DB with `user_version` below 6 has no ledger yet: it upgrades normally, and the ledger is built on reaching v6.
+5. **Check order on open:** `E_SCHEMA_NEWER` (`user_version` above the build) first, then `E_SCHEMA_MISMATCH`, then apply steps. Both are no-restart errors at the daemon level (wiring the exit code belongs to R2-10); R2-01 only provides the storage error codes.
+6. **A single write connection.** `SettingsRepository`, `VaultRepository`, `PackageRegistry`, `AuditLog` are all ports implemented by `SqliteStore`, sharing the worker's write connection (single authoritative writer, `persistence.md`). No adapter opens its own connection. The "change settings + write audit" transaction lives in one `SqliteStore`, one transaction.
+7. **`SQLITE_FULL` (disk full)** maps to `E_STORAGE` with `retryable = true` and the message "disk is full" (previously a non-retryable `E_STORAGE`, so a full disk looked like permanent damage). The code is unchanged, so the wire does not change; only the `retryable` flag changes.
+8. **`down` policy and DB copies** (recorded, not implemented):
+   - `down` is for dev and test only. `down` of a step with data loses data (v3, v4, v5, v6, v7 all do), so it is not promised as a recovery path (`persistence.md`: no promised down migration when data is lost);
+   - real recovery is restoring the DB copy taken **before** the migration. Automatically copying before applying steps (freeze WAL, copy the file, verify) is not implemented in R2-01; it goes on the R2-11/R2-12 or M7-05 (backup) work list. The plan's question Q10 stays open until then.
+9. **Every new step has all of `persistence.md`'s cases** in the same commit (ADR-0028 item 3): fresh install, upgrade from the previous step, upgrade from v1, a newer DB is refused, a step interrupted midway (transaction rolled back, `user_version` and ledger unchanged). Tests do not hardcode the step count; they read `SCHEMA_VERSION` and `MIGRATIONS`. The helper `emza_storage::migrate_connection_to` (hidden from docs) builds a DB at step N for tests without going through `SqliteStore`.
 
-## Hệ quả
-- **Được:** số bị đánh lại giữa các nhánh không áp sai im lặng; xung đột khi gộp giảm xuống một dòng `mod` và một dòng mảng; mọi capability mới dùng chung một writer và một bảng audit.
-- **Mất:** DB dev hay e2e đã chạy một bước bị đánh lại số phải xóa (sổ báo `E_SCHEMA_MISMATCH`, không tự sửa). Bản build mới hơn v6 không mở được DB v5 sau khi nâng; nâng v6 là một chiều với binary cũ (`E_SCHEMA_NEWER`), như v4 và v5.
-- **Rủi ro còn lại:** sổ chỉ bắt được tên bước lệch, không bắt được ai đó sửa SQL của một bước đã phát hành (quy tắc "không sửa bước đã phát hành" vẫn là quy ước, kiểm lúc review). Bản sao trước migration chưa tự động.
-- **Unknown:** hành vi `E_SCHEMA_MISMATCH` ở daemon (mã thoát, thông điệp cho người ở terminal) chưa nối; hiện đi qua `wire_error` chung cho tới R2-10.
+## Consequences
+- **Gained:** renumbering between branches no longer applies silently on the wrong base; merge conflicts shrink to one `mod` line and one array line; every new capability shares one writer and one audit table.
+- **Lost:** a dev or e2e DB that ran a renumbered step must be deleted (the ledger reports `E_SCHEMA_MISMATCH` and does not self-repair). Builds newer than v6 cannot be opened by an older binary after the upgrade; the v6 upgrade is one-way for old binaries (`E_SCHEMA_NEWER`), like v4 and v5.
+- **Residual risk:** the ledger only catches mismatched step names, not someone editing the SQL of a shipped step (the "do not edit shipped steps" rule stays a convention, checked at review). The pre-migration copy is not automatic yet.
+- **Unknown:** daemon behaviour on `E_SCHEMA_MISMATCH` (exit code, message for a person at a terminal) is not wired; it currently goes through the generic `wire_error` until R2-10.
 
 ## Evidence
-- `crates/storage/tests/migration_steps.rs` (cài mới ghi đủ tên; nâng từ bước liền trước và từ v1; rút lại rồi lên lại; `schema_step_mismatch_is_refused` bốn kiểu lệch, file không bị đụng).
-- `crates/storage/src/migrations.rs` test `a_real_step_cut_off_half_way_changes_nothing` (mỗi bước từ v6 bị ngắt sau khi SQL chạy xong: không còn gì, `user_version` và sổ giữ nguyên).
-- Test cũ đổi: `SCHEMA_VERSION` 5 thành 6 trong bốn file test của storage, danh sách bước `[1..6]` trong `attachments.rs` (đổi có chủ ý vì có bước mới).
+- `crates/storage/tests/migration_steps.rs` (a fresh install records every name; upgrade from the previous step and from v1; roll back and re-apply; `schema_step_mismatch_is_refused` with four kinds of mismatch, the file untouched).
+- `crates/storage/src/migrations.rs` test `a_real_step_cut_off_half_way_changes_nothing` (every step from v6 interrupted after its SQL runs: nothing remains, `user_version` and the ledger unchanged).
+- Existing tests changed: `SCHEMA_VERSION` 5 to 6 in four storage test files, the step list `[1..6]` in `attachments.rs` (changed on purpose because of the new step).
 
 ## Rollback
-Gỡ nhánh trước khi bất kỳ DB nào lên v6. Sau đó: không rút lại v6 trên DB người dùng (mất sổ, schema giữ nguyên); phương án thay thế là bản sao DB trước migration.
+Remove the branch before any DB reaches v6. After that: do not roll back v6 on user DBs (the ledger is lost, the schema stays); the alternative is the pre-migration DB copy.
