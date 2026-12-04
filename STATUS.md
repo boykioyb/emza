@@ -1194,3 +1194,11 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 - Not in this change: translating Markdown docs, and a CI gate for Vietnamese text.
 - Checks (Linux VM, 2026-12-04): `cargo fmt --all -- --check` exit 0; `cargo test -p emza-design-system -p emza-desktop` exit 0 (82 and 471 passed, 2 ignored); `cargo test --workspace --locked --no-fail-fast` exit 101: 1245 passed, 1 failed, 5 ignored; `scripts/ci-local.sh` exit 1 with every gate as expected except `test` (fmt, check, clippy, doctest, architecture, kit-guard, graph and their self-tests, cargo-deny all pass); `scripts/secret-scan.sh` PASS (0 findings).
 - Blocker (not from this change): `emza-plugin-host` `attachments::the_largest_file_is_read_without_waiting_a_poll_for_every_chunk` takes ~3.5 s on this VM against its 3 s bound; it fails the same way on `main` `1f91f26`. No file under `crates/plugin-host` or `packages/` changed here.
+
+## Markdown documentation translated to English (2026-12-04)
+**SUBMITTED**. Scope: repository Markdown documentation outside `.git`, `target`, and the vendored `poc/rune-upstream` tree.
+- Translated 109 Markdown files containing Vietnamese prose to English while preserving Markdown structure, tables, links, commands, file paths, numeric evidence, verdicts, and uncertainty states.
+- Kept only exact technical or historical strings where translation would change meaning: UI/test oracles, fixture input, provider output, embedded validation-script diagnostics, test identifiers, and link anchors.
+- `docs/delivery/runs/M2/review.md` was translated with machine assistance after the parallel documentation worker ran out of quota, then scanned and corrected for leftover Vietnamese prose.
+- Commands: `git diff --check 89a0c91..HEAD` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings); Vietnamese-letter scan found only intentional exact strings; focused scan for common unaccented Vietnamese prose found 13 lines in 11 files, each an exact fixture/output/test identifier or embedded script diagnostic.
+- Docs-only change after the already validated UI localization merge; no Rust source or behavior changed in this branch.
