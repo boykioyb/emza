@@ -1202,3 +1202,10 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 - `docs/delivery/runs/M2/review.md` was translated with machine assistance after the parallel documentation worker ran out of quota, then scanned and corrected for leftover Vietnamese prose.
 - Commands: `git diff --check 89a0c91..HEAD` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings); Vietnamese-letter scan found only intentional exact strings; focused scan for common unaccented Vietnamese prose found 13 lines in 11 files, each an exact fixture/output/test identifier or embedded script diagnostic.
 - Docs-only change after the already validated UI localization merge; no Rust source or behavior changed in this branch.
+
+## M2 query-boundary static gate slice (G5 incremental) (2026-12-04)
+**SUBMITTED**, incremental evidence only; this does not complete the G5 scoped/bounded query matrix or the M2 exit gate.
+- Added `scripts/check-query-boundaries.py` and wired it into `scripts/ci-local.sh`: no `LIMIT -1`, raw FTS `MATCH` only inside `crates/storage`, and no database-path literals in provider packages.
+- Added a synthetic positive/negative self-test (`scripts/test-check-query-boundaries.sh`) and wired it into `scripts/ci-local.sh`.
+- Commands: `python3 scripts/check-query-boundaries.py` exit 0 (`QUERY-BOUNDARIES: PASS`); `scripts/test-check-query-boundaries.sh` exit 0 (`QUERY-BOUNDARIES-SELFTEST: PASS`); `bash -n scripts/ci-local.sh scripts/test-check-query-boundaries.sh` exit 0; `git diff --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings).
+- Not covered: method-by-method repository/gateway scope inventory, cross-scope behavior tests, proof that every list query is bounded, or full `scripts/exit-gate-m2.sh`; G5 remains partial.
