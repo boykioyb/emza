@@ -191,7 +191,7 @@ fn t19_thread_header_is_one_breadcrumb_with_the_project_first_and_no_tabs() {
     assert_eq!(header.role, "heading");
     assert_eq!(
         header.label.as_deref(),
-        Some("Emza › Thiết kế shell › Dựng khung cho workspace")
+        Some("Emza › Shell design › Workspace shell scaffolding")
     );
     assert!(!has(&r, "thread-tabs"), "no tab list on a thread either");
     assert!(!has(&r, "segment0"));
@@ -238,7 +238,7 @@ fn t19_thread_header_is_one_breadcrumb_with_the_project_first_and_no_tabs() {
     assert!(!has(&r, "crumb-1"), "the path stops at the group");
     assert!(!has(&r, "nav-back"), "no back button on the bar");
     let title = info(&r, "thread-title");
-    assert_eq!(title.text.as_deref(), Some("Dựng khung cho workspace"));
+    assert_eq!(title.text.as_deref(), Some("Workspace shell scaffolding"));
     assert_eq!(title.role, "heading");
     assert_eq!(title.text_style.expect("style").size, 22.0);
 }

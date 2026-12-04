@@ -38,6 +38,18 @@ fn ready() -> Runtime<State> {
     runtime_in(Phase::Ready, WIDE)
 }
 
+fn ready_with_vietnamese_group() -> Runtime<State> {
+    let mut r = ready();
+    r.state
+        .ws
+        .groups
+        .iter_mut()
+        .find(|row| row.id == "g-shell")
+        .expect("fixture group")
+        .title = "Thiết kế shell".into();
+    r
+}
+
 fn settle(r: &mut Runtime<State>) {
     for _ in 0..30 {
         r.frame(FRAME);
@@ -156,9 +168,9 @@ fn t28_filter_matches_commands_and_groups_across_nfc_and_nfd() {
     open(&mut r);
     type_text(&mut r, "sett");
     assert_eq!(rows(&r), ["settings"], "a command by its words");
-    let mut r = ready();
+    let mut r = ready_with_vietnamese_group();
     open(&mut r);
-    // "Thiết kế shell" is the first fixture group: typed composed...
+    // The NFC/NFD coverage uses a Vietnamese group title only inside this test.
     type_text(&mut r, "thiết kế");
     assert_eq!(
         rows(&r),
@@ -166,12 +178,12 @@ fn t28_filter_matches_commands_and_groups_across_nfc_and_nfd() {
         "a group by its title, any case"
     );
     // ...and decomposed (e + combining circumflex + combining acute).
-    let mut r = ready();
+    let mut r = ready_with_vietnamese_group();
     open(&mut r);
     type_text(&mut r, "thie\u{302}\u{301}t ke\u{302}\u{301}");
     assert_eq!(rows(&r), ["group-g-shell"], "NFD input matches NFC text");
     // Every word must occur, in any order.
-    let mut r = ready();
+    let mut r = ready_with_vietnamese_group();
     open(&mut r);
     type_text(&mut r, "shell thiết");
     assert_eq!(rows(&r), ["group-g-shell"]);
@@ -372,7 +384,7 @@ fn t28_a_sidebar_folded_to_the_rail_has_no_find_row() {
 fn t28_filter_finds_a_group_by_its_title() {
     let mut r = ready();
     open(&mut r);
-    type_text(&mut r, "thiết kế");
+    type_text(&mut r, "shell");
     assert_eq!(rows(&r), ["group-g-shell"], "the palette finds it");
 }
 

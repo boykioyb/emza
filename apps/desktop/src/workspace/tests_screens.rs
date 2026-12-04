@@ -152,7 +152,7 @@ fn the_sidebar_lists_groups_with_preview_time_and_the_open_one_selected() {
     let shell = info(&r, "group-g-shell");
     assert_eq!(shell.role, "listitem");
     let label = shell.label.expect("a name");
-    for part in ["Thiết kế shell", "Báo cáo tuần", "4 thread", "active"] {
+    for part in ["Shell design", "Weekly report", "4 thread", "active"] {
         assert!(label.contains(part), "{part:?} in {label:?}");
     }
     assert!(shell.item_selected, "the open group is the selected row");
@@ -361,7 +361,7 @@ fn the_feed_stacks_cards_oldest_to_newest_with_their_counts_and_state() {
     let ys: Vec<f32> = order.iter().map(|id| info(&r, &card(id)).rect[1]).collect();
     assert!(ys.windows(2).all(|w| w[0] < w[1]), "oldest on top: {ys:?}");
     let weekly = info(&r, &card("t-weekly")).label.expect("a name");
-    for part in ["Báo cáo tuần", "4 replies", "answering"] {
+    for part in ["Weekly report", "4 replies", "answering"] {
         assert!(weekly.contains(part), "{part:?} in {weekly:?}");
     }
     assert!(
@@ -499,7 +499,7 @@ fn a_card_opens_its_thread_and_back_returns_to_the_feed_by_button_esc_and_cmd_br
         );
         assert_eq!(
             info(&r, "thread-header").label.as_deref(),
-            Some("Emza › Thiết kế shell › Dựng khung cho workspace")
+            Some("Emza › Shell design › Workspace shell scaffolding")
         );
         assert!(
             has(&r, "message-list") && has(&r, "composer-input"),
@@ -569,7 +569,7 @@ fn child_cards_among_the_messages_are_reachable_and_open_with_enter_and_space() 
     let first = card(FIXTURE_CHILDREN[0]);
     let name = info(&r, &first).label.expect("a name");
     assert!(
-        name.contains("Kiểm tra kết nối") && name.contains("2 replies"),
+        name.contains("Connection check") && name.contains("2 replies"),
         "{name:?}"
     );
     assert!(info(&r, &first).focusable, "a Tab stop");
@@ -635,7 +635,7 @@ fn a_breadcrumb_step_trims_the_way_back_instead_of_growing_it() {
     );
     assert_eq!(
         info(&r, "thread-header").label.as_deref(),
-        Some("Emza › Thiết kế shell › Dựng khung cho workspace › Kiểm tra kết nối"),
+        Some("Emza › Shell design › Workspace shell scaffolding › Connection check"),
         "Group › Thread › Thread con"
     );
     click(&mut r, "crumb-1");
@@ -907,7 +907,7 @@ fn a_feed_row_is_one_line_with_the_time_at_the_right() {
     );
     assert_eq!(answering.role, "status");
     assert!(
-        title.text.as_deref() == Some("Báo cáo tuần")
+        title.text.as_deref() == Some("Weekly report")
             && when.text.as_deref().is_some_and(|t| !t.is_empty()),
         "the title and a time"
     );
@@ -975,7 +975,7 @@ fn a_child_thread_in_a_chat_is_a_flat_link_with_a_hook_and_no_chevron() {
     assert!(
         row.label
             .as_deref()
-            .is_some_and(|l| l.starts_with("Kiểm tra kết nối, 2 replies")),
+            .is_some_and(|l| l.starts_with("Connection check, 2 replies")),
         "named by its title and what it holds: {:?}",
         row.label
     );
@@ -1328,9 +1328,7 @@ fn a_group_is_one_line_with_a_letter_badge() {
     );
     let label = row.label.expect("a name");
     assert!(
-        label.starts_with("Thiết kế shell, ")
-            && label.contains("thread")
-            && label.contains("active"),
+        label.starts_with("Shell design, ") && label.contains("thread") && label.contains("active"),
         "{label}"
     );
     // The badge is the group's initial, in a tint fixed by its id: two groups can differ, and a
@@ -1339,7 +1337,7 @@ fn a_group_is_one_line_with_a_letter_badge() {
         .into_iter()
         .find(|e| e.path.starts_with(&format!("{}/", row.path)) && e.text.is_some())
         .and_then(|e| e.text);
-    assert_eq!(initial.as_deref(), Some("T"));
+    assert_eq!(initial.as_deref(), Some("S"));
 }
 
 /// Lô 15: a group's badge keeps its tint when the group is renamed (the tint comes from its id), and
@@ -1487,7 +1485,7 @@ fn in_fixture_mode_the_switcher_swaps_projects_and_a_new_one_is_made_here() {
     assert!(!has(&r, "group-g-shell") && !has(&r, "group-g-jp"));
     assert_eq!(
         info(&r, TRIGGER).label.as_deref(),
-        Some("Project Project thứ hai")
+        Some("Project Second project")
     );
     assert!(has(&r, "empty-new-group"), "the empty pane offers a group");
     // "New group" there makes a group in it, and only in it.

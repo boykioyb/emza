@@ -223,7 +223,7 @@ fn lo21_the_last_step_of_the_path_and_cmd_bracket_are_the_way_back() {
     let step = info(&r, "crumb-0");
     assert_eq!(step.role, "button");
     assert!(step.focusable, "reachable by keyboard");
-    assert_eq!(step.label.as_deref(), Some("Go to Thiết kế shell"));
+    assert_eq!(step.label.as_deref(), Some("Go to Shell design"));
     assert!(!has(&r, "thread-new-child"), "no Thread con on the bar");
     assert!(
         !r.elements()

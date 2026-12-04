@@ -333,7 +333,7 @@ fn lo21_the_composer_says_what_the_thread_needs_and_is_640_wide_at_the_bottom() 
     assert_eq!(
         super::view::composer_placeholder(
             full.state.chat.as_ref().expect("chat"),
-            Some("Dựng khung cho workspace")
+            Some("Workspace shell scaffolding")
         ),
         "Reply in thread…",
         "a reply, once there are messages"

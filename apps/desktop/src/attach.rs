@@ -788,29 +788,29 @@ impl Attach {
         };
         let rows = [
             (
-                "Báo cáo quý 3.pdf",
+                "Q3 report.pdf",
                 1_258_291,
-                stored("a-1", "Báo cáo quý 3.pdf", 1_258_291),
+                stored("a-1", "Q3 report.pdf", 1_258_291),
             ),
             (
-                "ảnh-chụp-màn-hình.png",
+                "screenshot.png",
                 348_160,
-                stored("a-2", "ảnh-chụp-màn-hình.png", 348_160),
+                stored("a-2", "screenshot.png", 348_160),
             ),
             (
-                "doanh-thu-thang-12.xlsx",
+                "december-revenue.xlsx",
                 4_404_019,
                 read(PathBuf::from("/nonexistent"), limits.max_bytes),
             ),
             (
-                "video-hop-nhom.mov",
+                "team-meeting.mov",
                 26_214_400,
                 Stage::TooLarge(Over::By {
                     size: 26_214_400,
                     max: limits.max_bytes,
                 }),
             ),
-            ("ghi-chu.txt", 0, Stage::Failed("File not found")),
+            ("notes.txt", 0, Stage::Failed("File not found")),
         ];
         for (name, size, stage) in rows {
             let key = list.next_key;
@@ -828,18 +828,15 @@ impl Attach {
 
     /// The files of a sent message in the snaps.
     pub(crate) fn demo_sent() -> Vec<SentFile> {
-        [
-            ("Báo cáo quý 3.pdf", 1_258_291),
-            ("ảnh-chụp-màn-hình.png", 348_160),
-        ]
-        .into_iter()
-        .map(|(name, size)| SentFile {
-            name: name.to_owned(),
-            size,
-            id: None,
-            source: None,
-        })
-        .collect()
+        [("Q3 report.pdf", 1_258_291), ("screenshot.png", 348_160)]
+            .into_iter()
+            .map(|(name, size)| SentFile {
+                name: name.to_owned(),
+                size,
+                id: None,
+                source: None,
+            })
+            .collect()
     }
 }
 

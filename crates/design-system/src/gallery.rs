@@ -292,17 +292,17 @@ fn typography(t: &Theme) -> El {
     col()
         .gap(space::XS)
         .child(
-            text("Reading 14/22 — Xin chào, đây là nội dung chat. こんにちは")
+            text("Reading 14/22 — Hello, this is chat content. こんにちは")
                 .font(f.reading)
                 .color(t.text),
         )
         .child(
-            text("UI 13/20 — Thread mới, Cài đặt")
+            text("UI 13/20 — New thread, Settings")
                 .font(f.ui)
                 .color(t.text),
         )
         .child(
-            text("UI medium — Tên bot, tiêu đề")
+            text("UI medium — Bot name, title")
                 .font(f.ui_medium)
                 .color(t.text),
         )
@@ -496,16 +496,16 @@ fn controls(t: &Theme) -> El {
                 .child(Button::new("Send").variant(ButtonVariant::Submit).build(&k))
                 .child(Button::new("Cancel").build(&k))
                 .child(Button::new("Retry").icon(&icons::ROTATE_CCW).build(&k))
-                .child(Badge::new("Ghim").build(&k))
-                .child(Badge::new("Lỗi").variant(BadgeVariant::Accent).build(&k)),
+                .child(Badge::new("Pinned").build(&k))
+                .child(Badge::new("Error").variant(BadgeVariant::Accent).build(&k)),
         )
         .child(
             row()
                 .gap(space::SM)
                 .items_center()
                 .child(
-                    TextField::new("Tìm thread", &TextEdit::new(""))
-                        .placeholder("Tìm thread…")
+                    TextField::new("Find thread", &TextEdit::new(""))
+                        .placeholder("Find thread…")
                         .hide_label()
                         .build(&k)
                         .w(240.0),
@@ -513,9 +513,9 @@ fn controls(t: &Theme) -> El {
                 .child(Spinner::new().view(t))
                 .child(
                     text(if t.animate() {
-                        "spinner đang quay"
+                        "spinner spinning"
                     } else {
-                        "reduced motion: spinner tĩnh"
+                        "reduced motion: static spinner"
                     })
                     .font(t.fonts().caption)
                     .color(t.text_secondary),
@@ -523,7 +523,7 @@ fn controls(t: &Theme) -> El {
         )
         .child(
             // T27: the inspector's tabs are the kit's `SegmentedControl::as_tabs`.
-            crate::kit::SegmentedControl::new(&["Tổng quan", "Công cụ", "Tasks"], Some(0))
+            crate::kit::SegmentedControl::new(&["Overview", "Tools", "Tasks"], Some(0))
                 .as_tabs()
                 .fit()
                 .segment_state(2, crate::kit::KitState::Disabled)
@@ -535,8 +535,8 @@ fn rows(t: &Theme) -> El {
     let c = col().gap(space::XS).child(
         Breadcrumb {
             project: "Emza".into(),
-            title: "Thiết kế design system".into(),
-            note: Some("Dữ liệu mẫu".into()),
+            title: "Design system design".into(),
+            note: Some("Sample data".into()),
         }
         .view(t, None),
     );
@@ -560,7 +560,7 @@ fn chat(t: &Theme) -> El {
             }
             .view(
                 t,
-                text("Tóm tắt giúp mình thay đổi hôm nay")
+                text("Summarize today's changes for me")
                     .font(t.fonts().reading)
                     .color(t.text),
                 None,
@@ -576,13 +576,13 @@ fn chat(t: &Theme) -> El {
             .view(
                 t,
                 // T31: a reply is the kit's `Markdown` in the app; the gallery shows plain text.
-                text("Hôm nay có 3 thay đổi chính")
+                text("There are 3 major changes today")
                     .font(t.fonts().reading)
                     .color(t.text),
                 Some(
                     RunFooter {
                         duration: Some("12.4s".into()),
-                        tokens: Reported::unknown("provider không báo"),
+                        tokens: Reported::unknown("provider did not report"),
                         steps: Some(3),
                     }
                     .view(t),
@@ -593,7 +593,7 @@ fn chat(t: &Theme) -> El {
             ComposerFrame { focused: true }.view(
                 t,
                 None,
-                text("Nhắn cho Leader-A…")
+                text("Message Leader-A…")
                     .font(t.fonts().reading)
                     .color(t.text_secondary),
                 row()
@@ -653,7 +653,7 @@ fn status(t: &Theme) -> El {
                 .child(ConnectionBanner { kind }.view(t)),
         );
     }
-    c.child(UnknownValue::new(Reported::unknown("provider không báo")).view(t))
+    c.child(UnknownValue::new(Reported::unknown("provider did not report")).view(t))
         .child(
             StatusBar {
                 left: "~/Projects/emza".into(),

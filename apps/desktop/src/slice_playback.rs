@@ -112,7 +112,7 @@ pub fn configure(s: &mut State) {
         }
         Ok("group-text") => {
             s.ws.begin_group();
-            s.ws.title_edit.replace_text("Thiết kế hệ thống");
+            s.ws.title_edit.replace_text("System design");
         }
         Ok("thread") => {
             if let Some(group) = s.ws.open_group_id().map(str::to_owned) {
@@ -135,7 +135,7 @@ pub fn configure(s: &mut State) {
     if std::env::var_os("EMZA_DEV_STOP_SEND").is_some()
         && let Some(chat) = s.chat.as_mut()
     {
-        chat.dev_open_stop_send("Tiếp theo: tóm tắt giúp mình phần còn lại");
+        chat.dev_open_stop_send("Next: summarize the rest for me");
     }
     if std::env::var_os("EMZA_DEV_TOAST").is_some() {
         crate::shell::toast::show(s, crate::shell::toast::COPIED);

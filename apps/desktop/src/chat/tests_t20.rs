@@ -22,7 +22,7 @@ const EPS: f32 = 0.5;
 
 fn answered(size: (f32, f32)) -> Runtime<State> {
     let mut state = State::new(Phase::Ready, Prefs::default(), None);
-    // The fixture thread is the screen (breadcrumb "Thiết kế shell › Dựng khung cho workspace").
+    // The fixture thread is the screen (breadcrumb "Shell design › Workspace shell scaffolding").
     state.ws = crate::workspace::state::Workspace::fixture();
     state.ws.open_thread(crate::inspector::view::FIXTURE_THREAD);
     state.chat = Some(Chat::new(Scenario::Normal, 1.0).expect("valid fixture"));
@@ -244,8 +244,8 @@ fn t20_type_scale_reading_ui_caption() {
         // Emza's 22.
         ("Xin chào", 14.0, 22.4),
         // Lô 21: the thread's title is 22/28 and the line under it 13/20.
-        ("Dựng khung", 22.0, 28.0),
-        ("In Thiết kế shell", 13.0, 20.0),
+        ("Workspace shell", 22.0, 28.0),
+        ("In Shell design", 13.0, 20.0),
         // T26: the tool line is the kit `Collapsible`'s trigger text, 13/19.5 (the kit sets it;
         // it was an 11/16 caption).
         ("Used ", 13.0, 19.5),

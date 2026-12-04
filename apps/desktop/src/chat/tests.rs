@@ -21,7 +21,7 @@ fn runtime(scenario: Scenario, speed: f64, size: (f32, f32)) -> Runtime<State> {
 
 fn runtime_in(scenario: Scenario, speed: f64, size: (f32, f32), dark: bool) -> Runtime<State> {
     let mut state = State::new(Phase::Ready, Prefs::default(), None);
-    // The fixture thread is the screen (breadcrumb "Thiết kế shell › Dựng khung cho workspace").
+    // The fixture thread is the screen (breadcrumb "Shell design › Workspace shell scaffolding").
     state.ws = crate::workspace::state::Workspace::fixture();
     state.ws.open_thread(crate::inspector::view::FIXTURE_THREAD);
     state.chat = Some(Chat::new(scenario, speed).expect("valid fixture"));
@@ -420,7 +420,7 @@ fn t16c_fixture_chat_has_breadcrumb_header_and_unknown_status_bar() {
     assert_eq!(header.role, "heading");
     assert_eq!(
         header.label.as_deref(),
-        Some("Emza › Thiết kế shell › Dựng khung cho workspace")
+        Some("Emza › Shell design › Workspace shell scaffolding")
     );
     assert!(
         rt.elements()

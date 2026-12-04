@@ -84,7 +84,7 @@ fn make_fixture(p: prefs::Prefs, path: Option<std::path::PathBuf>) -> State {
     let mut s = State::new(initial_phase(), p, path);
     if let Some(chat) = crate::chat::Chat::from_env() {
         s.phase = Phase::Ready;
-        s.project = Some("Project mẫu".into());
+        s.project = Some("Sample project".into());
         s.chat = Some(chat);
     } else if s.phase == Phase::Ready {
         s.project = Some("dev-project".into());

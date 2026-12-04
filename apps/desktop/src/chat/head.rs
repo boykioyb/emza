@@ -24,7 +24,7 @@ pub(crate) const OPENING: &str = "thread-opening";
 /// Key of the row that says who took the thread.
 pub(crate) const LEADER: &str = "thread-leader";
 
-/// "In 03-12-2026 · no messages yet", "In Thiết kế shell · 3 messages · updated 09:04": where the
+/// "In 03-12-2026 · no messages yet", "In Shell design · 3 messages · updated 09:04": where the
 /// thread is, how many messages (`run_count`: "no messages yet" at none), and when it last had news (only
 /// with messages). Child threads are not counted (ADR-0027). A thread that is itself a child (old
 /// data) says whose it is instead of its group. A figure the summary lacks is left out.
@@ -222,16 +222,13 @@ mod tests {
 
     #[test]
     fn the_line_says_when_a_thread_with_messages_last_had_news() {
-        let place = || Some("In Thiết kế shell".to_owned());
+        let place = || Some("In Shell design".to_owned());
         let utc =
             |stamp: &str| time::when_in(stamp, now(), &jiff::tz::TimeZone::UTC).expect("a time");
         let said = line_of(place(), Some(3), Some("2026-12-03T07:04:00Z"), now());
         // The same day reads as a clock; the zone is the machine's, so compare with its own reading.
         let at = time::when("2026-12-03T07:04:00Z", now()).expect("a time");
-        assert_eq!(
-            said,
-            format!("In Thiết kế shell · 3 messages · updated {at}")
-        );
+        assert_eq!(said, format!("In Shell design · 3 messages · updated {at}"));
         assert_eq!(utc("2026-12-03T09:04:00Z"), "09:04");
         // Nothing to update on a thread with no messages, and no time to say when it is unknown.
         assert!(
