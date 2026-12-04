@@ -6,7 +6,7 @@ M0–M8 = MVP critical path. M9–M12 may proceed independently after MVP with d
 - Depends on: None
 - Deliverables: Review all requirements; ADR, dependency graph, threat model, version candidates, test hardware and POC fixtures.
 - Exit gate: No unresolved critical decision hidden; POC plan and acceptance reviewed.
-- Status: DONE (PASS có điều kiện, 2026-12-01; follow-up đã đóng)
+- Status: DONE (conditional PASS, 2026-12-01, follow-up closed)
 - Evidence: docs/delivery/runs/M0/review.md (Re-review 3), STATUS.md
 - Owner: PO
 
@@ -16,15 +16,15 @@ M0–M8 = MVP critical path. M9–M12 may proceed independently after MVP with d
 - Exit gate: Each critical POC has reproducible evidence or explicit blocker and mitigation; no unsafe capability enabled.
 - Status: IN PROGRESS (plan 2026-12-01)
 - Evidence: docs/delivery/runs/M1/
-- Owner: PO; owner từng POC trong runs/M1/break-task.md
+- Owner: PO. Individual POC owners are listed in runs/M1/break-task.md
 
 ## M2 — Platform foundation
 - Depends on: M1
 - Deliverables: Rust workspace, domain, SQLite migrations, event store, daemon/supervisor, settings schema, vault ACL, package registry, mock provider.
 - Exit gate: Restart/replay/migration tests pass; UI-independent runtime; scoped queries and bounded queues.
-- Status: IN PROGRESS (run 1 từ 2026-12-01: lát cắt dọc UI trên mock provider theo ADR-0016. Supervisor, settings schema, vault ACL, package registry và CI ngoài máy local chưa bắt đầu)
-- Evidence: docs/delivery/runs/M2/ (plan.md mục "Việc còn lại của M2", break-task.md, review.md), STATUS.md
-- Owner: PO, TL; owner từng task trong runs/M2/break-task.md
+- Status: IN PROGRESS (run 1 since 2026-12-01: vertical UI slice on the mock provider per ADR-0016. Supervisor, settings schema, vault ACL, package registry, and off-machine CI have not started)
+- Evidence: docs/delivery/runs/M2/ (plan.md, "Remaining M2 work" section, break-task.md, review.md), STATUS.md
+- Owner: PO, TL. Individual task owners are listed in runs/M2/break-task.md
 
 ## M3 — Single bot vertical slice
 - Depends on: M2
