@@ -1202,3 +1202,9 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 - `docs/delivery/runs/M2/review.md` was translated with machine assistance after the parallel documentation worker ran out of quota, then scanned and corrected for leftover Vietnamese prose.
 - Commands: `git diff --check 89a0c91..HEAD` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings); Vietnamese-letter scan found only intentional exact strings; focused scan for common unaccented Vietnamese prose found 13 lines in 11 files, each an exact fixture/output/test identifier or embedded script diagnostic.
 - Docs-only change after the already validated UI localization merge; no Rust source or behavior changed in this branch.
+
+## Settings service policy tests (M2-R2-33 partial) (2026-12-04)
+**SUBMITTED**, partial test-phase evidence only. Wire/process-level settings acceptance and the full run-2 evaluation remain pending.
+- Added `SettingsService` unit tests with an in-memory port: widening a security setting is denied, audited as denied and not written; narrowing is written and combined; clearing a restriction is denied as widening; a lower lock blocks an override write above it; secret references are redacted in audit payloads while the reference itself is stored; unsupported apply modes are stored but report `NotApplied`; duplicate chain scopes are invalid; reset of an absent layer is a no-op.
+- Commands: `cargo test -p emza-settings --locked` exit 0 (8 passed); `cargo clippy -p emza-settings --all-targets --locked -- -D warnings` exit 0; `cargo fmt --all -- --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings).
+- Not covered here: real storage transactionality, actor binding at the socket boundary, settings wire round trips, queue caps, process-kill recovery, UI behavior, or independent Security review; affected SET rows must not be treated as fully accepted until the run-2 gate evaluation maps this evidence.
