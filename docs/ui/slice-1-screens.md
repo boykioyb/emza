@@ -1,62 +1,62 @@
-# Slice 1 — Đặc tả màn hình (UI vertical slice đầu)
+# Slice 1 — Screen specification (first UI vertical slice)
 
-Nguồn: `docs/ui/workspace.md`, `docs/ui/composer-workbench.md`, `docs/product/requirements.md` (R03, R05, R08, R13), `docs/product/mvp-scope.md`, `glossary.md`.
-Đối tượng: Dev-7/Dev-8 dựng trên Rune. Mockup ASCII; token màu/spacing theo `workspace.md` (4px grid, radius 4/6/8/12, Lucide).
+Sources: `docs/ui/workspace.md`, `docs/ui/composer-workbench.md`, `docs/product/requirements.md` (R03, R05, R08, R13), `docs/product/mvp-scope.md`, `glossary.md`.
+Audience: Dev-7/Dev-8 building on Rune. ASCII mockups; colour/spacing tokens follow `workspace.md` (4px grid, radius 4/6/8/12, Lucide).
 
-## 0. Phạm vi
+## 0. Scope
 
-**Trong slice 1:** S1 Shell · S2 Sidebar group/thread · S3 Chat 1 bot · S4 Composer · S5 Inspector run tối giản · S6 Banner kết nối/lỗi.
-**Ngoài slice 1 (non-goals):** Tasks/Changes/Artifacts/Members tab (chỉ tab disabled), terminal, workbench/file viewer, My Work/Calendar (mục sidebar disabled), team/multi-bot, fork/compact/schedule, @mention nhiều bot, marketplace, docking, multi-window. Không có giá trị giả cho quota/token/cost.
+**In slice 1:** S1 Shell · S2 group/thread sidebar · S3 single-bot chat · S4 Composer · S5 minimal run inspector · S6 connection/error banner.
+**Outside slice 1 (non-goals):** Tasks/Changes/Artifacts/Members tabs (disabled tabs only), terminal, workbench/file viewer, My Work/Calendar (disabled sidebar entries), team/multi-bot, fork/compact/schedule, multi-bot @mention, marketplace, docking, multi-window. No fake values for quota/token/cost.
 
-**Giả định (ghi rõ, chưa kiểm chứng):** provider qua plugin phát event stream (delta/tool/usage/end/error). Chưa biết provider nào trả usage, hỗ trợ steer hay native resume → mọi thứ phụ thuộc đều có trạng thái `Unknown`/ẩn nút (xem §7). IME trên Rune chưa được POC xác nhận → có acceptance riêng (A-IME) và là blocker nếu fail.
+**Assumptions (stated explicitly, not verified):** providers emit an event stream through a plugin (delta/tool/usage/end/error). It is not known which providers report usage or support steering or native resume → everything that depends on them has an `Unknown` state/hidden button (see §7). IME on Rune has not been confirmed by a POC → it has its own acceptance (A-IME) and is a blocker if it fails.
 
-## 1. Luồng chính
+## 1. Main flow
 
 ```
-Mở app → S1 Shell
-  ├─ chưa có project  → Empty: "Tạo project" (chọn thư mục + 1 bot Leader)
-  └─ có project → S2 chọn Group → chọn Thread (hoặc Cmd N tạo thread mới)
-        → S3 Chat: gõ (S4) → Enter gửi → Streaming
-              ├─ Stop/Esc → Interrupted (giữ phần đã nhận)
-              ├─ Lỗi provider → Error + Retry
-              ├─ Mất kết nối runtime → S6 Banner, draft giữ nguyên, tự reconnect
-              └─ Click footer message → S5 Inspector run
+Open app → S1 Shell
+  ├─ no project yet  → Empty: "Create project" (pick a folder + 1 Leader bot)
+  └─ has a project → S2 pick a Group → pick a Thread (or Cmd N to create a new thread)
+        → S3 Chat: type (S4) → Enter sends → Streaming
+              ├─ Stop/Esc → Interrupted (keeps what was received)
+              ├─ Provider error → Error + Retry
+              ├─ Runtime connection lost → S6 Banner, draft kept, automatic reconnect
+              └─ Click the message footer → S5 run Inspector
 ```
-Đóng client không dừng runtime (R02): mở lại phải thấy run đang chạy/đã xong, trạng thái đúng.
+Closing the client does not stop the runtime (R02): reopening must show running/finished runs with the correct status.
 
-## 2. S1 — Shell chính
+## 2. S1 — Main shell
 
 ```
 ┌───────────────────────────────────────────────────────────────────────┐
 │ ● ● ●   Emza · <project>                    [●Connected] [⌘K] [⚙]    │ titlebar 40
 ├────────────┬──────────────────────────────────────────┬───────────────┤
-│ SIDEBAR    │ THREAD HEADER                            │ INSPECTOR     │
-│ 260 (200–  │ ──────────────────────────────────────── │ (ẩn mặc định) │
-│ 360)       │ MESSAGE LIST                             │ 360 (320–480) │
+│ 260 (200–  │ ──────────────────────────────────────── │ (hidden by    │
+│ 360)       │ MESSAGE LIST                             │  default)     │
+│            │                                          │ 360 (320–480) │
 │            │                                          │               │
 │            │ ──────────────────────────────────────── │               │
 │            │ COMPOSER                                 │               │
 └────────────┴──────────────────────────────────────────┴───────────────┘
-```
-- Mặc định: sidebar + chat. Inspector đóng (không clutter, theo workspace.md). Không terminal.
-- Breakpoint minh họa 1440/1100/800/560: <1100 inspector thành overlay phải; <800 sidebar thành rail 48px; <560 single pane (sidebar là drawer). Composer không bao giờ bị cắt; message list scroll nội bộ.
-- Phím tắt: ⌘K palette (slice 1 chỉ: chuyển thread, new thread, mở settings), ⌘N thread mới, ⌘, settings (placeholder), ⌘⇧I toggle inspector, Esc stop run (khi composer focus và đang stream).
-- Theme dark mặc định `#141517/#1B1C1F/#202226`, accent `#10B981`; light theo bảng workspace.md. Theo hệ điều hành, đổi được.
+- Default: sidebar + chat. Inspector closed (no clutter, per workspace.md). No terminal.
+- Illustrative breakpoints 1440/1100/800/560: <1100 the inspector becomes a right overlay; <800 the sidebar becomes a 48px rail; <560 single pane (the sidebar is a drawer). The composer is never clipped; the message list scrolls internally.
+- Shortcuts: ⌘K palette (slice 1 only: switch thread, new thread, open settings), ⌘N new thread, ⌘, settings (placeholder), ⌘⇧I toggle inspector, Esc stops the run (when the composer has focus and a stream is active).
+- Dark theme by default `#141517/#1B1C1F/#202226`, accent `#10B981`; light per the workspace.md table. Follows the OS, can be changed.
+- Titlebar connection badge: `Connected` (green) / `Reconnecting…` (yellow) / `Disconnected` (red) — with text, not colour alone.
 - Titlebar badge kết nối: `Connected` (xanh) / `Reconnecting…` (vàng) / `Disconnected` (đỏ) — kèm chữ, không chỉ màu.
-
-**Trạng thái S1:**
+**S1 states:**
+| State | Display |
 | State | Hiển thị |
-|---|---|
-| Loading (khởi động) | Khung shell + skeleton sidebar; chat pane "Đang kết nối runtime…" |
-| Empty (0 project) | Giữa màn: "Chưa có project" + nút **Tạo project**; sidebar chỉ có Settings |
-| Runtime không chạy | Banner S6 loại `runtime-down`, nút "Khởi động lại runtime" |
+| Loading (startup) | Shell frame + sidebar skeleton; chat pane "Connecting to the runtime…" |
+| Empty (0 projects) | Centre of the screen: "No projects yet" + **Create project** button; the sidebar has only Settings |
+| Runtime not running | S6 banner of type `runtime-down`, button "Restart runtime" |
+| Ready | as in the mockup |
 | Ready | như mockup |
-
-**Acceptance S1**
-- S1-1 Khởi động → shell hiển thị ≤ 1 s (khung), skeleton tới khi dữ liệu về; không màn trắng.
-- S1-2 Resize xuống 560 px: không clip composer, không scroll ngang toàn trang.
-- S1-3 Inspector đóng ở lần mở đầu; trạng thái mở/đóng và độ rộng sidebar được nhớ theo device.
-- S1-4 Dark/light đổi tức thời, contrast chữ chính ≥ 4.5:1 (kiểm cả secondary `#A1A4AE` trên `#202226`).
+**S1 acceptance**
+- S1-1 Startup → shell shown ≤ 1 s (frame), skeleton until data arrives; no white screen.
+- S1-2 Resize down to 560 px: the composer is not clipped, no page-wide horizontal scroll.
+- S1-3 Inspector closed on first open; open/closed state and sidebar width are remembered per device.
+- S1-4 Dark/light switch instantly, main text contrast ≥ 4.5:1 (also check secondary `#A1A4AE` on `#202226`).
+- S1-5 Tab order: sidebar → header → message list → composer → inspector; visible focus ring.
 - S1-5 Thứ tự Tab: sidebar → header → message list → composer → inspector; focus ring nhìn thấy được.
 - S1-6 Reduced motion: tắt animation streaming/skeleton shimmer.
 
