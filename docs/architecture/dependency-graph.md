@@ -692,7 +692,7 @@ Third temporary copy: deleting the whole `deps required` block → exit 1 (`miss
 Limitation: the `deps required` block is written by hand, so changing the §2.1 table, the required block and the delivery edges together still passes the script. That is a gate policy change, which must go through review/PO; it is not the script's job. The script still does not check POC PASS/FAIL statuses.
 
 ### 4.1 Re-review 2: F10 (2026-12-01 14:05 +07, macOS 27.0, Python 3.9.6, `python3 -I`)
-Thay đổi lần này chỉ ở văn bản (§2.1: ngữ nghĩa cạnh cứng và quy tắc M1; thêm một dòng comment trước `M1:`). Không đổi cạnh nào trong `deps`. Lệnh chạy từ root repo:
+This change is text only (§2.1: hard-edge semantics and the M1 rules; one comment line added before `M1:`). No edge in `deps` changed. Commands run from the repo root:
 ```sh
 g=docs/architecture/dependency-graph.md
 script="$(sed -n '/^```python check-graph/,/^```$/p' "$g" | sed '1d;$d')"
@@ -703,43 +703,43 @@ python3 -I -c "$script" "$g" --inject-delivery P11:USER-hardware-p11  # 4
 python3 -I -c "$script" "$g" --inject-crate desktop:runtime        # 5
 ```
 
-| # | Ca | Exit | Kết quả |
+| # | Case | Exit | Result |
 |---|---|---:|---|
-| 1 | Graph thật | 0 | `crate: 30 node, 89 cạnh, 13 rule cấm, max depth 3` · `delivery: 64 node, 171 cạnh (6 mềm)` · 5 đợt POC như 4.2 · USER account cứng sớm nhất M3, hardware M5 · thứ tự QA 1..16 hợp lệ · `RESULT: PASS` |
-| 2 | Hạ POC non-critical P13 thành cạnh mềm của M1 | 1 | `ERROR policy: M1 -> ~P13: cạnh mềm chỉ dùng khi P13 bị chặn bởi USER-*`. Theo F10, POC non-critical vẫn phải có kết quả ghi lại; không được bỏ qua |
-| 3 | Hạ POC critical P05 thành cạnh mềm của M1 | 1 | `ERROR policy: M1 -> ~P05: …`. Phần cơ sở của POC critical không được thay bằng `BLOCKED-USER` khi không thiếu tài nguyên user |
-| 4 | Cạnh cũ `P11:USER-hardware-p11` | 1 | M1–M4 phụ thuộc CỨNG vào hardware quá sớm (4 lỗi) |
+| 1 | Real graph | 0 | `crate: 30 nodes, 89 edges, 13 forbidden rules, max depth 3` · `delivery: 64 nodes, 171 edges (6 soft)` · 5 POC waves as in 4.2 · earliest hard USER account dependency M3, hardware M5 · QA order 1..16 valid · `RESULT: PASS` |
+| 2 | Downgrade non-critical POC P13 to a soft edge of M1 | 1 | `ERROR policy: M1 -> ~P13: soft edges are allowed only when P13 is blocked by USER-*`. Under F10, a non-critical POC still needs a recorded result; it cannot be skipped |
+| 3 | Downgrade critical POC P05 to a soft edge of M1 | 1 | `ERROR policy: M1 -> ~P05: …`. The base part of a critical POC cannot be replaced by `BLOCKED-USER` when no user resource is missing |
+| 4 | Old edge `P11:USER-hardware-p11` | 1 | M1–M4 depend HARD on hardware too early (4 errors) |
 | 5 | `desktop:runtime` | 1 | `ERROR FORBIDDEN desktop -> runtime` |
 
-Giới hạn: script kiểm cấu trúc (cạnh cứng/mềm, cycle, rule cấm). Script **không** kiểm trạng thái PASS/PARTIAL/FAIL của POC, vì ở M0 chưa POC nào chạy; trạng thái do QA ghi theo quy tắc M1 ở §2.1.
+Limitation: the script checks structure (hard/soft edges, cycles, forbidden rules). It does **not** check POC PASS/PARTIAL/FAIL statuses, because no POC had run in M0; QA records statuses under the M1 rules in §2.1.
 
-### 4.2 Rework F01 (2026-12-01, macOS 27.0, `python3 -I`, lệnh ở §3)
-| # | Thêm sau lệnh ở §3 | Exit | Kết quả |
+### 4.2 F01 rework (2026-12-01, macOS 27.0, `python3 -I`, command in §3)
+| # | Appended to the §3 command | Exit | Result |
 |---|---|---|---|
-| 1 | *(không thêm)*, graph thật | 0 | `crate: 30 node, 89 cạnh, 13 rule cấm, max depth 3` · `delivery: 64 node, 171 cạnh (6 mềm)` · POC đợt 1: P01 P08 P10 P14 · đợt 2: P02 P03 P09 P11 P13 · đợt 3: P04 P06 P15 P16 · đợt 4: P05 P07 · đợt 5: P12 · `USER-accounts-spend`: cứng sớm nhất M3 · `USER-hardware-p11`: cứng sớm nhất M5 · cạnh mềm chỉ ở M1 → `P02.real P03.real P04.real P05.real P11.remote P12.remote` · "QA order 1..16 là topological order hợp lệ" · `RESULT: PASS` |
-| 2 | `--inject-delivery P11:USER-hardware-p11` (cạnh cứng cũ) | 1 | policy: M1, M2, M3, M4 phụ thuộc CỨNG `USER-hardware-p11` |
-| 3 | `--inject-delivery P02:USER-accounts-spend` (cạnh cứng cũ) | 1 | policy: M1, M2 phụ thuộc CỨNG `USER-accounts-spend` |
-| 4 | `--inject-delivery M2:P11.remote` | 1 | policy: M2, M3, M4 phụ thuộc CỨNG `USER-hardware-p11` |
-| 5 | `--inject-delivery M4:ADR-0007.remote` | 1 | policy: M4 phụ thuộc CỨNG `USER-hardware-p11` |
-| 6 | `--inject-delivery ADR-0006:~P11.remote` | 1 | policy: ADR chỉ đóng bằng cạnh cứng |
-| 7 | `--inject-delivery M1:~P08` | 1 | policy: cạnh mềm chỉ dùng khi node bị chặn bởi `USER-*` |
-| 8 | `--inject-delivery P08:P02` | 1 | CYCLE P02, P08 + "QA order lệch graph" |
+| 1 | *(nothing)*, real graph | 0 | `crate: 30 nodes, 89 edges, 13 forbidden rules, max depth 3` · `delivery: 64 nodes, 171 edges (6 soft)` · POC wave 1: P01 P08 P10 P14 · wave 2: P02 P03 P09 P11 P13 · wave 3: P04 P06 P15 P16 · wave 4: P05 P07 · wave 5: P12 · `USER-accounts-spend`: earliest hard M3 · `USER-hardware-p11`: earliest hard M5 · soft edges only at M1 → `P02.real P03.real P04.real P05.real P11.remote P12.remote` · "QA order 1..16 is a valid topological order" · `RESULT: PASS` |
+| 2 | `--inject-delivery P11:USER-hardware-p11` (old hard edge) | 1 | policy: M1, M2, M3, M4 depend HARD on `USER-hardware-p11` |
+| 3 | `--inject-delivery P02:USER-accounts-spend` (old hard edge) | 1 | policy: M1, M2 depend HARD on `USER-accounts-spend` |
+| 4 | `--inject-delivery M2:P11.remote` | 1 | policy: M2, M3, M4 depend HARD on `USER-hardware-p11` |
+| 5 | `--inject-delivery M4:ADR-0007.remote` | 1 | policy: M4 depend HARD on `USER-hardware-p11` |
+| 6 | `--inject-delivery ADR-0006:~P11.remote` | 1 | policy: ADRs close only with hard edges |
+| 7 | `--inject-delivery M1:~P08` | 1 | policy: soft edges are allowed only when the node is blocked by `USER-*` |
+| 8 | `--inject-delivery P08:P02` | 1 | CYCLE P02, P08 + "QA order disagrees with the graph" |
 | 9 | `--inject-delivery M0:M2` | 1 | CYCLE delivery |
 | 10 | `--inject-crate desktop:runtime` | 1 | FORBIDDEN (F5) |
 | 11 | `--inject-crate domain:storage` | 1 | FORBIDDEN (F1) + CYCLE application, domain, storage |
 
-Ca 2 và 3 tái tạo đúng cạnh cứng của graph trước rework: script mới bắt được lệch chính sách mà review T07 nêu ở F01.
+Cases 2 and 3 recreate the exact hard edges of the pre-rework graph: the new script catches the policy mismatch that the T07 review raised in F01.
 
-### 4.3 Lần chạy gốc M0-T02 (graph trước rework, giữ để đối chiếu)
-| # | Lệnh (thêm sau lệnh ở mục 3) | Exit | Kết quả |
+### 4.3 Original M0-T02 run (pre-rework graph, kept for comparison)
+| # | Command (appended to the section 3 command) | Exit | Result |
 |---|---|---|---|
-| 1 | *(không thêm)* — graph thật | 0 | `crate: 30 node, 89 cạnh, 13 rule cấm, max depth 3` · `delivery: 55 node, 140 cạnh` · POC đợt 1: P01 P08 P10 P14 · đợt 2: P02 P03 P09 P11 P13 · đợt 3: P04 P06 P15 P16 · đợt 4: P05 P07 · đợt 5: P12 · "QA order 1..16 là topological order hợp lệ" · `RESULT: PASS` |
+| 1 | *(nothing)* — real graph | 0 | `crate: 30 nodes, 89 edges, 13 forbidden rules, max depth 3` · `delivery: 55 nodes, 140 edges` · POC wave 1: P01 P08 P10 P14 · wave 2: P02 P03 P09 P11 P13 · wave 3: P04 P06 P15 P16 · wave 4: P05 P07 · wave 5: P12 · "QA order 1..16 is a valid topological order" · `RESULT: PASS` |
 | 2 | `--inject-crate domain:storage` | 1 | FORBIDDEN (F1) + CYCLE application, domain, storage |
 | 3 | `--inject-crate application:storage` | 1 | FORBIDDEN (F2) + CYCLE application, storage |
 | 4 | `--inject-crate desktop:runtime` | 1 | FORBIDDEN (F5) |
 | 5 | `--inject-crate plugin-host:storage` | 1 | FORBIDDEN (F3, F4) |
 | 6 | `--inject-crate runtime:telemetry` | 1 | FORBIDDEN (F4, F9) |
 | 7 | `--inject-delivery M0:M2` | 1 | CYCLE delivery |
-| 8 | `--inject-delivery P08:P02` | 1 | CYCLE P02, P08 + "QA order lệch graph" |
+| 8 | `--inject-delivery P08:P02` | 1 | CYCLE P02, P08 + "QA order disagrees with the graph" |
 
-Ý nghĩa: graph đề xuất không có cycle, không vi phạm rule và đúng policy gate USER; script phát hiện được cạnh cấm, cycle và lệch policy. **Giới hạn:** đây là kiểm graph *trên tài liệu*; chưa có Cargo workspace nên chưa kiểm được dependency thật — M2 xtask phải làm việc đó (ADR-0014).
+Meaning: the proposed graph has no cycles, breaks no rule and follows the USER gate policy; the script detects forbidden edges, cycles and policy mismatches. **Limitation:** this checks the graph *in the document*; there was no Cargo workspace yet, so real dependencies could not be checked — the M2 xtask must do that (ADR-0014).
