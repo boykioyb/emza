@@ -67,38 +67,38 @@ Each threat has a gate (an M1 POC or a backlog/milestone item), an owner who run
 | T16 | Supply chain (Tampering) | A7 Plugin, A10 | Dependency/package supply-chain compromise (typosquatting, malicious resource import from the marketplace/Git) | High | Lockfile/pin; signature/hash in `emza.toml`; import preserves the source, flags unsupported parts; export sanitizes secrets | Backlog **M10-01** (Marketplace/private registry) — permission review, external write test · Dev-3 (Backend, registry) runs, BA-2 (BA, package review) cross-checks, Legal (if licensing) cross-checks, Security review | Pass: a package whose hash/signature does not match is refused by the registry on import; names close to a trusted package (typosquat pattern) are flagged before install; the lockfile pin is enforced with no silent auto-upgrade. Fail: a package with a wrong hash still imports, or a typosquat is not flagged. Evidence: hash-mismatch reject log, typosquat flag log with the test package name | UNKNOWN — no POC in P01–P16; the gate moved to backlog M10-01 |
 | T17 | EoP | B4 Terminal/PTY | Remote terminal takeover: seizing the input lease or injecting commands into an open PTY | Critical | Input lease, workspace/network/env scoping for terminals; revocation checked on every new action | P09 (M1) + P08 · QA-1 runs, Security review | Pass: a client without the input lease cannot send input to another client's open PTY; revoking a lease takes effect before the next action. Fail: a second client takes input without the lease, or a revoked lease still accepts input. Evidence: lease contention log + who got input, revoke timestamp vs blocked action log | UNKNOWN |
 
-## 4. UNKNOWN cần POC để đóng (chưa thể khẳng định)
+## 4. UNKNOWNs that need a POC to close (cannot be asserted yet)
 
-Tất cả threat ở trên đang **UNKNOWN** vì chưa có POC nào chạy (`docs/poc/plan.md`: "No POC results exist yet"). Rủi ro kiến trúc nền tảng nhất, ảnh hưởng toàn bộ mô hình trust:
+Every threat above is **UNKNOWN** because no POC has run yet (`docs/poc/plan.md`: "No POC results exist yet"). The most fundamental architectural risks, affecting the whole trust model:
 
-- **Sandbox enforcement thực tế trên macOS/Linux (T01, T03, T05, T17)** — map P08. Nếu OS sandbox không enforce được đầy đủ trên một platform, phải **disable capability nhạy cảm** trên platform đó, không được tuyên bố "có sandbox".
-- **Keychain/OAuth headless trên node không có GUI session (T04, T11)** — map P04. Đây là rủi ro kiến trúc cho mô hình remote node (Mac Mini headless, Linux). Thứ tự fallback theo **ADR-0013** (nguồn chuẩn, TL đang cập nhật): (1) chạy qua LaunchAgent trong user session đã đăng nhập (ADR-0003); (2) nếu vẫn không truy cập được keychain/OAuth, tắt capability provider OAuth trên node đó (không tự rơi về API key); (3) API key chỉ dùng khi user cấp ngân sách rõ ràng cho tài khoản billed-by-API — không áp dụng mặc định vì trái chính sách subscription-only strict (ADR-0013 phương án A).
-- **Plugin isolation model (process vs WASM/WIT) (T02)** — map P13, chưa chốt ADR.
-- **Cluster enrollment/mTLS/node impersonation (T06)** — map P11, chưa setup multi-node.
-- **Lease/fencing dưới partition thực tế (T07, T15)** — map P12.
-- **Cross-vault isolation thực thi bằng FTS5 scoped query, không chỉ bằng thiết kế (T08)** — map P14.
+- **Real sandbox enforcement on macOS/Linux (T01, T03, T05, T17)** — maps to P08. If the OS sandbox cannot fully enforce on a platform, the **sensitive capability must be disabled** on that platform; do not claim "sandboxed".
+- **Headless keychain/OAuth on nodes without a GUI session (T04, T11)** — maps to P04. This is an architectural risk for the remote node model (headless Mac Mini, Linux). Fallback order per **ADR-0013** (the canonical source, being updated by the TL): (1) run through a LaunchAgent in a logged-in user session (ADR-0003); (2) if the keychain/OAuth is still unreachable, disable the provider's OAuth capability on that node (no automatic fall back to an API key); (3) an API key is used only when the user explicitly grants a budget for an API-billed account — not by default, because that contradicts the strict subscription-only policy (ADR-0013 option A).
+- **Plugin isolation model (process vs WASM/WIT) (T02)** — maps to P13; no ADR yet.
+- **Cluster enrollment/mTLS/node impersonation (T06)** — maps to P11; multi-node not set up yet.
+- **Lease/fencing under a real partition (T07, T15)** — maps to P12.
+- **Cross-vault isolation enforced by FTS5 scoped queries, not just by design (T08)** — maps to P14.
 
-## 5. Test case cần bổ sung vào `test-checklist.md`/`fixtures.md` (cho QA-1)
+## 5. Test cases to add to `test-checklist.md`/`fixtures.md` (for QA-1)
 
-Không threat nào còn "không có POC/gate" (F02 đã đóng) — nhưng các gate sau mới được thêm/đổi ở §3 và cần được phản ánh thành test case cụ thể trong `test-checklist.md`/`fixtures.md` trước khi tuyên bố POC liên quan là PASS đủ coverage. Danh sách cho QA-1, theo ID đề xuất:
+No threat is left "without a POC/gate" (F02 is closed) — but the following gates were added or changed in §3 and must become concrete test cases in `test-checklist.md`/`fixtures.md` before the related POC is declared PASS with full coverage. List for QA-1, by proposed ID:
 
-| ID đề xuất | Threat | POC nền | Acceptance cần thêm |
+| Proposed ID | Threat | Base POC | Acceptance to add |
 |---|---|---|---|
-| TC-T05-01 | T05 path traversal/zip slip | P08 | Case riêng (không gộp chung "OS sandbox"): archive chứa entry `../` (zip slip) và entry symlink trỏ ngoài target dir bị từ chối trước khi ghi đĩa; entry giải nén vượt kích thước cấu hình (size bomb) bị chặn. Fixture: archive độc hại mẫu (không dùng file thật ngoài scope) |
-| TC-T06-01 | T06 node impersonation | P11 | Case mTLS: kết nối không có cert hợp lệ bị từ chối tại handshake. Case revoke: node đã trust bị revoke thì heartbeat/task-assignment kế tiếp bị từ chối ngay (ghi timestamp lệnh revoke vs timestamp bị từ chối) |
-| TC-T09-01a | T09 audit tamper/self-approve (gate chính) | Không phải P01–P16 — gắn backlog **M4-03a** (item con M4-03 leader delegation), phải PASS trước khi bật delegation M4 | Case 1: principal bot không UPDATE/DELETE được bảng audit (test ở tầng lưu trữ). Case 2: Leader bot gửi request duyệt leo quyền/ủy quyền cho chính nó bị từ chối, có bản ghi audit "self-approval denied". Case 3: delegation M4 không được bật nếu case 1/2 chưa PASS |
-| TC-T09-01b | T09 audit tamper/self-approve (chạy lại, mở rộng) | Không phải P01–P16 — gắn backlog **M7-07** (đề xuất BA-2, SO-8), chạy lại TC-T09-01a khi mở rộng sang Leader approve project changes/learning | Chạy lại case 1 và case 2 của TC-T09-01a trong phạm vi Leader approve project changes/learning; vẫn phải deny self-approval + ghi audit đầy đủ ở phạm vi mở rộng |
-| TC-T10-01 | T10 replay cùng identity | P12 | Gửi lại cùng event/task (cùng correlation id/sequence) sau reconnect/retry: side-effect mock (Slack/spend) chỉ được gọi đúng 1 lần, có log "already processed" cho lần replay |
-| TC-T13-01 | T13 self-update supply chain | Không phải P01–P16 — gắn backlog **M11-03** | Artifact chưa ký hoặc ký sai publisher bị supervisor từ chối cài. Downgrade dưới version stable hiện tại bị chặn trừ rollback được approve. Rollback khôi phục đúng binary + migration, có verify |
-| TC-T14-01 | T14 XSS trong privileged UI | Không phải P01–P16 — gắn backlog **M6-05** | Canary script trong plugin-contributed view không thực thi được ngoài phạm vi view của chính nó (CSP/sandbox/iframe isolation). Test với plugin mẫu cố tình chèn script/DOM access vào host chrome |
-| TC-T16-01 | T16 supply chain package | Không phải P01–P16 — gắn backlog **M10-01** | Package với hash/signature không khớp bị registry từ chối import. Tên dạng typosquat so với package tin cậy bị flag trước khi cho install |
+| TC-T05-01 | T05 path traversal/zip slip | P08 | Separate case (not lumped into "OS sandbox"): an archive with a `../` entry (zip slip) and a symlink entry pointing outside the target dir is refused before writing to disk; an entry that extracts beyond the configured size (size bomb) is blocked. Fixture: a sample malicious archive (no real files outside scope) |
+| TC-T06-01 | T06 node impersonation | P11 | mTLS case: a connection without a valid cert is refused at the handshake. Revoke case: once a trusted node is revoked, its next heartbeat/task assignment is refused immediately (record the revoke timestamp vs the refusal timestamp) |
+| TC-T09-01a | T09 audit tamper/self-approval (main gate) | Not P01–P16 — tied to backlog **M4-03a** (child item of M4-03 leader delegation); must PASS before M4 delegation is enabled | Case 1: the bot principal cannot UPDATE/DELETE the audit table (tested at the storage layer). Case 2: a Leader bot's request to approve its own escalation/delegation is refused, with a "self-approval denied" audit entry. Case 3: M4 delegation is not enabled until cases 1/2 PASS |
+| TC-T09-01b | T09 audit tamper/self-approval (rerun, extended) | Not P01–P16 — tied to backlog **M7-07** (proposed by BA-2, SO-8); reruns TC-T09-01a when it extends to Leader approval of project changes/learning | Rerun cases 1 and 2 of TC-T09-01a in the scope of Leader approval of project changes/learning; self-approval must still be denied with a complete audit in the extended scope |
+| TC-T10-01 | T10 same-identity replay | P12 | Resend the same event/task (same correlation id/sequence) after reconnect/retry: the mock side effect (Slack/spend) is called exactly once, with an "already processed" log for the replay |
+| TC-T13-01 | T13 self-update supply chain | Not P01–P16 — tied to backlog **M11-03** | An unsigned artifact, or one signed by the wrong publisher, is refused by the supervisor. A downgrade below the current stable version is blocked unless it is an approved rollback. Rollback restores the right binary + migration, with verification |
+| TC-T14-01 | T14 XSS in the privileged UI | Not P01–P16 — tied to backlog **M6-05** | A canary script in a plugin-contributed view cannot run outside its own view (CSP/sandbox/iframe isolation). Tested with a sample plugin that deliberately injects script/DOM access into the host chrome |
+| TC-T16-01 | T16 package supply chain | Not P01–P16 — tied to backlog **M10-01** | A package whose hash/signature does not match is refused by the registry on import. A typosquat-style name close to a trusted package is flagged before install |
 
-Các case trên không chặn M0 (POC/backlog thực thi ở M1/M4/M6/M7/M10/M11), nhưng phải được QA-1 đưa vào `test-checklist.md`/`fixtures.md` (cho TC-T05, TC-T06, TC-T10 — gắn P08/P11/P12 hiện có) và backlog tương ứng (cho TC-T09-01a/TC-T09-01b, TC-T13, TC-T14, TC-T16 — M4-03a (chính, trước M4) + M7-07 (chạy lại) / M11-03/M6-05/M10-01) trước khi tuyên bố các mục liên quan PASS.
+These cases do not block M0 (the POCs/backlog run in M1/M4/M6/M7/M10/M11), but QA-1 must add them to `test-checklist.md`/`fixtures.md` (for TC-T05, TC-T06, TC-T10 — tied to the existing P08/P11/P12) and to the matching backlog items (for TC-T09-01a/TC-T09-01b, TC-T13, TC-T14, TC-T16 — M4-03a (main, before M4) + M7-07 (rerun) / M11-03/M6-05/M10-01) before the related items are declared PASS.
 
 ## 6. Non-goals (M0)
 
-Không pen-test thực, không chạy exploit, không dùng credential thật, không external write. Threat model này là đầu vào cho P01–P16 ở M1, không thay thế chúng.
+No real pen-test, no exploits, no real credentials, no external writes. This threat model is an input to P01–P16 in M1; it does not replace them.
 
 ## 7. Review
 
-Cần review độc lập (không phải Security) trước khi đưa vào `runs/M0/review.md` theo yêu cầu DoD của M0 (đối chiếu `docs/delivery/runs/M0/plan.md`).
+Needs an independent review (not by Security) before it goes into `runs/M0/review.md`, per the M0 DoD (see `docs/delivery/runs/M0/plan.md`).
