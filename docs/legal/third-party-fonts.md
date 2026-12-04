@@ -1,12 +1,12 @@
-# Font của bên thứ ba trong Emza
+# Third-party fonts in Emza
 
-Emza nhúng hai họ font qua crate `rune-theme-opencode` (Rune, rev `71add23`, ADR-0026). Cả hai theo **SIL Open Font License 1.1**: được dùng, nhúng và phát hành cùng phần mềm, không bán riêng font, giữ nguyên thông báo bản quyền và nội dung license.
+Emza embeds two font families through the `rune-theme-opencode` crate (Rune, rev `71add23`, ADR-0026). Both are under the **SIL Open Font License 1.1**: they may be used, embedded and distributed with software, the fonts may not be sold on their own, and the copyright notices and license text must be kept.
 
-| Font | File trong binary | Bản quyền | License |
+| Font | File in the binary | Copyright | License |
 |---|---|---|---|
 | Inter (variable) | `InterVariable.ttf` | Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter) | SIL OFL 1.1 |
 | IBM Plex Mono | `IBMPlexMono-Regular.ttf`, `IBMPlexMono-Medium.ttf` | Copyright © 2017 IBM Corp., Reserved Font Name "Plex" | SIL OFL 1.1 |
 
-Nội dung license nằm cạnh font trong crate theme (`themes/opencode/assets/fonts/Inter-LICENSE.txt` và `IBMPlexMono-LICENSE.txt`, repo `anomalyco/rune` ở rev đã pin). `cargo deny` chỉ quét license của crate (MIT), không quét asset, nên file này là chỗ ghi.
+The license texts sit next to the fonts in the theme crate (`themes/opencode/assets/fonts/Inter-LICENSE.txt` and `IBMPlexMono-LICENSE.txt`, repo `anomalyco/rune` at the pinned rev). `cargo deny` only scans crate licenses (MIT), not assets, so this file is where they are recorded.
 
-**Việc cho bản phát hành (chưa làm):** bản cài đặt phải kèm hai file license trên (ví dụ trong màn "About" hoặc thư mục `licenses/` của gói). Chưa có bản phát hành ở M2, nên chưa có chỗ để kèm; gắn vào đầu mục phát hành của M5.
+**For releases (not done yet):** the installer must ship both license files (for example in an "About" screen or a `licenses/` folder in the package). M2 has no release, so there is nowhere to ship them yet; this is attached to the start of the M5 release item.

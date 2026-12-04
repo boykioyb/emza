@@ -1,14 +1,14 @@
 # Repository layout
-## Target tree (tạo theo milestone, không scaffold hàng loạt)
+## Target tree (created milestone by milestone, no bulk scaffolding)
 ```text
 emza/
 ├── Cargo.toml                 # workspace, shared dependencies/lints
-├── Cargo.lock                 # commit cho application workspace
+├── Cargo.lock                 # committed for the application workspace
 ├── rust-toolchain.toml         # pin sau POC
 ├── rustfmt.toml
 ├── clippy.toml
 ├── deny.toml
-├── .cargo/config.toml          # portable aliases, không secret
+├── .cargo/config.toml          # portable aliases, no secrets
 ├── .editorconfig
 ├── .gitignore
 ├── .github/workflows/          # check, test, security, release
