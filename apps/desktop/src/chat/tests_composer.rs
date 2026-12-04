@@ -944,7 +944,7 @@ fn t14_f01_error_text_from_the_wire_is_never_shown() {
         "r-3",
         &[
             started(),
-            json!({"type": "run.failed", "error": {"code": "provider_quota", "message": "Bearer abc123 /Users/user/.ssh", "retryable": false}}),
+            json!({"type": "run.failed", "error": {"code": "provider_quota", "message": "Bearer abc123 /Users/demo/.ssh", "retryable": false}}),
         ],
     );
     h.tick();
@@ -954,7 +954,7 @@ fn t14_f01_error_text_from_the_wire_is_never_shown() {
         Some("provider_quota · Provider báo đã hết hạn mức.")
     );
     assert_eq!(leaked(&h), Vec::<String>::new());
-    assert!(!h.texts().contains("Bearer abc123 /Users/user/.ssh"));
+    assert!(!h.texts().contains("Bearer abc123 /Users/demo/.ssh"));
 
     // A refused start (runtime reply) follows the same rule.
     let mut h = Harness::ready();

@@ -1,22 +1,22 @@
 == fmt: cargo fmt --all -- --check
 == check: cargo check --workspace --all-targets --locked
-    Checking emza-design-system v0.0.0 (/Users/user/emza/.worktrees/ui-22/crates/design-system)
-    Checking emza-desktop v0.0.0 (/Users/user/emza/.worktrees/ui-22/apps/desktop)
+    Checking emza-design-system v0.0.0 (<repo>/.worktrees/ui-22/crates/design-system)
+    Checking emza-desktop v0.0.0 (<repo>/.worktrees/ui-22/apps/desktop)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.16s
 == clippy: cargo clippy --workspace --all-targets --locked -- -D warnings
-    Checking emza-desktop v0.0.0 (/Users/user/emza/.worktrees/ui-22/apps/desktop)
+    Checking emza-desktop v0.0.0 (<repo>/.worktrees/ui-22/apps/desktop)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.41s
 == test: cargo test --workspace --locked
-   Compiling emza-desktop v0.0.0 (/Users/user/emza/.worktrees/ui-22/apps/desktop)
+   Compiling emza-desktop v0.0.0 (<repo>/.worktrees/ui-22/apps/desktop)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 3.17s
-     Running unittests src/lib.rs (/Users/user/emza/target/debug/deps/emza_application-03bcbbc7eaa526df)
+     Running unittests src/lib.rs (<repo>/target/debug/deps/emza_application-03bcbbc7eaa526df)
 
 running 1 test
 test ports::tests::port_error_display_has_code_and_safe_message ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running unittests src/lib.rs (/Users/user/emza/target/debug/deps/emza_client-70197606b86df74e)
+     Running unittests src/lib.rs (<repo>/target/debug/deps/emza_client-70197606b86df74e)
 
 running 2 tests
 test tests::applies_in_order_drops_duplicates_and_flags_gaps ... ok
@@ -24,7 +24,7 @@ test tests::nothing_follows_u64_max ... ok
 
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests/attachments.rs (/Users/user/emza/target/debug/deps/attachments-5a1fe23f8452b601)
+     Running tests/attachments.rs (<repo>/target/debug/deps/attachments-5a1fe23f8452b601)
 
 running 18 tests
 test a_run_start_without_attachments_is_not_vetted_for_them ... ok
@@ -48,7 +48,7 @@ test uploads_share_one_budget_of_unanswered_bytes_and_all_of_them_finish ... ok
 
 test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
 
-     Running tests/client.rs (/Users/user/emza/target/debug/deps/client-c723d76cf2d99a8d)
+     Running tests/client.rs (<repo>/target/debug/deps/client-c723d76cf2d99a8d)
 
 running 21 tests
 test a_refusal_of_a_child_create_passes_through_and_forgets_the_request ... ok
@@ -75,7 +75,7 @@ test events_of_an_unsubscribed_run_are_ignored_and_make_no_cursor ... ok
 
 test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
 
-     Running tests/groups.rs (/Users/user/emza/target/debug/deps/groups-6b0421082f68aaff)
+     Running tests/groups.rs (<repo>/target/debug/deps/groups-6b0421082f68aaff)
 
 running 12 tests
 test the_plain_list_still_sends_no_kind ... ok
@@ -93,7 +93,7 @@ test the_requests_kept_for_vetting_are_bounded ... ok
 
 test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests/projects.rs (/Users/user/emza/target/debug/deps/projects-3b2c106d701d78ed)
+     Running tests/projects.rs (<repo>/target/debug/deps/projects-3b2c106d701d78ed)
 
 running 12 tests
 test rename_sends_the_project_and_the_title_as_given ... ok
@@ -111,7 +111,7 @@ test what_was_in_flight_when_the_link_dropped_is_not_vetted_afterwards ... ok
 
 test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests/thread_pager.rs (/Users/user/emza/target/debug/deps/thread_pager-68272fdc7b6e5ad8)
+     Running tests/thread_pager.rs (<repo>/target/debug/deps/thread_pager-68272fdc7b6e5ad8)
 
 running 11 tests
 test an_empty_list_is_done_and_an_ack_without_threads_is_an_empty_page ... ok
@@ -128,7 +128,7 @@ test a_group_pager_is_cut_at_the_page_bound_too ... ok
 
 test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests/uds.rs (/Users/user/emza/target/debug/deps/uds-ace4768a8a96b007)
+     Running tests/uds.rs (<repo>/target/debug/deps/uds-ace4768a8a96b007)
 
 running 4 tests
 test a_list_page_is_sent_with_before_and_limit_and_the_first_page_is_the_old_frame ... ok
@@ -138,7 +138,7 @@ test replies_reach_the_ui_and_never_look_like_events ... ok
 
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
 
-     Running unittests src/lib.rs (/Users/user/emza/target/debug/deps/emza_design_system-f8e47f5d61499d48)
+     Running unittests src/lib.rs (<repo>/target/debug/deps/emza_design_system-f8e47f5d61499d48)
 
 running 73 tests
 test appearance::tests::compact_rows_still_fit_a_28pt_hit_target ... ok
@@ -217,7 +217,7 @@ test system_tests::gallery_renders_in_all_16_appearances_with_every_icon_and_nam
 
 test result: ok. 73 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.89s
 
-     Running unittests src/main.rs (/Users/user/emza/target/debug/deps/emza_desktop-4ad4030c68f6be05)
+     Running unittests src/main.rs (<repo>/target/debug/deps/emza_desktop-4ad4030c68f6be05)
 
 running 464 tests
 test attach::tests::clearing_the_list_hands_every_upload_still_going_to_be_cancelled ... ok
@@ -687,7 +687,7 @@ test workspace::tests_screens::back_restores_the_scroll_of_the_feed_by_button_es
 
 test result: ok. 462 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 18.04s
 
-     Running unittests src/lib.rs (/Users/user/emza/target/debug/deps/emza_domain-aef9c2fa042fb936)
+     Running unittests src/lib.rs (<repo>/target/debug/deps/emza_domain-aef9c2fa042fb936)
 
 running 6 tests
 test run::tests::disconnect_resyncs_or_becomes_lost_never_fake_completed ... ok
@@ -699,7 +699,7 @@ test ids::tests::accepts_valid_id_and_round_trips ... ok
 
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running unittests src/lib.rs (/Users/user/emza/target/debug/deps/emza_plugin_host-50acbb55d16a20c8)
+     Running unittests src/lib.rs (<repo>/target/debug/deps/emza_plugin_host-50acbb55d16a20c8)
 
 running 2 tests
 test tests::ignores_malformed_unknown_and_other_run_events ... ok
@@ -707,7 +707,7 @@ test tests::provider_supplied_failure_text_is_not_forwarded ... ok
 
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests/descendants.rs (/Users/user/emza/target/debug/deps/descendants-9e302d909a5c4851)
+     Running tests/descendants.rs (<repo>/target/debug/deps/descendants-9e302d909a5c4851)
 
 running 2 tests
 test drop_kills_provider_descendants ... ok
@@ -715,7 +715,7 @@ test run_timeout_kills_provider_descendants ... ok
 
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
 
-     Running tests/mock_provider.rs (/Users/user/emza/target/debug/deps/mock_provider-3882e2df8da247fa)
+     Running tests/mock_provider.rs (<repo>/target/debug/deps/mock_provider-3882e2df8da247fa)
 
 running 25 tests
 test attachments::unix::a_provider_that_never_said_gets_the_files_and_may_ignore_them ... ok
@@ -746,7 +746,7 @@ test attachments::the_largest_file_is_read_without_waiting_a_poll_for_every_chun
 
 test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.39s
 
-     Running unittests src/lib.rs (/Users/user/emza/target/debug/deps/emza_protocol-e1ecc2c9841db765)
+     Running unittests src/lib.rs (<repo>/target/debug/deps/emza_protocol-e1ecc2c9841db765)
 
 running 23 tests
 test attachment::tests::the_default_limits_are_the_ones_the_wire_documents ... ok
@@ -775,7 +775,7 @@ test attachment::tests::a_streamed_hash_is_the_hash_of_the_whole ... ok
 
 test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests/fixtures.rs (/Users/user/emza/target/debug/deps/fixtures-a97efee1d123ecbc)
+     Running tests/fixtures.rs (<repo>/target/debug/deps/fixtures-a97efee1d123ecbc)
 
 running 57 tests
 test attachments_wire::a_summary_is_built_with_default ... ok
@@ -838,7 +838,7 @@ test attachments_wire::the_worst_case_frames_with_the_most_files_a_daemon_may_ta
 
 test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
-     Running unittests src/lib.rs (/Users/user/emza/target/debug/deps/emza_providers_mock-653da0b00d29d040)
+     Running unittests src/lib.rs (<repo>/target/debug/deps/emza_providers_mock-653da0b00d29d040)
 
 running 5 tests
 test demo::tests::chunks_joined_are_the_text ... ok
@@ -849,13 +849,13 @@ test demo::tests::the_turns_differ_and_wrap_around ... ok
 
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running unittests src/main.rs (/Users/user/emza/target/debug/deps/emza_providers_mock-c0304ce770e9db63)
+     Running unittests src/main.rs (<repo>/target/debug/deps/emza_providers_mock-c0304ce770e9db63)
 
 running 0 tests
 
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests/scenarios.rs (/Users/user/emza/target/debug/deps/scenarios-c9bf0c6111380774)
+     Running tests/scenarios.rs (<repo>/target/debug/deps/scenarios-c9bf0c6111380774)
 
 running 25 tests
 test a_run_without_files_is_exactly_what_it_was_and_demo_alone_says_it_reads_them ... ok
@@ -886,7 +886,7 @@ test binary_rejects_bad_arguments_with_64 ... ok
 
 test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
 
-     Running unittests src/lib.rs (/Users/user/emza/target/debug/deps/emza_runtime-107bd41e94b89856)
+     Running unittests src/lib.rs (<repo>/target/debug/deps/emza_runtime-107bd41e94b89856)
 
 running 14 tests
 test service::tests::an_attachment_that_cannot_be_attached_leaves_no_run_and_keeps_its_place_in_the_queue ... ok
@@ -906,7 +906,7 @@ test service::tests::start_limit_counts_json_escaped_bytes_and_says_why ... ok
 
 test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running unittests src/lib.rs (/Users/user/emza/target/debug/deps/emza_sdk-3e3418041f4a68d8)
+     Running unittests src/lib.rs (<repo>/target/debug/deps/emza_sdk-3e3418041f4a68d8)
 
 running 8 tests
 test tests::a_hello_that_never_said_is_unknown_for_attachments_not_unsupported ... ok
@@ -920,7 +920,7 @@ test tests::bytes_round_trip_as_base64_and_only_canonical_text_decodes ... ok
 
 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running unittests src/main.rs (/Users/user/emza/target/debug/deps/emza_server-6b70a6273607fe12)
+     Running unittests src/main.rs (<repo>/target/debug/deps/emza_server-6b70a6273607fe12)
 
 running 61 tests
 test wiring::feed_cursor::tests::every_malformed_cursor_is_refused ... ok
@@ -987,7 +987,7 @@ test wiring::tests::attachments::a_file_goes_up_onto_a_run_and_the_mock_says_wha
 
 test result: ok. 61 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.94s
 
-     Running tests/db_lock.rs (/Users/user/emza/target/debug/deps/db_lock-3b204509e929704e)
+     Running tests/db_lock.rs (<repo>/target/debug/deps/db_lock-3b204509e929704e)
 
 running 3 tests
 test a_database_from_a_newer_version_is_refused_with_one_clear_sentence_and_left_untouched ... ok
@@ -996,7 +996,7 @@ test a_second_daemon_on_the_same_database_exits_75_and_the_first_keeps_running .
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s
 
-     Running unittests src/lib.rs (/Users/user/emza/target/debug/deps/emza_storage-67f46c7a090341cc)
+     Running unittests src/lib.rs (<repo>/target/debug/deps/emza_storage-67f46c7a090341cc)
 
 running 6 tests
 test migrations::tests::a_failing_step_rolls_back_and_leaves_the_version_alone ... ok
@@ -1008,7 +1008,7 @@ test migrations::tests::a_rebuilding_step_that_leaves_a_dangling_row_is_refused_
 
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
-     Running tests/attachments.rs (/Users/user/emza/target/debug/deps/attachments-a48305c77c155800)
+     Running tests/attachments.rs (<repo>/target/debug/deps/attachments-a48305c77c155800)
 
 running 7 tests
 test an_attachment_older_than_the_age_limit_cannot_go_onto_a_message ... ok
@@ -1021,7 +1021,7 @@ test only_old_unattached_attachments_expire_and_their_content_is_in_use_until_th
 
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
 
-     Running tests/blobs.rs (/Users/user/emza/target/debug/deps/blobs-ad298446a4531048)
+     Running tests/blobs.rs (<repo>/target/debug/deps/blobs-ad298446a4531048)
 
 running 10 tests
 test an_upload_nobody_touches_is_dropped_when_it_has_been_idle_long_enough ... ok
@@ -1037,7 +1037,7 @@ test the_largest_file_is_streamed_without_being_held_and_hashes_like_the_whole .
 
 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
 
-     Running tests/feed.rs (/Users/user/emza/target/debug/deps/feed-a35e85c53d900ebc)
+     Running tests/feed.rs (<repo>/target/debug/deps/feed-a35e85c53d900ebc)
 
 running 18 tests
 test a_bad_group_cursor_is_one_error ... ok
@@ -1061,7 +1061,7 @@ test group_pages_concatenate_to_the_whole_order_for_every_limit ... ok
 
 test result: ok. 17 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.18s
 
-     Running tests/history.rs (/Users/user/emza/target/debug/deps/history-7afe756b1d4e0347)
+     Running tests/history.rs (<repo>/target/debug/deps/history-7afe756b1d4e0347)
 
 running 10 tests
 test only_one_holder_per_database_and_the_lock_is_released_on_drop ... ok
@@ -1077,7 +1077,7 @@ test rolling_back_to_v1_keeps_messages_and_runs_and_forward_again_works ... ok
 
 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
 
-     Running tests/projects.rs (/Users/user/emza/target/debug/deps/projects-d2d5cc70db5f1087)
+     Running tests/projects.rs (<repo>/target/debug/deps/projects-d2d5cc70db5f1087)
 
 running 13 tests
 test measure_the_project_and_group_pages ... ignored, measurement for docs/delivery/runs/M2/evidence/project-wire
@@ -1096,7 +1096,7 @@ test a_projects_stored_activity_equals_the_newest_of_its_creation_and_its_groups
 
 test result: ok. 12 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.12s
 
-     Running tests/store.rs (/Users/user/emza/target/debug/deps/store-fe402d22be585208)
+     Running tests/store.rs (<repo>/target/debug/deps/store-fe402d22be585208)
 
 running 16 tests
 test private_files::a_loose_existing_file_is_tightened_and_a_shared_directory_is_left_alone ... ok
@@ -1118,7 +1118,7 @@ test migration_rolls_back_to_zero_and_forward_again ... ok
 
 test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
 
-     Running tests/thread_page.rs (/Users/user/emza/target/debug/deps/thread_page-a6bc3308ee8881ee)
+     Running tests/thread_page.rs (<repo>/target/debug/deps/thread_page-a6bc3308ee8881ee)
 
 running 8 tests
 test measure_one_page_over_many_threads ... ignored, measurement for docs/delivery/runs/M2/evidence/thread-list-paging
@@ -1132,7 +1132,7 @@ test pages_concatenate_to_the_whole_order_for_every_limit ... ok
 
 test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.19s
 
-     Running tests/threads.rs (/Users/user/emza/target/debug/deps/threads-1f492b0aa5cef140)
+     Running tests/threads.rs (<repo>/target/debug/deps/threads-1f492b0aa5cef140)
 
 running 10 tests
 test a_failing_v3_step_would_leave_the_database_at_v2 ... ok
@@ -1148,7 +1148,7 @@ test rolling_back_v3_to_v2_turns_children_into_roots_and_keeps_messages_and_runs
 
 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
 
-     Running unittests src/lib.rs (/Users/user/emza/target/debug/deps/emza_telemetry-fb461498db428c85)
+     Running unittests src/lib.rs (<repo>/target/debug/deps/emza_telemetry-fb461498db428c85)
 
 running 3 tests
 test tests::redacted_never_prints_the_value ... ok
@@ -1157,13 +1157,13 @@ test tests::redact_masks_keys_bearer_and_assignments ... ok
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running unittests src/lib.rs (/Users/user/emza/target/debug/deps/emza_tests_harness-0fe3051bdced1f43)
+     Running unittests src/lib.rs (<repo>/target/debug/deps/emza_tests_harness-0fe3051bdced1f43)
 
 running 0 tests
 
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests/attachments_uds.rs (/Users/user/emza/target/debug/deps/attachments_uds-079fc817ad51839b)
+     Running tests/attachments_uds.rs (<repo>/target/debug/deps/attachments_uds-079fc817ad51839b)
 
 running 3 tests
 test a_file_over_the_limit_is_refused_before_a_byte_is_sent ... ok
@@ -1172,7 +1172,7 @@ test ten_files_dragged_in_at_once_all_go_up_over_one_connection_without_dropping
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.21s
 
-     Running tests/limits.rs (/Users/user/emza/target/debug/deps/limits-d0544968ec1115ea)
+     Running tests/limits.rs (<repo>/target/debug/deps/limits-d0544968ec1115ea)
 
 running 2 tests
 test json_escaped_len_matches_serde_json ... ok
@@ -1180,7 +1180,7 @@ test largest_admitted_text_fits_the_host_frame ... ok
 
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
-     Running tests/uds_client.rs (/Users/user/emza/target/debug/deps/uds_client-fab29f6bcb870ae3)
+     Running tests/uds_client.rs (<repo>/target/debug/deps/uds_client-fab29f6bcb870ae3)
 
 running 2 tests
 test client_gets_ordered_events_over_a_real_uds ... ok
@@ -1188,7 +1188,7 @@ test daemon_gone_client_reconnects_and_resubscribes_without_loss_or_duplicates .
 
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.48s
 
-     Running unittests src/lib.rs (/Users/user/emza/target/debug/deps/emza_transport-2664d8ebad424216)
+     Running unittests src/lib.rs (<repo>/target/debug/deps/emza_transport-2664d8ebad424216)
 
 running 10 tests
 test tests::rejects_frame_over_limit ... ok
@@ -1204,7 +1204,7 @@ test server::history::tests::a_page_with_the_biggest_possible_message_is_served_
 
 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
-     Running tests/uds.rs (/Users/user/emza/target/debug/deps/uds-e73501f73f172336)
+     Running tests/uds.rs (<repo>/target/debug/deps/uds-e73501f73f172336)
 
 running 44 tests
 test a_backend_that_does_not_serve_attachments_answers_as_a_daemon_that_predates_them ... ok
@@ -1254,7 +1254,7 @@ test interrupt_yields_run_interrupted_and_no_events_after ... ok
 
 test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
 
-     Running unittests src/main.rs (/Users/user/emza/target/debug/deps/xtask-d94df66344b935c0)
+     Running unittests src/main.rs (<repo>/target/debug/deps/xtask-d94df66344b935c0)
 
 running 12 tests
 test ui_kit::tests::ignores_kit_calls_comments_and_test_modules ... ok
@@ -1478,7 +1478,7 @@ ERROR crate: CYCLE giữa các node: application, domain, storage
 RESULT: FAIL (2 lỗi)
 == cargo-deny: cargo deny check
 warning[duplicate]: found 2 duplicate entries for crate 'bitflags'
-   ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:40:1
+   ┌─ <repo>/.worktrees/ui-22/Cargo.lock:40:1
    │  
 40 │ ╭ bitflags 1.3.2 registry+https://github.com/rust-lang/crates.io-index
 41 │ │ bitflags 2.13.2 registry+https://github.com/rust-lang/crates.io-index
@@ -1827,7 +1827,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'bitflags'
          └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'block2'
-   ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:44:1
+   ┌─ <repo>/.worktrees/ui-22/Cargo.lock:44:1
    │  
 44 │ ╭ block2 0.5.1 registry+https://github.com/rust-lang/crates.io-index
 45 │ │ block2 0.6.2 registry+https://github.com/rust-lang/crates.io-index
@@ -1913,7 +1913,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'block2'
      └── wgpu-hal v30.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'cfg_aliases'
-   ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:57:1
+   ┌─ <repo>/.worktrees/ui-22/Cargo.lock:57:1
    │  
 57 │ ╭ cfg_aliases 0.1.1 registry+https://github.com/rust-lang/crates.io-index
 58 │ │ cfg_aliases 0.2.2 registry+https://github.com/rust-lang/crates.io-index
@@ -1973,7 +1973,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'cfg_aliases'
          └── rune v0.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'foldhash'
-    ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:119:1
+    ┌─ <repo>/.worktrees/ui-22/Cargo.lock:119:1
     │  
 119 │ ╭ foldhash 0.1.5 registry+https://github.com/rust-lang/crates.io-index
 120 │ │ foldhash 0.2.0 registry+https://github.com/rust-lang/crates.io-index
@@ -2130,7 +2130,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'foldhash'
       └── spellbook v0.4.2 (*)
 
 warning[duplicate]: found 3 duplicate entries for crate 'hashbrown'
-    ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:141:1
+    ┌─ <repo>/.worktrees/ui-22/Cargo.lock:141:1
     │  
 141 │ ╭ hashbrown 0.15.5 registry+https://github.com/rust-lang/crates.io-index
 142 │ │ hashbrown 0.16.1 registry+https://github.com/rust-lang/crates.io-index
@@ -2312,7 +2312,7 @@ warning[duplicate]: found 3 duplicate entries for crate 'hashbrown'
       └── wgpu-hal v30.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'jni'
-    ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:166:1
+    ┌─ <repo>/.worktrees/ui-22/Cargo.lock:166:1
     │  
 166 │ ╭ jni 0.21.1 registry+https://github.com/rust-lang/crates.io-index
 167 │ │ jni 0.22.4 registry+https://github.com/rust-lang/crates.io-index
@@ -2343,7 +2343,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'jni'
                   └── rune-theme-opencode v0.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'jni-sys'
-    ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:169:1
+    ┌─ <repo>/.worktrees/ui-22/Cargo.lock:169:1
     │  
 169 │ ╭ jni-sys 0.3.1 registry+https://github.com/rust-lang/crates.io-index
 170 │ │ jni-sys 0.4.1 registry+https://github.com/rust-lang/crates.io-index
@@ -2438,7 +2438,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'jni-sys'
           └── rune v0.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'linux-raw-sys'
-    ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:184:1
+    ┌─ <repo>/.worktrees/ui-22/Cargo.lock:184:1
     │  
 184 │ ╭ linux-raw-sys 0.4.15 registry+https://github.com/rust-lang/crates.io-index
 185 │ │ linux-raw-sys 0.12.1 registry+https://github.com/rust-lang/crates.io-index
@@ -2562,7 +2562,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'linux-raw-sys'
           └── zbus v5.19.0 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'miniz_oxide'
-    ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:193:1
+    ┌─ <repo>/.worktrees/ui-22/Cargo.lock:193:1
     │  
 193 │ ╭ miniz_oxide 0.8.9 registry+https://github.com/rust-lang/crates.io-index
 194 │ │ miniz_oxide 0.9.1 registry+https://github.com/rust-lang/crates.io-index
@@ -2635,7 +2635,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'miniz_oxide'
               └── resvg v0.45.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'objc2'
-    ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:208:1
+    ┌─ <repo>/.worktrees/ui-22/Cargo.lock:208:1
     │  
 208 │ ╭ objc2 0.5.3 registry+https://github.com/rust-lang/crates.io-index
 209 │ │ objc2 0.6.5 registry+https://github.com/rust-lang/crates.io-index
@@ -2810,7 +2810,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'objc2'
       └── wgpu-hal v30.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'objc2-app-kit'
-    ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:210:1
+    ┌─ <repo>/.worktrees/ui-22/Cargo.lock:210:1
     │  
 210 │ ╭ objc2-app-kit 0.2.2 registry+https://github.com/rust-lang/crates.io-index
 211 │ │ objc2-app-kit 0.3.2 registry+https://github.com/rust-lang/crates.io-index
@@ -2847,7 +2847,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'objc2-app-kit'
           └── rune v0.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'objc2-foundation'
-    ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:219:1
+    ┌─ <repo>/.worktrees/ui-22/Cargo.lock:219:1
     │  
 219 │ ╭ objc2-foundation 0.2.2 registry+https://github.com/rust-lang/crates.io-index
 220 │ │ objc2-foundation 0.3.2 registry+https://github.com/rust-lang/crates.io-index
@@ -2951,7 +2951,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'objc2-foundation'
       └── wgpu-hal v30.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'png'
-    ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:254:1
+    ┌─ <repo>/.worktrees/ui-22/Cargo.lock:254:1
     │  
 254 │ ╭ png 0.17.16 registry+https://github.com/rust-lang/crates.io-index
 255 │ │ png 0.18.1 registry+https://github.com/rust-lang/crates.io-index
@@ -3003,7 +3003,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'png'
       └── rune v0.0.1 (*)
 
 warning[duplicate]: found 3 duplicate entries for crate 'redox_syscall'
-    ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:276:1
+    ┌─ <repo>/.worktrees/ui-22/Cargo.lock:276:1
     │  
 276 │ ╭ redox_syscall 0.4.1 registry+https://github.com/rust-lang/crates.io-index
 277 │ │ redox_syscall 0.5.18 registry+https://github.com/rust-lang/crates.io-index
@@ -3072,7 +3072,7 @@ warning[duplicate]: found 3 duplicate entries for crate 'redox_syscall'
                       └── rune-theme-opencode v0.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'roxmltree'
-    ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:283:1
+    ┌─ <repo>/.worktrees/ui-22/Cargo.lock:283:1
     │  
 283 │ ╭ roxmltree 0.20.0 registry+https://github.com/rust-lang/crates.io-index
 284 │ │ roxmltree 0.21.2 registry+https://github.com/rust-lang/crates.io-index
@@ -3120,7 +3120,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'roxmltree'
           └── rune-text v0.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'rustc-hash'
-    ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:303:1
+    ┌─ <repo>/.worktrees/ui-22/Cargo.lock:303:1
     │  
 303 │ ╭ rustc-hash 1.1.0 registry+https://github.com/rust-lang/crates.io-index
 304 │ │ rustc-hash 2.1.3 registry+https://github.com/rust-lang/crates.io-index
@@ -3203,7 +3203,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'rustc-hash'
       └── rune-text v0.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'rustix'
-    ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:306:1
+    ┌─ <repo>/.worktrees/ui-22/Cargo.lock:306:1
     │  
 306 │ ╭ rustix 0.38.44 registry+https://github.com/rust-lang/crates.io-index
 307 │ │ rustix 1.1.6 registry+https://github.com/rust-lang/crates.io-index
@@ -3325,7 +3325,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'rustix'
       └── zbus v5.19.0 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'syn'
-    ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:349:1
+    ┌─ <repo>/.worktrees/ui-22/Cargo.lock:349:1
     │  
 349 │ ╭ syn 2.0.119 registry+https://github.com/rust-lang/crates.io-index
 350 │ │ syn 3.0.10 registry+https://github.com/rust-lang/crates.io-index
@@ -3912,7 +3912,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'syn'
       └── zvariant_utils v4.2.0 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'thiserror'
-    ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:354:1
+    ┌─ <repo>/.worktrees/ui-22/Cargo.lock:354:1
     │  
 354 │ ╭ thiserror 1.0.69 registry+https://github.com/rust-lang/crates.io-index
 355 │ │ thiserror 2.0.21 registry+https://github.com/rust-lang/crates.io-index
@@ -4007,7 +4007,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'thiserror'
               └── rune v0.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'thiserror-impl'
-    ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:356:1
+    ┌─ <repo>/.worktrees/ui-22/Cargo.lock:356:1
     │  
 356 │ ╭ thiserror-impl 1.0.69 registry+https://github.com/rust-lang/crates.io-index
 357 │ │ thiserror-impl 2.0.21 registry+https://github.com/rust-lang/crates.io-index
@@ -4104,7 +4104,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'thiserror-impl'
                   └── rune v0.0.1 (*)
 
 warning[duplicate]: found 4 duplicate entries for crate 'windows-sys'
-    ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:424:1
+    ┌─ <repo>/.worktrees/ui-22/Cargo.lock:424:1
     │  
 424 │ ╭ windows-sys 0.45.0 registry+https://github.com/rust-lang/crates.io-index
 425 │ │ windows-sys 0.52.0 registry+https://github.com/rust-lang/crates.io-index
@@ -4307,7 +4307,7 @@ warning[duplicate]: found 4 duplicate entries for crate 'windows-sys'
       └── zbus v5.19.0 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows-targets'
-    ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:428:1
+    ┌─ <repo>/.worktrees/ui-22/Cargo.lock:428:1
     │  
 428 │ ╭ windows-targets 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 429 │ │ windows-targets 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -4353,7 +4353,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows-targets'
               └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_aarch64_gnullvm'
-    ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:431:1
+    ┌─ <repo>/.worktrees/ui-22/Cargo.lock:431:1
     │  
 431 │ ╭ windows_aarch64_gnullvm 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 432 │ │ windows_aarch64_gnullvm 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -4401,7 +4401,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows_aarch64_gnullvm
                   └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_aarch64_msvc'
-    ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:433:1
+    ┌─ <repo>/.worktrees/ui-22/Cargo.lock:433:1
     │  
 433 │ ╭ windows_aarch64_msvc 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 434 │ │ windows_aarch64_msvc 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -4449,7 +4449,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows_aarch64_msvc'
                   └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_i686_gnu'
-    ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:435:1
+    ┌─ <repo>/.worktrees/ui-22/Cargo.lock:435:1
     │  
 435 │ ╭ windows_i686_gnu 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 436 │ │ windows_i686_gnu 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -4497,7 +4497,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows_i686_gnu'
                   └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_i686_msvc'
-    ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:438:1
+    ┌─ <repo>/.worktrees/ui-22/Cargo.lock:438:1
     │  
 438 │ ╭ windows_i686_msvc 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 439 │ │ windows_i686_msvc 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -4545,7 +4545,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows_i686_msvc'
                   └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_x86_64_gnu'
-    ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:440:1
+    ┌─ <repo>/.worktrees/ui-22/Cargo.lock:440:1
     │  
 440 │ ╭ windows_x86_64_gnu 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 441 │ │ windows_x86_64_gnu 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -4593,7 +4593,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows_x86_64_gnu'
                   └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_x86_64_gnullvm'
-    ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:442:1
+    ┌─ <repo>/.worktrees/ui-22/Cargo.lock:442:1
     │  
 442 │ ╭ windows_x86_64_gnullvm 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 443 │ │ windows_x86_64_gnullvm 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -4641,7 +4641,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows_x86_64_gnullvm'
                   └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_x86_64_msvc'
-    ┌─ /Users/user/emza/.worktrees/ui-22/Cargo.lock:444:1
+    ┌─ <repo>/.worktrees/ui-22/Cargo.lock:444:1
     │  
 444 │ ╭ windows_x86_64_msvc 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 445 │ │ windows_x86_64_msvc 0.52.6 registry+https://github.com/rust-lang/crates.io-index

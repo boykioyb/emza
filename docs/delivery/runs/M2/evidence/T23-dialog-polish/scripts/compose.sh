@@ -5,7 +5,7 @@
 # dialog; the kit demos are cropped to their first (reference) panel.
 set -euo pipefail
 E=docs/delivery/runs/M2/evidence/T23-dialog-polish
-OWNER=${OWNER:-/Users/user/.openmausbot/attachments/3a650ba5-8db7-8403-9fc5-0c4fd79593fc.png}
+OWNER=${OWNER:?set OWNER to the owner screenshot}
 KIT=$HOME/.cargo/git/checkouts/rune-c9b805e9ed8a3730/71add23/demo/kit
 FONT="/System/Library/Fonts/Supplemental/Arial Unicode.ttf"
 W=/tmp/t23/compose

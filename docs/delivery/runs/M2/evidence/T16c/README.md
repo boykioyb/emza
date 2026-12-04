@@ -42,7 +42,7 @@ TL, 2026-12-01 (làm thay Dev-7 theo brief PO). Đã làm lại theo 4 điểm c
 - `chat/view.rs` `safe_error(code)` chỉ trả cặp (mã, thông điệp) cố định cho các mã trong `emza_protocol::error_code`, cộng hai mã do desktop tự sinh (`disconnected`, `protocol`). Mã lạ thành `unknown_error · Run gặp lỗi.`
 - Không có chỗ nào in `error.message`, cả trên màn hình lẫn trong `.label()`.
 - Test hồi quy: `chat::tests_composer::t14_f01_error_text_from_the_wire_is_never_shown`.
-  - Có ca dùng đúng chuỗi PO đưa: `provider_quota` + message `"Bearer abc123 /Users/user/.ssh"`.
+  - Có ca dùng đúng chuỗi PO đưa: `provider_quota` + message `"Bearer abc123 /Users/demo/.ssh"`.
   - Test kiểm nhãn của `run-error-*` là `provider_quota · Provider báo đã hết hạn mức.` và chuỗi gốc không có trong bất kỳ text hay nhãn nào.
   - Test kiểm thêm từng mảnh `Bearer`, `abc123`, `.ssh`, `/Users/`, `FAKE_tok_123`, `sk-FAKE`.
 - Mutation: thay `safe_error` bằng mã và message gốc thì test exit 101.

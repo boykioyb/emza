@@ -466,7 +466,7 @@ mod tests {
         for (given, want) in [
             ("báo cáo.pdf", Some("báo cáo.pdf")),
             ("../../etc/passwd", Some("passwd")),
-            ("C:\\Users\\hoa\\bí mật.docx", Some("bí mật.docx")),
+            ("C:\\Users\\demo\\bí mật.docx", Some("bí mật.docx")),
             ("a/b/c.txt", Some("c.txt")),
             ("  khoảng trắng.txt  ", Some("khoảng trắng.txt")),
             (".gitignore", Some(".gitignore")),

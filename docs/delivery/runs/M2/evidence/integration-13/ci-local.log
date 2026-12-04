@@ -1,31 +1,31 @@
 == fmt: cargo fmt --all -- --check
 == check: cargo check --workspace --all-targets --locked
     Checking rune-theme-opencode v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
-    Checking emza-design-system v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/design-system)
-    Checking emza-desktop v0.0.0 (/Users/user/emza/.worktrees/m2-integration/apps/desktop)
+    Checking emza-design-system v0.0.0 (<repo>/.worktrees/m2-integration/crates/design-system)
+    Checking emza-desktop v0.0.0 (<repo>/.worktrees/m2-integration/apps/desktop)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.16s
 == clippy: cargo clippy --workspace --all-targets --locked -- -D warnings
-    Checking emza-domain v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/domain)
-    Checking emza-protocol v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/protocol)
-    Checking emza-sdk v0.0.0 (/Users/user/emza/.worktrees/m2-integration/sdk)
-    Checking emza-telemetry v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/telemetry)
-    Checking emza-tests-harness v0.0.0 (/Users/user/emza/.worktrees/m2-integration/tests)
-    Checking xtask v0.0.0 (/Users/user/emza/.worktrees/m2-integration/xtask)
-    Checking emza-design-system v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/design-system)
-    Checking emza-application v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/application)
-    Checking emza-providers-mock v0.0.0 (/Users/user/emza/.worktrees/m2-integration/packages/providers/mock)
-    Checking emza-plugin-host v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/plugin-host)
-    Checking emza-storage v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/storage)
-    Checking emza-client v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/client)
-    Checking emza-transport v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/transport)
-    Checking emza-runtime v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/runtime)
-    Checking emza-desktop v0.0.0 (/Users/user/emza/.worktrees/m2-integration/apps/desktop)
-    Checking emza-server v0.0.0 (/Users/user/emza/.worktrees/m2-integration/apps/server)
+    Checking emza-domain v0.0.0 (<repo>/.worktrees/m2-integration/crates/domain)
+    Checking emza-protocol v0.0.0 (<repo>/.worktrees/m2-integration/crates/protocol)
+    Checking emza-sdk v0.0.0 (<repo>/.worktrees/m2-integration/sdk)
+    Checking emza-telemetry v0.0.0 (<repo>/.worktrees/m2-integration/crates/telemetry)
+    Checking emza-tests-harness v0.0.0 (<repo>/.worktrees/m2-integration/tests)
+    Checking xtask v0.0.0 (<repo>/.worktrees/m2-integration/xtask)
+    Checking emza-design-system v0.0.0 (<repo>/.worktrees/m2-integration/crates/design-system)
+    Checking emza-application v0.0.0 (<repo>/.worktrees/m2-integration/crates/application)
+    Checking emza-providers-mock v0.0.0 (<repo>/.worktrees/m2-integration/packages/providers/mock)
+    Checking emza-plugin-host v0.0.0 (<repo>/.worktrees/m2-integration/crates/plugin-host)
+    Checking emza-storage v0.0.0 (<repo>/.worktrees/m2-integration/crates/storage)
+    Checking emza-client v0.0.0 (<repo>/.worktrees/m2-integration/crates/client)
+    Checking emza-transport v0.0.0 (<repo>/.worktrees/m2-integration/crates/transport)
+    Checking emza-runtime v0.0.0 (<repo>/.worktrees/m2-integration/crates/runtime)
+    Checking emza-desktop v0.0.0 (<repo>/.worktrees/m2-integration/apps/desktop)
+    Checking emza-server v0.0.0 (<repo>/.worktrees/m2-integration/apps/server)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.84s
 == test: cargo test --workspace --locked
    Compiling rune-theme-opencode v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
-   Compiling emza-design-system v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/design-system)
-   Compiling emza-desktop v0.0.0 (/Users/user/emza/.worktrees/m2-integration/apps/desktop)
+   Compiling emza-design-system v0.0.0 (<repo>/.worktrees/m2-integration/crates/design-system)
+   Compiling emza-desktop v0.0.0 (<repo>/.worktrees/m2-integration/apps/desktop)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 9.36s
      Running unittests src/lib.rs (target/debug/deps/emza_application-03bcbbc7eaa526df)
 
@@ -1344,7 +1344,7 @@ ERROR crate: CYCLE giữa các node: application, domain, storage
 RESULT: FAIL (2 lỗi)
 == cargo-deny: cargo deny check
 warning[duplicate]: found 2 duplicate entries for crate 'bitflags'
-   ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:40:1
+   ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:40:1
    │  
 40 │ ╭ bitflags 1.3.2 registry+https://github.com/rust-lang/crates.io-index
 41 │ │ bitflags 2.13.2 registry+https://github.com/rust-lang/crates.io-index
@@ -1687,7 +1687,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'bitflags'
          └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'block2'
-   ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:44:1
+   ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:44:1
    │  
 44 │ ╭ block2 0.5.1 registry+https://github.com/rust-lang/crates.io-index
 45 │ │ block2 0.6.2 registry+https://github.com/rust-lang/crates.io-index
@@ -1762,7 +1762,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'block2'
      └── wgpu-hal v30.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'cfg_aliases'
-   ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:57:1
+   ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:57:1
    │  
 57 │ ╭ cfg_aliases 0.1.1 registry+https://github.com/rust-lang/crates.io-index
 58 │ │ cfg_aliases 0.2.2 registry+https://github.com/rust-lang/crates.io-index
@@ -1822,7 +1822,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'cfg_aliases'
          └── rune v0.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'foldhash'
-    ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:118:1
+    ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:118:1
     │  
 118 │ ╭ foldhash 0.1.5 registry+https://github.com/rust-lang/crates.io-index
 119 │ │ foldhash 0.2.0 registry+https://github.com/rust-lang/crates.io-index
@@ -1979,7 +1979,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'foldhash'
       └── spellbook v0.4.2 (*)
 
 warning[duplicate]: found 3 duplicate entries for crate 'hashbrown'
-    ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:140:1
+    ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:140:1
     │  
 140 │ ╭ hashbrown 0.15.5 registry+https://github.com/rust-lang/crates.io-index
 141 │ │ hashbrown 0.16.1 registry+https://github.com/rust-lang/crates.io-index
@@ -2161,7 +2161,7 @@ warning[duplicate]: found 3 duplicate entries for crate 'hashbrown'
       └── wgpu-hal v30.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'jni'
-    ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:165:1
+    ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:165:1
     │  
 165 │ ╭ jni 0.21.1 registry+https://github.com/rust-lang/crates.io-index
 166 │ │ jni 0.22.4 registry+https://github.com/rust-lang/crates.io-index
@@ -2192,7 +2192,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'jni'
                   └── rune-theme-opencode v0.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'jni-sys'
-    ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:168:1
+    ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:168:1
     │  
 168 │ ╭ jni-sys 0.3.1 registry+https://github.com/rust-lang/crates.io-index
 169 │ │ jni-sys 0.4.1 registry+https://github.com/rust-lang/crates.io-index
@@ -2287,7 +2287,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'jni-sys'
           └── rune v0.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'linux-raw-sys'
-    ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:183:1
+    ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:183:1
     │  
 183 │ ╭ linux-raw-sys 0.4.15 registry+https://github.com/rust-lang/crates.io-index
 184 │ │ linux-raw-sys 0.12.1 registry+https://github.com/rust-lang/crates.io-index
@@ -2411,7 +2411,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'linux-raw-sys'
           └── zbus v5.19.0 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'miniz_oxide'
-    ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:192:1
+    ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:192:1
     │  
 192 │ ╭ miniz_oxide 0.8.9 registry+https://github.com/rust-lang/crates.io-index
 193 │ │ miniz_oxide 0.9.1 registry+https://github.com/rust-lang/crates.io-index
@@ -2484,7 +2484,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'miniz_oxide'
               └── resvg v0.45.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'objc2'
-    ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:207:1
+    ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:207:1
     │  
 207 │ ╭ objc2 0.5.3 registry+https://github.com/rust-lang/crates.io-index
 208 │ │ objc2 0.6.5 registry+https://github.com/rust-lang/crates.io-index
@@ -2649,7 +2649,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'objc2'
       └── wgpu-hal v30.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'objc2-app-kit'
-    ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:209:1
+    ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:209:1
     │  
 209 │ ╭ objc2-app-kit 0.2.2 registry+https://github.com/rust-lang/crates.io-index
 210 │ │ objc2-app-kit 0.3.2 registry+https://github.com/rust-lang/crates.io-index
@@ -2684,7 +2684,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'objc2-app-kit'
           └── rune v0.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'objc2-foundation'
-    ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:218:1
+    ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:218:1
     │  
 218 │ ╭ objc2-foundation 0.2.2 registry+https://github.com/rust-lang/crates.io-index
 219 │ │ objc2-foundation 0.3.2 registry+https://github.com/rust-lang/crates.io-index
@@ -2785,7 +2785,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'objc2-foundation'
       └── wgpu-hal v30.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'png'
-    ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:253:1
+    ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:253:1
     │  
 253 │ ╭ png 0.17.16 registry+https://github.com/rust-lang/crates.io-index
 254 │ │ png 0.18.1 registry+https://github.com/rust-lang/crates.io-index
@@ -2837,7 +2837,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'png'
       └── rune v0.0.1 (*)
 
 warning[duplicate]: found 3 duplicate entries for crate 'redox_syscall'
-    ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:275:1
+    ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:275:1
     │  
 275 │ ╭ redox_syscall 0.4.1 registry+https://github.com/rust-lang/crates.io-index
 276 │ │ redox_syscall 0.5.18 registry+https://github.com/rust-lang/crates.io-index
@@ -2906,7 +2906,7 @@ warning[duplicate]: found 3 duplicate entries for crate 'redox_syscall'
                       └── rune-theme-opencode v0.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'roxmltree'
-    ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:281:1
+    ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:281:1
     │  
 281 │ ╭ roxmltree 0.20.0 registry+https://github.com/rust-lang/crates.io-index
 282 │ │ roxmltree 0.21.2 registry+https://github.com/rust-lang/crates.io-index
@@ -2954,7 +2954,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'roxmltree'
           └── rune-text v0.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'rustc-hash'
-    ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:301:1
+    ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:301:1
     │  
 301 │ ╭ rustc-hash 1.1.0 registry+https://github.com/rust-lang/crates.io-index
 302 │ │ rustc-hash 2.1.3 registry+https://github.com/rust-lang/crates.io-index
@@ -3037,7 +3037,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'rustc-hash'
       └── rune-text v0.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'rustix'
-    ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:304:1
+    ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:304:1
     │  
 304 │ ╭ rustix 0.38.44 registry+https://github.com/rust-lang/crates.io-index
 305 │ │ rustix 1.1.6 registry+https://github.com/rust-lang/crates.io-index
@@ -3159,7 +3159,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'rustix'
       └── zbus v5.19.0 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'syn'
-    ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:347:1
+    ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:347:1
     │  
 347 │ ╭ syn 2.0.119 registry+https://github.com/rust-lang/crates.io-index
 348 │ │ syn 3.0.10 registry+https://github.com/rust-lang/crates.io-index
@@ -3740,7 +3740,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'syn'
       └── zvariant_utils v4.2.0 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'thiserror'
-    ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:352:1
+    ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:352:1
     │  
 352 │ ╭ thiserror 1.0.69 registry+https://github.com/rust-lang/crates.io-index
 353 │ │ thiserror 2.0.21 registry+https://github.com/rust-lang/crates.io-index
@@ -3835,7 +3835,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'thiserror'
               └── rune v0.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'thiserror-impl'
-    ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:354:1
+    ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:354:1
     │  
 354 │ ╭ thiserror-impl 1.0.69 registry+https://github.com/rust-lang/crates.io-index
 355 │ │ thiserror-impl 2.0.21 registry+https://github.com/rust-lang/crates.io-index
@@ -3932,7 +3932,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'thiserror-impl'
                   └── rune v0.0.1 (*)
 
 warning[duplicate]: found 4 duplicate entries for crate 'windows-sys'
-    ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:422:1
+    ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:422:1
     │  
 422 │ ╭ windows-sys 0.45.0 registry+https://github.com/rust-lang/crates.io-index
 423 │ │ windows-sys 0.52.0 registry+https://github.com/rust-lang/crates.io-index
@@ -4133,7 +4133,7 @@ warning[duplicate]: found 4 duplicate entries for crate 'windows-sys'
       └── zbus v5.19.0 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows-targets'
-    ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:426:1
+    ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:426:1
     │  
 426 │ ╭ windows-targets 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 427 │ │ windows-targets 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -4179,7 +4179,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows-targets'
               └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_aarch64_gnullvm'
-    ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:429:1
+    ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:429:1
     │  
 429 │ ╭ windows_aarch64_gnullvm 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 430 │ │ windows_aarch64_gnullvm 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -4227,7 +4227,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows_aarch64_gnullvm
                   └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_aarch64_msvc'
-    ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:431:1
+    ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:431:1
     │  
 431 │ ╭ windows_aarch64_msvc 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 432 │ │ windows_aarch64_msvc 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -4275,7 +4275,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows_aarch64_msvc'
                   └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_i686_gnu'
-    ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:433:1
+    ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:433:1
     │  
 433 │ ╭ windows_i686_gnu 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 434 │ │ windows_i686_gnu 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -4323,7 +4323,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows_i686_gnu'
                   └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_i686_msvc'
-    ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:436:1
+    ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:436:1
     │  
 436 │ ╭ windows_i686_msvc 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 437 │ │ windows_i686_msvc 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -4371,7 +4371,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows_i686_msvc'
                   └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_x86_64_gnu'
-    ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:438:1
+    ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:438:1
     │  
 438 │ ╭ windows_x86_64_gnu 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 439 │ │ windows_x86_64_gnu 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -4419,7 +4419,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows_x86_64_gnu'
                   └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_x86_64_gnullvm'
-    ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:440:1
+    ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:440:1
     │  
 440 │ ╭ windows_x86_64_gnullvm 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 441 │ │ windows_x86_64_gnullvm 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -4467,7 +4467,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows_x86_64_gnullvm'
                   └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_x86_64_msvc'
-    ┌─ /Users/user/emza/.worktrees/m2-integration/Cargo.lock:442:1
+    ┌─ <repo>/.worktrees/m2-integration/Cargo.lock:442:1
     │  
 442 │ ╭ windows_x86_64_msvc 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 443 │ │ windows_x86_64_msvc 0.52.6 registry+https://github.com/rust-lang/crates.io-index

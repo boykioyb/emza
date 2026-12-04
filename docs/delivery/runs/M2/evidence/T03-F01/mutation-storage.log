@@ -1,4 +1,4 @@
-   Compiling emza-storage v0.0.0 (/Users/user/emza/.claude/worktrees/awesome-tharp-7eb0fc/crates/storage)
+   Compiling emza-storage v0.0.0 (<repo>/.claude/worktrees/awesome-tharp-7eb0fc/crates/storage)
 warning: constant `DIR_MODE` is never used
   --> crates/storage/src/private_path.rs:14:18
    |

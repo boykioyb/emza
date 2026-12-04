@@ -201,11 +201,11 @@ mod tests {
     #[test]
     fn paths_shrink_to_their_last_component() {
         assert_eq!(
-            short_path("/Users/ann/data/accounts/ab12cd/config"),
+            short_path("/Users/demo/data/accounts/ab12cd/config"),
             "…/config"
         );
         assert_eq!(
-            short_path("/Users/ann/data/accounts/ab12cd/config/"),
+            short_path("/Users/demo/data/accounts/ab12cd/config/"),
             "…/config"
         );
         assert_eq!(short_path("config"), "config");
@@ -216,10 +216,10 @@ mod tests {
 
     #[test]
     fn redact_text_hides_paths_env_values_secrets_and_control_characters() {
-        let raw = "cannot open /Users/ann/data/accounts/ab12cd/config/auth.json (CLAUDE_CONFIG_DIR=/Users/ann/data/accounts/ab12cd/config) \
+        let raw = "cannot open /Users/demo/data/accounts/ab12cd/config/auth.json (CLAUDE_CONFIG_DIR=/Users/demo/data/accounts/ab12cd/config) \
                    token=zzz sk-FAKE-1\nFAKE 2026 ERROR";
         let out = redact_text(raw);
-        for leak in ["/Users", "/ann", "ab12cd", "zzz", "sk-FAKE", "\n"] {
+        for leak in ["/Users", "/demo", "ab12cd", "zzz", "sk-FAKE", "\n"] {
             assert!(!out.contains(leak), "{leak} in {out}");
         }
         assert!(out.contains("…/auth.json"), "{out}");

@@ -1,5 +1,5 @@
 == build (offline, locked)
-   Compiling emza-desktop v0.0.0 (/Users/user/emza/.claude/worktrees/awesome-tharp-7eb0fc/apps/desktop)
+   Compiling emza-desktop v0.0.0 (<repo>/.claude/worktrees/awesome-tharp-7eb0fc/apps/desktop)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.51s
 == build the live-daemon test
 == [usage] desktop live source + composer against the real daemon

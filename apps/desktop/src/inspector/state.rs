@@ -451,7 +451,7 @@ mod tests {
             1,
             Event::RunFailed {
                 error: ErrorBody {
-                    code: "Bearer abc123 /Users/user/.ssh".into(),
+                    code: "Bearer abc123 /Users/demo/.ssh".into(),
                     message: "secret detail".into(),
                     retryable: false,
                 },
@@ -461,7 +461,7 @@ mod tests {
         assert_eq!(run.error, Some(("unknown_error", "Run gặp lỗi.")));
         let json = &run.events[0].json;
         assert!(!json.contains("Bearer"));
-        assert!(!json.contains("/Users/user"));
+        assert!(!json.contains("/Users/demo"));
         assert!(!json.contains("secret detail"));
 
         let mut known = Run::default();

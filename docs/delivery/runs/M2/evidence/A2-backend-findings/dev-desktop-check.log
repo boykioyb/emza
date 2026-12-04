@@ -1,6 +1,6 @@
 == build (offline, locked)
-   Compiling emza-server v0.0.0 (/Users/user/emza/apps/server)
-   Compiling emza-desktop v0.0.0 (/Users/user/emza/apps/desktop)
+   Compiling emza-server v0.0.0 (<repo>/apps/server)
+   Compiling emza-desktop v0.0.0 (<repo>/apps/desktop)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.71s
 == build the live-daemon test
 == [usage] desktop live source + composer against the real daemon

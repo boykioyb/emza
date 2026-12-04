@@ -1,7 +1,7 @@
-    Checking emza-protocol v0.0.0 (/Users/user/emza/crates/protocol)
-    Checking emza-telemetry v0.0.0 (/Users/user/emza/crates/telemetry)
-    Checking emza-design-system v0.0.0 (/Users/user/emza/crates/design-system)
-    Checking emza-client v0.0.0 (/Users/user/emza/crates/client)
-    Checking emza-desktop v0.0.0 (/Users/user/emza/apps/desktop)
+    Checking emza-protocol v0.0.0 (<repo>/crates/protocol)
+    Checking emza-telemetry v0.0.0 (<repo>/crates/telemetry)
+    Checking emza-design-system v0.0.0 (<repo>/crates/design-system)
+    Checking emza-client v0.0.0 (<repo>/crates/client)
+    Checking emza-desktop v0.0.0 (<repo>/apps/desktop)
     Finished `release` profile [optimized] target(s) in 0.88s
 exit 0

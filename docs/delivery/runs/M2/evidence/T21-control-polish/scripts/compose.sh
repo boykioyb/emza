@@ -3,8 +3,8 @@ set -euo pipefail
 E=docs/delivery/runs/M2/evidence/T21-control-polish
 S=$E/snaps
 C=$E/composites
-OWNER_C=/Users/user/.openmausbot/attachments/7bb85dae-eb5d-8f8b-8c20-4dddfb5971c6.png
-OWNER_S=/Users/user/.openmausbot/attachments/dc0fb605-7af2-87b7-b4c9-7433c553eb79.png
+OWNER_C=${OWNER_C:?set OWNER_C to the owner composer screenshot}
+OWNER_S=${OWNER_S:?set OWNER_S to the owner settings screenshot}
 DEMO=$HOME/.cargo/git/checkouts/rune-c9b805e9ed8a3730/71add23/demo
 FONT="/System/Library/Fonts/Supplemental/Arial Unicode.ttf"
 label() { # in out text

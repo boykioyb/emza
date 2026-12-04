@@ -56,7 +56,7 @@
         "name": "url",
         "value": {
           "type": "string",
-          "value": "file:///Users/user/emza/poc/P16-browser/fixture-v1.html"
+          "value": "file://<repo>/poc/P16-browser/fixture-v1.html"
         }
       }
     ],

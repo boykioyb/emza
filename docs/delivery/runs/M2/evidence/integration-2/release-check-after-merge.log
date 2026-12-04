@@ -216,12 +216,12 @@
     Checking rune-taffy v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
    Compiling rune-kit v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
     Checking parley v0.12.0
-    Checking emza-protocol v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/protocol)
+    Checking emza-protocol v0.0.0 (<repo>/.worktrees/m2-integration/crates/protocol)
     Checking tinyvec v1.13.3
     Checking wgpu-core-deps-apple v30.0.1
-    Checking emza-telemetry v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/telemetry)
+    Checking emza-telemetry v0.0.0 (<repo>/.worktrees/m2-integration/crates/telemetry)
     Checking unicode-normalization v0.1.26
-    Checking emza-client v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/client)
+    Checking emza-client v0.0.0 (<repo>/.worktrees/m2-integration/crates/client)
     Checking rune-spell v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
     Checking arboard v3.7.0
     Checking accesskit_macos v0.27.2 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
@@ -229,7 +229,7 @@
     Checking rune-edit v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
     Checking rune-staging v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
     Checking rune-media v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
-    Checking emza-design-system v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/design-system)
-    Checking emza-desktop v0.0.0 (/Users/user/emza/.worktrees/m2-integration/apps/desktop)
+    Checking emza-design-system v0.0.0 (<repo>/.worktrees/m2-integration/crates/design-system)
+    Checking emza-desktop v0.0.0 (<repo>/.worktrees/m2-integration/apps/desktop)
     Finished `release` profile [optimized] target(s) in 25.87s
 release-check exit 0

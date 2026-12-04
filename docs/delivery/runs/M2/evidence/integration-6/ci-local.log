@@ -1,37 +1,37 @@
 == fmt: cargo fmt --all -- --check
 == check: cargo check --workspace --all-targets --locked
-    Checking emza-client v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/client)
+    Checking emza-client v0.0.0 (<repo>/.worktrees/m2-integration/crates/client)
     Checking jiff-core v1.0.2
-    Checking emza-server v0.0.0 (/Users/user/emza/.worktrees/m2-integration/apps/server)
-    Checking emza-tests-harness v0.0.0 (/Users/user/emza/.worktrees/m2-integration/tests)
+    Checking emza-server v0.0.0 (<repo>/.worktrees/m2-integration/apps/server)
+    Checking emza-tests-harness v0.0.0 (<repo>/.worktrees/m2-integration/tests)
     Checking jiff v1.0.3
-    Checking emza-desktop v0.0.0 (/Users/user/emza/.worktrees/m2-integration/apps/desktop)
+    Checking emza-desktop v0.0.0 (<repo>/.worktrees/m2-integration/apps/desktop)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.14s
 == clippy: cargo clippy --workspace --all-targets --locked -- -D warnings
-    Checking emza-domain v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/domain)
-    Checking emza-protocol v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/protocol)
-    Checking emza-sdk v0.0.0 (/Users/user/emza/.worktrees/m2-integration/sdk)
-    Checking emza-telemetry v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/telemetry)
-    Checking emza-tests-harness v0.0.0 (/Users/user/emza/.worktrees/m2-integration/tests)
-    Checking xtask v0.0.0 (/Users/user/emza/.worktrees/m2-integration/xtask)
-    Checking emza-design-system v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/design-system)
-    Checking emza-application v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/application)
-    Checking emza-providers-mock v0.0.0 (/Users/user/emza/.worktrees/m2-integration/packages/providers/mock)
-    Checking emza-plugin-host v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/plugin-host)
-    Checking emza-storage v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/storage)
-    Checking emza-client v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/client)
-    Checking emza-transport v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/transport)
-    Checking emza-runtime v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/runtime)
-    Checking emza-server v0.0.0 (/Users/user/emza/.worktrees/m2-integration/apps/server)
-    Checking emza-desktop v0.0.0 (/Users/user/emza/.worktrees/m2-integration/apps/desktop)
+    Checking emza-domain v0.0.0 (<repo>/.worktrees/m2-integration/crates/domain)
+    Checking emza-protocol v0.0.0 (<repo>/.worktrees/m2-integration/crates/protocol)
+    Checking emza-sdk v0.0.0 (<repo>/.worktrees/m2-integration/sdk)
+    Checking emza-telemetry v0.0.0 (<repo>/.worktrees/m2-integration/crates/telemetry)
+    Checking emza-tests-harness v0.0.0 (<repo>/.worktrees/m2-integration/tests)
+    Checking xtask v0.0.0 (<repo>/.worktrees/m2-integration/xtask)
+    Checking emza-design-system v0.0.0 (<repo>/.worktrees/m2-integration/crates/design-system)
+    Checking emza-application v0.0.0 (<repo>/.worktrees/m2-integration/crates/application)
+    Checking emza-providers-mock v0.0.0 (<repo>/.worktrees/m2-integration/packages/providers/mock)
+    Checking emza-plugin-host v0.0.0 (<repo>/.worktrees/m2-integration/crates/plugin-host)
+    Checking emza-storage v0.0.0 (<repo>/.worktrees/m2-integration/crates/storage)
+    Checking emza-client v0.0.0 (<repo>/.worktrees/m2-integration/crates/client)
+    Checking emza-transport v0.0.0 (<repo>/.worktrees/m2-integration/crates/transport)
+    Checking emza-runtime v0.0.0 (<repo>/.worktrees/m2-integration/crates/runtime)
+    Checking emza-server v0.0.0 (<repo>/.worktrees/m2-integration/apps/server)
+    Checking emza-desktop v0.0.0 (<repo>/.worktrees/m2-integration/apps/desktop)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.72s
 == test: cargo test --workspace --locked
-   Compiling emza-client v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/client)
+   Compiling emza-client v0.0.0 (<repo>/.worktrees/m2-integration/crates/client)
    Compiling jiff-core v1.0.2
-   Compiling emza-server v0.0.0 (/Users/user/emza/.worktrees/m2-integration/apps/server)
+   Compiling emza-server v0.0.0 (<repo>/.worktrees/m2-integration/apps/server)
    Compiling jiff v1.0.3
-   Compiling emza-tests-harness v0.0.0 (/Users/user/emza/.worktrees/m2-integration/tests)
-   Compiling emza-desktop v0.0.0 (/Users/user/emza/.worktrees/m2-integration/apps/desktop)
+   Compiling emza-tests-harness v0.0.0 (<repo>/.worktrees/m2-integration/tests)
+   Compiling emza-desktop v0.0.0 (<repo>/.worktrees/m2-integration/apps/desktop)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 9.49s
      Running unittests src/lib.rs (target/debug/deps/emza_application-03bcbbc7eaa526df)
 

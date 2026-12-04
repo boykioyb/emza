@@ -1,17 +1,17 @@
 == fmt: cargo fmt --all -- --check
 == check: cargo check --workspace --all-targets --locked
-    Checking emza-desktop v0.0.0 (/Users/user/emza/apps/desktop)
+    Checking emza-desktop v0.0.0 (<repo>/apps/desktop)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.20s
 == clippy: cargo clippy --workspace --all-targets --locked -- -D warnings
-    Checking emza-desktop v0.0.0 (/Users/user/emza/apps/desktop)
+    Checking emza-desktop v0.0.0 (<repo>/apps/desktop)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.12s
 == test: cargo test --workspace --locked
-   Compiling emza-transport v0.0.0 (/Users/user/emza/crates/transport)
-   Compiling emza-client v0.0.0 (/Users/user/emza/crates/client)
-   Compiling emza-desktop v0.0.0 (/Users/user/emza/apps/desktop)
-   Compiling emza-protocol v0.0.0 (/Users/user/emza/crates/protocol)
-   Compiling emza-server v0.0.0 (/Users/user/emza/apps/server)
-   Compiling emza-tests-harness v0.0.0 (/Users/user/emza/tests)
+   Compiling emza-transport v0.0.0 (<repo>/crates/transport)
+   Compiling emza-client v0.0.0 (<repo>/crates/client)
+   Compiling emza-desktop v0.0.0 (<repo>/apps/desktop)
+   Compiling emza-protocol v0.0.0 (<repo>/crates/protocol)
+   Compiling emza-server v0.0.0 (<repo>/apps/server)
+   Compiling emza-tests-harness v0.0.0 (<repo>/tests)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 4.74s
      Running unittests src/lib.rs (target/debug/deps/emza_application-03bcbbc7eaa526df)
 

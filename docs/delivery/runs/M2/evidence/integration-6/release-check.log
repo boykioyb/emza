@@ -1,5 +1,5 @@
     Checking jiff-core v1.0.2
-    Checking emza-client v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/client)
+    Checking emza-client v0.0.0 (<repo>/.worktrees/m2-integration/crates/client)
     Checking jiff v1.0.3
-    Checking emza-desktop v0.0.0 (/Users/user/emza/.worktrees/m2-integration/apps/desktop)
+    Checking emza-desktop v0.0.0 (<repo>/.worktrees/m2-integration/apps/desktop)
     Finished `release` profile [optimized] target(s) in 2.27s

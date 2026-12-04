@@ -1,6 +1,6 @@
 $ CARGO_TARGET_DIR=target/tl-t02b scripts/dev-desktop.sh --check   # 2026-12-01, sau fix T14-F01 + T16c-F01
 == build (offline, locked)
-   Compiling emza-desktop v0.0.0 (/Users/user/emza/apps/desktop)
+   Compiling emza-desktop v0.0.0 (<repo>/apps/desktop)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.02s
 == build the live-daemon test
 == [usage] desktop live source + composer against the real daemon

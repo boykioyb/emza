@@ -1,4 +1,4 @@
-   Compiling emza-desktop v0.0.0 (/Users/user/emza-t14/apps/desktop)
+   Compiling emza-desktop v0.0.0 (<repo>-t14/apps/desktop)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.49s
 build_exit=0
 scenario=normal offset_ms=250 theme=dark stage=streaming

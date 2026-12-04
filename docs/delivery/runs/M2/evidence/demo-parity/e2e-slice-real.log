@@ -1,8 +1,8 @@
 == build
    Compiling base64 v0.22.1
    Compiling nix v0.28.0
-   Compiling emza-protocol v0.0.0 (/Users/user/emza/crates/protocol)
-   Compiling emza-client v0.0.0 (/Users/user/emza/crates/client)
+   Compiling emza-protocol v0.0.0 (<repo>/crates/protocol)
+   Compiling emza-client v0.0.0 (<repo>/crates/client)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.34s
 == daemon: real sock=/tmp/emza-e2e.i7v5XP/d.sock
 PASS  [usage] events complete, seq contiguous from 1 (client rc=0)
