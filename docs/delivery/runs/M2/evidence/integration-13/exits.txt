@@ -1,4 +1,0 @@
-ci-local exit=0
-dev-desktop --check exit=0
-release-check exit=0
-e2e --real exit=0

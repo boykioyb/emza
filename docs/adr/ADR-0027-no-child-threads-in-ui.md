@@ -69,4 +69,4 @@
 Revert các commit giao diện của Lô 22. Không có bước dữ liệu.
 
 ## Evidence
-Lô 22 (làn UI, T47, nhánh `m2/ui-no-child-threads`): [evidence/no-child-threads](../delivery/runs/M2/evidence/no-child-threads/README.md): snap ở 1x sáng 1108×716 theo mẫu, test viết lại của `t14_s3_10`, test cho thread cha có thread con từ dữ liệu cũ, mutation L22 17/17 và L21 19/19.
+Lô 22 (làn UI, T47, nhánh `m2/ui-no-child-threads`): `docs/delivery/runs/M2/evidence/no-child-threads/README.md`: snap ở 1x sáng 1108×716 theo mẫu, test viết lại của `t14_s3_10`, test cho thread cha có thread con từ dữ liệu cũ, mutation L22 17/17 và L21 19/19.

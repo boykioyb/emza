@@ -27,7 +27,7 @@
 
 | Item | Task | Trạng thái | Evidence | QA sau |
 |---|---|---|---|---|
-| Hợp đồng §9 round-trip, event lạ thành `Unknown`, usage thiếu thành `None`; `type` không phải chuỗi bị từ chối (T02-F01) | T02 | PASS · 28 test (18 unit + 10 fixture): round-trip từng event, envelope bắt buộc, event lạ giữ envelope, usage thiếu là `None`, 14 giá trị `type` lạ bị từ chối ở 5 kiểu, lịch RFC 3339. Sửa dòng này ở A2 (trước: PARTIAL "3 test skeleton"). `validate()` chỉ gọi ở client (T02-F02 PARTIAL) | `cargo test -p emza-protocol --offline --locked` exit 0 · [A2](evidence/A2-backend-findings/README.md) | Dev-5 |
+| Hợp đồng §9 round-trip, event lạ thành `Unknown`, usage thiếu thành `None`; `type` không phải chuỗi bị từ chối (T02-F01) | T02 | PASS · 28 test (18 unit + 10 fixture): round-trip từng event, envelope bắt buộc, event lạ giữ envelope, usage thiếu là `None`, 14 giá trị `type` lạ bị từ chối ở 5 kiểu, lịch RFC 3339. Sửa dòng này ở A2 (trước: PARTIAL "3 test skeleton"). `validate()` chỉ gọi ở client (T02-F02 PARTIAL) | `cargo test -p emza-protocol --offline --locked` exit 0 · A2 (`docs/delivery/runs/M2/evidence/A2-backend-findings/README.md`) | Dev-5 |
 | Migration mới + mở lại; restart replay đủ; seq trùng bị từ chối; query có scope; log liền mạch và đóng sau trạng thái cuối | T03 | PASS · 13 test `emza-storage` (11 cũ + `a_runs_log_is_gapless_and_starts_at_one`, `a_finished_run_takes_no_more_events`). T03-F01 (file DB 0644) vẫn mở | `cargo test -p emza-storage --offline --locked` exit 0 | Dev-5 |
 | Mock: 6 kịch bản tất định; không mạng/credential/CLI; chỉ kênh dev | T04 | NOT RUN | | Dev-5 |
 | Plugin-host: version lệch bị từ chối; crash không sập daemon; interrupt ack/unsupported; env allowlist | T05 | NOT RUN | | Dev-5 |
@@ -43,25 +43,25 @@
 | Token: text/window, text/surface, secondary/window ≥ 4.5 (WCAG AA) dark + light | T10 | PASS (skeleton) | `cargo test -p emza-design-system` | Dev-6 |
 | Shell render sidebar + main (Runtime headless) | T11 | PASS (skeleton) | `cargo test -p emza-desktop` | Dev-6 |
 | S1-1…S1-6 | T11 | PASS (headless; thời gian ≤1 s của S1-1 chưa đo trên máy thật, PROVISIONAL) | `cargo test -p emza-desktop` exit 0; ảnh `evidence/T11/` | Dev-6 |
-| S2-1…S2-6 | T12 | PASS headless | [T12](evidence/T12/README.md) | Dev-6 |
-| S3-1…S3-12 | T14 | PARTIAL · 7/7 fixture; còn mốc hiệu năng và ca cần runtime/VoiceOver | [Bảng kết quả từng ca](evidence/T14/README.md#acceptance-và-kiểm-tay) | Dev-6 |
-| S4-1…S4-8 | T13 | PARTIAL · PASS headless S4-1, S4-2, S4-5, S4-6, S4-7 (ô nhập → Gửi; chưa có 📎 và @), S4-8, cùng khóa khi bận, Dừng, `run.failed`. S4-3 và S4-4 chưa làm. **Không DONE, không phát hành tới khi A-IME-1…4 PASS** | [T13](evidence/T13/README.md) · daemon thật: [T16c](evidence/T16c/README.md) | Dev-6 |
-| S5-1…S5-9 | T15 | PARTIAL · suite mock exit 0, thiếu mốc queued, hiệu năng native và full output | [T15](evidence/T15/README.md) | Dev-6 |
-| T16c trên cửa sổ native với daemon thật: gõ không click → bubble user + trả lời mock; titlebar không bị đè; `Breadcrumb`/`StatusBar`; sidebar live không có group mẫu | T16c | PASS (sự kiện tổng hợp, không phải người gõ) · `t16c_composer_has_focus_after_bootstrap_without_a_click`, `titlebar_keeps_clear_of_the_window_controls`, `t16c_fixture_chat_has_breadcrumb_header_and_unknown_status_bar`, `t16c_live_sidebar_has_no_sample_groups`; 5 ảnh native | [T16c](evidence/T16c/README.md) | Dev-6 |
-| S6-1…S6-3 | T15 + T09 | PARTIAL · headless mô phỏng exit 0, chờ daemon/composer và VoiceOver | [T15](evidence/T15/README.md) | Dev-6 |
-| §8 Unknown: không có giá trị giả cho usage/quota/cost | T10, T15 | PASS headless | [T15](evidence/T15/README.md) | Dev-6 |
-| T22 Cài đặt là màn riêng trong panel nội dung (không popover/dialog); mở bằng ⌘, / header / sidebar / ⌘K; Esc hoặc back về thread cũ giữ draft; hàng sidebar được chọn | T22 | PASS headless · `t22_settings_is_a_screen_in_the_content_panel_not_a_dialog`, `t22_every_entry_point_opens_the_same_screen`, `t22_escape_and_back_return_to_the_thread_with_the_draft_and_focus`, `t22_thread_new_thread_and_inspector_leave_settings`, `t22_sidebar_marks_settings_as_the_current_place` | [T22](evidence/T22-settings-screen/README.md) | Dev-6 |
-| T22 chỉ setting thật, không đường dẫn hay secret, Unknown khi chưa biết | T22 | PASS headless · `t22_only_real_settings_and_unknown_is_shown` | [T22](evidence/T22-settings-screen/README.md) | Dev-6 |
-| T22 theme lưu qua lần mở lại app (round-trip file + runtime mới) | T22 | PASS headless · `theme_round_trips_and_falls_back_to_system`, `theme_survives_a_save_and_load_through_the_file`, `t22_theme_is_saved_and_read_back_after_a_restart` | [T22](evidence/T22-settings-screen/README.md) | Dev-6 |
-| T22 Tab order, focus ring, tên a11y, Esc đóng; bố cục theo demo Rune ở dark/light/HC và 420 | T22 | PASS headless + `--snap` offscreen · `t22_tab_order_focus_ring_names_and_escape`, `t22_layout_follows_the_rune_settings_demo`, `t22_controls_segmented_switch_and_motion`, `t22_minimum_width_fits_without_cut_text` | [T22](evidence/T22-settings-screen/README.md) | Dev-6 |
+| S2-1…S2-6 | T12 | PASS headless | T12 (`docs/delivery/runs/M2/evidence/T12/README.md`) | Dev-6 |
+| S3-1…S3-12 | T14 | PARTIAL · 7/7 fixture; còn mốc hiệu năng và ca cần runtime/VoiceOver | Bảng kết quả từng ca (`docs/delivery/runs/M2/evidence/T14/README.md`) | Dev-6 |
+| S4-1…S4-8 | T13 | PARTIAL · PASS headless S4-1, S4-2, S4-5, S4-6, S4-7 (ô nhập → Gửi; chưa có 📎 và @), S4-8, cùng khóa khi bận, Dừng, `run.failed`. S4-3 và S4-4 chưa làm. **Không DONE, không phát hành tới khi A-IME-1…4 PASS** | T13 (`docs/delivery/runs/M2/evidence/T13/README.md`) · daemon thật: T16c (`docs/delivery/runs/M2/evidence/T16c/README.md`) | Dev-6 |
+| S5-1…S5-9 | T15 | PARTIAL · suite mock exit 0, thiếu mốc queued, hiệu năng native và full output | T15 (`docs/delivery/runs/M2/evidence/T15/README.md`) | Dev-6 |
+| T16c trên cửa sổ native với daemon thật: gõ không click → bubble user + trả lời mock; titlebar không bị đè; `Breadcrumb`/`StatusBar`; sidebar live không có group mẫu | T16c | PASS (sự kiện tổng hợp, không phải người gõ) · `t16c_composer_has_focus_after_bootstrap_without_a_click`, `titlebar_keeps_clear_of_the_window_controls`, `t16c_fixture_chat_has_breadcrumb_header_and_unknown_status_bar`, `t16c_live_sidebar_has_no_sample_groups`; 5 ảnh native | T16c (`docs/delivery/runs/M2/evidence/T16c/README.md`) | Dev-6 |
+| S6-1…S6-3 | T15 + T09 | PARTIAL · headless mô phỏng exit 0, chờ daemon/composer và VoiceOver | T15 (`docs/delivery/runs/M2/evidence/T15/README.md`) | Dev-6 |
+| §8 Unknown: không có giá trị giả cho usage/quota/cost | T10, T15 | PASS headless | T15 (`docs/delivery/runs/M2/evidence/T15/README.md`) | Dev-6 |
+| T22 Cài đặt là màn riêng trong panel nội dung (không popover/dialog); mở bằng ⌘, / header / sidebar / ⌘K; Esc hoặc back về thread cũ giữ draft; hàng sidebar được chọn | T22 | PASS headless · `t22_settings_is_a_screen_in_the_content_panel_not_a_dialog`, `t22_every_entry_point_opens_the_same_screen`, `t22_escape_and_back_return_to_the_thread_with_the_draft_and_focus`, `t22_thread_new_thread_and_inspector_leave_settings`, `t22_sidebar_marks_settings_as_the_current_place` | T22 (`docs/delivery/runs/M2/evidence/T22-settings-screen/README.md`) | Dev-6 |
+| T22 chỉ setting thật, không đường dẫn hay secret, Unknown khi chưa biết | T22 | PASS headless · `t22_only_real_settings_and_unknown_is_shown` | T22 (`docs/delivery/runs/M2/evidence/T22-settings-screen/README.md`) | Dev-6 |
+| T22 theme lưu qua lần mở lại app (round-trip file + runtime mới) | T22 | PASS headless · `theme_round_trips_and_falls_back_to_system`, `theme_survives_a_save_and_load_through_the_file`, `t22_theme_is_saved_and_read_back_after_a_restart` | T22 (`docs/delivery/runs/M2/evidence/T22-settings-screen/README.md`) | Dev-6 |
+| T22 Tab order, focus ring, tên a11y, Esc đóng; bố cục theo demo Rune ở dark/light/HC và 420 | T22 | PASS headless + `--snap` offscreen · `t22_tab_order_focus_ring_names_and_escape`, `t22_layout_follows_the_rune_settings_demo`, `t22_controls_segmented_switch_and_motion`, `t22_minimum_width_fits_without_cut_text` | T22 (`docs/delivery/runs/M2/evidence/T22-settings-screen/README.md`) | Dev-6 |
 | T22 trên cửa sổ macOS thật: ⌘, bằng bàn phím thật, Esc, VoiceOver đọc hàng switch, đổi theme hệ thống khi đang ở "Tự động" | T22 | BLOCKED-USER (cần owner chạy `scripts/dev-desktop.sh`) | | Dev-6 |
-| T23 Tạo group, Đổi tên, Lưu trữ là kit `Dialog`: scrim phủ cửa sổ, panel căn giữa, rộng ≤ `size::DIALOG`, ✕ "Đóng"; mô tả màu secondary; Hủy ghost trước primary, căn phải; primary tắt khi tên rỗng | T23 | PASS headless + `--snap` offscreen · `t23_group_dialog_is_the_kit_dialog_with_a_disabled_primary`, `t23_archive_dialog_uses_the_destructive_preset`, `t23_high_contrast_overlays_keep_an_edge` | [T23](evidence/T23-dialog-polish/README.md) | Dev-6 |
-| T23 Enter submit; Esc / ✕ / click ngoài / Hủy đóng mà không đổi dữ liệu, click ngoài không lọt xuống; focus vào ô nhập khi mở và về nơi mở khi đóng; tạo group xong thì scroll + focus group mới | T23 | PASS headless · `t23_group_dialog_submits_with_enter_and_focuses_the_new_group`, `t23_every_way_out_closes_the_group_dialog_and_returns_focus`, `t23_rename_dialog_saves_with_enter_and_returns_to_the_row`, `t23_every_way_out_closes_the_rename_dialog_and_returns_to_the_row` | [T23](evidence/T23-dialog-polish/README.md) | Dev-6 |
-| T23 ô tên: cắt theo grapheme, lỗi là caption danger role `alert` dưới ô; IME preedit không bị cắt hay submit | T23 | PASS headless (IME giả lập) · `t23_title_field_limits_graphemes_and_shows_the_error_as_a_caption`, `t23_title_field_keeps_ime_composition`, `clamp_title_cuts_at_the_grapheme_limit_and_keeps_shorter_text` | [T23](evidence/T23-dialog-polish/README.md) | Dev-6 |
-| T23 chuột phải trên row mở kit `Menu` tại con trỏ (Ghim, Đổi tên… F2, Lưu trữ… danger); Esc / click ngoài đóng và trả focus về row | T23 | PASS headless · `t23_right_click_opens_the_kit_context_menu`, `t23_menu_pin_and_rename` | [T23](evidence/T23-dialog-polish/README.md) | Dev-6 |
-| T23 palette ⌘K không còn px (T21-F01); thoát Cài đặt mở từ ⌘K thì focus về composer (T22-F01) | T23 | PASS headless · `t23_palette_geometry_is_tokens`, `t23_leaving_settings_opened_from_the_palette_returns_to_the_composer` | [T23](evidence/T23-dialog-polish/README.md) | Dev-6 |
+| T23 Tạo group, Đổi tên, Lưu trữ là kit `Dialog`: scrim phủ cửa sổ, panel căn giữa, rộng ≤ `size::DIALOG`, ✕ "Đóng"; mô tả màu secondary; Hủy ghost trước primary, căn phải; primary tắt khi tên rỗng | T23 | PASS headless + `--snap` offscreen · `t23_group_dialog_is_the_kit_dialog_with_a_disabled_primary`, `t23_archive_dialog_uses_the_destructive_preset`, `t23_high_contrast_overlays_keep_an_edge` | T23 (`docs/delivery/runs/M2/evidence/T23-dialog-polish/README.md`) | Dev-6 |
+| T23 Enter submit; Esc / ✕ / click ngoài / Hủy đóng mà không đổi dữ liệu, click ngoài không lọt xuống; focus vào ô nhập khi mở và về nơi mở khi đóng; tạo group xong thì scroll + focus group mới | T23 | PASS headless · `t23_group_dialog_submits_with_enter_and_focuses_the_new_group`, `t23_every_way_out_closes_the_group_dialog_and_returns_focus`, `t23_rename_dialog_saves_with_enter_and_returns_to_the_row`, `t23_every_way_out_closes_the_rename_dialog_and_returns_to_the_row` | T23 (`docs/delivery/runs/M2/evidence/T23-dialog-polish/README.md`) | Dev-6 |
+| T23 ô tên: cắt theo grapheme, lỗi là caption danger role `alert` dưới ô; IME preedit không bị cắt hay submit | T23 | PASS headless (IME giả lập) · `t23_title_field_limits_graphemes_and_shows_the_error_as_a_caption`, `t23_title_field_keeps_ime_composition`, `clamp_title_cuts_at_the_grapheme_limit_and_keeps_shorter_text` | T23 (`docs/delivery/runs/M2/evidence/T23-dialog-polish/README.md`) | Dev-6 |
+| T23 chuột phải trên row mở kit `Menu` tại con trỏ (Ghim, Đổi tên… F2, Lưu trữ… danger); Esc / click ngoài đóng và trả focus về row | T23 | PASS headless · `t23_right_click_opens_the_kit_context_menu`, `t23_menu_pin_and_rename` | T23 (`docs/delivery/runs/M2/evidence/T23-dialog-polish/README.md`) | Dev-6 |
+| T23 palette ⌘K không còn px (T21-F01); thoát Cài đặt mở từ ⌘K thì focus về composer (T22-F01) | T23 | PASS headless · `t23_palette_geometry_is_tokens`, `t23_leaving_settings_opened_from_the_palette_returns_to_the_composer` | T23 (`docs/delivery/runs/M2/evidence/T23-dialog-polish/README.md`) | Dev-6 |
 | T23 trên cửa sổ macOS thật: scrim/bóng/animation, click ngoài bằng trackpad, chuột phải (ctrl-click, hai ngón), IME Telex thật trong ô tên, VoiceOver đọc dialog và lỗi | T23 | BLOCKED-USER (cần owner chạy `scripts/dev-desktop.sh`) | | Dev-6 |
-| T23 mở menu ngữ cảnh bằng bàn phím (Menu / ⇧F10) | T23, T25 | PASS headless (T25, T23-F01 FIXED): `t25_menu_key_and_shift_f10_open_the_thread_menu_below_the_row` (cả hai phím; menu ở góc dưới-trái hàng; Esc trả focus về hàng). Hành động a11y `ShowContextMenu`: hàng có hành động (`t25_every_thread_row_offers_…`), chạy hành động và VoiceOver BLOCKED-USER. MacBook không có phím Menu: fn+Shift+F10 | [T25](evidence/T25-shell-sidebar/README.md) | Dev-6 |
+| T23 mở menu ngữ cảnh bằng bàn phím (Menu / ⇧F10) | T23, T25 | PASS headless (T25, T23-F01 FIXED): `t25_menu_key_and_shift_f10_open_the_thread_menu_below_the_row` (cả hai phím; menu ở góc dưới-trái hàng; Esc trả focus về hàng). Hành động a11y `ShowContextMenu`: hàng có hành động (`t25_every_thread_row_offers_…`), chạy hành động và VoiceOver BLOCKED-USER. MacBook không có phím Menu: fn+Shift+F10 | T25 (`docs/delivery/runs/M2/evidence/T25-shell-sidebar/README.md`) | Dev-6 |
 | Không hex trong `apps/desktop` (trừ hàm map token) | T10 | NOT RUN (cần thêm check vào xtask hoặc grep trong ci-local) | | Dev-6 |
 
 ## A-IME: gate cho composer (chặn T13)
@@ -72,9 +72,9 @@
 | A-IME-2 VNI | | BLOCKED-USER | |
 | A-IME-3 Nhật Hiragana (Enter xác nhận không gửi; vị trí ô ứng viên) | | BLOCKED-USER | |
 | A-IME-4 Backspace trong preedit, undo, dán, NFC | | BLOCKED-USER (NFC khi gửi chưa làm) | |
-| A-IME-5 Giữ preedit khi bot stream | | PASS headless mô phỏng; máy thật BLOCKED-USER | [T13](evidence/T13/README.md) |
+| A-IME-5 Giữ preedit khi bot stream | | PASS headless mô phỏng; máy thật BLOCKED-USER | T13 (`docs/delivery/runs/M2/evidence/T13/README.md`) |
 
-Headless chỉ mô phỏng `Ime::Preedit/Commit` (Enter và Gửi khi đang preedit không gửi, xem [T13](evidence/T13/README.md)). Không thay được A-IME-1…4: cần người gõ bằng bộ gõ thật trên cửa sổ mở bằng `scripts/dev-desktop.sh`.
+Headless chỉ mô phỏng `Ime::Preedit/Commit` (Enter và Gửi khi đang preedit không gửi, xem T13 (`docs/delivery/runs/M2/evidence/T13/README.md`)). Không thay được A-IME-1…4: cần người gõ bằng bộ gõ thật trên cửa sổ mở bằng `scripts/dev-desktop.sh`.
 
 ## Bảo mật (chặn tính năng liên quan, ADR-0016 #4)
 
@@ -84,7 +84,7 @@ Headless chỉ mô phỏng `Ime::Preedit/Commit` (Enter và Gửi khi đang pree
 | `unsafe_code = forbid`, cấm unwrap/expect/panic ở code production | PASS (T01) | lint workspace |
 | Plugin không có đường tới DB (F7) | PASS (T01) | xtask: inject `providers-mock:storage` thì exit 1 |
 | Desktop không gọi runtime/DB trực tiếp (F5) | PASS (T01) | xtask: inject `desktop:storage` thì exit 1 |
-| Lỗi từ wire (message, mã lạ) không lên màn hình hay nhãn a11y của chat (T14-F01) | PASS headless + ảnh native | `t14_f01_error_text_from_the_wire_is_never_shown` (có ca `"Bearer abc123 /Users/demo/.ssh"`); [ảnh](evidence/T16c/native-error-masked.png) |
+| Lỗi từ wire (message, mã lạ) không lên màn hình hay nhãn a11y của chat (T14-F01) | PASS headless + ảnh native | `t14_f01_error_text_from_the_wire_is_never_shown` (có ca `"Bearer abc123 /Users/demo/.ssh"`); ảnh (`docs/delivery/runs/M2/evidence/T16c/native-error-masked.png`) |
 | Finding Major đang mở chạm lát cắt | Không có | P16-F02/F04 (egress), P07 F1/F3 (checkpoint M4), P08 (CLI thật): lát cắt không dùng |
 | Socket daemon `0600`, kiểm uid peer | NOT RUN | T08 |
 | Env allowlist khi spawn plugin | NOT RUN | T05 |
@@ -111,7 +111,7 @@ Headless chỉ mô phỏng `Ime::Preedit/Commit` (Enter và Gửi khi đang pree
 
 | Item | Kỹ thuật | Kỳ vọng | Trạng thái | Evidence |
 |---|---|---|---|---|
-| POC `SplitView`: 3 cách ghép theo bề rộng, `titlebar_inset`, `PaneState` ↔ prefs, grip, ⌘⇧I, viền/bán kính, peek | một test cho mỗi câu hỏi của POC | 10/10 | PASS | `tests_t25_poc.rs`, [POC.md](evidence/T25-shell-sidebar/POC.md) |
+| POC `SplitView`: 3 cách ghép theo bề rộng, `titlebar_inset`, `PaneState` ↔ prefs, grip, ⌘⇧I, viền/bán kính, peek | một test cho mỗi câu hỏi của POC | 10/10 | PASS | `tests_t25_poc.rs`, POC.md (`docs/delivery/runs/M2/evidence/T25-shell-sidebar/POC.md`) |
 | Đèn giao thông không bị che ở mọi layout | `tests_lights.rs` (12 bề rộng × mở/thu gọn, fullscreen, kéo, double-click) giữ nguyên điều kiện, chỉ đổi khoá; `--chrome` trên 6 snap | exit 0; "0 overlapping elements" | PASS headless/offscreen; cửa sổ macOS thật BLOCKED-USER | `ci-local.log`, `snap-commands.log` |
 | Khung kit, nhãn tiếng Việt, toggle không hiện phím chưa nối, dải 48 pt | `t25_frame_is_the_kit_split_view_with_vietnamese_names` | pass | PASS | |
 | Độ rộng và mở/đóng được lưu sau cú kéo và sau ⌘⇧I, không lưu giữa chừng | `t25_widths_and_open_states_are_saved…` (kể cả đọc lại file) | pass | PASS; `sync_prefs` trong `poll` trên cửa sổ thật chưa kiểm | |
@@ -121,11 +121,11 @@ Headless chỉ mô phỏng `Ime::Preedit/Commit` (Enter và Gửi khi đang pree
 | Tìm kiếm: IME preedit/commit, Esc xoá trước khi đóng gì, giới hạn 200 grapheme | `t25_search_takes_ime_input…`, `t25_esc_clears_the_search…`, `t25_search_is_limited…` | pass | PASS (IME mô phỏng; A-IME-1…4 BLOCKED-USER) | |
 | Drawer đóng bằng Esc, chọn thread đóng drawer | `t25_drawer_closes_with_esc…` | pass | PASS | |
 | Baseline guard 26 → 13, không `STALE`/`NEW` | `check-ui-kit` | exit 0 | PASS | `ci-local.log` |
-| Snap @2x: dark/light/HC × mở/thu gọn × 1440, 420; 900/700/540; drawer mở; ảnh ghép | `scripts/snap.sh` (24), `compose.sh` (2) | exit 0 | PASS (offscreen) | [snaps](evidence/T25-shell-sidebar/snaps/), [composites](evidence/T25-shell-sidebar/composites/) |
+| Snap @2x: dark/light/HC × mở/thu gọn × 1440, 420; 900/700/540; drawer mở; ảnh ghép | `scripts/snap.sh` (24), `compose.sh` (2) | exit 0 | PASS (offscreen) | snaps (`docs/delivery/runs/M2/evidence/T25-shell-sidebar/snaps/`), composites (`docs/delivery/runs/M2/evidence/T25-shell-sidebar/composites/`) |
 | Trên cửa sổ macOS thật: kéo/zoom ở lề 8 pt, fullscreen, trackpad, VoiceOver đọc grip và menu | | | BLOCKED-USER | |
 
 | Header 48 pt: `size::HEADER`, `tests_t22`, `tests_lights`, mọi assert cố định 44/52/23 | `cargo test -p emza-desktop -p emza-design-system` sau khi đổi token | pass, không phải đổi assert | PASS | `evidence/T25-shell-sidebar/ci-local.log` |
-| Settings sau 48 pt: dark, light, HC; đèn ở y mới | `snap.sh` (`settings-1440-*`), `--chrome` | exit 0; "0 overlapping elements"; đèn y = 25 | PASS (offscreen) | [snaps](evidence/T25-shell-sidebar/snaps/) |
+| Settings sau 48 pt: dark, light, HC; đèn ở y mới | `snap.sh` (`settings-1440-*`), `--chrome` | exit 0; "0 overlapping elements"; đèn y = 25 | PASS (offscreen) | snaps (`docs/delivery/runs/M2/evidence/T25-shell-sidebar/snaps/`) |
 | Nút thu gọn trong luồng Tab | thử `hide_sidebar_toggle()` + `IconButton` (xem review) | vào luồng, S1-5 giữ | KHÔNG LÀM ĐƯỢC; quay về A: `t20_tab_order…` assert nút là Tab stop **cuối**; T25-F01 mở | `tests_t20.rs` |
 | "Tạo group" focus header group mới, không đổi thread đang chọn; cả danh sách dài (80 thread, ảo hoá) | `t23_group_dialog_submits_with_enter_and_focuses_the_new_group`, `t23_a_new_group_in_a_long_list_still_takes_focus` | focus ở `Entry::Group(id)`, `cursor_group`, `selected` không đổi | PASS | `ci-local.log` |
 | Giữ ↓ trong sidebar không sinh request lên daemon | `t25_holding_down_in_the_sidebar_sends_nothing_to_the_daemon` | 1 frame (thread.list lúc bootstrap), 0 frame sau 30 × ↓ | PASS (chỉ đo; debounce thuộc T16c) | `ci-local.log` |
@@ -144,7 +144,7 @@ Headless chỉ mô phỏng `Ime::Preedit/Commit` (Enter và Gửi khi đang pree
 | IME trong `TextArea::plain`: Telex, VNI, Nhật, Enter khi đang gõ, preedit khi bot stream | test A-IME hiện có chạy nguyên + `t26_textarea_commits_vni_and_telex_…` | pass | PASS mô phỏng; A-IME-1…4 máy thật **BLOCKED-USER** | |
 | Tool line, lỗi run, footer, chip Unknown là kit; "Unknown" không bao giờ thành 0; `safe_error` | `t20_…`, `t14_f01_…`, `t21_context_chip_…`, `--check` | pass | PASS | `dev-desktop-check.log` |
 | Baseline guard 13 → 10, không `STALE`/`NEW` | `check-ui-kit` | exit 0 | PASS | `ci-local.log` |
-| Snap @2x dark/light/HC + stream, ảnh ghép | `scripts/snap.sh` (5), `compose.sh` | exit 0 | PASS (offscreen) | [snaps](evidence/T26-chat-composer/snaps/), [composites](evidence/T26-chat-composer/composites/) |
+| Snap @2x dark/light/HC + stream, ảnh ghép | `scripts/snap.sh` (5), `compose.sh` | exit 0 | PASS (offscreen) | snaps (`docs/delivery/runs/M2/evidence/T26-chat-composer/snaps/`), composites (`docs/delivery/runs/M2/evidence/T26-chat-composer/composites/`) |
 
 
 
@@ -159,7 +159,7 @@ Headless chỉ mô phỏng `Ime::Preedit/Commit` (Enter và Gửi khi đang pree
 | T15-F05 một delta không có thời gian stream (Unknown, không "0.000 ms") | `t15_f05_…`; mutation | pass, đỏ khi bỏ | PASS | `mutation.log` |
 | Unknown không bao giờ thành 0; `safe_error`; Raw chỉ `SafeEvent` đã lọc | `s5_5_…`, `t14_f01_…`, `--check` | pass | PASS | `dev-desktop-check.log` |
 | Baseline guard 10 → 8, không `STALE`/`NEW` | `check-ui-kit` | exit 0 | PASS | `ci-local.log` |
-| Snap @2x Overview dark/light/HC + Timeline, Tools, Raw, ảnh ghép | `scripts/snap.sh` (6), `compose.sh` | exit 0 | PASS (offscreen) | [snaps](evidence/T27-inspector/snaps/), [composites](evidence/T27-inspector/composites/) |
+| Snap @2x Overview dark/light/HC + Timeline, Tools, Raw, ảnh ghép | `scripts/snap.sh` (6), `compose.sh` | exit 0 | PASS (offscreen) | snaps (`docs/delivery/runs/M2/evidence/T27-inspector/snaps/`), composites (`docs/delivery/runs/M2/evidence/T27-inspector/composites/`) |
 | Nhãn "Raw" so với wireframe "Raw Events" | xem wireframe S5 | khớp hoặc có quyết định | Parent chọn (a), tạm; **Design duyệt hình** (T27-F01) | `quyet-dinh-session-cha.md` Lô 4 |
 | Cửa sổ macOS thật, VoiceOver đọc `tablist`/`Collapsible` | | | BLOCKED-USER | |
 
@@ -184,7 +184,7 @@ Headless chỉ mô phỏng `Ime::Preedit/Commit` (Enter và Gửi khi đang pree
 | Hình học: rộng `size::PALETTE`, căn giữa, thân `size::PALETTE_H`; bề mặt từ kit | `t23_palette_geometry_is_tokens`, `t21_palette_uses_…` | pass | PASS | |
 | Mở Cài đặt từ palette, rời Cài đặt về composer | `t22_every_entry_point_…`, `t23_leaving_settings_opened_from_the_palette_…`; mutation `settings-focus` | pass | PASS | |
 | Baseline guard 8 → 4, không `STALE`/`NEW` | `check-ui-kit` | exit 0 | PASS | `ci-local.log` |
-| Snap @2x dark/light/HC, lọc, cửa sổ hẹp, ảnh ghép | `scripts/snap.sh` (5), `compose.sh` | exit 0 | PASS (offscreen) | [snaps](evidence/T28-palette/snaps/), [composites](evidence/T28-palette/composites/) |
+| Snap @2x dark/light/HC, lọc, cửa sổ hẹp, ảnh ghép | `scripts/snap.sh` (5), `compose.sh` | exit 0 | PASS (offscreen) | snaps (`docs/delivery/runs/M2/evidence/T28-palette/snaps/`), composites (`docs/delivery/runs/M2/evidence/T28-palette/composites/`) |
 | IME thật trong ô lọc, VoiceOver, cửa sổ macOS thật | | | BLOCKED-USER | |
 
 
@@ -196,7 +196,7 @@ Headless chỉ mô phỏng `Ime::Preedit/Commit` (Enter và Gửi khi đang pree
 | Dòng "Tương phản cao" là kit `Switch`: Space và Return bật tắt, một Tab stop, nhãn đọc như dòng khác, track ở mép phải | `t29_the_high_contrast_row_is_a_kit_switch_that_reads_like_the_other_rows`, `t22_controls_segmented_switch_and_motion`; 4 mutation | pass, đỏ khi bỏ | PASS (headless) | `evidence/T29-settings/mutation.log` |
 | Header chừa đèn giao thông (T20-fix) | `tests_lights.rs`, `--chrome` | pass nguyên | PASS | `ci-local.log` |
 | Baseline guard 4 → 3, không `STALE`/`NEW` | `check-ui-kit` | exit 0 | PASS | `ci-local.log` |
-| Snap @2x dark/light/HC, HC bật, cửa sổ hẹp, ảnh ghép | `scripts/snap.sh` (5), `compose.sh` | exit 0 | PASS (offscreen) | [snaps](evidence/T29-settings/snaps/), [composites](evidence/T29-settings/composites/) |
+| Snap @2x dark/light/HC, HC bật, cửa sổ hẹp, ảnh ghép | `scripts/snap.sh` (5), `compose.sh` | exit 0 | PASS (offscreen) | snaps (`docs/delivery/runs/M2/evidence/T29-settings/snaps/`), composites (`docs/delivery/runs/M2/evidence/T29-settings/composites/`) |
 | VoiceOver đọc dòng, cửa sổ macOS thật | | | BLOCKED-USER | |
 
 
@@ -214,7 +214,7 @@ Headless chỉ mô phỏng `Ime::Preedit/Commit` (Enter và Gửi khi đang pree
 | Toast tự tắt, không có nút nào (không ✕), lần hai đếm lại; không cướp focus; không lặp lại thứ vừa chép; đúng chỗ (trên phải); vùng không chặn click xung quanh | `t30_a_copy_shows_a_toast_…`, `t30_a_second_copy_…`, `t30_a_toast_takes_no_focus_…`, `t30_the_toast_sits_top_right_…`; mutation `toast-expires`, `toast-restart` | pass, đỏ khi bỏ | PASS | |
 | Reduced motion: hiện và tắt với bật/tắt | `t30_a_toast_shows_and_goes_away_with_reduced_motion_on_and_off` | pass (slide không quan sát được headless) | PASS một phần; máy thật **BLOCKED-USER** | |
 | Baseline guard 3 → 2, không `STALE`/`NEW` | `check-ui-kit` | exit 0 | PASS | `ci-local.log` |
-| Snap @2x banner dark/light/HC, 4 loại, hẹp; toast; ảnh ghép | `scripts/snap.sh` (9), `compose.sh` | exit 0 | PASS (offscreen) | [snaps](evidence/T30-banner-status-toast/snaps/), [composites](evidence/T30-banner-status-toast/composites/) |
+| Snap @2x banner dark/light/HC, 4 loại, hẹp; toast; ảnh ghép | `scripts/snap.sh` (9), `compose.sh` | exit 0 | PASS (offscreen) | snaps (`docs/delivery/runs/M2/evidence/T30-banner-status-toast/snaps/`), composites (`docs/delivery/runs/M2/evidence/T30-banner-status-toast/composites/`) |
 | VoiceOver đọc live region banner/toast, cửa sổ macOS thật | | | BLOCKED-USER | |
 
 
@@ -226,7 +226,7 @@ Headless chỉ mô phỏng `Ime::Preedit/Commit` (Enter và Gửi khi đang pree
 | Guard chấp nhận khối rỗng, vẫn lỗi khi thiếu khối | `an_empty_baseline_block_is_valid_and_a_missing_one_is_not` | pass | PASS | |
 | Không còn tham chiếu tới `ThreadRow`/`StreamText` của DS; dữ liệu hàng sidebar chạy như cũ | `cargo check`, `sidebar::row::tests`, `tests_t19`, `slice_tests::s2_*` | exit 0, pass | PASS | `ci-local.log` |
 | Nút ✕ của `AttachmentChip` là kit (`IconButton`), giữ khoá `chip-remove` | `too_large_chip_states_reason_in_text` | pass | PASS | |
-| Gallery chạy (4 biến thể) | `scripts/snap.sh` (4), tests gallery của design-system | exit 0 | PASS (offscreen) | [snaps](evidence/T31-ds-cleanup/snaps/) |
+| Gallery chạy (4 biến thể) | `scripts/snap.sh` (4), tests gallery của design-system | exit 0 | PASS (offscreen) | snaps (`docs/delivery/runs/M2/evidence/T31-ds-cleanup/snaps/`) |
 | Design/owner xem ảnh ghép T25–T30 và chấp nhận | xem ảnh | chấp nhận | **CHỜ OWNER** | |
 
 

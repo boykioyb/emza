@@ -1,6 +1,0 @@
-    Checking emza-telemetry v0.0.0 (<repo>/.worktrees/ui-22/crates/telemetry)
-    Checking emza-protocol v0.0.0 (<repo>/.worktrees/ui-22/crates/protocol)
-    Checking emza-design-system v0.0.0 (<repo>/.worktrees/ui-22/crates/design-system)
-    Checking emza-client v0.0.0 (<repo>/.worktrees/ui-22/crates/client)
-    Checking emza-desktop v0.0.0 (<repo>/.worktrees/ui-22/apps/desktop)
-    Finished `release` profile [optimized] target(s) in 1.60s

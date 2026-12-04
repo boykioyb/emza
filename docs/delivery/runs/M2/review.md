@@ -58,7 +58,7 @@ _Chưa có._ Mỗi task DONE thêm một mục theo mẫu trên.
 |---|---|---|---|
 | T10 · Design system | **PARTIAL** | `cargo test -p emza-design-system --locked --offline` → **0**, 24 pass. Bao gồm `UnknownValue`, contrast chữ chính, a11y mức Rune và không có hex trong desktop. | `cargo test -j 6 -p emza-design-system --locked --offline t17_` → **101**, 1 fail. Ca `t17_banner_action_contrast_light` thử contrast chữ nhỏ của action banner trên nền thực tế. F01. |
 | T10a · Dev event source | **PARTIAL** | `cargo test -p emza-desktop --locked --offline` → **0**, 33 pass gồm 7 dev-source test. `cargo check -p emza-desktop --release --locked --offline` → **0**, 2 warning shell (`unused_mut`, `Loading` không được dựng). `main.rs` bảo vệ `mod dev_source` bằng `cfg(debug_assertions)`. | `cargo test -j 6 -p emza-desktop --locked --offline t17_` → **101**. Ca `t17_tiny_positive_speed_returns_without_panicking` bắt được panic với tốc độ dương rất nhỏ. F02. |
-| T11 · Shell | **PARTIAL** | Cùng lệnh test desktop → **0**, 26 test shell pass. So 9 PNG với S1. Loading có skeleton và thông báo, Empty có CTA, Down có banner và nút khởi động lại, Ready có khung header/main/composer, ảnh 560 px chuyển sidebar sang rail và khung composer còn trong ảnh. [Ảnh T11](evidence/T11/) | Cùng lệnh `cargo test -j 6 -p emza-desktop --locked --offline t17_` → **101**, hai ca shell fail. `t17_nan_preference_keeps_default_widths` thử prefs hỏng. `t17_tab_reaches_thread_header` gửi Tab thật vào Rune headless và ghi chuỗi focus. F03, F04. |
+| T11 · Shell | **PARTIAL** | Cùng lệnh test desktop → **0**, 26 test shell pass. So 9 PNG với S1. Loading có skeleton và thông báo, Empty có CTA, Down có banner và nút khởi động lại, Ready có khung header/main/composer, ảnh 560 px chuyển sidebar sang rail và khung composer còn trong ảnh. Ảnh T11 (`docs/delivery/runs/M2/evidence/T11/`) | Cùng lệnh `cargo test -j 6 -p emza-desktop --locked --offline t17_` → **101**, hai ca shell fail. `t17_nan_preference_keeps_default_widths` thử prefs hỏng. `t17_tab_reaches_thread_header` gửi Tab thật vào Rune headless và ghi chuỗi focus. F03, F04. |
 
 `cargo clippy -p emza-design-system -p emza-desktop --all-targets --locked --offline -- -D warnings` → **0**. `EMZA_CI_DENY=0 CARGO_BUILD_JOBS=4 scripts/ci-local.sh` → **0**, 9 gate đúng exit kỳ vọng, gồm fmt/build/clippy/test và các kiểm tra graph. `cargo deny` SKIPPED theo phạm vi review UI offline. Ca âm nằm riêng trong bản sao, không đi vào CI workspace.
 
@@ -198,7 +198,7 @@ _Chưa có._ Mỗi task DONE thêm một mục theo mẫu trên.
 
 ## M2-T12/T15 · Tự review 2026-12-01
 
-Kết luận PASS cho phạm vi fixture, PARTIAL cho acceptance cần tiếp nối T13/T16c hoặc kiểm native. Không thêm cạnh dependency. Giới hạn 10.000 thread, 256 group, 256 event mỗi run và 64 KiB text fixture ở projection Inspector. Raw/clipboard chia sẻ một bản chiếu theo allowlist, trường văn bản tự do che trước khi lưu cho Inspector. Đã review và ghép các điểm cắm module trong shell của Dev-7, cùng hook envelope/footer/read-state trong Chat T14. Đã xem 5 ảnh Rune, CI đầy đủ exit 0. Chờ QA độc lập. [T12](evidence/T12/README.md) · [T15](evidence/T15/README.md).
+Kết luận PASS cho phạm vi fixture, PARTIAL cho acceptance cần tiếp nối T13/T16c hoặc kiểm native. Không thêm cạnh dependency. Giới hạn 10.000 thread, 256 group, 256 event mỗi run và 64 KiB text fixture ở projection Inspector. Raw/clipboard chia sẻ một bản chiếu theo allowlist, trường văn bản tự do che trước khi lưu cho Inspector. Đã review và ghép các điểm cắm module trong shell của Dev-7, cùng hook envelope/footer/read-state trong Chat T14. Đã xem 5 ảnh Rune, CI đầy đủ exit 0. Chờ QA độc lập. T12 (`docs/delivery/runs/M2/evidence/T12/README.md`) · T15 (`docs/delivery/runs/M2/evidence/T15/README.md`).
 
 ## Trạng thái finding sau sửa (2026-12-01, Dev-1; nối thêm, không sửa mục trên)
 
@@ -342,8 +342,8 @@ Lệnh: `cargo test -p emza-desktop --offline --locked` (81 pass, 1 ignored). `s
 **Lệnh:**
 
 - `cargo test -p emza-desktop`: exit 0, 95 pass, 1 ignored (`chat::tests_live_daemon`, chạy qua `--check`).
-- `scripts/ci-local.sh`: exit 0, `CI-LOCAL: PASS` ([log](evidence/T17-fixes/ci-local.txt)).
-- `scripts/dev-desktop.sh --check`: exit 0, 3/3 ([log](evidence/T17-fixes/dev-desktop-check.txt)).
+- `scripts/ci-local.sh`: exit 0, `CI-LOCAL: PASS` (log (`docs/delivery/runs/M2/evidence/T17-fixes/ci-local.txt`)).
+- `scripts/dev-desktop.sh --check`: exit 0, 3/3 (log (`docs/delivery/runs/M2/evidence/T17-fixes/dev-desktop-check.txt`)).
 - Ảnh: `evidence/T17-fixes/native-inspector-search-{dark,light}.png` (`--snap` headless; `screencapture` không khả dụng vì terminal thiếu Screen Recording).
 
 ## M2-T18 — Design system (Design tự review, 2026-12-02)
@@ -385,13 +385,13 @@ Lệnh: `cargo test -p emza-desktop --offline --locked` (81 pass, 1 ignored). `s
 **Chưa kiểm chứng:** VoiceOver, IME thật (A-IME), bàn phím trên cửa sổ thật, bật reduced motion từ macOS, ảnh compact trong app.
 
 **Lệnh:**
-- `scripts/ci-local.sh`: exit 0, `CI-LOCAL: PASS`, 296 pass / 0 fail / 1 ignored ([log](evidence/T19-app-design-system/ci-local.log)). Riêng `emza-desktop`: 106 pass, 1 ignored.
-- `scripts/dev-desktop.sh --check`: exit 0, 3/3 ([log](evidence/T19-app-design-system/dev-desktop-check.log)).
-- Ảnh: 13 PNG + cây a11y, dark/light/HC × shell idle, chat đã trả lời, inspector mở, ⌘K mở ([README](evidence/T19-app-design-system/README.md)).
+- `scripts/ci-local.sh`: exit 0, `CI-LOCAL: PASS`, 296 pass / 0 fail / 1 ignored (log (`docs/delivery/runs/M2/evidence/T19-app-design-system/ci-local.log`)). Riêng `emza-desktop`: 106 pass, 1 ignored.
+- `scripts/dev-desktop.sh --check`: exit 0, 3/3 (log (`docs/delivery/runs/M2/evidence/T19-app-design-system/dev-desktop-check.log`)).
+- Ảnh: 13 PNG + cây a11y, dark/light/HC × shell idle, chat đã trả lời, inspector mở, ⌘K mở (README (`docs/delivery/runs/M2/evidence/T19-app-design-system/README.md`)).
 
 ## M2-T20 — Làm mượt UI theo demo opencode (TL, tự review, 2026-12-02; nối thêm)
 
-**Verdict:** gate tất định PASS (ci-local exit 0; `dev-desktop.sh --check` exit 0; 12 test `t20_*` mới). Review độc lập: **chưa có** (đề xuất Dev-6). Ảnh là `--snap` offscreen, không phải cửa sổ thật. Bảng 8 điểm và file: [Evidence T20](evidence/T20-ui-polish/README.md).
+**Verdict:** gate tất định PASS (ci-local exit 0; `dev-desktop.sh --check` exit 0; 12 test `t20_*` mới). Review độc lập: **chưa có** (đề xuất Dev-6). Ảnh là `--snap` offscreen, không phải cửa sổ thật. Bảng 8 điểm và file: Evidence T20 (`docs/delivery/runs/M2/evidence/T20-ui-polish/README.md`).
 
 | Điểm PO | Trạng thái | Test headless |
 |---|---|---|
@@ -422,13 +422,13 @@ Lệnh: `cargo test -p emza-desktop --offline --locked` (81 pass, 1 ignored). `s
 **Chưa kiểm chứng:** vị trí đèn trên cửa sổ macOS thật, VoiceOver đọc trạng thái ẩn, IME thật, bàn phím trên cửa sổ thật.
 
 **Lệnh:**
-- `scripts/ci-local.sh`: exit 0, `CI-LOCAL: PASS`, 310 pass / 0 fail / 1 ignored ([log](evidence/T20-ui-polish/ci-local.log)). Riêng `emza-desktop`: 119 pass, 1 ignored.
-- `scripts/dev-desktop.sh --check`: exit 0, 3/3 ([log](evidence/T20-ui-polish/dev-desktop-check.log)).
+- `scripts/ci-local.sh`: exit 0, `CI-LOCAL: PASS`, 310 pass / 0 fail / 1 ignored (log (`docs/delivery/runs/M2/evidence/T20-ui-polish/ci-local.log`)). Riêng `emza-desktop`: 119 pass, 1 ignored.
+- `scripts/dev-desktop.sh --check`: exit 0, 3/3 (log (`docs/delivery/runs/M2/evidence/T20-ui-polish/dev-desktop-check.log`)).
 - Ảnh: 9 PNG + cây a11y 1440x900 (dark/light/HC dark × chat, ⌘K, inspector), lệnh ở `snap-commands.log` (9/9 exit 0); ảnh ghép với `demo/opencode/session-top.png` và `session-light.png`.
 
 ## M2-T20-fix — Đèn giao thông bị che (TL, tự review, 2026-12-02; nối thêm, không sửa mục trên)
 
-**Verdict:** gate tất định PASS. `ci-local` exit 0 (315 pass / 0 fail / 1 ignored). `dev-desktop.sh --check` exit 0 (3/3). Thêm 5 test mới (4 trong `shell/tests_lights.rs`, 1 trong `layout.rs`). Mỗi phần sửa đã kiểm ngược: gỡ ra thì có test đỏ. Review độc lập: **chưa có** (đề xuất Dev-6). Kiểm bằng số và `--snap` offscreen, **chưa** kiểm trên cửa sổ thật. Chi tiết: [Evidence T20 › T20-fix](evidence/T20-ui-polish/README.md).
+**Verdict:** gate tất định PASS. `ci-local` exit 0 (315 pass / 0 fail / 1 ignored). `dev-desktop.sh --check` exit 0 (3/3). Thêm 5 test mới (4 trong `shell/tests_lights.rs`, 1 trong `layout.rs`). Mỗi phần sửa đã kiểm ngược: gỡ ra thì có test đỏ. Review độc lập: **chưa có** (đề xuất Dev-6). Kiểm bằng số và `--snap` offscreen, **chưa** kiểm trên cửa sổ thật. Chi tiết: Evidence T20 › T20-fix (`docs/delivery/runs/M2/evidence/T20-ui-polish/README.md`).
 
 **Nguyên nhân gốc:** rail cố định 48 pt nên panel bắt đầu ở x = 56, nằm trong dải đèn macOS (x 16–76). Mép và góc bo panel chạy dưới nút zoom. Rủi ro này đã ghi ở mục T20 phía trên ("rail: đèn đè góc panel") nhưng xếp Minor; test T20 chỉ kiểm nội dung header, còn `--chrome` của Rune chỉ đếm chữ/icon/nút.
 
@@ -463,13 +463,13 @@ Lệnh: `cargo test -p emza-desktop --offline --locked` (81 pass, 1 ignored). `s
 **Lệnh:**
 - `cargo test -p emza-desktop --bin emza-desktop -- tests_lights`: 4/4 pass. Kiểm ngược 4 lần (gỡ một phần sửa mỗi lần), mỗi lần có test đỏ.
 - `cargo clippy -p emza-desktop --all-targets -- -D warnings` sạch; `cargo fmt --check` sạch.
-- `scripts/ci-local.sh`: exit 0 ([log](evidence/T20-ui-polish/ci-local-fix.log)).
-- `scripts/dev-desktop.sh --check`: exit 0 ([log](evidence/T20-ui-polish/dev-desktop-check-fix.log)).
-- 6 snap dark `--chrome`, 6/6 exit 0 ([snap-commands.log](evidence/T20-ui-polish/snap-commands.log)).
+- `scripts/ci-local.sh`: exit 0 (log (`docs/delivery/runs/M2/evidence/T20-ui-polish/ci-local-fix.log`)).
+- `scripts/dev-desktop.sh --check`: exit 0 (log (`docs/delivery/runs/M2/evidence/T20-ui-polish/dev-desktop-check-fix.log`)).
+- 6 snap dark `--chrome`, 6/6 exit 0 (snap-commands.log (`docs/delivery/runs/M2/evidence/T20-ui-polish/snap-commands.log`)).
 
 ## M2-T21 — Control polish lần 3 (TL, tự review, 2026-12-02; nối thêm, không sửa mục trên)
 
-**Verdict:** gate tất định PASS. `ci-local` exit 0 (328 pass / 0 fail / 1 ignored). `dev-desktop.sh --check` exit 0 (3/3). Có 13 test headless mới (7 trong `apps/desktop/src/shell/tests_t21.rs`, 6 `t21_*` trong `crates/design-system/src/components/tests.rs`) và 1 assert UI cũ đổi có lý do. 10/10 điểm a–j **xong (headless + `--snap` offscreen)**, **chưa** kiểm trên cửa sổ thật. Review độc lập: **chưa có** (đề xuất Dev-6). Chi tiết: [Evidence T21](evidence/T21-control-polish/README.md).
+**Verdict:** gate tất định PASS. `ci-local` exit 0 (328 pass / 0 fail / 1 ignored). `dev-desktop.sh --check` exit 0 (3/3). Có 13 test headless mới (7 trong `apps/desktop/src/shell/tests_t21.rs`, 6 `t21_*` trong `crates/design-system/src/components/tests.rs`) và 1 assert UI cũ đổi có lý do. 10/10 điểm a–j **xong (headless + `--snap` offscreen)**, **chưa** kiểm trên cửa sổ thật. Review độc lập: **chưa có** (đề xuất Dev-6). Chi tiết: Evidence T21 (`docs/delivery/runs/M2/evidence/T21-control-polish/README.md`).
 
 | Yêu cầu PO | Trạng thái | Test / evidence |
 |---|---|---|
@@ -516,20 +516,20 @@ Lệnh: `cargo test -p emza-desktop --offline --locked` (81 pass, 1 ignored). `s
 
 **Lệnh:**
 - `cargo test -p emza-design-system t21`: 6/6 pass. `cargo test -p emza-desktop --bin emza-desktop -- t21`: 7/7 pass.
-- `scripts/ci-local.sh`: exit 0, mọi gate 0 (fmt, check, clippy, test, doctest, architecture, graph, cargo-deny) ([log](evidence/T21-control-polish/ci-local.log)).
-- `scripts/dev-desktop.sh --check`: exit 0, 3/3 ([log](evidence/T21-control-polish/dev-desktop-check.log)).
-- 12 snap @2x 1440x900 (dark/light/HC dark × chat, Cài đặt, ⌘K, inspector): 12/12 exit 0 ([snap-commands.log](evidence/T21-control-polish/snap-commands.log)). 3 ảnh ghép trong `evidence/T21-control-polish/composites/`.
+- `scripts/ci-local.sh`: exit 0, mọi gate 0 (fmt, check, clippy, test, doctest, architecture, graph, cargo-deny) (log (`docs/delivery/runs/M2/evidence/T21-control-polish/ci-local.log`)).
+- `scripts/dev-desktop.sh --check`: exit 0, 3/3 (log (`docs/delivery/runs/M2/evidence/T21-control-polish/dev-desktop-check.log`)).
+- 12 snap @2x 1440x900 (dark/light/HC dark × chat, Cài đặt, ⌘K, inspector): 12/12 exit 0 (snap-commands.log (`docs/delivery/runs/M2/evidence/T21-control-polish/snap-commands.log`)). 3 ảnh ghép trong `evidence/T21-control-polish/composites/`.
 
 ## M2-T22 — Cài đặt thành màn riêng theo mẫu Rune (TL, tự review, 2026-12-02; nối thêm, không sửa mục trên)
 
-**Verdict:** gate tất định PASS. `ci-local` exit 0 (336 pass / 0 fail / 1 ignored). `dev-desktop.sh --check` exit 0 (3/3). Có 13 test headless mới (11 trong `apps/desktop/src/shell/tests_t22.rs`, 2 test theme trong `shell/prefs.rs`) và 3 file test cũ đổi có lý do. Yêu cầu 1–5 **xong (headless + `--snap` offscreen)**, **chưa** kiểm trên cửa sổ thật. Review độc lập: **chưa có** (đề xuất Dev-6). Chi tiết: [Evidence T22](evidence/T22-settings-screen/README.md).
+**Verdict:** gate tất định PASS. `ci-local` exit 0 (336 pass / 0 fail / 1 ignored). `dev-desktop.sh --check` exit 0 (3/3). Có 13 test headless mới (11 trong `apps/desktop/src/shell/tests_t22.rs`, 2 test theme trong `shell/prefs.rs`) và 3 file test cũ đổi có lý do. Yêu cầu 1–5 **xong (headless + `--snap` offscreen)**, **chưa** kiểm trên cửa sổ thật. Review độc lập: **chưa có** (đề xuất Dev-6). Chi tiết: Evidence T22 (`docs/delivery/runs/M2/evidence/T22-settings-screen/README.md`).
 
 | Yêu cầu PO | Trạng thái | Test / evidence |
 |---|---|---|
 | 1. Màn riêng trong panel nội dung, không popover/dialog; mở bằng ⌘, / nút header / hàng sidebar / ⌘K; Esc hoặc back về thread cũ, giữ draft; hàng sidebar "Cài đặt" được chọn | **Xong** | `t22_settings_is_a_screen_in_the_content_panel_not_a_dialog`, `t22_every_entry_point_opens_the_same_screen`, `t22_escape_and_back_return_to_the_thread_with_the_draft_and_focus`, `t22_thread_new_thread_and_inspector_leave_settings`, `t22_sidebar_marks_settings_as_the_current_place` |
 | 2. Chỉ setting thật; không secret hay đường dẫn; chưa biết thì "Unknown" | **Xong** | `t22_only_real_settings_and_unknown_is_shown` |
 | 3. Theme lưu qua lần mở lại app, test round-trip | **Xong** | `theme_round_trips_and_falls_back_to_system`, `theme_survives_a_save_and_load_through_the_file`, `t22_theme_is_saved_and_read_back_after_a_restart` |
-| 4. Tab order, focus ring, tên a11y, Esc đóng | **Xong (headless)** | `t22_tab_order_focus_ring_names_and_escape` (thứ tự in trong [t22-tests.log](evidence/T22-settings-screen/t22-tests.log)) |
+| 4. Tab order, focus ring, tên a11y, Esc đóng | **Xong (headless)** | `t22_tab_order_focus_ring_names_and_escape` (thứ tự in trong t22-tests.log (`docs/delivery/runs/M2/evidence/T22-settings-screen/t22-tests.log`)) |
 | 5. Giữ hành vi cũ; không hex/px trong view; token ghi audit §4; mỗi thay đổi có test | **Xong** | Mọi test cũ xanh trong `ci-local`; `t22_layout_follows_the_rune_settings_demo`, `t22_controls_segmented_switch_and_motion`, `t22_minimum_width_fits_without_cut_text`; audit §4 "Bổ sung T22" |
 
 **Quyết định (đảo ngược được, diff nhỏ):**
@@ -564,10 +564,10 @@ Lệnh: `cargo test -p emza-desktop --offline --locked` (81 pass, 1 ignored). `s
 - Chưa có review độc lập.
 
 **Lệnh:**
-- `cargo test -p emza-desktop --bin emza-desktop -- t22 prefs --nocapture`: 19/19 pass, exit 0 ([log](evidence/T22-settings-screen/t22-tests.log)).
-- `scripts/ci-local.sh`: exit 0, mọi gate 0 ([log](evidence/T22-settings-screen/ci-local.log)).
-- `scripts/dev-desktop.sh --check`: exit 0, 3/3 ([log](evidence/T22-settings-screen/dev-desktop-check.log)).
-- 5 snap @2x (1440x900 dark/light/HC dark, 420x800 dark/light): 5/5 exit 0 ([snap-commands.log](evidence/T22-settings-screen/snap-commands.log)). 2 ảnh ghép [T21 | T22 | demo] trong `evidence/T22-settings-screen/composites/`.
+- `cargo test -p emza-desktop --bin emza-desktop -- t22 prefs --nocapture`: 19/19 pass, exit 0 (log (`docs/delivery/runs/M2/evidence/T22-settings-screen/t22-tests.log`)).
+- `scripts/ci-local.sh`: exit 0, mọi gate 0 (log (`docs/delivery/runs/M2/evidence/T22-settings-screen/ci-local.log`)).
+- `scripts/dev-desktop.sh --check`: exit 0, 3/3 (log (`docs/delivery/runs/M2/evidence/T22-settings-screen/dev-desktop-check.log`)).
+- 5 snap @2x (1440x900 dark/light/HC dark, 420x800 dark/light): 5/5 exit 0 (snap-commands.log (`docs/delivery/runs/M2/evidence/T22-settings-screen/snap-commands.log`)). 2 ảnh ghép [T21 | T22 | demo] trong `evidence/T22-settings-screen/composites/`.
 - **Blocker:** không.
 
 ## M2-T23 — Dialog sidebar theo preset kit Rune (TL, tự review, 2026-12-02; nối thêm, không sửa mục trên)
@@ -579,7 +579,7 @@ Lệnh: `cargo test -p emza-desktop --offline --locked` (81 pass, 1 ignored). `s
 - Yêu cầu 1–5 **xong (headless + `--snap` offscreen)**, **chưa** kiểm trên cửa sổ thật.
 - Đóng luôn T22-F01 và T21-F01.
 - Review độc lập: **chưa có** (đề xuất Dev-6).
-- Chi tiết: [Evidence T23](evidence/T23-dialog-polish/README.md).
+- Chi tiết: Evidence T23 (`docs/delivery/runs/M2/evidence/T23-dialog-polish/README.md`).
 
 | Yêu cầu PO | Trạng thái | Test / evidence |
 |---|---|---|
@@ -639,10 +639,10 @@ Lệnh: `cargo test -p emza-desktop --offline --locked` (81 pass, 1 ignored). `s
 - Chưa có review độc lập.
 
 **Lệnh:**
-- `cargo test -p emza-desktop --bin emza-desktop -- t23 s2_ clamp_title --nocapture`: 23/23 pass, exit 0 ([log](evidence/T23-dialog-polish/t23-tests.log)).
-- `scripts/ci-local.sh`: exit 0, `CI-LOCAL: PASS` ([log](evidence/T23-dialog-polish/ci-local.log)).
-- `scripts/dev-desktop.sh --check`: exit 0, 3/3 ([log](evidence/T23-dialog-polish/dev-desktop-check.log)).
-- 15 snap @2x 1440x900 (light, dark, HC dark × group, group-text, rename, archive, menu): 15/15 exit 0 ([snap-commands.log](evidence/T23-dialog-polish/snap-commands.log)).
+- `cargo test -p emza-desktop --bin emza-desktop -- t23 s2_ clamp_title --nocapture`: 23/23 pass, exit 0 (log (`docs/delivery/runs/M2/evidence/T23-dialog-polish/t23-tests.log`)).
+- `scripts/ci-local.sh`: exit 0, `CI-LOCAL: PASS` (log (`docs/delivery/runs/M2/evidence/T23-dialog-polish/ci-local.log`)).
+- `scripts/dev-desktop.sh --check`: exit 0, 3/3 (log (`docs/delivery/runs/M2/evidence/T23-dialog-polish/dev-desktop-check.log`)).
+- 15 snap @2x 1440x900 (light, dark, HC dark × group, group-text, rename, archive, menu): 15/15 exit 0 (snap-commands.log (`docs/delivery/runs/M2/evidence/T23-dialog-polish/snap-commands.log`)).
 - 2 ảnh ghép [owner | sau | kit demo] trong `evidence/T23-dialog-polish/composites/`.
 - **Blocker:** không.
 
@@ -651,7 +651,7 @@ Lệnh: `cargo test -p emza-desktop --offline --locked` (81 pass, 1 ignored). `s
 **Verdict:** gate tất định PASS. Yêu cầu 1–6 của PO đã xong. Chưa migrate màn nào, đúng phạm vi.
 - `ci-local` exit 0 (357 pass / 0 fail / 1 ignored), có 2 gate mới. `dev-desktop.sh --check` exit 0 (3/3).
 - Review độc lập: **chưa có**. Đề xuất DevOps review gate/guard, Security review phần feature.
-- Chi tiết: [Evidence T24](evidence/T24-rune-kit-foundation/README.md).
+- Chi tiết: Evidence T24 (`docs/delivery/runs/M2/evidence/T24-rune-kit-foundation/README.md`).
 
 | Yêu cầu PO | Trạng thái | Evidence |
 |---|---|---|
@@ -691,7 +691,7 @@ Lệnh: `cargo test -p emza-desktop --offline --locked` (81 pass, 1 ignored). `s
 | T09-F03 | **DECIDED, không sửa phần kết nối** | Thêm đường server báo mất run: lỗi `replay_unavailable` hoặc `invalid_request` trả lời `run.subscribe` thì `RunLost`. Kết nối **không bao giờ ra `lost`**: `slice-1-screens.md` §7 ghi "vô hạn lần", nên đây là đúng spec, không phải lỗi. QA có thể không đồng ý | `a_subscribe_the_server_refuses_ends_the_run_as_lost` (gồm 200 lần reconnect vẫn `Reconnecting`) |
 | T09-F04 | **FIXED** | `subscribe(run, Some(s))` không hạ cursor; `observe` dùng `checked_add` (sau `u64::MAX` mọi thứ là trùng) | `subscribing_with_an_older_cursor_does_not_apply_events_twice`, `nothing_follows_u64_max` |
 | T05-F01 | **BLOCKED-PARENT** | Cần `process_group(0)` (std) cộng `killpg` (`nix` feature `signal`, đã có ở workspace); chờ parent duyệt thêm dependency cho `crates/plugin-host` | chưa |
-| T16b | **Xong** | `e2e-slice.sh` thêm 4 phần chạy trên daemon thật: interrupt giữa run (`slow`) ra `run.interrupted`; provider không hỗ trợ (`no_interrupt`) bị từ chối `interrupt_unsupported` rồi run xong; kill -9 daemon rồi khởi động lại cùng socket và DB mà client hồi phục (Disconnected → Reconnecting → Resumed, event liền, không trùng, phát lại từ DB là bản mở rộng của những gì client đã thấy); SIGTERM rồi khởi động lại thì run đã xong phát lại byte-giống. Hai chế độ mới trong example (`interrupt`, `watch-reconnect`, `replay`) | `scripts/e2e-slice.sh --real`: exit 0, 36 PASS, `leftover=0` ([log](evidence/A2-backend-findings/e2e-real.log)); `--self-check` exit 0, 4 phần được ghi SKIPPED, không giả PASS |
+| T16b | **Xong** | `e2e-slice.sh` thêm 4 phần chạy trên daemon thật: interrupt giữa run (`slow`) ra `run.interrupted`; provider không hỗ trợ (`no_interrupt`) bị từ chối `interrupt_unsupported` rồi run xong; kill -9 daemon rồi khởi động lại cùng socket và DB mà client hồi phục (Disconnected → Reconnecting → Resumed, event liền, không trùng, phát lại từ DB là bản mở rộng của những gì client đã thấy); SIGTERM rồi khởi động lại thì run đã xong phát lại byte-giống. Hai chế độ mới trong example (`interrupt`, `watch-reconnect`, `replay`) | `scripts/e2e-slice.sh --real`: exit 0, 36 PASS, `leftover=0` (log (`docs/delivery/runs/M2/evidence/A2-backend-findings/e2e-real.log`)); `--self-check` exit 0, 4 phần được ghi SKIPPED, không giả PASS |
 
 **Test cũ đổi setup (assert giữ nguyên):** 7 test trong `crates/client/tests/client.rs` (`normal_run_applies_in_order`, `duplicates_are_dropped`, `unknown_event_is_applied_and_keeps_cursor`, `gap_resubscribes_once…`, `persistent_gap_ends_as_run_lost`, `disconnect_backoff_then_resume…`, `poll_is_bounded_per_call`) gọi `subscribe(run)` trước khi nạp event, vì event của run chưa subscribe nay bị bỏ (T09-F01). `Client::interrupt` trả `Result<String, _>` (request id) thay vì `Result<(), _>`, để biết `error` nào là của nó; chỗ gọi trong desktop dùng `.is_ok()` nên không đổi.
 
@@ -699,7 +699,7 @@ Lệnh: `cargo test -p emza-desktop --offline --locked` (81 pass, 1 ignored). `s
 
 ## M2-T25 — Shell, sidebar, header sang kit Rune (TL thay Dev-7/Dev-8, tự review theo `review-checklist.md`, 2026-12-02; nối thêm)
 
-**Verdict:** gate tất định PASS, trạng thái **SUBMITTED**. `scripts/ci-local.sh` exit 0 (389 pass, 0 fail, 1 ignored; desktop 174 + 1 ignored), `scripts/dev-desktop.sh --check` exit 0 (3/3), `check-ui-kit` OK (baseline 26 → 13 dòng). Chưa có review độc lập (đề xuất Dev-6 UI, DevOps guard). **Chỉ kiểm headless và offscreen**: chưa nhìn cửa sổ macOS thật, trackpad, fullscreen thật, VoiceOver. Chi tiết: [Evidence T25](evidence/T25-shell-sidebar/README.md), POC: [POC.md](evidence/T25-shell-sidebar/POC.md).
+**Verdict:** gate tất định PASS, trạng thái **SUBMITTED**. `scripts/ci-local.sh` exit 0 (389 pass, 0 fail, 1 ignored; desktop 174 + 1 ignored), `scripts/dev-desktop.sh --check` exit 0 (3/3), `check-ui-kit` OK (baseline 26 → 13 dòng). Chưa có review độc lập (đề xuất Dev-6 UI, DevOps guard). **Chỉ kiểm headless và offscreen**: chưa nhìn cửa sổ macOS thật, trackpad, fullscreen thật, VoiceOver. Chi tiết: Evidence T25 (`docs/delivery/runs/M2/evidence/T25-shell-sidebar/README.md`), POC: POC.md (`docs/delivery/runs/M2/evidence/T25-shell-sidebar/POC.md`).
 
 **Quyết định (đảo ngược được):**
 - **Khung là `SplitView`** (POC 10 test): docked = `SplitView` + sidebar pane + inspector pane; rail = rail tự vẽ cạnh `SplitView` không sidebar (`GAP-12`); drawer < 560 = dải toolbar trên nền cửa sổ + drawer tự vẽ (`GAP-09`); inspector nổi < 1100 = tự vẽ (`GAP-09`). Rail không bị bỏ (quyết định parent 2026-12-02); ADR-0017 ghi ngoại lệ ở trạng thái **chờ TL duyệt**.
@@ -745,7 +745,7 @@ Lệnh: `cargo test -p emza-desktop --offline --locked` (81 pass, 1 ignored). `s
 
 ## M2-T26 — Chat và composer sang kit Rune (TL thay Dev-7, tự review, 2026-12-02; nối thêm)
 
-**Verdict:** gate tất định PASS, trạng thái **SUBMITTED**. `ci-local` exit 0 (395 pass / 0 fail / 1 ignored; desktop 180 + 1 ignored), `--check` exit 0 (3/3; lần đầu 2/3, xem dưới), `cargo deny check` exit 0 sau khi bật `markdown`. Chỉ kiểm headless/offscreen. **A-IME-1…4 BLOCKED-USER**: IME trong `TextArea::plain` mới có test mô phỏng. Chưa có review độc lập. [Evidence T26](evidence/T26-chat-composer/README.md).
+**Verdict:** gate tất định PASS, trạng thái **SUBMITTED**. `ci-local` exit 0 (395 pass / 0 fail / 1 ignored; desktop 180 + 1 ignored), `--check` exit 0 (3/3; lần đầu 2/3, xem dưới), `cargo deny check` exit 0 sau khi bật `markdown`. Chỉ kiểm headless/offscreen. **A-IME-1…4 BLOCKED-USER**: IME trong `TextArea::plain` mới có test mô phỏng. Chưa có review độc lập. Evidence T26 (`docs/delivery/runs/M2/evidence/T26-chat-composer/README.md`).
 
 **Quyết định (đảo ngược được):**
 - **Bật `markdown`** (kéo `syntax`) theo ADR-0017: `Cargo.lock` thêm `pulldown-cmark`, `rune-highlights`, `unicase`, `wasmparser`; build debug `-p emza-desktop` sau clean ba crate 6,0 s → 23,5 s. Chưa đo release; PO quyết nếu thấy chậm quá mức.
@@ -778,7 +778,7 @@ Lệnh: `cargo test -p emza-desktop --offline --locked` (81 pass, 1 ignored). `s
 
 ## M2-T27 — Inspector sang kit Rune (TL thay Dev-7/Dev-8, tự review, 2026-12-02; nối thêm)
 
-**Verdict:** gate tất định PASS, trạng thái **SUBMITTED**. `ci-local` exit 0 (399 pass / 0 fail / 1 ignored), `--check` exit 0 (3/3), `kit-guard` `OK … 8 baseline hits in 7 entries`. Chỉ kiểm headless/offscreen; chưa có review độc lập. [Evidence T27](evidence/T27-inspector/README.md).
+**Verdict:** gate tất định PASS, trạng thái **SUBMITTED**. `ci-local` exit 0 (399 pass / 0 fail / 1 ignored), `--check` exit 0 (3/3), `kit-guard` `OK … 8 baseline hits in 7 entries`. Chỉ kiểm headless/offscreen; chưa có review độc lập. Evidence T27 (`docs/delivery/runs/M2/evidence/T27-inspector/README.md`).
 
 **Quyết định (đảo ngược được):**
 - Thanh tab là `SegmentedControl::as_tabs` (một Tab stop, ←/→ chọn, Home/End). Khoá tab đổi từ `inspector-overview|timeline|tools|raw` sang `inspector-tabs/segment0…3`, cùng thứ tự.
@@ -793,7 +793,7 @@ Lệnh: `cargo test -p emza-desktop --offline --locked` (81 pass, 1 ignored). `s
 | `slice_tests.rs` `s5_5_…`, `s5_6_…`, `s5_7_…`, `s5_8_…` | bấm tab qua `inspector-tabs/segment{i}` thay vì `inspector-overview\|timeline\|tools\|raw`: thanh tab là `SegmentedControl` của kit, khoá đoạn do kit đặt; thứ tự tab không đổi. Assert về nội dung (redact, bounded, Overview/Raw) giữ nguyên |
 | design-system `disabled_tab_is_not_focusable` | bỏ cùng DS `InspectorTab`; tab disabled trong thanh kit được kiểm ở app (`t20_flat_tabs_keep_tablist_semantics_and_wrap_on_narrow_panels`, không đổi) |
 
-**Test mới / mutation:** `t27_inspector_tabs_are_one_tab_stop_with_arrow_keys` (Tab vào đúng một lần, ←/→/Home/End đổi tab), `t27_inspector_says_dropped_events_and_does_not_invent_a_stream_time` (Timeline và Raw cùng nói đã bỏ event), `t15_f03_…`, `t15_f04_…`, `t15_f05_…` (state). 4 mutation đều đỏ: bỏ đếm event bị bỏ, bỏ cờ cắt, cho phép thời gian stream 0, tab không theo lựa chọn ([mutation.log](evidence/T27-inspector/mutation.log)). Test `t27_…` kiểm ghi chú event bị bỏ; quy tắc "một delta không có thời gian stream" do `t15_f05_…` giữ.
+**Test mới / mutation:** `t27_inspector_tabs_are_one_tab_stop_with_arrow_keys` (Tab vào đúng một lần, ←/→/Home/End đổi tab), `t27_inspector_says_dropped_events_and_does_not_invent_a_stream_time` (Timeline và Raw cùng nói đã bỏ event), `t15_f03_…`, `t15_f04_…`, `t15_f05_…` (state). 4 mutation đều đỏ: bỏ đếm event bị bỏ, bỏ cờ cắt, cho phép thời gian stream 0, tab không theo lựa chọn (mutation.log (`docs/delivery/runs/M2/evidence/T27-inspector/mutation.log`)). Test `t27_…` kiểm ghi chú event bị bỏ; quy tắc "một delta không có thời gian stream" do `t15_f05_…` giữ.
 
 **Finding đã đóng:** T15-F03 (event cũ bị bỏ lặng lẽ), T15-F04 (trả lời trong inspector không giới hạn), phần "0.000 ms (observed)" của T15-F05.
 
@@ -830,7 +830,7 @@ Nguồn: `side-session-notes/…/quyet-dinh-session-cha.md` (Lô 1–4). Ngườ
 
 ## Làn UI — T25 hoàn tất sau lô 2 của parent (TL thay Dev-7/Dev-8, nhánh `m2/ui`, 2026-12-02; nối thêm)
 
-**Verdict:** gate tất định PASS, T25 **SUBMITTED**. `ci-local` exit 0 (401 pass / 0 fail / 1 ignored; desktop 187 + 1 ignored), `--check` exit 0 (3/3), `check-ui-kit` OK (8 dòng baseline, 14 gap). 27 snap exit 0, `--chrome` 6/6 "0 overlapping elements", đèn ở y = 25 (= `PANEL_INSET` + (48 − 14)/2). Chỉ kiểm headless/offscreen; chưa có Design xem hình, cửa sổ macOS thật, VoiceOver. [Evidence T25](evidence/T25-shell-sidebar/README.md).
+**Verdict:** gate tất định PASS, T25 **SUBMITTED**. `ci-local` exit 0 (401 pass / 0 fail / 1 ignored; desktop 187 + 1 ignored), `--check` exit 0 (3/3), `check-ui-kit` OK (8 dòng baseline, 14 gap). 27 snap exit 0, `--chrome` 6/6 "0 overlapping elements", đèn ở y = 25 (= `PANEL_INSET` + (48 − 14)/2). Chỉ kiểm headless/offscreen; chưa có Design xem hình, cửa sổ macOS thật, VoiceOver. Evidence T25 (`docs/delivery/runs/M2/evidence/T25-shell-sidebar/README.md`).
 
 **Đã làm theo quyết định của session cha thay TL (đối chiếu bảng "Quyết định của session cha"):**
 | Mục | Kết quả |
@@ -855,7 +855,7 @@ Nguồn: `side-session-notes/…/quyet-dinh-session-cha.md` (Lô 1–4). Ngườ
 
 ## Làn UI — M2-T28 Palette ⌘K sang kit Rune (TL thay Dev-8, tự review, 2026-12-02; nối thêm)
 
-**Verdict:** gate tất định PASS, trạng thái **SUBMITTED**. `ci-local` exit 0 (417 pass / 0 fail / 1 ignored), `--check` exit 0 (3/3), `check-ui-kit` OK (baseline 8 → 4 dòng, 14 gap). 8 mutation đỏ. Chỉ kiểm headless/offscreen; chưa có Design xem hình, IME thật, VoiceOver. [Evidence T28](evidence/T28-palette/README.md).
+**Verdict:** gate tất định PASS, trạng thái **SUBMITTED**. `ci-local` exit 0 (417 pass / 0 fail / 1 ignored), `--check` exit 0 (3/3), `check-ui-kit` OK (baseline 8 → 4 dòng, 14 gap). 8 mutation đỏ. Chỉ kiểm headless/offscreen; chưa có Design xem hình, IME thật, VoiceOver. Evidence T28 (`docs/delivery/runs/M2/evidence/T28-palette/README.md`).
 
 **Quyết định (theo "Quyết định của session cha thay TL", Lô 4 mục 2, tạm, chờ Design duyệt hình):**
 - Kit `Dialog` căn giữa theo mặc định kit; bề mặt và elevation của kit; chiều cao thân là token `size::PALETTE_H` (không px trong view); ô lọc `TextInput` chỉ lọc phía client theo nhãn lệnh và tiêu đề thread; focus trả về nơi mở khi Esc/✕/bấm ngoài.
@@ -901,7 +901,7 @@ Nguồn: `side-session-notes/…/quyet-dinh-session-cha.md` (Lô 1–4). Ngườ
 
 ## Làn UI — M2-T29 Settings sang kit Rune (TL thay Dev-8, tự review, 2026-12-02; nối thêm)
 
-**Verdict:** gate tất định PASS, trạng thái **SUBMITTED**. `ci-local` exit 0 (419 pass / 0 fail / 1 ignored), `--check` exit 0 (3/3), `check-ui-kit` OK (baseline 4 → 3 dòng, 14 gap). 5 mutation đỏ. Chỉ kiểm headless/offscreen; chưa có Design xem hình, VoiceOver. [Evidence T29](evidence/T29-settings/README.md).
+**Verdict:** gate tất định PASS, trạng thái **SUBMITTED**. `ci-local` exit 0 (419 pass / 0 fail / 1 ignored), `--check` exit 0 (3/3), `check-ui-kit` OK (baseline 4 → 3 dòng, 14 gap). 5 mutation đỏ. Chỉ kiểm headless/offscreen; chưa có Design xem hình, VoiceOver. Evidence T29 (`docs/delivery/runs/M2/evidence/T29-settings/README.md`).
 
 **Quyết định (đảo ngược được):**
 - Dòng "Tương phản cao" là kit `Switch` làm cả dòng; preset `kit::switch_row` đổi nhãn của kit (nhỏ, mờ) thành chữ UI 13 pt, mực chính, như nhãn các dòng khác. Role `switch`, trạng thái, tên truy cập và Space do kit; Return thêm bằng `press_on_return` (hành vi T22). Không dùng `description` (kit vẽ nó ngay cạnh nút gạt, không dưới nhãn).
@@ -912,7 +912,7 @@ Nguồn: `side-session-notes/…/quyet-dinh-session-cha.md` (Lô 1–4). Ngườ
 |---|---|
 | `tests_t22` `t22_controls_segmented_switch_and_motion` | khoá `settings-contrast-switch` (nút gạt tự dựng) không còn: `settings-contrast` là gốc `Switch` của kit, nút gạt vẽ là `control` bên trong, núm là `thumb`. Giữ ý định: một Tab stop (track không focus được), núm trắng, track tắt có viền, bấm track bật, bấm nhãn tắt, Space bật |
 
-**Test mới:** `t29_the_high_contrast_row_is_a_kit_switch_that_reads_like_the_other_rows` (Return bật/tắt; cao đúng một dòng thẻ; nhãn cùng cỡ, màu, mép trái với dòng khác; track kết thúc đúng mép phải của control các dòng khác). 5 mutation đỏ ([mutation.log](evidence/T29-settings/mutation.log)): bỏ `press_on_return`, bỏ `justify_between`, bỏ màu chữ nhãn, đảo logic bật/tắt, bỏ núm HC.
+**Test mới:** `t29_the_high_contrast_row_is_a_kit_switch_that_reads_like_the_other_rows` (Return bật/tắt; cao đúng một dòng thẻ; nhãn cùng cỡ, màu, mép trái với dòng khác; track kết thúc đúng mép phải của control các dòng khác). 5 mutation đỏ (mutation.log (`docs/delivery/runs/M2/evidence/T29-settings/mutation.log`)): bỏ `press_on_return`, bỏ `justify_between`, bỏ màu chữ nhãn, đảo logic bật/tắt, bỏ núm HC.
 
 **Tác động chéo (đã ghi ở T25):** `size::HEADER` 48 pt không đổi chiều cao Settings (Toolbar của kit vốn 48).
 
@@ -934,7 +934,7 @@ Nguồn: `side-session-notes/…/quyet-dinh-session-cha.md` (Lô 1–4). Ngườ
 
 ## Làn UI — M2-T30 Banner, status bar, toast sang kit Rune (TL thay Dev-7, tự review, 2026-12-02; nối thêm)
 
-**Verdict:** gate tất định PASS, trạng thái **SUBMITTED**. `ci-local` exit 0 (434 pass / 0 fail / 1 ignored), `--check` exit 0 (3/3), `check-ui-kit` OK (baseline 3 → 2 dòng, 14 gap). 8 mutation đỏ. Chỉ kiểm headless/offscreen; chưa có Design xem hình, VoiceOver (live region banner/toast), reduced motion trên máy thật. [Evidence T30](evidence/T30-banner-status-toast/README.md).
+**Verdict:** gate tất định PASS, trạng thái **SUBMITTED**. `ci-local` exit 0 (434 pass / 0 fail / 1 ignored), `--check` exit 0 (3/3), `check-ui-kit` OK (baseline 3 → 2 dòng, 14 gap). 8 mutation đỏ. Chỉ kiểm headless/offscreen; chưa có Design xem hình, VoiceOver (live region banner/toast), reduced motion trên máy thật. Evidence T30 (`docs/delivery/runs/M2/evidence/T30-banner-status-toast/README.md`).
 
 **Quyết định (đảo ngược được; đã báo trước cho TL về mount `ToastRegion` vào `layer`):**
 - Banner kết nối = kit `Card::accent(màu trạng thái)` + icon Lucide + chữ + kit `Button` trên một dòng; vẫn `role=status`, live region lịch sự (`GAP-04`: kit không có banner dính đầu panel). Đổi nhìn: không còn nền/viền tô màu trạng thái; cao ~48 pt thay vì 32 pt; nút kit cỡ Large (giữ vùng chạm 28 pt của nút cũ; cỡ Small chỉ 20 pt).
@@ -943,7 +943,7 @@ Nguồn: `side-session-notes/…/quyet-dinh-session-cha.md` (Lô 1–4). Ngườ
 
 **Assert cũ đã đổi:** không có assert nào bị hạ. Thêm assert (chặt hơn) vào `chat/tests.rs` (`s3_9_…`, `t19_bot_hover_…`) và `slice_tests.rs` (`s5_5_…`): sau khi bấm sao chép có toast (sau một frame, vì chờ clipboard trả lời). `components/tests.rs` (design-system): thêm `a_long_unbroken_provider_name_stays_inside_the_banner`; `banner_is_status_role_with_text_and_action` và các khoá `banner`, `banner-action` giữ nguyên.
 
-**Test mới (`tests_t30.rs`, 11; cộng 1 test chat và 3 test design-system):** banner là Card có vạch đúng màu trạng thái (danger, warning, success) và nút kit nằm trên dòng của nó (gồm "Chi tiết" cạnh "Thử lại"); banner xuống dòng ở 420 pt mà không ra khỏi panel; status bar có chữ trong Badge và "Chưa rõ" không bao giờ là "Đã kết nối"; toast tự gọi tên ("Thông báo"), tự tắt, không có nút nào; lần hai đếm lại; không lặp lại thứ vừa chép; hiện/tắt với reduced motion bật và tắt; không cướp focus, không bẫy phím; báo đúng điều clipboard nói (kể cả từ chối); đúng chỗ (góc trên phải, ngoài composer). 8 mutation đỏ ([mutation.log](evidence/T30-banner-status-toast/mutation.log)); `wrap_anywhere` so với `wrap` là mutation tương đương (có `min_w(0)` thì tên dài vẫn tự ngắt).
+**Test mới (`tests_t30.rs`, 11; cộng 1 test chat và 3 test design-system):** banner là Card có vạch đúng màu trạng thái (danger, warning, success) và nút kit nằm trên dòng của nó (gồm "Chi tiết" cạnh "Thử lại"); banner xuống dòng ở 420 pt mà không ra khỏi panel; status bar có chữ trong Badge và "Chưa rõ" không bao giờ là "Đã kết nối"; toast tự gọi tên ("Thông báo"), tự tắt, không có nút nào; lần hai đếm lại; không lặp lại thứ vừa chép; hiện/tắt với reduced motion bật và tắt; không cướp focus, không bẫy phím; báo đúng điều clipboard nói (kể cả từ chối); đúng chỗ (góc trên phải, ngoài composer). 8 mutation đỏ (mutation.log (`docs/delivery/runs/M2/evidence/T30-banner-status-toast/mutation.log`)); `wrap_anywhere` so với `wrap` là mutation tương đương (có `min_w(0)` thì tên dài vẫn tự ngắt).
 
 **Review độc lập (opus, chỉ đọc, trước commit):** FIX FIRST; đã xử lý:
 - Báo "đã sao chép" trước khi biết clipboard có nhận: nay `copy_then` (`t30_a_copy_reports_what_the_clipboard_said`, mutation `copy-lies` đỏ).
@@ -966,7 +966,7 @@ Nguồn: `side-session-notes/…/quyet-dinh-session-cha.md` (Lô 1–4). Ngườ
 
 ## Làn UI — M2-T31 Dọn design-system, `kit-baseline` rỗng (TL thay Dev-7, tự review, 2026-12-02; nối thêm)
 
-**Verdict:** gate tất định PASS, trạng thái **SUBMITTED**; **chờ Design/owner xem ảnh ghép T25–T30 và chấp nhận** (tiêu chí của `break-task.md`). `ci-local` exit 0 (432 pass / 0 fail / 1 ignored), `--check` exit 0 (3/3), `check-ui-kit` OK: **0 dòng baseline** (26 → 13 → 10 → 8 → 4 → 3 → 2 → 0), 14 gap. Chỉ kiểm headless/offscreen. [Evidence T31](evidence/T31-ds-cleanup/README.md).
+**Verdict:** gate tất định PASS, trạng thái **SUBMITTED**; **chờ Design/owner xem ảnh ghép T25–T30 và chấp nhận** (tiêu chí của `break-task.md`). `ci-local` exit 0 (432 pass / 0 fail / 1 ignored), `--check` exit 0 (3/3), `check-ui-kit` OK: **0 dòng baseline** (26 → 13 → 10 → 8 → 4 → 3 → 2 → 0), 14 gap. Chỉ kiểm headless/offscreen. Evidence T31 (`docs/delivery/runs/M2/evidence/T31-ds-cleanup/README.md`).
 
 **Quyết định (theo "T31 xoá DS `ThreadRow`" của session cha thay TL; đảo ngược được):**
 - Xoá DS `ThreadRow` và `StreamText`. Dữ liệu hàng sidebar (`ThreadRow`, `RunStatus`, `aria_label`) chuyển sang `apps/desktop/src/sidebar/row.rs` (nơi duy nhất dùng; design-system không nên giữ dữ liệu của app); `RunStatus::glyph()` bỏ vì chỉ view cũ dùng.
@@ -980,7 +980,7 @@ Nguồn: `side-session-notes/…/quyet-dinh-session-cha.md` (Lô 1–4). Ngườ
 **Test mới:** `xtask` `an_empty_baseline_block_is_valid_and_a_missing_one_is_not`. Không mutation riêng (không có hành vi mới).
 
 **Review độc lập (opus, chỉ đọc, trước commit):** FIX FIRST với một lỗi chặn; đã xử lý:
-- **Lỗi bản release (chặn):** import `ThreadRow`/`RunStatus` mới gộp nằm dưới `#[cfg(debug_assertions)]` nên `cargo build --release -p emza-desktop` không biên dịch (`ThreadRow` dùng không điều kiện). `ci-local` chỉ dựng bản debug nên không bắt được. Đã bỏ cfg; `cargo check -p emza-desktop --release` exit 0 ([log](evidence/T31-ds-cleanup/release-check.log)). **Đề xuất cho TL/làn nền:** thêm `cargo check --release` vào `scripts/ci-local.sh` (không thuộc làn UI nên chưa sửa).
+- **Lỗi bản release (chặn):** import `ThreadRow`/`RunStatus` mới gộp nằm dưới `#[cfg(debug_assertions)]` nên `cargo build --release -p emza-desktop` không biên dịch (`ThreadRow` dùng không điều kiện). `ci-local` chỉ dựng bản debug nên không bắt được. Đã bỏ cfg; `cargo check -p emza-desktop --release` exit 0 (log (`docs/delivery/runs/M2/evidence/T31-ds-cleanup/release-check.log`)). **Đề xuất cho TL/làn nền:** thêm `cargo check --release` vào `scripts/ci-local.sh` (không thuộc làn UI nên chưa sửa).
 - Chữ cũ: doc của `MessageBubble` nhắc `StreamText`, hàng 15 gap audit ghi "chờ T31": đã sửa. Ghi lại test bị xoá `stream_text::cursor_only_while_streaming` và nói rõ vùng live của trả lời chưa từng được assert; chỉ test tên truy cập hàng sidebar trong app (`slice_tests`); test nút ✕ của chip nay kiểm role button và nhãn; test guard có thêm kiểm một hit thật vẫn `NEW` với baseline rỗng; ghi rằng khối `kit-gaps` rỗng cũng được nhận (fail closed).
 
 **Finding mới (T31):**
@@ -992,7 +992,7 @@ Nguồn: `side-session-notes/…/quyet-dinh-session-cha.md` (Lô 1–4). Ngườ
 
 ## Làn UI — acceptance T13/T14/T15 chạy được headless và finding T20/T21 (TL thay Dev-7/Dev-8, tự review, 2026-12-02; nối thêm)
 
-**Verdict:** gate tất định PASS. **Không việc nào nâng T13/T14/T15 lên DONE**: bảng từng ca (xong, PASS headless, chưa làm, BLOCKED) ở [evidence](evidence/T13-acceptance/README.md). `ci-local` exit 0 (446 pass / 0 fail / 1 ignored), `--check` exit 0 (3/3), `cargo check --release` exit 0, 11 mutation đỏ. Chỉ headless/offscreen.
+**Verdict:** gate tất định PASS. **Không việc nào nâng T13/T14/T15 lên DONE**: bảng từng ca (xong, PASS headless, chưa làm, BLOCKED) ở evidence (`docs/delivery/runs/M2/evidence/T13-acceptance/README.md`). `ci-local` exit 0 (446 pass / 0 fail / 1 ignored), `--check` exit 0 (3/3), `cargo check --release` exit 0, 11 mutation đỏ. Chỉ headless/offscreen.
 
 **Làm mới (không chỉ test):**
 - **"Dừng rồi gửi"** (S4 "Running", T13): Enter khi đang chạy và có nháp hỏi bằng kit `Dialog` (Huỷ là tiêu điểm đầu; Esc/✕/bấm ngoài huỷ). Xác nhận thì dừng trước (`run.interrupt`), gửi đúng văn bản đã xác nhận sau khi run kết thúc bình thường; mọi trường hợp không an toàn không gửi, nháp ở lại và composer nói lý do (xem README). Đã chạy trên fixture, trên mock daemon (`run.interrupt` đi trước, `run.start` chỉ sau `run.interrupted`) và đường phím modal. Không hàng đợi, không steer (slice 1, Q1).
@@ -1051,7 +1051,7 @@ Quyết định của session cha (`quyet-dinh-session-cha.md`, Lô 1 mục 6 v�
 
 ## Tích hợp lần 2 và dòng "Nội dung trả lời chưa tải" (Lô 7) — TL thay TL, 2026-12-02; tự review kèm advisor, chưa có review độc lập của người
 
-**Kết luận:** SUBMITTED. Gate xanh và đột biến 9/9 đỏ. Chưa xem bằng mắt. Evidence: [integration-2](evidence/integration-2/README.md).
+**Kết luận:** SUBMITTED. Gate xanh và đột biến 9/9 đỏ. Chưa xem bằng mắt. Evidence: integration-2 (`docs/delivery/runs/M2/evidence/integration-2/README.md`).
 
 ### Phát hiện khi review (đã sửa trước commit)
 - **INT2-F01, High** (advisor phát hiện): event đến sau khi watchdog replay bỏ cuộc bị bỏ qua.
@@ -1070,7 +1070,7 @@ Quyết định của session cha (`quyet-dinh-session-cha.md`, Lô 1 mục 6 v�
 
 ## Làn UI — Lô 12 group feed (T32, TL, tự review + review độc lập, nhánh `m2/feed`, 2026-12-02; nối thêm)
 
-**Verdict:** gate tất định PASS, trạng thái **SUBMITTED**, chưa push, chưa gộp. `ci-local` exit 0 (687 pass, 0 fail, 3 ignored, cargo-deny SKIPPED theo `EMZA_CI_DENY=0`), `dev-desktop.sh --check` exit 0 (3/3, daemon hợp đồng 10, gồm thread con), `e2e-slice.sh --real` exit 0, `cargo check --release` exit 0, `check-ui-kit` 0 dòng baseline, 52/52 mutation đỏ, 14 snap offscreen. Chỉ kiểm headless/offscreen và daemon mock-provider; chưa có cửa sổ macOS thật, VoiceOver, A-IME. [Evidence](evidence/group-feed-ui/README.md), [thiết kế](evidence/group-feed-ui/design.md).
+**Verdict:** gate tất định PASS, trạng thái **SUBMITTED**, chưa push, chưa gộp. `ci-local` exit 0 (687 pass, 0 fail, 3 ignored, cargo-deny SKIPPED theo `EMZA_CI_DENY=0`), `dev-desktop.sh --check` exit 0 (3/3, daemon hợp đồng 10, gồm thread con), `e2e-slice.sh --real` exit 0, `cargo check --release` exit 0, `check-ui-kit` 0 dòng baseline, 52/52 mutation đỏ, 14 snap offscreen. Chỉ kiểm headless/offscreen và daemon mock-provider; chưa có cửa sổ macOS thật, VoiceOver, A-IME. Evidence (`docs/delivery/runs/M2/evidence/group-feed-ui/README.md`), thiết kế (`docs/delivery/runs/M2/evidence/group-feed-ui/design.md`).
 
 **Quyết định (theo hợp đồng Lô 12 của session cha):**
 - Sidebar là danh sách group; feed của group là màn hình chính; thread thay màn hình khi mở; không `Tree`, không gập, GAP-15/16 bỏ. `Workspace` (`workspace/state.rs`) thay `Sidebar`.
@@ -1087,7 +1087,7 @@ Quyết định của session cha (`quyet-dinh-session-cha.md`, Lô 1 mục 6 v�
 | 3 | Chặn | Cổng thứ tự dùng `older_available` (gồm run đã liệt kê chưa tải nội dung) nên giữ thẻ lại vô cớ | Cờ riêng `more_pages` (chỉ `next_before`); `tests_t16c::lo12_unloaded_replies_do_not_hide_…`, `…waits_for_an_older_page_and_then_takes_its_place`; mutation `interleave-unloaded` |
 | 4 | Chặn | Thẻ con trong chat không tới được bằng bàn phím | `card::view_in_thread` (Tab, Enter/Space), khoá hàng `row-card-*` tách khỏi khoá thẻ; test `child_cards_among_the_messages_are_reachable…`; mutation `child-card-tab-stop` |
 | 5 | Chặn | Bước breadcrumb tới thread cha chồng ngăn xếp (chỉ nhánh Feed cắt) | `go_to` nhánh Thread cắt tới khung của cha; `a_breadcrumb_step_trims_…`; mutation `crumb-trims` |
-| 6 | Chặn | Khôi phục cuộn chưa có test chấp nhận | Test cuộn feed (nút, Esc, ⌘[) và transcript (root → con → quay lại), đo vị trí thẻ (±30 điểm) |
+| 6 | Chặn | Khôi phục cuộn chưa có test chấp nhận | Test cuộn feed (nút, Esc, ⌘) và transcript (root → con → quay lại), đo vị trí thẻ (±30 điểm) |
 | 7 | Chặn | Ack trễ, timeout, gửi trùng của pha 2 chưa có test | Phiếu `ticket` (đóng nhầm dialog mới, xoá nháp mới, đổi màn hình, `creating` kẹt, run cho tin đã báo lỗi); 17 test `chat::tests_feed` + 24 `tests_state`; 8 mutation `late-*`, `timeout-frees-dialog`, `no-duplicate-submit` |
 | 8 | Nên | Test cũ s2_4/5/6 phủ yêu cầu còn sống; O(n²) mỗi khung ở sidebar | Chuyển sang group; id hàng và hàng "current" tính một lần mỗi khung (`Rc`) |
 | 9 | Nên | Placeholder "Trả lời…", `safe_error` `unsupported`, mục "Đã lấy", danh sách test bỏ | Xong, ở README |
@@ -1104,13 +1104,13 @@ Quyết định của session cha (`quyet-dinh-session-cha.md`, Lô 1 mục 6 v�
 - **L12-F06 (Info).** `group.list`/`thread.list` không có timeout riêng: daemon im lặng mà link còn thì "Đang tải" kéo dài tới khi link rớt.
 - **L12-F05 (Info, kit).** Thẻ của feed là một điểm Tab (danh sách) + `active_descendant`; cần kiểm bằng VoiceOver thật xem có đọc thẻ đang sáng khi bấm ↑/↓ (cùng ghi chú T28-F06).
 
-**Review độc lập (opus, chỉ đọc, trên `8586f27..HEAD`):** 9 lỗi thật, đã sửa 8, 1 ghi nhận. Chi tiết và test/mutation từng mục ở [README evidence](evidence/group-feed-ui/README.md#review-độc-lập-opus-chỉ-đọc-và-cách-xử-lý). Nặng nhất: (1) ack giải mã xong trước khi link rớt bị `notices` bỏ cùng các request còn chờ (mất `thread.create`/`run.start`/tin composer); (2) nạp lại trang con mới nhất chèn lên đầu, phá thứ tự hàng; (3) run gửi trong phiên không có giờ nên thẻ con tạo sau lại đứng trước nó. Còn lại: khe `request` dùng chung, trang cũ thiếu `threads`, danh sách lỗi không hỏi lại và nạp lại bị từ chối giấu thẻ cũ, ⌘N thay dialog đang mở, bước breadcrumb mất vị trí cuộn. **Chưa sửa (L12-F06):** request danh sách không có timeout riêng.
+**Review độc lập (opus, chỉ đọc, trên `8586f27..HEAD`):** 9 lỗi thật, đã sửa 8, 1 ghi nhận. Chi tiết và test/mutation từng mục ở [README evidence (`docs/delivery/runs/M2/evidence/group-feed-ui/README.md`). Nặng nhất: (1) ack giải mã xong trước khi link rớt bị `notices` bỏ cùng các request còn chờ (mất `thread.create`/`run.start`/tin composer); (2) nạp lại trang con mới nhất chèn lên đầu, phá thứ tự hàng; (3) run gửi trong phiên không có giờ nên thẻ con tạo sau lại đứng trước nó. Còn lại: khe `request` dùng chung, trang cũ thiếu `threads`, danh sách lỗi không hỏi lại và nạp lại bị từ chối giấu thẻ cũ, ⌘N thay dialog đang mở, bước breadcrumb mất vị trí cuộn. **Chưa sửa (L12-F06):** request danh sách không có timeout riêng.
 
 **Chưa kiểm:** cửa sổ macOS thật (cuộn, đèn giao thông với thanh quay lại), VoiceOver, IME thật trong composer của feed và ô tìm, daemon thật với > 50 thread hay > 100 group (chỉ phủ bằng `Mock`), `thread.list` trang cũ trên daemon thật từ desktop.
 
 ## Làn UI — Lô 13 chỉnh giao diện (T33, TL, tự review, nhánh `m2/polish`, 2026-12-03; nối thêm)
 
-**Verdict:** gate tất định PASS, trạng thái **SUBMITTED**. `ci-local` exit 0 (703 pass, cargo-deny SKIPPED), `--check` 3/3, e2e `--real`, release check, `check-ui-kit` 0 dòng, 17/17 mutation đỏ, review độc lập opus (6 lỗi thật đã sửa, README mục "Review độc lập"). Chỉ xem ảnh offscreen ở 1x và 2x; chưa xem trên màn 1x thật. [Evidence](evidence/ui-polish/README.md).
+**Verdict:** gate tất định PASS, trạng thái **SUBMITTED**. `ci-local` exit 0 (703 pass, cargo-deny SKIPPED), `--check` 3/3, e2e `--real`, release check, `check-ui-kit` 0 dòng, 17/17 mutation đỏ, review độc lập opus (6 lỗi thật đã sửa, README mục "Review độc lập"). Chỉ xem ảnh offscreen ở 1x và 2x; chưa xem trên màn 1x thật. Evidence (`docs/delivery/runs/M2/evidence/ui-polish/README.md`).
 
 **Quyết định:**
 - **Đảo T21/T23 ("muted, not a dimmed accent"):** nút chính tắt là accent nhạt (alpha 0,38), "Hủy" là `ButtonVariant::Neutral`. Lý do: cạnh "Hủy" chữ đen đậm, ô xám trông yếu hơn nút phụ. Ghi ở `docs/ui/design-system-audit.md`. `Theme::muted_control` bị xoá.
@@ -1126,7 +1126,7 @@ Quyết định của session cha (`quyet-dinh-session-cha.md`, Lô 1 mục 6 v�
 
 ## Làn UI — Lô 15 giao diện "native" (T34, TL, tự review + review độc lập, nhánh `m2/shell-native`, 2026-12-03; nối thêm)
 
-**Verdict:** gate tất định PASS, trạng thái **SUBMITTED**. `ci-local` exit 0 (718 pass, cargo deny thật), `--check` 3/3, e2e `--real`, release check, `check-ui-kit` 0 dòng, 21/21 mutation đỏ, review độc lập opus (1 lỗi thật, 4 rủi ro, đã sửa, bảng dưới). Chỉ xem ảnh offscreen ở 1x và 2x và ghép cạnh ảnh demo; chưa xem trên cửa sổ macOS thật. [Evidence](evidence/shell-native/README.md).
+**Verdict:** gate tất định PASS, trạng thái **SUBMITTED**. `ci-local` exit 0 (718 pass, cargo deny thật), `--check` 3/3, e2e `--real`, release check, `check-ui-kit` 0 dòng, 21/21 mutation đỏ, review độc lập opus (1 lỗi thật, 4 rủi ro, đã sửa, bảng dưới). Chỉ xem ảnh offscreen ở 1x và 2x và ghép cạnh ảnh demo; chưa xem trên cửa sổ macOS thật. Evidence (`docs/delivery/runs/M2/evidence/shell-native/README.md`).
 
 **Quyết định:**
 - **"Tìm" mở palette ⌘K, không còn ô lọc trong sidebar.** Palette vốn đã liệt kê và lọc mọi group; giữ hai chỗ tìm là thừa. Xoá `Workspace::search`, `visible_indices/visible_groups`, `focus_search`, lệnh palette "Tìm group…" và Esc-xoá-ô-tìm. Giới hạn 200 ký tự của ô tìm cũ chuyển sang ô lọc của palette (`title::clamp`). Ở cửa sổ hẹp, hàng "Tìm" trong drawer đóng drawer rồi mở palette.
@@ -1158,7 +1158,7 @@ Reviewer xác nhận ổn: xoá trạng thái tìm (không còn dùng sót), Esc
 
 ## Làn UI — Lô 14.2 bộ chuyển dự án (T35, TL, tự review + review độc lập, nhánh `m2/shell-native`, 2026-12-03; nối thêm)
 
-**Verdict:** gate tất định PASS, trạng thái **SUBMITTED**. `ci-local` exit 0 (798 pass, cargo deny thật), `--check` 3/3 (pha dự án trên daemon thật), e2e `--real`, release check, `check-ui-kit` 0 dòng, 20/20 mutation đỏ, review độc lập opus (4 lỗi thật, 2 rủi ro, bảng dưới). Chưa xem trên cửa sổ macOS thật. [Evidence](evidence/project-ui/README.md).
+**Verdict:** gate tất định PASS, trạng thái **SUBMITTED**. `ci-local` exit 0 (798 pass, cargo deny thật), `--check` 3/3 (pha dự án trên daemon thật), e2e `--real`, release check, `check-ui-kit` 0 dòng, 20/20 mutation đỏ, review độc lập opus (4 lỗi thật, 2 rủi ro, bảng dưới). Chưa xem trên cửa sổ macOS thật. Evidence (`docs/delivery/runs/M2/evidence/project-ui/README.md`).
 
 **Quyết định:**
 - **Bộ chuyển chỉ hiện khi daemon đã liệt kê project** (ADR-0024 mục 11: `create_group_in` trên daemon cũ thật sự tạo group không dự án). Mọi gọi `*_in` đi qua `Live::listed_project`, chỉ trả project khi `has_projects()`. Từ chối `project.list` kiểu `unsupported` (kể cả daemon bị hạ cấp giữa chừng) quên hết project và liệt kê group như trước; từ chối khác sau một lần liệt kê thành công giữ bộ chuyển.
@@ -1175,7 +1175,7 @@ Reviewer xác nhận ổn: xoá trạng thái tìm (không còn dùng sót), Esc
 | L142-F01 | Lỗi | `group.list` của dự án vừa rời, đọc cùng poll với cú chọn (câu trả lời đọc trước khi `bootstrap` thấy cờ), `set_groups` vào sidebar dự án mới và mở feed của dự án cũ dưới breadcrumb dự án mới | `groups_page` và nhánh từ chối so `project` với dự án đang liệt kê, bỏ khi khác · `groups_still_being_listed_for_a_project_left_…` (ack đã chờ sẵn trước poll; test cũ ack một request đã trả lời nên không bắt được) · `L142/late-groups-into-the-next-project` |
 | L142-F02 | Lỗi | `group.create` trả lời muộn (dialog đã đóng, đã chuyển dự án) vào sidebar dự án khác, cộng sai `group_count` | `Pending::CreateGroup { project }` + `add_group_to` (vào bộ nhớ của dự án đó) · `a_late_group_answer_goes_to_its_own_project` · `L142/late-group-into-the-screen` |
 | L142-F03 | Lỗi | `project.create` không bao giờ hết hạn (hạn chỉ phủ `CreateGroup`/`CreateThread`): daemon im thì dialog "Đang tạo…" mãi | Thêm vào nhánh hết hạn · `a_project_that_is_never_answered_times_out_like_a_group` · `L142/project-create-never-times-out` |
-| L142-F04 | Lỗi | Esc, ⌘[ đi vào cửa sổ trước menu (`on_key_capture` chạy trước phím của phần tử): đóng inspector/Settings hay lùi thread thay vì đóng menu; ⌘, và ⌘K không đóng menu | Menu là một `overlay` của `actions::on_key`; `open_settings`, `open_palette`, `new_thread` và nút drawer đóng menu · `escape_belongs_to_the_open_menu_…`, `the_palette_settings_and_a_new_thread_close_the_project_menu` · `L142/menu-is-not-an-overlay` |
+| L142-F04 | Lỗi | Esc, ⌘ đi vào cửa sổ trước menu (`on_key_capture` chạy trước phím của phần tử): đóng inspector/Settings hay lùi thread thay vì đóng menu; ⌘, và ⌘K không đóng menu | Menu là một `overlay` của `actions::on_key`; `open_settings`, `open_palette`, `new_thread` và nút drawer đóng menu · `escape_belongs_to_the_open_menu_…`, `the_palette_settings_and_a_new_thread_close_the_project_menu` · `L142/menu-is-not-an-overlay` |
 | L142-F05 | Rủi ro | Luật daemon cũ (ADR mục 11) vẫn vỡ được: sau khi `project.list` bị từ chối `ws.project` còn nguyên, nên `*_in` vẫn được gọi (daemon hạ cấp: tạo group không dự án); từ chối thoáng qua ẩn bộ chuyển | `listed_project` chỉ trả project khi `has_projects()`; `forget_projects` khi `unsupported`; từ chối khác giữ bộ chuyển · `a_daemon_downgraded_under_the_user_…`, `a_transient_refusal_of_project_list_keeps_the_switcher` · `L142/in-calls-without-a-listed-project` |
 | L142-F06 | Rủi ro | `set_projects` đổi dự án mà không dọn màn hình (groups, route, back): feed của dự án cũ ở lại dưới tên dự án mới | `switch_to` dùng chung với `select_project` · `a_relist_without_the_project_on_screen_clears_the_screen_like_a_switch` · `L142/relist-keeps-the-old-screen` |
 | nit | | `cursor_retried` dùng chung và không reset khi listing bị bỏ giữa chừng | Reset khi rớt link và khi chuyển dự án |
@@ -1191,7 +1191,7 @@ Reviewer xác nhận ổn: `bootstrap` chạy mỗi poll và cờ `project_switc
 
 ## Làn UI — Lô 14.3 đổi tên dự án (T36, TL, tự review, nhánh `m2/shell-native`, 2026-12-03; nối thêm)
 
-**Verdict:** gate tất định PASS, trạng thái **SUBMITTED**. `ci-local` exit 0 (804 pass, cargo deny thật), `--check` 3/3, e2e `--real`, release check, `check-ui-kit` 0 dòng, 7/7 mutation đỏ. Không chạy review độc lập riêng cho lô này (phần thêm nhỏ, dùng lại dialog và đường `Pending`/`ticket` đã qua hai lượt review ở Lô 14.2); tôi tự rà các điểm mà lượt review của 14.2 đã bắt: câu trả lời muộn (đổi tên áp cho dù dialog đã đóng: việc daemon làm là thật), hết hạn (đã thêm), rớt link (đã thêm), từ chối có câu riêng. [Evidence](evidence/rename-ui/README.md).
+**Verdict:** gate tất định PASS, trạng thái **SUBMITTED**. `ci-local` exit 0 (804 pass, cargo deny thật), `--check` 3/3, e2e `--real`, release check, `check-ui-kit` 0 dòng, 7/7 mutation đỏ. Không chạy review độc lập riêng cho lô này (phần thêm nhỏ, dùng lại dialog và đường `Pending`/`ticket` đã qua hai lượt review ở Lô 14.2); tôi tự rà các điểm mà lượt review của 14.2 đã bắt: câu trả lời muộn (đổi tên áp cho dù dialog đã đóng: việc daemon làm là thật), hết hạn (đã thêm), rớt link (đã thêm), từ chối có câu riêng. [Evidence (`docs/delivery/runs/M2/evidence/rename-ui/README.md`).
 
 **Quyết định:** daemon chưa phục vụ `project.rename` (trả `unsupported`), nên UI hiện câu "Runtime chưa hỗ trợ đổi tên dự án. Hãy cập nhật runtime." trong dialog thay vì im lặng; đường thành công chỉ được thử bằng `Mock` cho tới khi làn backend có lệnh. "Dự án này không còn nữa" (`invalid project`) liệt kê lại danh sách dự án. Tên giữ nguyên đóng dialog mà không gửi.
 
@@ -1199,7 +1199,7 @@ Reviewer xác nhận ổn: `bootstrap` chạy mỗi poll và cờ `project_switc
 
 ## Làn UI — Lô 16.1 nút "Thread mới" và composer (T37, TL, tự review, nhánh `m2/composer-polish`, 2026-12-03; nối thêm)
 
-**Verdict:** gate tất định xanh, trạng thái **SUBMITTED**. ci-local PASS (819 test, 0 fail, `cargo deny` thật), `--check` PASS 3/3 trên daemon thật, e2e `--real` PASS, release check, `check-ui-kit` 0 baseline hit, mutation Lô 16 bắt 8/8. Chỉ xem ảnh offscreen ở 1x và 2x, ghép cạnh ảnh demo; chưa xem trên màn 1x thật. Không chạy review độc lập riêng (lô thị giác nhỏ, không có logic bất đồng bộ; rủi ro nằm ở kiểu dáng và cấu trúc, đã có test từng điểm và mutation). [Evidence](evidence/composer-polish/README.md).
+**Verdict:** gate tất định xanh, trạng thái **SUBMITTED**. ci-local PASS (819 test, 0 fail, `cargo deny` thật), `--check` PASS 3/3 trên daemon thật, e2e `--real` PASS, release check, `check-ui-kit` 0 baseline hit, mutation Lô 16 bắt 8/8. Chỉ xem ảnh offscreen ở 1x và 2x, ghép cạnh ảnh demo; chưa xem trên màn 1x thật. Không chạy review độc lập riêng (lô thị giác nhỏ, không có logic bất đồng bộ; rủi ro nằm ở kiểu dáng và cấu trúc, đã có test từng điểm và mutation). Evidence (`docs/delivery/runs/M2/evidence/composer-polish/README.md`).
 
 **Quyết định:**
 - **Đảo một phần quyết định Lô 13:** nút Gửi dạng icon lúc tắt là ô trung tính mờ với mũi tên mờ (như `session-bottom.png`), không còn là accent nhạt (Lô 13 đặt accent nhạt vì ô xám trông yếu hơn "Hủy" trong dialog; ở composer không có "Hủy" bên cạnh, owner muốn như demo). Nút chính dạng chữ của dialog giữ accent nhạt.
@@ -1212,7 +1212,7 @@ Reviewer xác nhận ổn: `bootstrap` chạy mỗi poll và cờ `project_switc
 
 ## Làn UI — Lô 19 theme OpenCode làm nền (T38, spike, TL, tự review, nhánh `m2/composer-polish`, 2026-12-03; nối thêm)
 
-**Verdict:** gate tất định xanh, trạng thái **SUBMITTED** (spike chờ session cha duyệt ảnh). ci-local PASS (827 test, 0 fail, `cargo deny` thật), `--check` PASS 3/3 trên daemon thật, e2e `--real` PASS, release check, `check-ui-kit` 0 baseline hit, mutation Lô 19 bắt 9/9. Không chạy review độc lập riêng: thay đổi là thay nguồn token (một dependency cùng repo và rev với `rune-kit`), logic mới chỉ là ánh xạ màu và chọn fallback, có test cho từng điểm và mutation. [Evidence](evidence/opencode-theme/README.md), [ADR-0026](../../../adr/ADR-0026-opencode-theme-as-ui-base.md).
+**Verdict:** gate tất định xanh, trạng thái **SUBMITTED** (spike chờ session cha duyệt ảnh). ci-local PASS (827 test, 0 fail, `cargo deny` thật), `--check` PASS 3/3 trên daemon thật, e2e `--real` PASS, release check, `check-ui-kit` 0 baseline hit, mutation Lô 19 bắt 9/9. Không chạy review độc lập riêng: thay đổi là thay nguồn token (một dependency cùng repo và rev với `rune-kit`), logic mới chỉ là ánh xạ màu và chọn fallback, có test cho từng điểm và mutation. Evidence (`docs/delivery/runs/M2/evidence/opencode-theme/README.md`), [ADR-0026](../../../adr/ADR-0026-opencode-theme-as-ui-base.md).
 
 **Test ghim màu đổi, và lý do** (bảng đầy đủ ở README của evidence): test tint huy hiệu (tint chuẩn là token của theme, 6 màu; HC giữ bảng dẫn xuất, 5 màu); `layers_are_distinct` (theme sáng có `bg_deep` = `layer_01` = `#fafafa`); các test palette đổi `DARK`/`LIGHT` thành `palette()`. Không xoá test nào; mọi test về kích thước, khoá, cấu trúc của Lô 13 đến 16.1 vẫn xanh không đổi.
 
@@ -1226,7 +1226,7 @@ Reviewer xác nhận ổn: `bootstrap` chạy mỗi poll và cờ `project_switc
 
 ## Làn UI — Lô 20 màn thread kiểu Slack (T39, TL, tự review, nhánh `m2/composer-polish`, 2026-12-03; nối thêm)
 
-**Verdict:** gate tất định xanh, trạng thái **SUBMITTED**. ci-local PASS (829 test, 0 fail, `cargo deny` thật), `--check` PASS 3/3 trên daemon thật, e2e `--real` PASS, release check, `check-ui-kit` 0 baseline hit, mutation Lô 20 bắt 6/6. Không chạy review độc lập riêng: thay đổi là bố cục của một component và một dòng chat, có test từng điểm và mutation. [Evidence](evidence/slack-thread/README.md).
+**Verdict:** gate tất định xanh, trạng thái **SUBMITTED**. ci-local PASS (829 test, 0 fail, `cargo deny` thật), `--check` PASS 3/3 trên daemon thật, e2e `--real` PASS, release check, `check-ui-kit` 0 baseline hit, mutation Lô 20 bắt 6/6. Không chạy review độc lập riêng: thay đổi là bố cục của một component và một dòng chat, có test từng điểm và mutation. Evidence (`docs/delivery/runs/M2/evidence/slack-thread/README.md`).
 
 **Quyết định:**
 - **Đảo quyết định Lô 15 "bỏ avatar của bot":** owner yêu cầu trực tiếp kiểu thread Slack/MausBot, nên cả tin người dùng và tin bot có avatar, tên và giờ; không còn bong bóng căn phải.
@@ -1240,7 +1240,7 @@ Reviewer xác nhận ổn: `bootstrap` chạy mỗi poll và cờ `project_switc
 
 ## Làn UI — Lô 17.1 huy hiệu, header, feed (T40, T41, T42, TL, tự review, nhánh `m2/composer-polish`, 2026-12-03; nối thêm)
 
-**Verdict:** gate tất định xanh, trạng thái **SUBMITTED**. ci-local PASS (885 test, 0 fail, `cargo deny` thật), `--check` PASS 3/3 trên daemon thật, e2e `--real` PASS, release check, `check-ui-kit` 0 baseline hit, mutation Lô 17.1 bắt 13/14 (mutant sống sót còn lại là `headings-not-reread`: phần băm tiêu đề giữ cho neo cuộn, runtime headless không chứng minh được cần; xem README của evidence). Không chạy review độc lập riêng: thay đổi thị giác và bố cục, có test từng điểm và mutation. [Evidence](evidence/demo-parity/README.md).
+**Verdict:** gate tất định xanh, trạng thái **SUBMITTED**. ci-local PASS (885 test, 0 fail, `cargo deny` thật), `--check` PASS 3/3 trên daemon thật, e2e `--real` PASS, release check, `check-ui-kit` 0 baseline hit, mutation Lô 17.1 bắt 13/14 (mutant sống sót còn lại là `headings-not-reread`: phần băm tiêu đề giữ cho neo cuộn, runtime headless không chứng minh được cần; xem README của evidence). Không chạy review độc lập riêng: thay đổi thị giác và bố cục, có test từng điểm và mutation. Evidence (`docs/delivery/runs/M2/evidence/demo-parity/README.md`).
 
 **Số đo tương phản (chữ trắng trên tile huy hiệu, WCAG):** tối 7,52 đến 12,50:1 (xanh lá 7,52, cyan 7,81, hồng 7,89, cam 8,73, xanh 8,87, đỏ 10,26, tím 12,50). Sáng: đỏ 4,77, xanh 6,27, tím 6,48 dùng token `avatar-bg` của theme; cyan (3,47), xanh lá (2,84), cam (2,95) và hồng (3,77) của theme không đạt nên dùng bậc 900 cùng thang: cyan 6,03, xanh lá 5,52, cam 4,91, hồng 6,03. Cả 14 màu ≥ 4.5:1, nên **không cần ngoại lệ 3:1** mà session cha cho phép.
 
@@ -1272,7 +1272,7 @@ Reviewer xác nhận ổn: `bootstrap` chạy mỗi poll và cờ `project_switc
 
 ## Làn UI — Lô 18.1 tệp đính kèm thành thẻ hai dòng xếp ngang (T48, TL, tự review, nhánh `m2/ui-attachment-cards`, 2026-12-03; nối thêm)
 
-**Verdict:** gate tất định xanh trên commit merge `23120a6` (đã gộp `m2/integration` `c93febb`, Lô 22), trạng thái **SUBMITTED**. ci-local PASS (1032 test, 0 fail, `cargo deny` thật), `--check` PASS 4/4 trên daemon thật, e2e `--real` PASS, release check, `check-ui-kit` 0 baseline hit (63 file), mutation LAC 33/33 và L18 36/36 đỏ. Không chạy review độc lập riêng: chỉ đổi cách vẽ (nhận, tải, gửi không đổi); mỗi phần của thẻ có test từng điểm và mutation LAC. [Evidence](evidence/attachment-cards/README.md).
+**Verdict:** gate tất định xanh trên commit merge `23120a6` (đã gộp `m2/integration` `c93febb`, Lô 22), trạng thái **SUBMITTED**. ci-local PASS (1032 test, 0 fail, `cargo deny` thật), `--check` PASS 4/4 trên daemon thật, e2e `--real` PASS, release check, `check-ui-kit` 0 baseline hit (63 file), mutation LAC 33/33 và L18 36/36 đỏ. Không chạy review độc lập riêng: chỉ đổi cách vẽ (nhận, tải, gửi không đổi); mỗi phần của thẻ có test từng điểm và mutation LAC. Evidence (`docs/delivery/runs/M2/evidence/attachment-cards/README.md`).
 
 **Điều tra và quyết định chính** (đầy đủ ở [ADR-0025](../../../adr/ADR-0025-attachments.md) mục 32 đến 35):
 - **Cảnh báo provider rời thẻ:** `AttachmentState::Warning` bị bỏ; `Attach::provider_may_not_read` quyết dòng một lần mỗi composer (có tệp đã lưu, provider chưa nói).
@@ -1318,7 +1318,7 @@ Reviewer xác nhận ổn: `bootstrap` chạy mỗi poll và cờ `project_switc
 
 ## Làn UI — Lô 21 khuôn màn thread theo mẫu owner duyệt (T44, TL, tự review, nhánh `m2/composer-polish`, 2026-12-03; nối thêm)
 
-**Verdict:** gate tất định xanh, trạng thái **SUBMITTED**. ci-local PASS (963 test, 0 fail, `cargo deny` thật), `--check` PASS 3/3 trên daemon thật, e2e `--real` PASS, release check, `check-ui-kit` 0 baseline hit, mutation Lô 21 bắt 21/21. Không chạy review độc lập riêng: thay đổi bố cục có test từng điểm và mutation. [Evidence](evidence/thread-form/README.md).
+**Verdict:** gate tất định xanh, trạng thái **SUBMITTED**. ci-local PASS (963 test, 0 fail, `cargo deny` thật), `--check` PASS 3/3 trên daemon thật, e2e `--real` PASS, release check, `check-ui-kit` 0 baseline hit, mutation Lô 21 bắt 21/21. Không chạy review độc lập riêng: thay đổi bố cục có test từng điểm và mutation. Evidence (`docs/delivery/runs/M2/evidence/thread-form/README.md`).
 
 **Chỗ khác mẫu, có chủ ý** (theo yêu cầu ghi vào đây):
 - **Feed và thread khác bề rộng:** thread 640 (theo mẫu), feed vẫn 760 vì mẫu không vẽ feed; chờ owner xem feed rồi quyết.

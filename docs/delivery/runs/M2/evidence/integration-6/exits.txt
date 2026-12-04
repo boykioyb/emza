@@ -1,6 +1,0 @@
-ci-local exit=1
-dev-desktop --check exit=0
-release-check exit=0
-e2e --real exit=0
-cargo fetch exit=0
-ci-local (rerun after cargo fetch) exit=0

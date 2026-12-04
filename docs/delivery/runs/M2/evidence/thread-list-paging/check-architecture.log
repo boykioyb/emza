@@ -1,5 +1,0 @@
-# command: cargo xtask check-architecture
-# commit:  41395807fe330eb8becbea3467f1cb6851e5bdb6
-# started: 2026-12-02T14:48:56Z
-OK check-architecture: 16 crates, 24 internal edges, 19 external edges
-# exit=0

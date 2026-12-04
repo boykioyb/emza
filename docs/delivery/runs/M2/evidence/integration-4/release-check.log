@@ -1,5 +1,0 @@
-    Checking emza-protocol v0.0.0 (<repo>/.worktrees/m2-integration/crates/protocol)
-    Checking emza-client v0.0.0 (<repo>/.worktrees/m2-integration/crates/client)
-    Checking emza-desktop v0.0.0 (<repo>/.worktrees/m2-integration/apps/desktop)
-    Finished `release` profile [optimized] target(s) in 1.10s
-release-check exit 0

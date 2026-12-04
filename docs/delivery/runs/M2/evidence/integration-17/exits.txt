@@ -1,4 +1,0 @@
-ci-local 0
-dev-desktop --check 0
-release-check 0
-e2e-slice --real 0

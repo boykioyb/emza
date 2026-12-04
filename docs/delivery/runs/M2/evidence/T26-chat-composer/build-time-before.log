@@ -1,8 +1,0 @@
-# build time BEFORE enabling feature markdown: cargo build -p emza-desktop --offline --locked, after cargo clean -p rune-kit -p emza-design-system -p emza-desktop (rune and other deps stay cached)
-   Compiling rune-kit v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
-   Compiling emza-design-system v0.0.0 (<repo>/crates/design-system)
-   Compiling emza-desktop v0.0.0 (<repo>/apps/desktop)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.94s
-real 5.99
-user 6.32
-sys 1.41

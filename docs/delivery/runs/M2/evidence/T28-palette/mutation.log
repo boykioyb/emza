@@ -1,9 +1,0 @@
-T28/ime-guard: CAUGHT (test red) exit=101
-T28/nfc-fold: CAUGHT (test red) exit=101
-T28/skip-disabled: CAUGHT (test red) exit=101
-T28/reset-on-open: CAUGHT (test red) exit=101
-T28/focus-field: CAUGHT (test red) exit=101
-T28/settings-focus: CAUGHT (test red) exit=101
-T28/hidden-threads: CAUGHT (test red) exit=101
-T28/expand-folded-sidebar: CAUGHT (test red) exit=101
-exit=0

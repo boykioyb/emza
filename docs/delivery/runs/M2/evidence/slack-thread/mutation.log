@@ -1,9 +1,0 @@
-# mutate.py, ids L20/* (on 77355da)
-L20/message-time-dropped: CAUGHT (test red) exit=101 first=chat::tests::lo15_bot_reply_has_a_one_line_dim_header_aligned_meta_and_dim_tools total_red=2
-L20/message-name-is-dim: CAUGHT (test red) exit=101 first=chat::tests::lo15_bot_reply_has_a_one_line_dim_header_aligned_meta_and_dim_tools total_red=1
-L20/user-is-named-bot: CAUGHT (test red) exit=101 first=components::message_bubble::tests::labels total_red=3
-L20/chip-is-the-column-wide: CAUGHT (test red) exit=101 first=workspace::tests_screens::a_child_thread_chip_is_as_wide_as_its_content_and_lined_up_with_the_text total_red=2
-L20/chip-not-indented: CAUGHT (test red) exit=101 first=workspace::tests_screens::a_child_thread_chip_is_as_wide_as_its_content_and_lined_up_with_the_text total_red=1
-L20/blank-line-under-the-name: CAUGHT (test red) exit=101 first=chat::tests::lo15_bot_reply_has_a_one_line_dim_header_aligned_meta_and_dim_tools total_red=1
-
-# result: 6/6 caught

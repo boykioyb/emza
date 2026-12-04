@@ -39,3 +39,6 @@ poc/**/*.pid
 /tmp/
 .claude/
 .worktrees/
+# Raw evidence (logs, screenshots, run scripts) stays on the machine that produced it (ADR-0034)
+docs/delivery/runs/**/evidence/
+poc/**/evidence/
