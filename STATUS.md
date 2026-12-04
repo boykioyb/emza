@@ -1202,3 +1202,9 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 - `docs/delivery/runs/M2/review.md` was translated with machine assistance after the parallel documentation worker ran out of quota, then scanned and corrected for leftover Vietnamese prose.
 - Commands: `git diff --check 89a0c91..HEAD` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings); Vietnamese-letter scan found only intentional exact strings; focused scan for common unaccented Vietnamese prose found 13 lines in 11 files, each an exact fixture/output/test identifier or embedded script diagnostic.
 - Docs-only change after the already validated UI localization merge; no Rust source or behavior changed in this branch.
+
+## M3 account/leader wire contract (M3-T11 partial) (2026-12-04)
+**SUBMITTED**, protocol contract only. Daemon account/leader services, runtime use, client APIs, and UI remain pending.
+- Added additive `account.*` and `leader.*` protocol families with round-trip fixtures, fixed typed error codes, unknown-forward compatibility, strict string tags, actor-field rejection-by-omission, explicit null Leader semantics, and no profile paths or credential material in replies.
+- Commands: `cargo test -p emza-protocol --test account_leader --locked` exit 0 (8 passed); `cargo test -p emza-protocol --locked` exit 0; `cargo clippy -p emza-protocol --all-targets --locked -- -D warnings` exit 0; `cargo fmt --all -- --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings).
+- Not covered here: `account`/`leader` storage service behavior, provider probing, package registry selection, daemon wiring, `run.start` errors, client support detection, or UI; M3-T11 remains partial until those are implemented.
