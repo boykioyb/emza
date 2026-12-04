@@ -78,7 +78,7 @@ Reading the diagram: arrow = "depends on" (Cargo dependency). The detailed edges
 
 Composition roots gain edges as the matching crates are created (for example `server → scheduler` from M4). The block below is the target state after M7.
 
-### 1.3 Cạnh (nguồn máy đọc)
+### 1.3 Edges (machine-readable source)
 ```deps crate
 # node: dependencies (space-separated). Internal crates only.
 domain:
@@ -185,53 +185,53 @@ deny bincode: *                                      # repo archived (version-ca
 
 ## 2. Graph milestone / POC / ADR
 
-### 2.1 Quy ước và điều kiện đủ theo gate (rework F01, 2026-12-01)
-Chính sách gate do PO chốt (`STATUS.md`, mục M0-T07). Graph dưới đây chỉ mã hóa chính sách đó; không bàn lại.
+### 2.1 Conventions and sufficient conditions per gate (F01 rework, 2026-12-01)
+The gate policy was settled by the PO (`STATUS.md`, section M0-T07). The graph below only encodes that policy; it is not up for discussion here.
 
-- **Cạnh cứng** `X: Y` — X cần Y **đã có kết quả ghi lại**, **không** có nghĩa Y phải PASS (quyết định PO F10, `STATUS.md` mục "M0 re-review"):
-  - POC: kết quả tái lập được, ghi lại cho đúng phạm vi node (bảng phạm vi bên dưới), mang một trong năm trạng thái `PASS` / `PARTIAL` / `FAIL` / `BLOCKED-USER` / `PROVISIONAL-mock`. X chấp nhận trạng thái nào thì theo bảng "Điều kiện đủ theo gate" và quy tắc M1 bên dưới.
-  - Cạnh cứng vào node `ADR-*`: Y phải có kết quả **thật** (`PASS` / `PARTIAL` / `FAIL`). ADR "xong" = accepted; quyết định có thể dựa trên `FAIL`/`PARTIAL` (chọn alternative hoặc fallback và ghi vào ADR). Đổi stack vẫn cần user duyệt (ADR-0001).
-  - Milestone: đã đạt exit gate. `USER-*`: user đã cấp tài nguyên hoặc ra quyết định.
-- **Cạnh mềm** `X: ~Y` — Y chưa chạy được vì thiếu tài nguyên chỉ user cấp. X chấp nhận `BLOCKED-USER` + mitigation được PO chấp nhận, hoặc kết quả thật nếu đã có. Chỉ hợp lệ khi Y bị chặn cứng bởi một node `USER-*` (script kiểm, §3).
-- **Mock = PROVISIONAL.** `PROVISIONAL-mock` được dùng làm mitigation cho `BLOCKED-USER`, nhưng không thay `PASS` của POC critical và không đóng ADR. Node `ADR-*` không có cạnh mềm (script kiểm).
-- `Pnn` = lần chạy M1 bằng tài nguyên đang có (máy dev, mock, loopback). `Pnn.real` = cùng POC với account provider thật và trần chi tiêu do user cấp. `Pnn.remote` = phần cần 2 Mac Mini thật.
-- `ADR-NNNN` = phần chặn gate sớm nhất; `ADR-NNNN.remote` / `.<phần>` = phần đóng muộn hơn.
-- `USER-*` = quyết định hoặc tài nguyên chỉ user đưa ra (audit Q1, Q2, Q4). Khối `deps usergate` ghi milestone **đầu tiên** được phép, và bắt buộc, phụ thuộc cứng vào từng node `USER-*`; milestone sớm hơn chỉ được nối mềm.
-- `P17-web-runtime` = POC **đề xuất**, chưa có trong `docs/poc/plan.md` (ADR-0009).
+- **Hard edge** `X: Y` — X needs Y to **have a recorded result**; it does **not** mean Y must PASS (PO decision F10, `STATUS.md` section "M0 re-review"):
+  - POC: a reproducible result, recorded for the node's exact scope (scope table below), with one of five statuses `PASS` / `PARTIAL` / `FAIL` / `BLOCKED-USER` / `PROVISIONAL-mock`. Which statuses X accepts follows the "Sufficient conditions per gate" table and the M1 rules below.
+  - A hard edge into an `ADR-*` node: Y must have a **real** result (`PASS` / `PARTIAL` / `FAIL`). An ADR is "done" when accepted; the decision may rest on `FAIL`/`PARTIAL` (choosing an alternative or fallback and recording it in the ADR). A stack change still needs user approval (ADR-0001).
+  - Milestone: its exit gate is met. `USER-*`: the user has provided the resource or made the decision.
+- **Soft edge** `X: ~Y` — Y cannot run yet because it lacks a resource only the user can provide. X accepts `BLOCKED-USER` + a mitigation accepted by the PO, or the real result if there is one. Valid only when Y is hard-blocked by a `USER-*` node (checked by the script, §3).
+- **Mock = PROVISIONAL.** `PROVISIONAL-mock` may be used as the mitigation for `BLOCKED-USER`, but it does not replace the `PASS` of a critical POC and does not close an ADR. `ADR-*` nodes have no soft edges (checked by the script).
+- `Pnn` = the M1 run with the resources at hand (dev machine, mock, loopback). `Pnn.real` = the same POC with a real provider account and a spending cap granted by the user. `Pnn.remote` = the part that needs 2 real Mac Minis.
+- `ADR-NNNN` = the part that blocks the earliest gate; `ADR-NNNN.remote` / `.<part>` = parts that close later.
+- `USER-*` = decisions or resources only the user provides (audit Q1, Q2, Q4). The `deps usergate` block records the **first** milestone that is allowed, and required, to depend hard on each `USER-*` node; earlier milestones may only link softly.
+- `P17-web-runtime` = a **proposed** POC, not yet in `docs/poc/plan.md` (ADR-0009).
 
-**Phạm vi tối thiểu của node POC bị ảnh hưởng.** Acceptance chi tiết do QA ghi ở `test-checklist.md`/`fixtures.md` (F03/F04).
+**Minimum scope of the affected POC nodes.** Detailed acceptance is written by QA in `test-checklist.md`/`fixtures.md` (F03/F04).
 
-| Node | Phạm vi | Tài nguyên | Loại evidence |
+| Node | Scope | Resources | Kind of evidence |
 |---|---|---|---|
-| `P02`, `P03` | Phần không cần đăng nhập: `--version`, `--help`, `codex app-server generate-json-schema`, `initialize`, lỗi khi chưa auth; mock provider theo contract trong docs | Máy dev | Thật cho phần không cần account; phần mock = PROVISIONAL |
-| `P04` | Keychain/LaunchAgent với secret test **của Emza**; cô lập `CLAUDE_CONFIG_DIR`/`CODEX_HOME` trên filesystem | Máy dev | Thật; phần login account provider = PROVISIONAL |
-| `P05` | Env allowlist loại `ANTHROPIC_API_KEY`/`OPENAI_API_KEY`; deny method có side effect (ADR-0013) trên JSON-RPC mock | Máy dev | Thật cho cơ chế chặn; quota/billing thật = UNKNOWN |
-| `P07` | Handoff qua checkpoint giữa 2 provider mock và 2 node process trên 1 máy | Máy dev | Phần provider mock = PROVISIONAL |
-| `P10` | UDS local + RPC mTLS qua loopback | Máy dev | Thật cho local/loopback; remote thật nằm ở `P11.remote` |
-| `P11` (local) | Control plane + 2 node process trên 1 máy: enrollment, mTLS loopback, revoke, heartbeat, capability filter, quota trung tâm (mock) | Máy dev | Thật cho phạm vi 1 máy |
-| `P12` (local) | `kill -9`, partition giả lập trên 1 máy (`pfctl` hoặc chặn loopback), stale lease bị từ chối, recovery từ checkpoint, reconcile side effect | Máy dev + quyền admin | Thật cho phạm vi 1 máy |
-| `P02.real`…`P05.real` | Cùng POC với account test thật; P04 = 2 account mỗi provider, login headless; P05 = quota reported vs estimated | `USER-accounts-spend` | Thật, bắt buộc trước M3 |
-| `P07.real` | Handoff với provider thật | Sau `P02.real`, `P03.real` | Thật, trước M4 (ADR-0006) |
-| `P11.remote`, `P12.remote` | 2 Mac Mini thật cùng LAN, MacBook ngắt kết nối, partition thật | `USER-hardware-p11` | Thật, bắt buộc trước M5 (`milestones.md:45–48`) |
+| `P02`, `P03` | The parts that need no login: `--version`, `--help`, `codex app-server generate-json-schema`, `initialize`, errors when not authenticated; mock provider following the documented contract | Dev machine | Real for the parts that need no account; the mock part = PROVISIONAL |
+| `P04` | Keychain/LaunchAgent with an **Emza** test secret; isolating `CLAUDE_CONFIG_DIR`/`CODEX_HOME` on the filesystem | Dev machine | Real; the provider account login part = PROVISIONAL |
+| `P05` | Env allowlist removing `ANTHROPIC_API_KEY`/`OPENAI_API_KEY`; deny side-effecting methods (ADR-0013) on a mock JSON-RPC | Dev machine | Real for the blocking mechanism; real quota/billing = UNKNOWN |
+| `P07` | Handoff through a checkpoint between 2 mock providers and 2 node processes on 1 machine | Dev machine | The mock provider part = PROVISIONAL |
+| `P10` | Local UDS + mTLS RPC over loopback | Dev machine | Real for local/loopback; real remote is in `P11.remote` |
+| `P11` (local) | Control plane + 2 node processes on 1 machine: enrollment, loopback mTLS, revoke, heartbeat, capability filter, central quota (mock) | Dev machine | Real for the 1-machine scope |
+| `P12` (local) | `kill -9`, simulated partition on 1 machine (`pfctl` or blocking loopback), stale lease refused, recovery from checkpoint, side-effect reconciliation | Dev machine + admin rights | Real for the 1-machine scope |
+| `P02.real`…`P05.real` | The same POCs with real test accounts; P04 = 2 accounts per provider, headless login; P05 = reported vs estimated quota | `USER-accounts-spend` | Real, required before M3 |
+| `P07.real` | Handoff with real providers | After `P02.real`, `P03.real` | Real, before M4 (ADR-0006) |
+| `P11.remote`, `P12.remote` | 2 real Mac Minis on the same LAN, MacBook disconnected, real partition | `USER-hardware-p11` | Real, required before M5 (`milestones.md:45–48`) |
 
-**Điều kiện đủ theo gate**
+**Sufficient conditions per gate**
 
-| Gate | Cạnh cứng: phải có kết quả ghi lại | Chấp nhận `BLOCKED-USER` + mitigation (cạnh mềm) | Mock / PROVISIONAL |
+| Gate | Hard edges: must have a recorded result | Accepts `BLOCKED-USER` + mitigation (soft edges) | Mock / PROVISIONAL |
 |---|---|---|---|
-| M1 | P01–P16 (node cơ sở, theo phạm vi ở bảng trên): **mỗi POC có kết quả tái lập được, được ghi lại**. Trạng thái chấp nhận theo quy tắc M1 bên dưới | `P02.real`–`P05.real`, `P11.remote`, `P12.remote` | Chỉ là mitigation cho `BLOCKED-USER`; không thay `PASS` của POC critical; không đóng ADR |
-| M2 | M1 + ADR-0004/0005/0008/0010/0011/0014/0015, đóng bằng evidence 1 máy, không cần `USER-*` | Kế thừa trạng thái mềm của M1 | Không đóng ADR |
-| M3 | M2 + `P02.real`–`P05.real` + ADR-0001/0002/0003/0013 | Không: account provider thật là cứng | Không |
-| M4 | M3 + ADR-0006 (`P02.real`, `P03.real`, `P07.real`, `P12` local) + ADR-0007 (`P11`, `P12` local) | Phần remote chưa cần | Không |
-| M5 | M4 + `P11.remote`, `P12.remote` + ADR-0003/0004/0005/0006/0007/0010 `.remote` | Không: 2 Mac Mini thật là cứng | Không |
-| M6–M12 | Như khối 2.4 | — | Không |
+| M1 | P01–P16 (base nodes, scoped as in the table above): **every POC has a reproducible, recorded result**. Accepted statuses follow the M1 rules below | `P02.real`–`P05.real`, `P11.remote`, `P12.remote` | Only as mitigation for `BLOCKED-USER`; does not replace the `PASS` of a critical POC; does not close an ADR |
+| M2 | M1 + ADR-0004/0005/0008/0010/0011/0014/0015, closed with 1-machine evidence, no `USER-*` needed | Inherits M1's soft statuses | Does not close an ADR |
+| M3 | M2 + `P02.real`–`P05.real` + ADR-0001/0002/0003/0013 | No: real provider accounts are hard | No |
+| M4 | M3 + ADR-0006 (`P02.real`, `P03.real`, `P07.real`, `P12` local) + ADR-0007 (`P11`, `P12` local) | The remote part is not needed yet | No |
+| M5 | M4 + `P11.remote`, `P12.remote` + ADR-0003/0004/0005/0006/0007/0010 `.remote` | No: 2 real Mac Minis are hard | No |
+| M6–M12 | As in block 2.4 | — | No |
 
-Từ M3 (account provider) và M5 (2 Mac Mini), cạnh vào `.real`/`.remote` là cứng: cần kết quả **thật**; `BLOCKED-USER` không còn hợp lệ.
+From M3 (provider accounts) and M5 (2 Mac Minis), edges into `.real`/`.remote` are hard: they need a **real** result; `BLOCKED-USER` is no longer valid.
 
-**Quy tắc trạng thái ở gate M1** (quyết định PO F10, ghi cuối `STATUS.md`; graph chỉ mã hóa, không bàn lại)
-1. Mỗi POC trong 16 POC (P01–P16) có kết quả tái lập được, được ghi lại: `PASS` / `PARTIAL` / `FAIL` / `BLOCKED-USER` / `PROVISIONAL-mock`. Trạng thái của một POC gộp node cơ sở `Pnn` và các node `.real`/`.remote` của nó. Script không kiểm trạng thái, vì chưa POC nào chạy; script kiểm cấu trúc: dòng `M1:` có **trực tiếp** đủ cạnh cứng tới P01–P16 theo khối `deps required` (§2.5; thiếu một cạnh là exit 1, kể cả khi POC đó vẫn nằm trong bao đóng bắc cầu qua POC khác), và cạnh mềm chỉ trỏ tới node bị `USER-*` chặn.
-2. **POC critical**: P01, P02, P03, P04, P05, P08, P10, P11, P12 (`docs/poc/plan.md:23`). Phải `PASS`, hoặc `BLOCKED-USER` + mitigation **chỉ khi** phần thiếu là tài nguyên chỉ user cấp. Theo bảng phạm vi, phần cần tài nguyên đó nằm ở `.real`/`.remote` (cạnh mềm), nên phần node cơ sở chạy trên máy dev phải `PASS`. Nếu node cơ sở bị chặn ngoài dự kiến bởi tài nguyên chỉ user cấp (ví dụ quyền admin cho `pfctl` ở P12), ghi `BLOCKED-USER` + mitigation để PO chấp nhận theo cùng quy tắc.
-3. **POC non-critical**: P06, P07, P09, P13, P14, P15, P16. `FAIL`/`PARTIAL` không chặn M1, nhưng phải có cập nhật ADR hoặc backlog follow-up, và capability tương ứng **không được bật**.
-4. *(PO đã chấp nhận, `STATUS.md:68`)*: POC non-critical chỉ có `PROVISIONAL-mock` hoặc `BLOCKED-USER` thì xử lý như `PARTIAL` ở mục 3.
+**Status rules at the M1 gate** (PO decision F10, recorded at the end of `STATUS.md`; the graph only encodes them, not up for discussion here)
+1. Each of the 16 POCs (P01–P16) has a reproducible, recorded result: `PASS` / `PARTIAL` / `FAIL` / `BLOCKED-USER` / `PROVISIONAL-mock`. A POC's status combines its base node `Pnn` and its `.real`/`.remote` nodes. The script does not check statuses, since no POC had run; it checks structure: the `M1:` line has **direct** hard edges to all of P01–P16 per the `deps required` block (§2.5; a missing edge is exit 1, even when that POC is still in the transitive closure through another POC), and soft edges point only to nodes blocked by `USER-*`.
+2. **Critical POCs**: P01, P02, P03, P04, P05, P08, P10, P11, P12 (`docs/poc/plan.md:23`). They must `PASS`, or be `BLOCKED-USER` + mitigation **only when** the missing part is a resource only the user can provide. Per the scope table, the parts that need such resources are in `.real`/`.remote` (soft edges), so the base node that runs on the dev machine must `PASS`. If a base node is unexpectedly blocked by a resource only the user can provide (for example admin rights for `pfctl` in P12), record `BLOCKED-USER` + mitigation for the PO to accept under the same rule.
+3. **Non-critical POCs**: P06, P07, P09, P13, P14, P15, P16. `FAIL`/`PARTIAL` does not block M1, but needs an ADR update or a follow-up backlog item, and the matching capability **must not be enabled**.
+4. *(Accepted by the PO, `STATUS.md:68`)*: a non-critical POC with only `PROVISIONAL-mock` or `BLOCKED-USER` is treated as `PARTIAL` under rule 3.
 
 ### 2.2 Thứ tự POC: hợp nhất với đề xuất của QA
 Bảng của QA (`test-checklist.md`, "Thứ tự chạy M1") và graph ban đầu của TL lệch nhau ở chiều P02/P03 ↔ P08. **Chọn chiều của QA:** P08 (sandbox cho process bất kỳ: curl, subprocess, file, secret) chạy **trước** P02/P03 vì Claude Code ở chế độ `-p` tự chạy hooks/`.mcp.json` của project mà không hỏi (ADR-0002). Ca "Slack send qua MCP" của P08 dùng MCP client/server stub; sau khi P02/P03 xong chạy lại ca đó với CLI thật (re-check, không phải cạnh trong graph).
