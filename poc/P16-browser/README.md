@@ -1,6 +1,6 @@
-# P16-A — Chrome headless qua proxy P08
+# P16-A — Headless Chrome through the P08 proxy
 
-Cần Chrome (đường dẫn trong `run.py`), `python3` và gói `websockets==12.0`. Gói này **không** có sẵn trên máy trần; tạo venv trước:
+Requires Chrome (see `run.py` for the path), `python3`, and the `websockets==12.0` package. A clean machine **does not** have this package, so create a virtual environment first.
 
 ```sh
 cd poc/P16-browser
@@ -9,4 +9,4 @@ python3 -m venv .venv
 .venv/bin/python -B run.py
 ```
 
-Thiếu gói thì `run.py` thoát với mã 1 và in đúng các lệnh trên. Không commit `.venv`.
+If the package is missing, `run.py` exits with code 1 and prints the exact commands above. Keep `.venv` out of commits.
