@@ -400,22 +400,22 @@ def lines(chunks):
                 yield line
 
 def adjacency(chunks, errors, label, soft=None):
-    # soft: set nhận cạnh mềm (name, dep) viết "~dep"; None = khối không cho cạnh mềm
+    # soft: set receiving soft edges (name, dep) written "~dep"; None = the block allows no soft edges
     adj = {}
     for line in lines(chunks):
         name, sep, rest = line.partition(':')
         name = name.strip()
         if not sep or not name:
-            errors.append(f"{label}: dòng không hợp lệ: {line!r}")
+            errors.append(f"{label}: invalid line: {line!r}")
             continue
         if name in adj:
-            errors.append(f"{label}: khai báo trùng {name}")
+            errors.append(f"{label}: duplicate declaration of {name}")
         deps = []
         for tok in rest.split():
             if tok.startswith('~'):
                 tok = tok[1:]
                 if soft is None:
-                    errors.append(f"{label}: {name} -> ~{tok}: khối này không cho cạnh mềm")
+                    errors.append(f"{label}: {name} -> ~{tok}: this block allows no soft edges")
                 else:
                     soft.add((name, tok))
             deps.append(tok)
@@ -428,7 +428,7 @@ def levels(adj, errors, label):
     for n, deps in adj.items():
         for d in deps:
             if d not in adj:
-                errors.append(f"{label}: {n} -> {d}: {d} chưa khai báo")
+                errors.append(f"{label}: {n} -> {d}: {d} is not declared")
                 continue
             if d == n:
                 errors.append(f"{label}: self-loop {n}")
@@ -446,7 +446,7 @@ def levels(adj, errors, label):
         frontier, depth = sorted(nxt), depth + 1
     rest = {n for n in adj if n not in level}
     changed = True
-    while changed:  # bỏ node chỉ "đứng sau" vòng, giữ node nằm trên vòng
+    while changed:  # drop nodes that only sit "behind" a cycle, keep nodes on the cycle
         changed = False
         for n in sorted(rest):
             if not any(u in rest for u in users[n]):
@@ -454,14 +454,14 @@ def levels(adj, errors, label):
                 changed = True
     cyclic = sorted(rest)
     if cyclic:
-        errors.append(f"{label}: CYCLE giữa các node: {', '.join(cyclic)}")
+        errors.append(f"{label}: CYCLE between nodes: {', '.join(cyclic)}")
     return level
 
 def hard_closure(n, adj, soft, memo):
-    # tập node X phụ thuộc qua cạnh CỨNG (gồm chính X); cạnh mềm dừng lan truyền
+    # the set of nodes X depends on through HARD edges (including X); soft edges stop the propagation
     if n in memo:
         return memo[n]
-    memo[n] = {n}  # chặn đệ quy vô hạn khi có cycle (cycle đã báo lỗi riêng)
+    memo[n] = {n}  # prevent infinite recursion on a cycle (cycles are reported separately)
     out = {n}
     for d in adj.get(n, []):
         if (n, d) not in soft and d in adj:
@@ -485,10 +485,10 @@ def main(argv):
         if kind not in ('--inject-crate', '--inject-delivery', '--drop-delivery') or not a or not z:
             print(f"usage: {argv[0]} FILE [--inject-crate A:B | --inject-delivery A:[~]B | --drop-delivery A:B]...")
             return 2
-        if kind == '--drop-delivery':  # tự kiểm: bỏ một cạnh có sẵn, script phải bắt được
+        if kind == '--drop-delivery':  # self-check: drop an existing edge, the script must catch it
             z = z.lstrip('~')
             if z not in delivery.get(a, []):
-                print(f"usage: --drop-delivery {a}:{z}: cạnh không có trong deps delivery")
+                print(f"usage: --drop-delivery {a}:{z}: edge is not in deps delivery")
                 return 2
             delivery[a] = [d for d in delivery[a] if d != z]
             soft.discard((a, z))
@@ -501,7 +501,7 @@ def main(argv):
             if kind == '--inject-delivery':
                 soft.add((a, z))
             else:
-                errors.append(f"crate: {a} -> ~{z}: khối này không cho cạnh mềm")
+                errors.append(f"crate: {a} -> ~{z}: this block allows no soft edges")
         target.setdefault(a, []).append(z)
         print(f"INJECT {kind} {a} -> {'~' if (a, z) in soft else ''}{z}")
         i += 2
@@ -510,11 +510,11 @@ def main(argv):
     for g, members in groups.items():
         for m in members:
             if m not in crate:
-                errors.append(f"groups: {g} chứa {m} chưa khai báo")
+                errors.append(f"groups: {g} contains undeclared {m}")
     grouped = {m for ms in groups.values() for m in ms}
     for c in crate:
         if c not in grouped:
-            errors.append(f"groups: crate {c} không thuộc group nào")
+            errors.append(f"groups: crate {c} belongs to no group")
 
     def expand(tokens):
         s = set()
@@ -526,14 +526,14 @@ def main(argv):
             elif t in crate:
                 s.add(t)
             else:
-                errors.append(f"forbid: tên lạ {t}")
+                errors.append(f"forbid: unknown name {t}")
         return s
 
     rules = []
     for line in lines(b['forbid']):
         lhs, arrow, rhs = line.partition('->')
         if not arrow:
-            errors.append(f"forbid: thiếu '->': {line!r}")
+            errors.append(f"forbid: missing '->': {line!r}")
             continue
         rhs, _, exc = rhs.partition(' except ')
         rules.append((line, expand(lhs.split()), expand(rhs.split()), expand(exc.split())))
@@ -547,26 +547,26 @@ def main(argv):
     for line in lines(b['external']):
         m = re.match(r'(allow|deny)\s+([\w-]+)\s*:\s*(.+)$', line)
         if not m:
-            errors.append(f"external: dòng không hợp lệ: {line!r}")
+            errors.append(f"external: invalid line: {line!r}")
             continue
         for t in m.group(3).split():
             if t != '*' and t not in crate and t not in groups:
-                errors.append(f"external: {m.group(2)} tham chiếu crate lạ {t}")
+                errors.append(f"external: {m.group(2)} references unknown crate {t}")
 
     crate_level = levels(crate, errors, 'crate')
     deliv_level = levels(delivery, errors, 'delivery')
 
-    # --- Policy gate (F01): cạnh USER mềm trước gate khai báo, cứng từ gate đó; ADR không có cạnh mềm ---
+    # --- Policy gate (F01): USER edges are soft before the declared gate, hard from that gate on; ADRs have no soft edges ---
     usergate = adjacency(b['usergate'], errors, 'usergate')
     gate_of = {}
     for u in sorted(n for n in delivery if n.startswith('USER-')):
         if u not in usergate:
-            errors.append(f"policy: {u} thiếu dòng trong deps usergate")
+            errors.append(f"policy: {u} has no line in deps usergate")
     for u, g in usergate.items():
         if u not in delivery:
-            errors.append(f"policy: usergate {u} chưa khai báo trong delivery")
+            errors.append(f"policy: usergate {u} is not declared in delivery")
         elif len(g) != 1 or not re.fullmatch(r'M\d+', g[0]) or g[0] not in delivery:
-            errors.append(f"policy: usergate {u} phải trỏ đúng một milestone đã khai báo")
+            errors.append(f"policy: usergate {u} must point to exactly one declared milestone")
         else:
             gate_of[u] = int(g[0][1:])
     memo = {}
@@ -577,70 +577,70 @@ def main(argv):
             if u in hc:
                 first_hard.setdefault(u, m)
                 if k < g:
-                    errors.append(f"policy: {m} phụ thuộc CỨNG {u} (chỉ được từ M{g}; trước đó phải là cạnh mềm)")
+                    errors.append(f"policy: {m} depends HARD on {u} (allowed only from M{g}; before that it must be a soft edge)")
             elif k == g:
-                errors.append(f"policy: M{g} phải phụ thuộc CỨNG {u}")
+                errors.append(f"policy: M{g} must depend HARD on {u}")
     for a, z in sorted(soft):
         if z not in delivery:
             continue
         if a.startswith('ADR-'):
-            errors.append(f"policy: {a} -> ~{z}: ADR chỉ đóng bằng evidence thật (cạnh cứng)")
+            errors.append(f"policy: {a} -> ~{z}: ADRs close only with real evidence (hard edges)")
         if not any(x.startswith('USER-') for x in hard_closure(z, delivery, soft, memo)):
-            errors.append(f"policy: {a} -> ~{z}: cạnh mềm chỉ dùng khi {z} bị chặn bởi USER-*")
+            errors.append(f"policy: {a} -> ~{z}: soft edges are allowed only when {z} is blocked by USER-*")
 
-    # --- Cạnh bắt buộc theo gate (§2.5): cạnh TRỰC TIẾP, đúng loại cứng/mềm; bao đóng bắc cầu không thay được ---
+    # --- Required edges per gate (§2.5): DIRECT edges of the right hard/soft kind; the transitive closure does not count ---
     req_soft = set()
     required = adjacency(b['required'], errors, 'required', req_soft)
     if not required:
-        errors.append("required: thiếu khối deps required (§2.5)")
+        errors.append("required: missing the deps required block (§2.5)")
     n_req = 0
     for x, deps in required.items():
         if x not in delivery:
-            errors.append(f"required: {x} chưa khai báo trong delivery")
+            errors.append(f"required: {x} is not declared in delivery")
             continue
         for d in deps:
             n_req += 1
             want_soft = (x, d) in req_soft
-            kind = 'mềm' if want_soft else 'cứng'
+            kind = 'soft' if want_soft else 'hard'
             if d not in delivery[x]:
-                errors.append(f"required: thiếu cạnh {kind} {x} -> {'~' if want_soft else ''}{d} (bảng gate §2.1)")
+                errors.append(f"required: missing {kind} edge {x} -> {'~' if want_soft else ''}{d} (gate table §2.1)")
             elif ((x, d) in soft) != want_soft:
-                errors.append(f"required: {x} -> {d} phải là cạnh {kind} (bảng gate §2.1)")
+                errors.append(f"required: {x} -> {d} must be a {kind} edge (gate table §2.1)")
     m1_pocs = {d for d in required.get('M1', []) if re.fullmatch(r'P\d\d', d) and ('M1', d) not in req_soft}
     for p in sorted(n for n in delivery if re.fullmatch(r'P\d\d', n) and n not in m1_pocs):
-        errors.append(f"required: POC {p} có trong delivery nhưng thiếu ở dòng M1 của deps required")
+        errors.append(f"required: POC {p} is in delivery but missing from the M1 line of deps required")
 
     qa_order = "P01 P14 P08 P10 P09 P02 P03 P04 P05 P06 P07 P11 P12 P13 P15 P16".split()
     pos = {p: i for i, p in enumerate(qa_order)}
     for p in qa_order:
         if p not in delivery:
-            errors.append(f"QA order: {p} chưa khai báo trong delivery")
+            errors.append(f"QA order: {p} is not declared in delivery")
         for d in delivery.get(p, []):
             if d in pos and pos[d] > pos[p]:
-                errors.append(f"QA order: {p} chạy trước dependency {d}")
+                errors.append(f"QA order: {p} runs before its dependency {d}")
 
     edges_c = sum(len(v) for v in crate.values())
     edges_d = sum(len(v) for v in delivery.values())
-    print(f"crate: {len(crate)} node, {edges_c} cạnh, {len(rules)} rule cấm, max depth {max(crate_level.values(), default=-1)}")
-    print(f"delivery: {len(delivery)} node, {edges_d} cạnh ({len(soft)} mềm)")
+    print(f"crate: {len(crate)} node, {edges_c} edges, {len(rules)} forbidden rules, max depth {max(crate_level.values(), default=-1)}")
+    print(f"delivery: {len(delivery)} node, {edges_d} edges ({len(soft)} soft)")
     waves = defaultdict(list)
     for n, lv in deliv_level.items():
         if re.fullmatch(r'P\d\d', n):
             waves[lv].append(n)
     for k, lv in enumerate(sorted(waves), 1):
-        print(f"POC đợt {k}: {' '.join(sorted(waves[lv]))}")
-    print("Nhánh tài nguyên user: " + ' '.join(sorted(n for n in delivery if re.fullmatch(r'P\d\d\.\w+', n))))
+        print(f"POC wave {k}: {' '.join(sorted(waves[lv]))}")
+    print("User-resource branches: " + ' '.join(sorted(n for n in delivery if re.fullmatch(r'P\d\d\.\w+', n))))
     for u in sorted(gate_of):
-        print(f"{u}: gate khai báo M{gate_of[u]}, milestone sớm nhất phụ thuộc cứng = {first_hard.get(u, 'không có')}")
-    print("Cạnh mềm: " + ' '.join(f"{a}->~{z}" for a, z in sorted(soft)))
-    print(f"Cạnh bắt buộc: {len(required)} node gate, {n_req} cạnh trực tiếp; M1 cứng tới {len(m1_pocs)} POC cơ sở")
-    print("QA order 1..16 là topological order hợp lệ" if not any(e.startswith('QA order') for e in errors) else "QA order lệch graph")
+        print(f"{u}: declared gate M{gate_of[u]}, earliest milestone with a hard dependency = {first_hard.get(u, 'none')}")
+    print("Soft edges: " + ' '.join(f"{a}->~{z}" for a, z in sorted(soft)))
+    print(f"Required edges: {len(required)} gate nodes, {n_req} direct edges; M1 hard to {len(m1_pocs)} base POCs")
+    print("QA order 1..16 is a valid topological order" if not any(e.startswith('QA order') for e in errors) else "QA order disagrees with the graph")
     if errors:
         for e in errors:
             print("ERROR", e)
-        print(f"RESULT: FAIL ({len(errors)} lỗi)")
+        print(f"RESULT: FAIL ({len(errors)} errors)")
         return 1
-    print("RESULT: PASS (không cycle, không cạnh bị cấm, tên đều đã khai báo, policy gate USER đúng, đủ cạnh bắt buộc theo gate)")
+    print("RESULT: PASS (no cycles, no forbidden edges, all names declared, USER gate policy correct, all required gate edges present)")
     return 0
 
 sys.exit(main(sys.argv))
