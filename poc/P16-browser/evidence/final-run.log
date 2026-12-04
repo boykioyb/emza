@@ -1,7 +1,0 @@
-Google Chrome 158.0.8127.38
-PASS headless: Chrome/158.0.8127.38 CDP 1.3
-PASS semantic fixture: textbox, click, Unicode input, button, live status
-PASS dedicated profile: fresh before launch, initialized by Chrome, removed
-PASS proxy allow: example.com HTTP 200, page loaded + audit allow
-PASS proxy deny: example.net tunnel failure + audit deny
-exit=0

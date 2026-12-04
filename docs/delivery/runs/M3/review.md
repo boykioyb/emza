@@ -63,7 +63,7 @@ Bước tiếp:
 
 ### M3-T21 — Hạ tầng i18n (TL, tự review, 2026-12-04)
 Verdict: PROVISIONAL (đợt này không viết test mới, ADR-0028; test cũ xanh, snap có)
-Test đã chạy: `cargo test -p emza-desktop -p emza-design-system --offline --locked` → exit 0, 80 + 469 pass, 0 fail; fmt, clippy `-D warnings`, `check-ui-kit` (67 file), `check-architecture`, `secret-scan` → exit 0. [Evidence](evidence/i18n-infra/README.md)
+Test đã chạy: `cargo test -p emza-desktop -p emza-design-system --offline --locked` → exit 0, 80 + 469 pass, 0 fail; fmt, clippy `-D warnings`, `check-ui-kit` (67 file), `check-architecture`, `secret-scan` → exit 0. Evidence (`docs/delivery/runs/M3/evidence/i18n-infra/README.md`)
 Loại dữ liệu: tổng hợp (catalog viết tay; JA là dịch máy chưa người bản ngữ duyệt)
 Finding: I-1 · Info · `apps/desktop/src/shell/settings.rs` · bốn lựa chọn ngôn ngữ không vừa cạnh nhãn ở 420 (`t22_minimum_width_fits_without_cut_text` bắt) · hàng chỉ có điều khiển, tiêu đề mục đã nói tên · xong
 Finding: I-2 · Info · `crates/design-system` · nhãn a11y của DS vẫn tiếng Việt viết thẳng, DS không gọi được `apps/desktop::i18n` · T22 phải chọn: tham số nhãn hay dời `Locale`/`t` xuống DS · mở
@@ -72,7 +72,7 @@ Bước tiếp: T22 (chuyển hết chuỗi), T23 (JA đầy đủ).
 
 ### M3-T22 — Chuyển chuỗi sang khóa (VI) (TL, tự review, 2026-12-04)
 Verdict: PROVISIONAL (đợt này không viết test mới, ADR-0028; test cũ xanh, snap và cây trợ năng giống hệt trước)
-Test đã chạy: `cargo test -p emza-desktop -p emza-design-system --offline --locked` → exit 0, 80 + 469 pass, 0 fail (2 ignored: cần daemon thật); fmt, clippy `-D warnings`, `check-ui-kit` (78 file), `check-architecture`, `secret-scan` → exit 0. Snap trước và sau (23 cảnh, 1108 × 716, 1x, sáng và tối): 23/23 giống hệt điểm ảnh, 23/23 cây trợ năng giống hệt byte. [Evidence](evidence/i18n-strings/README.md)
+Test đã chạy: `cargo test -p emza-desktop -p emza-design-system --offline --locked` → exit 0, 80 + 469 pass, 0 fail (2 ignored: cần daemon thật); fmt, clippy `-D warnings`, `check-ui-kit` (78 file), `check-architecture`, `secret-scan` → exit 0. Snap trước và sau (23 cảnh, 1108 × 716, 1x, sáng và tối): 23/23 giống hệt điểm ảnh, 23/23 cây trợ năng giống hệt byte. Evidence (`docs/delivery/runs/M3/evidence/i18n-strings/README.md`)
 Loại dữ liệu: tổng hợp (catalog VI là chính chữ cũ; EN và JA chưa có khóa ngoài Cài đặt, T23)
 **Cách lấy chuỗi cho nhãn của `crates/design-system` (lựa chọn và lý do, theo yêu cầu):** chuyển phần tra khóa vào DS (`emza_design_system::i18n`), không truyền chuỗi đã dịch qua tham số. Lý do: component có chữ riêng (banner kết nối, chân run, thanh trạng thái, giá trị Unknown, nhãn ✕ của thẻ, kẹp giấy) sẽ phải đổi chữ ký hoặc nhận struct nhãn, mọi chỗ gọi và test của DS đổi theo, và một nhãn quên truyền sẽ mất lặng lẽ; còn tra khóa trong DS không đổi chữ ký (hai hằng thành hàm), component luôn có chữ. DS không phụ thuộc app (kiểm kiến trúc xanh), không thêm dependency, khóa DS có tiền tố `ds.`. So sánh đầy đủ ở README của evidence.
 Finding: J-1 · Info · `apps/desktop/src/i18n/mod.rs` · chuỗi tra T21 "chọn, en, khóa" hiện khóa thô ở mọi màn chưa dịch khi catalog EN và JA gần như trống · đổi thành chọn, en, **vi**, khóa (dòng M3-T23 đã nói "en rồi VI") · xong

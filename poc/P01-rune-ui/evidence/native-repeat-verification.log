@@ -1,8 +1,0 @@
-PASS native app exit 0
-presentation_samples=120 p95_latency_ms=32.242 max_latency_ms=47.477
-PASS distinct native window IDs
-FAIL five min/max cycles with controls inside the view
-FAIL B focus and close, A draws again with its own fixture and focus
-PASS 120 mock tokens at >=20 token/s
-PASS 120 distinct Metal presentation timestamps
-verify_exit=1

@@ -1,5 +1,0 @@
-0  scripts/ci-local.sh
-0  scripts/dev-desktop.sh --check
-0  cargo check -p emza-desktop --release --locked --offline
-0  scripts/e2e-slice.sh --real
-0  scripts/secret-scan.sh

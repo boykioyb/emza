@@ -1,8 +1,0 @@
-ruff 0.15.8
-All checks passed!
-ruff check exit=0
-1 file already formatted
-ruff format exit=0
-f96842d7e1f4196c8563569742331acdfefb6bdeb13cb934647d4ac3871f191d  poc/P08-sandbox/scripts/allowlist-proxy.py
-32bd6b618b56cbd17127694982697d8edd18a68233577a1553fcf74d736ee272  poc/P08-sandbox/scripts/audit.py
-99f6fb066b0973040519c36f9a471d261fc3c47f023d1ec14ef4d2b3917222c0  poc/P16-browser/fixture-v1.html

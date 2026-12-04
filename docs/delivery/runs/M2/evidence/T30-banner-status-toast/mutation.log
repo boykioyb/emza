@@ -1,9 +1,0 @@
-T30/banner-tint: CAUGHT (test red) exit=101
-T30/banner-details: CAUGHT (test red) exit=101
-T30/toast-expires: CAUGHT (test red) exit=101
-T30/toast-restart: CAUGHT (test red) exit=101
-T30/inspector-copy: CAUGHT (test red) exit=101
-T30/copy-lies: CAUGHT (test red) exit=101
-T30/attempt-in-text: CAUGHT (test red) exit=101
-T30/toast-close: CAUGHT (test red) exit=101
-exit=0
