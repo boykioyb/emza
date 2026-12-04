@@ -182,24 +182,24 @@ The `@` button is a disabled placeholder (a single bot = Leader).
 **Draft:** saved per thread, survives thread switches/resizes/closing the app; cleared on successful send. A failed send → draft + attachments restored intact.
 
 **S4 acceptance**
-- A-IME-1 Telex: gõ `Tiếng Việt` (`Tieesng Vieetj`) ra đúng "Tiếng Việt", không mất/nhân đôi ký tự, không nhảy con trỏ.
+- A-IME-1 Telex: typing `Tiếng Việt` (`Tieesng Vieetj`) yields exactly "Tiếng Việt", with no lost/duplicated characters and no caret jumps.
 - A-IME-2 VNI: `Tie6ng Vie6t5` → "Tiếng Việt".
-- A-IME-3 Nhật: hiragana → Space chuyển kanji → Enter xác nhận *không gửi tin*; Enter lần hai (sau khi hết preedit) mới gửi. Vùng ứng viên IME xuất hiện sát con trỏ, kể cả khi composer cao nhiều dòng và khi ở rìa dưới màn hình.
-- A-IME-4 Backspace/xoá giữa preedit, chọn-và-thay-thế, undo/redo (⌘Z) không phá văn bản có dấu; dán văn bản Việt/Nhật/emoji hiển thị đúng; NFC/NFD không làm sai độ dài hay so khớp (chuẩn hoá NFC khi gửi).
-- A-IME-5 Composer giữ preedit khi stream bot đến làm message list cập nhật (không mất focus/preedit).
-- **Nếu A-IME-1..3 fail trên Rune → blocker, ghi ADR/POC; không thay stack âm thầm** (CLAUDE.md).
-- S4-1 Enter gửi; Shift+Enter xuống dòng; rỗng không gửi.
-- S4-2 Composer tự cao 1–8 dòng rồi scroll nội bộ; không đẩy message list ra ngoài màn hình.
-- S4-3 Kéo thả 3 file + dán 1 ảnh → 4 chip đúng tên/kích thước; ✕ xoá từng chip; vượt giới hạn bị chặn có thông báo cụ thể.
-- S4-4 Chuyển thread rồi quay lại → draft + chip còn nguyên; khởi động lại app → draft text còn (đính kèm file còn nếu file tồn tại, nếu không báo chip lỗi).
-- S4-5 Mất kết nối: gõ được, Gửi bị khoá, draft không mất; nối lại → Gửi bật, không tự gửi.
-- S4-6 Context hiển thị `Unknown` khi provider không trả số; test với provider giả không có usage phải ra đúng chữ Unknown, không "0" hay "—%".
-- S4-7 Mọi control có nhãn a11y; Tab thứ tự: ô nhập → 📎 → @ → Gửi/Stop; vùng chạm ≥ 28×28 (desktop) .
-- S4-8 Resize/chuyển view không làm mất draft, scroll, preedit, và không kích hoạt LLM call.
+- A-IME-3 Japanese: hiragana → Space converts to kanji → Enter confirms *without sending*; only a second Enter (after the preedit ends) sends. The IME candidate area appears right next to the caret, including when the composer is several lines tall and at the bottom edge of the screen.
+- A-IME-4 Backspace/delete inside the preedit, select-and-replace, undo/redo (⌘Z) do not corrupt diacritics; pasted Vietnamese/Japanese/emoji text renders correctly; NFC/NFD does not break length or matching (NFC normalisation on send).
+- A-IME-5 The composer keeps the preedit when an incoming bot stream updates the message list (no lost focus/preedit).
+- **If A-IME-1..3 fail on Rune → blocker, record an ADR/POC; never swap the stack silently** (CLAUDE.md).
+- S4-1 Enter sends; Shift+Enter inserts a new line; empty input is not sent.
+- S4-2 The composer grows 1–8 lines and then scrolls internally; it never pushes the message list off screen.
+- S4-3 Drag and drop 3 files + paste 1 image → 4 chips with the right names/sizes; ✕ removes each chip; exceeding a limit is blocked with a specific message.
+- S4-4 Switch thread and come back → draft + chips intact; restart the app → the draft text remains (file attachments remain if the file still exists, otherwise an error chip).
+- S4-5 Disconnected: typing works, Send is locked, the draft is not lost; on reconnect → Send enabled, nothing is sent automatically.
+- S4-6 Context shows `Unknown` when the provider returns no number; a test with a fake provider without usage must show exactly the text Unknown, not "0" or "—%".
+- S4-7 Every control has an a11y label; Tab order: input → 📎 → @ → Send/Stop; hit areas ≥ 28×28 (desktop).
+- S4-8 Resizing/switching views does not lose the draft, scroll or preedit, and triggers no LLM call.
 
-## 6. S5 — Inspector run (tối giản)
+## 6. S5 — Run inspector (minimal)
 
-Mở bằng click footer message, hành động Inspect, hoặc ⌘⇧I (inspect run mới nhất của thread). Panel phải 360px. Tối giản = 4 tab trong 8 tab của spec đầy đủ; các tab còn lại (Requests, Context, Files, Tools chi tiết) ngoài slice.
+Opened by clicking a message footer, the Inspect action, or ⌘⇧I (inspects the thread's latest run). 360px right panel. Minimal = 4 of the 8 tabs in the full spec; the remaining tabs (Requests, Context, Files, detailed Tools) are outside the slice.
 
 ```
 ┌ Run #a3f2 · Leader-A ─────────────────────── [✕] ┐
@@ -208,7 +208,7 @@ Mở bằng click footer message, hành động Inspect, hoặc ⌘⇧I (inspect
 ├───────────────────────────────────────────────────┤
 │ OVERVIEW                                          │
 │ Thread → Instance → Worker → Session → Run        │ breadcrumb
-│ Provider/Model : claude / <id provider báo>       │
+│ Provider/Model : claude / <provider-reported id>  │
 │ Queue wait     : 0.2 s                            │
 │ TTFT           : 1.4 s                            │
 │ Stream time    : 9.8 s                            │
@@ -218,35 +218,35 @@ Mở bằng click footer message, hành động Inspect, hoặc ⌘⇧I (inspect
 │ Output tokens  : Unknown                          │
 │ Cost           : Unknown                          │
 │ Quota          : Unknown                          │
-│ ⓘ "Unknown = provider không báo. Emza không ước   │
-│   tính ngầm."                                     │
-│ Error          : —   (hoặc mã + thông điệp)       │
+│ ⓘ "Unknown = not reported by the provider. Emza   │
+│   never estimates silently."                      │
+│ Error          : —   (or code + message)          │
 └───────────────────────────────────────────────────┘
 ```
-- **Overview:** như trên. Mỗi số có nhãn nguồn: `observed` (provider/runtime báo), `estimated` (gắn `~`, chỉ khi có phương pháp được ghi tài liệu), `Unknown`. Slice 1 mặc định **không estimate**.
-- **Timeline:** danh sách span theo thời gian (queued, starting, TTFT, streaming, tool X, end) với offset/độ dài; click span lọc Raw Events.
-- **Tools:** danh sách tool call: tên, trạng thái (running/ok/error), thời lượng, input/output **thu gọn, cắt ở 2 KB** + "Xem toàn bộ" (đã redact).
-- **Raw Events:** list event theo seq, JSON xem được, nút copy; **redaction bắt buộc** trước khi hiển thị (token/secret/header auth → `«redacted»`). Có chú thích "Đã redact N trường".
-- Không có tab/nhãn nào ngụ ý "suy luận ẩn".
+- **Overview:** as above. Every number has a source label: `observed` (reported by the provider/runtime), `estimated` (marked `~`, only when a documented method exists), `Unknown`. Slice 1 does **not estimate** by default.
+- **Timeline:** a time-ordered list of spans (queued, starting, TTFT, streaming, tool X, end) with offset/duration; clicking a span filters Raw Events.
+- **Tools:** list of tool calls: name, status (running/ok/error), duration, input/output **collapsed, truncated at 2 KB** + "View all" (redacted).
+- **Raw Events:** events listed by seq, viewable JSON, a copy button; **redaction is mandatory** before display (tokens/secrets/auth headers → `«redacted»`). With a note "Redacted N fields".
+- No tab/label implies "hidden reasoning".
 
-**Trạng thái:** Loading (skeleton) · Run đang chạy (cập nhật live, total hiển thị đồng hồ chạy, các trường chưa có = "…" chứ không phải Unknown) · Completed · Failed (hiện error ở đầu Overview, màu danger + chữ) · Interrupted · Disconnected (đóng băng, nhãn "Dữ liệu tới lúc mất kết nối" + giờ) · Run không tìm thấy/đã bị dọn ("Run không còn dữ liệu") · Raw rỗng ("Chưa có event").
+**States:** Loading (skeleton) · Run in progress (live updates, total shows a running clock, fields not yet available = "…" rather than Unknown) · Completed · Failed (error shown at the top of Overview, danger colour + text) · Interrupted · Disconnected (frozen, label "Data as of the disconnect" + time) · Run not found/already cleaned up ("This run has no data any more") · Empty Raw ("No events yet").
 
-**Acceptance S5**
-- S5-1 Click footer của message → inspector mở đúng run (khớp id); đóng bằng ✕/Esc trả focus về message.
-- S5-2 Provider giả không trả usage → Input/Output tokens, Cost, Quota đều hiển thị chữ `Unknown`; không có số 0, không có thanh tiến trình. Footer message cũng ghi `tokens: Unknown`.
-- S5-3 Provider giả có trả usage → hiển thị số kèm nhãn `observed`.
-- S5-4 Mốc thời gian: queue/TTFT/stream/total khớp timestamp event thô (sai lệch < 1 ms trong test đơn vị).
-- S5-5 Raw Events: inject event chứa chuỗi `Bearer abc123…`/key giả → không xuất hiện ở UI hay copy; hiển thị `«redacted»`.
-- S5-6 Run đang stream: Timeline/Raw cập nhật live không làm giật chat.
-- S5-7 Run failed: lỗi hiển thị ở Overview + Raw có event lỗi tương ứng.
-- S5-8 Tool output 1 MB không treo UI (cắt + "xem toàn bộ" tải lười).
-- S5-9 <1100 px inspector là overlay, đóng không mất trạng thái chat.
+**S5 acceptance**
+- S5-1 Clicking a message footer → the inspector opens the right run (matching id); closing with ✕/Esc returns focus to the message.
+- S5-2 A fake provider without usage → Input/Output tokens, Cost and Quota all show the text `Unknown`; no 0, no progress bar. The message footer also says `tokens: Unknown`.
+- S5-3 A fake provider with usage → numbers shown with the `observed` label.
+- S5-4 Timestamps: queue/TTFT/stream/total match the raw event timestamps (deviation < 1 ms in unit tests).
+- S5-5 Raw Events: inject an event containing `Bearer abc123…`/a fake key → it never appears in the UI or in copies; `«redacted»` is shown.
+- S5-6 Streaming run: live Timeline/Raw updates do not make the chat stutter.
+- S5-7 Failed run: the error is shown in Overview + Raw has the matching error event.
+- S5-8 A 1 MB tool output does not hang the UI (truncated + lazily loaded "view all").
+- S5-9 <1100 px the inspector is an overlay; closing it does not lose chat state.
 
-## 7. S6 — Trạng thái kết nối & lỗi toàn cục
+## 7. S6 — Connection status & global errors
 
-Banner mỏng (cao 32) dưới titlebar, không chiếm composer:
+Thin banner (32 tall) under the titlebar, never covering the composer:
 
-| Loại | Văn bản | Màu/icon | Hành động |
+| Type | Text | Colour/icon | Action |
 |---|---|---|---|
 | reconnecting | "Mất kết nối runtime. Đang thử lại (lần 3)…" | warning + spinner | [Thử ngay] |
 | disconnected | "Không kết nối được runtime. Run đang chạy có thể vẫn tiếp tục." | danger | [Thử lại] [Chi tiết] |
