@@ -1,180 +1,180 @@
 # M3 — Single bot vertical slice: plan
 
-Owner: PO, TL: TL. Trạng thái: **PROPOSED** (kế hoạch, chưa có dòng code nào; chờ owner trả lời mục 10).
-Lập ngày 2026-12-03 trên baseline `861a708` của `m2/integration`, song song với đợt 1 của run 2 (ADR-0028 mục 1). Chỉ là tài liệu: không task nào ở đây đã chạy.
+Owner: PO, TL: TL. Status: **PROPOSED** (planning only, no code written, awaiting the owner's answers in section 10).
+Written on 2026-12-03 against baseline `861a708` of `m2/integration`, in parallel with wave 1 of run 2 (ADR-0028 section 1). This is a planning document. No task listed here has run.
 
-Nguồn đã đọc (đường dẫn trong repo):
+Sources reviewed (repository paths):
 - `docs/delivery/milestones.md` (M2, M3), `docs/delivery/backlog.md` (M3-01…M3-07), `docs/product/requirements.md` (R03, R06, R13, R14).
-- ADR: 0002, 0003, 0013 (cả ba còn *proposed* và ghi "đóng trước M3"), 0016, 0017, 0022 đến 0028 (0024, 0027 mục 8, 0028 là gốc của kế hoạch này), `docs/architecture/{domain,providers-context,security}.md`.
-- POC: `docs/poc/results/P02.md` (Claude Code CLI 2.1.322), `P03.md` (Codex 0.167.0), `P04.md` (cô lập profile), `P01.md` (IME).
-- Run 2: `docs/delivery/runs/M2/run2/plan.md` và `break-task.md` (ID R2-xx), `runs/M2/plan.md` mục "Việc còn lại", `evidence/integration-17/README.md`.
-- Mã: `apps/desktop/src`, `apps/server/src/wiring.rs`, `crates/{application,plugin-host,runtime,protocol}`, `sdk/src/lib.rs`, `packages/providers/mock`.
+- ADRs: 0002, 0003, 0013 (all three still *proposed* and marked for closure before M3), 0016, 0017, 0022 through 0028 (0024, 0027 section 8, and 0028 form the basis of this plan), `docs/architecture/{domain,providers-context,security}.md`.
+- POCs: `docs/poc/results/P02.md` (Claude Code CLI 2.1.322), `P03.md` (Codex 0.167.0), `P04.md` (profile isolation), `P01.md` (IME).
+- Run 2: `docs/delivery/runs/M2/run2/plan.md` and `break-task.md` (R2-xx IDs), the remaining-work section of `runs/M2/plan.md`, and `evidence/integration-17/README.md`.
+- Code: `apps/desktop/src`, `apps/server/src/wiring.rs`, `crates/{application,plugin-host,runtime,protocol}`, `sdk/src/lib.rs`, `packages/providers/mock`.
 
-## 1. Mục tiêu và kết luận ngắn
+## 1. Goal and brief conclusions
 
-**Mục tiêu M3** (`milestones.md`): một bot Leader đơn lẻ chạy end-to-end bằng provider thật (Claude Code CLI hoặc Codex app-server) từ UI native, với account cô lập, UI ngắt kết nối mà run vẫn sống, không secret trong log.
+**M3 goal** (`milestones.md`): a single Leader bot runs end to end from the native UI through a real provider (Claude Code CLI or Codex app-server), with account isolation, runs that survive UI disconnection, and no secrets in logs.
 
-**Kết luận (đọc trên tài liệu và mã, chưa chạy gì mới):**
-1. Phần "vỏ" của M3 đã có trên mock từ run 1 của M2: shell, group, thread, composer, streaming, interrupt, inspector tối giản, đính kèm, project tối giản. M3-01 và M3-05 gần như xong về mặt giao diện; M3-06 xong một phần.
-2. **Chưa có dòng code nào cho:** provider thật, account, onboarding, Leader và membership thật, resume native, localization, thành phần "không secret trong log" ở mức hệ thống. Đó là khối việc chính của M3.
-3. Daemon hiện chỉ có **một provider session, một run chạy tại một thời điểm, chọn lúc khởi động bằng biến môi trường** (`crates/runtime/src/service.rs`, `apps/server/src/wiring.rs`). Gắn account vào Leader của project đòi đổi mô hình này. Đó là quyết định kiến trúc đầu tiên của M3 (mục 5.1).
-4. Điều kiện cứng của exit gate, "provider thật end-to-end", **cần owner cho chạy CLI đã đăng nhập, tốn chi phí và đụng credential**. Không có phép đó thì M3 dừng ở "code xong, test trên fixture đã ghi" (ADR-0028 mục 8). Mục 8 nói rõ chấm thế nào.
-5. Đa số API của hai CLI **chưa từng chạy với account thật**. Fixture của P02 là hai loại: output **thật** chỉ của nhánh chưa đăng nhập, và file `recorded/mock-*.jsonl` **viết tay** (tên trường `stream_event`, `compact_boundary` chưa xác nhận trên 2.1.322). Fixture P03 chỉ khớp schema sinh từ binary 0.167.0. Mọi adapter chạy trên đó là **PROVISIONAL-mock**, không phải contract test thật.
+**Conclusions (based on documentation and code review, with no new runs):**
+1. M2 run 1 already provides the outer structure on the mock provider: shell, group, thread, composer, streaming, interrupt, a minimal inspector, attachments, and minimal project support. The UI is nearly complete for M3-01 and M3-05 and partially complete for M3-06.
+2. **No code has been written for:** real providers, accounts, onboarding, real Leaders and memberships, native resume, localization, or system-wide prevention of secrets in logs. These make up most of M3.
+3. The daemon currently has **one provider session, one active run at a time, and startup selection via environment variables** (`crates/runtime/src/service.rs`, `apps/server/src/wiring.rs`). Associating an account with a project's Leader requires changing this model. That is M3's first architectural decision (section 5.1).
+4. The exit gate's hard requirement, "real provider end-to-end," **requires owner permission to run authenticated CLIs, incur charges, and use credentials**. Without that permission, M3 stops at "code complete, tested on recorded fixtures" (ADR-0028 section 8). Section 8 defines how to assess the result.
+5. Most APIs for both CLIs **have never run with a real account**. P02 has two kinds of fixtures: **real** output from the logged-out path only, and **handwritten** `recorded/mock-*.jsonl` files (the field names `stream_event` and `compact_boundary` are unconfirmed on 2.1.322). P03 fixtures match only the schema generated by the 0.167.0 binary. Adapters tested on these fixtures are **PROVISIONAL-mock** and have yet to pass a real contract test.
 
-## 2. Phạm vi, non-goals
+## 2. Scope and non-goals
 
-**Trong M3** (khớp `backlog.md` M3-01…M3-07, bản solo):
-- Provider thật: package `emza/claude-code` và `emza/codex`, chạy qua package registry (R2-44).
-- Account độc lập với bot: tạo, kiểm trạng thái, discovery model, cô lập thư mục profile.
-- Onboarding lần đầu.
-- Solo project leader: một bot definition, một membership, `project.primary_leader_membership_id`, thay hằng số trong `apps/desktop/src/chat/bot.rs`.
-- Resume native (nếu provider hỗ trợ), inspector hiện dữ liệu provider thật, ngắt kết nối UI mà run vẫn sống.
-- Localization VI/JA có khung tài nguyên và IME trên các ô nhập chính (M3-07).
-- Không secret trong log, event store, DB, evidence.
+**In M3** (aligned with `backlog.md` M3-01…M3-07, solo scope):
+- Real providers: the `emza/claude-code` and `emza/codex` packages, run through the package registry (R2-44).
+- Accounts independent of bots: creation, status checks, model discovery, and profile directory isolation.
+- First-run onboarding.
+- Solo project leader: one bot definition, one membership, and `project.primary_leader_membership_id`, replacing the constant in `apps/desktop/src/chat/bot.rs`.
+- Native resume when supported by the provider, real provider data in the inspector, and runs that survive UI disconnection.
+- VI/JA localization with a resource framework and IME support in the main input fields (M3-07).
+- No secrets in logs, the event store, the DB, or evidence.
 
-**Ngoài M3 (non-goals):**
-- Team, reusable bot definition, nhiều Leader, handoff Leader (M4, `domain.md`: "solo has one membership, zero teams").
-- Goal/task DAG, worker song song, worktree (M4). Pooling/routing tự động nhiều account (ADR-0013 mục 2: tắt tới khi pháp chế review; chỉ chọn thủ công).
-- Quota hard cap, quản trị chi tiêu (M4). Chỉ **đọc** quota nhóm (1) của Codex và nhãn estimate/unknown.
-- Compact và portable handoff (M4/M7). Provider không có thì giao diện ghi "không hỗ trợ", không giả.
-- Gắn vault vào project (xem Q6). Remote/cluster, workbench, terminal (M5, M6).
-- Chữ ký gói, marketplace (M10). Sandbox OS mạnh (P08 còn Unknown; M3 chỉ dùng env allowlist, cờ CLI chặn hooks/MCP của repo, và egress theo ADR-0013).
-- Sửa mã Rune hay kit vendored (nhãn kit tiếng Anh `GAP-07` chỉ ghi, không vá).
+**Outside M3 (non-goals):**
+- Teams, reusable bot definitions, multiple Leaders, and Leader handoff (M4, `domain.md`: "solo has one membership, zero teams").
+- Goal/task DAG, parallel workers, and worktrees (M4). Automatic pooling and routing across accounts (ADR-0013 section 2: disabled until legal review, with manual selection only).
+- Hard quota caps and spend governance (M4). Only **read** Codex group (1) quota and show estimate/unknown labels.
+- Compact and portable handoff (M4/M7). The UI displays "Unsupported" when the provider lacks the feature.
+- Attaching a vault to a project (see Q6). Remote/cluster, workbench, and terminal (M5, M6).
+- Package signing and marketplace (M10). Strong OS sandboxing (P08 remains Unknown. M3 uses only an environment allowlist, CLI flags to block repository hooks/MCP, and egress controls under ADR-0013).
+- Changes to Rune or the vendored kit (record English kit labels in `GAP-07` without patching them).
 
-## 3. Kiểm kê: run 1 của M2 đã giao gì cho M3
+## 3. Inventory of what M2 run 1 delivered for M3
 
-Nguồn trạng thái: cột status của `runs/M2/break-task.md` và `evidence/integration-17` (gộp ở `c93febb`, ci-local 1018 pass, e2e real 53 PASS). `runs/M2/plan.md` mục "Việc còn lại" ghi ngày 2026-12-02, đã cũ ở vài dòng; ở đây dùng bản mới hơn.
+Status sources: the status column in `runs/M2/break-task.md` and `evidence/integration-17` (merged at `c93febb`, ci-local 1018 pass, e2e real 53 PASS). The remaining-work section of `runs/M2/plan.md` dates to 2026-12-02 and has some outdated entries. This inventory uses the newer record.
 
-Quy ước: **ĐỦ** = đã giao và có test cho phần M3 cần; **MỘT PHẦN** = còn thiếu cụ thể; **THIẾU** = chưa có.
+Legend: **SUFFICIENT** = delivered and tested for M3's needs, **PARTIAL** = specific gaps remain, **MISSING** = absent.
 
-| Backlog | Phần đã có (căn cứ) | Còn thiếu cho M3 | Đánh giá |
+| Backlog | Existing work (evidence) | Remaining work for M3 | Assessment |
 |---|---|---|---|
-| M3-01 Native shell | Shell, sidebar, header, palette ⌘K, settings, banner, toast chạy trên Rune kit (T25 đến T31; `apps/desktop/src/shell/*`, `banner/`). `kit-baseline` rỗng (T31). Cửa sổ chạy thật với daemon thật (T16c, `live_source.rs`) | Cửa sổ macOS thật: VoiceOver, trackpad, fullscreen chưa kiểm (BLOCKED-USER, `runs/M2/plan.md` mục 2). Chưa có màn onboarding và màn account | **ĐỦ** cho khung; thiếu màn M3 |
-| M3-02 Onboarding | Không có (`rg -i onboard apps crates` trả không file) | Toàn bộ luồng lần đầu | **THIẾU** |
-| M3-03 Account login/discovery | Không có account trong code hay DB (schema v1 đến v5 không có bảng account). Settings screen T22/T29 chỉ có theme, density, high contrast và link runtime. Plugin-host không cho `HOME`, `CLAUDE_CONFIG_DIR`, `CODEX_HOME` (`crates/plugin-host/src/env.rs`). P04 chỉ cô lập bằng secret giả | Account model, profile dir, đọc trạng thái đăng nhập, discovery model, cô lập, màn hình | **THIẾU** |
-| M3-04 Solo project leader | Project tối giản v4 (ADR-0024: id, tên, giờ, hoạt động; `project.list/create/rename`). Hàng "Leader nhận thread này" và tên bot **là hằng số** `NAME = "Leader"` trong `apps/desktop/src/chat/bot.rs`, đọc ở `chat/view.rs`, `chat/head.rs` và câu trạng thái trống của shell; ADR-0027 mục 8 ghi hết hạn ở M3 | Bot definition, membership, `primary_leader_membership_id`, runtime chọn provider theo Leader, UI đọc từ dữ liệu | **MỘT PHẦN** (chỉ phần hiển thị giả) |
-| M3-05 Group/thread/chat/composer | Đủ trên mock: group feed (T32), thread, composer NFC, Enter/Shift+Enter, không gửi khi IME preedit (T13), Dừng, đính kèm (ADR-0025), project switcher. 1018 test, mutation L21/L22 | Composer chưa biết provider/account/model; chưa gate theo capability thật (steer/queue/compact); IME Telex/VNI/Hiragana **chưa kiểm tay** (A-IME BLOCKED-USER, `P01.md` PARTIAL) | **ĐỦ** trên mock; **MỘT PHẦN** với provider thật |
-| M3-06 Streaming/resume/inspector | Streaming theo `RunState`, interrupt (đã có ack "Đang dừng" và hạn 5 s), inspector overview/timeline/usage có nhãn nguồn (T15, T27), banner kết nối S6, client cursor/gap/reconnect (T09), e2e đóng UI giữa run rồi mở lại và daemon khởi động lại (T16b, `e2e-slice.sh --real`), quét `lost` | **Resume native của provider không tồn tại**: SDK `HostCommand::Start` không có resume handle, `ProviderEvent` không báo session id native. Inspector chưa có dữ liệu provider thật (usage trên mock). Provider thật chưa bao giờ chạy | **MỘT PHẦN** (resume của *client* ĐỦ; resume của *provider* THIẾU) |
-| M3-07 Localization + IME | Toàn bộ chữ tiếng Việt viết thẳng trong mã (`rg -il "i18n\|locale\|l10n"` không thấy hạ tầng locale). Nhãn a11y trong `crates/design-system` tiếng Việt, nhãn kit tiếng Anh `GAP-07` (ToastRegion, SplitView) chưa xử lý. Test IME headless giả lập preedit (T13, T23) | Hạ tầng resource key, locale setting, catalog VI và JA, font/độ rộng chữ Nhật, IME thật | **THIẾU** (IME headless có sẵn) |
+| M3-01 Native shell | Shell, sidebar, header, ⌘K palette, settings, banner, and toast run on Rune kit (T25 through T31, `apps/desktop/src/shell/*`, `banner/`). `kit-baseline` is empty (T31). A real window runs with a real daemon (T16c, `live_source.rs`) | VoiceOver, trackpad, and fullscreen in a real macOS window have yet to be tested (BLOCKED-USER, `runs/M2/plan.md` section 2). Onboarding and account screens are missing | **SUFFICIENT** for the shell, with M3 screens missing |
+| M3-02 Onboarding | Absent (`rg -i onboard apps crates` returned no files) | Entire first-run flow | **MISSING** |
+| M3-03 Account login/discovery | No accounts in code or the DB (schemas v1 through v5 have no account table). The T22/T29 settings screen has only theme, density, high contrast, and a runtime link. Plugin-host disallows `HOME`, `CLAUDE_CONFIG_DIR`, and `CODEX_HOME` (`crates/plugin-host/src/env.rs`). P04 tested isolation only with synthetic secrets | Account model, profile directory, login status, model discovery, isolation, and UI | **MISSING** |
+| M3-04 Solo project leader | Minimal v4 project (ADR-0024: ID, name, time, activity, `project.list/create/rename`). The "Leader handles this thread" row and the bot name use the **constant** `NAME = "Leader"` in `apps/desktop/src/chat/bot.rs`, read by `chat/view.rs`, `chat/head.rs`, and the shell's empty-state message. ADR-0027 section 8 says this expires in M3 | Bot definition, membership, `primary_leader_membership_id`, runtime provider selection by Leader, and a data-driven UI | **PARTIAL** (placeholder display only) |
+| M3-05 Group/thread/chat/composer | Sufficient on mock: group feed (T32), thread, NFC composer, Enter/Shift+Enter, no sending during IME preedit (T13), Stop, attachments (ADR-0025), and project switcher. 1018 tests, mutation L21/L22 | The composer does not yet know the provider/account/model or gate actions on real capabilities (steer/queue/compact). Telex/VNI/Hiragana IME **has yet to be tested manually** (A-IME BLOCKED-USER, `P01.md` PARTIAL) | **SUFFICIENT** on mock, **PARTIAL** with a real provider |
+| M3-06 Streaming/resume/inspector | Streaming via `RunState`, interrupt (with a "Stopping" acknowledgment and a 5 s deadline), inspector overview/timeline/usage with source labels (T15, T27), connection banner S6, client cursor/gap/reconnect (T09), e2e coverage for closing the UI mid-run and reopening it, and for daemon restart (T16b, `e2e-slice.sh --real`), plus a scan for `lost` | **Native provider resume is absent**. SDK `HostCommand::Start` has no resume handle, and `ProviderEvent` does not report a native session ID. The inspector has no real provider data (usage on mock). No real provider has run | **PARTIAL** (*client* resume SUFFICIENT, *provider* resume MISSING) |
+| M3-07 Localization + IME | All Vietnamese strings are hardcoded (`rg -il "i18n\|locale\|l10n"` found no locale infrastructure). Accessibility (a11y) labels in `crates/design-system` are Vietnamese, and the English kit labels from `GAP-07` (ToastRegion, SplitView) remain unresolved. Headless IME tests simulate preedit (T13, T23) | Resource key infrastructure, locale setting, VI and JA catalogs, Japanese font and glyph width, and real IME | **MISSING** (headless IME exists) |
 
-### 3.1 Điểm xuất phát kỹ thuật phải biết
-- **Một session, một run, chọn lúc khởi động.** `RunService` có "one provider session with one active run and a bounded FIFO" (`crates/runtime/src/service.rs:135`). Provider chọn bằng `EMZA_PROVIDER` + `EMZA_PROVIDER_PROGRAM` (`apps/server/src/wiring.rs`); `mock` chỉ ở kênh `dev`/`test`. Thread chưa có cột provider, account, model.
-- **Giao thức SDK v1** (`sdk/src/lib.rs`, `SDK_PROTOCOL_VERSION = 1`) có `Hello{sdk, provider, capabilities{interrupt, steer, queue, resume, usage, attachments}}`, `HostCommand{Start, AttachmentData, AttachmentUnavailable, Interrupt, Tick, Shutdown}`, `ProviderEvent{Started, Delta, ToolStarted/Finished, Usage, Completed, Failed, Interrupted, InterruptUnsupported, ReadAttachment, Unknown}`. **Không có**: tài khoản, danh sách model, tham số model, resume handle, session id native. Mọi thứ đó là mở rộng additive (mục 5.2).
-- **Env allowlist** của plugin-host: `PATH, LANG, LC_ALL, LC_CTYPE, TZ, TMPDIR, EMZA_CHANNEL, EMZA_MOCK_SCENARIO`. Comment trong file: secret không đi qua env. Cô lập account cần host *tiêm* biến theo account (thư mục 0700), không thừa kế. Cần Security duyệt.
-- **T05-F01 (kill nhóm tiến trình con của provider) đã có**: `nix` 0.28.0 feature `signal`+`socket` trong `Cargo.toml`, log `evidence/T05-F01-T08a/test-plugin-host-descendants.log` (`run_timeout_kills_provider_descendants ... ok`, exit 0). Chưa giải: daemon bị SIGKILL cùng provider có tiến trình cháu, và respawn provider trong tiến trình (run 2 giao cả hai cho M3: Q8 và mục 5.1 của `run2/plan.md`).
-- **Migration:** ADR-0028 mục 7 chốt v1 đến v10. Migration M3 là **v11 trở đi, số cấp lúc merge**, mỗi bước kèm test của `persistence.md` (cài mới, nâng từ bước liền trước, từ chối DB mới hơn, bị ngắt giữa chừng) **trong cùng commit** (ADR-0028 mục 3). Lệnh wire mới kèm fixture round-trip trong `crates/protocol/tests/fixtures` cùng commit.
+### 3.1 Technical baseline
+- **One session, one run, selected at startup.** `RunService` has "one provider session with one active run and a bounded FIFO" (`crates/runtime/src/service.rs:135`). `EMZA_PROVIDER` + `EMZA_PROVIDER_PROGRAM` select the provider (`apps/server/src/wiring.rs`). `mock` is available only on the `dev`/`test` channels. Threads have no provider, account, or model columns yet.
+- **SDK v1 protocol** (`sdk/src/lib.rs`, `SDK_PROTOCOL_VERSION = 1`) has `Hello{sdk, provider, capabilities{interrupt, steer, queue, resume, usage, attachments}}`, `HostCommand{Start, AttachmentData, AttachmentUnavailable, Interrupt, Tick, Shutdown}`, and `ProviderEvent{Started, Delta, ToolStarted/Finished, Usage, Completed, Failed, Interrupted, InterruptUnsupported, ReadAttachment, Unknown}`. **Missing**: accounts, model lists, model parameters, resume handles, and native session IDs. All are additive extensions (section 5.2).
+- **Plugin-host environment allowlist**: `PATH, LANG, LC_ALL, LC_CTYPE, TZ, TMPDIR, EMZA_CHANNEL, EMZA_MOCK_SCENARIO`. The file comment says secrets must not pass through the environment. For account isolation, the host must *inject* per-account variables (0700 directories) without inheriting them. Security review is required.
+- **T05-F01 (terminate the provider's child process group) is implemented**: `nix` 0.28.0 features `signal`+`socket` in `Cargo.toml`, with log `evidence/T05-F01-T08a/test-plugin-host-descendants.log` (`run_timeout_kills_provider_descendants ... ok`, exit 0). Open issues are daemon SIGKILL with provider grandchildren and in-process provider respawn (run 2 assigned both to M3: Q8 and `run2/plan.md` section 5.1).
+- **Migration:** ADR-0028 section 7 settled v1 through v10. M3 migrations start at **v11, with numbers assigned at merge time**. Each step must include the tests from `persistence.md` (fresh install, upgrade from the immediately preceding version, reject a newer DB, and interruption partway through) **in the same commit** (ADR-0028 section 3). A new wire command must include a round-trip fixture in `crates/protocol/tests/fixtures` in the same commit.
 
-## 4. Điều đã biết và điều chưa biết về hai CLI (căn cứ để không bịa API)
+## 4. What is known and unknown about the two CLIs (the evidence for API decisions)
 
-Chỉ dùng những gì có trong `P02.md`, `P03.md`, `ADR-0002`, `ADR-0013`, `poc/P02-claude-code/logs/help.txt`. Ký hiệu: **O** = quan sát thật trong POC; **D** = chỉ có trong tài liệu hay `--help`; **U** = Unknown.
+Use only information available in `P02.md`, `P03.md`, `ADR-0002`, `ADR-0013`, and `poc/P02-claude-code/logs/help.txt`. Legend: **O** = observed in the POC, **D** = documented only or present in `--help`, **U** = Unknown.
 
-### 4.1 Claude Code CLI (bản pin POC 2.1.322; `stable` 2.1.330, `latest` 2.1.333 chưa chạy)
-| Hạng mục | Trạng thái | Căn cứ |
+### 4.1 Claude Code CLI (POC pin 2.1.322, `stable` 2.1.330 and `latest` 2.1.333 have not run)
+| Item | Status | Evidence |
 |---|---|---|
-| Chạy headless `claude -p --output-format stream-json --verbose --include-partial-messages` | O với nhánh chưa đăng nhập (event `system/init`, `system/status`, `assistant` giả, `result`); D với luồng có account | P02 |
-| Phát hiện chưa đăng nhập | O nhưng **so khớp chuỗi** `Not logged in` + `is_error:true` + `terminal_reason:"api_error"`; `api_error_status` là `null`; exit 1. Mong manh theo CLI/locale | P02 mục (b) |
-| `claude auth status` | O: JSON `loggedIn`, `authMethod`, `apiProvider`; exit 1 khi chưa đăng nhập | P02 mục (a) |
-| Lệnh đăng nhập (`claude auth …`), `setup-token` | Chỉ biết *tên* lệnh `auth` ("Manage authentication") và `setup-token` ("requires Claude subscription") trong help cấp trên. **Không có `claude auth --help` nào được chụp**: subcommand đăng nhập là **U** | `help.txt` dòng 273, 301 |
-| Resume | O chỉ nhánh lỗi: `--resume <id lạ>` exit 1, `SessionNotFound`. Resume thành công và giữ context là **U** (BLOCKED-USER) | P02 |
-| Interrupt | D: SIGINT kết thúc turn. Trên mock 17,7 ms. Trên CLI thật chưa đo. Không có control-protocol interrupt trong `--help` nên ghi *unsupported-by-docs* | P02, ADR-0002 |
-| Compact headless, quota còn lại, model discovery | **U** (không có API máy đọc) | ADR-0002 |
-| Cost | D: `total_cost_usd` là ước tính phía client | ADR-0002 |
-| Cờ chặn hooks, MCP của repo | D (có trong `--help`): `--setting-sources user,project,local`, `--settings`, `--strict-mcp-config`. Hiệu quả thật chưa kiểm | `help.txt`, ADR-0002 |
-| Cờ quyền | D: `--permission-mode` (`acceptEdits, auto, bypassPermissions, manual, dontAsk, plan`), `--permission-prompts host|none`, `--tools`, `--allowedTools`, `--disallowedTools`, `--max-budget-usd` (ghi "API"; có áp cho đăng nhập subscription hay không là **U**) | `help.txt` |
-| Cấm | `--bare` (bỏ OAuth/keychain, chỉ API key, trái chính sách subscription-only); `ANTHROPIC_API_KEY` trong env (ở `-p` luôn được dùng nếu có) | ADR-0002 rủi ro 1, 2 |
-| Egress chưa đăng nhập | O: chỉ `api.anthropic.com:443`; `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` đưa số CONNECT từ 4 về 0. Tác động lên suy luận thật là **U** | P02-F01 |
-| Cô lập `CLAUDE_CONFIG_DIR` | O ở mức lỗi: đặt biến thì `loggedIn:false` dù máy có login thật. Credential thật nằm ở Keychain hay file theo từng config dir là **U** | P02, ADR-0002, P04 |
+| Run headless `claude -p --output-format stream-json --verbose --include-partial-messages` | O for the logged-out path (`system/init`, `system/status`, synthetic `assistant`, and `result` events), D for the authenticated flow | P02 |
+| Detect logged-out state | O, but uses **string matching** on `Not logged in` + `is_error:true` + `terminal_reason:"api_error"`. `api_error_status` is `null`, exit 1. Brittle across CLI versions and locales | P02 section (b) |
+| `claude auth status` | O: JSON `loggedIn`, `authMethod`, `apiProvider`. Exit 1 when logged out | P02 section (a) |
+| Login command (`claude auth …`), `setup-token` | Only the command *names* `auth` ("Manage authentication") and `setup-token` ("requires Claude subscription") are known from top-level help. **No `claude auth --help` output was captured**, so the login subcommand is **U** | `help.txt` lines 273, 301 |
+| Resume | O only on the error path: `--resume <unknown id>` exits 1 with `SessionNotFound`. Successful resume preserving context is **U** (BLOCKED-USER) | P02 |
+| Interrupt | D: SIGINT ends the turn. Mock timing was 17,7 ms. Timing on the real CLI is unmeasured. `--help` lists no control-protocol interrupt, so record it as *unsupported-by-docs* | P02, ADR-0002 |
+| Headless compact, remaining quota, model discovery | **U** (no machine-readable API) | ADR-0002 |
+| Cost | D: `total_cost_usd` is a client-side estimate | ADR-0002 |
+| Flags to block repository hooks and MCP | D (present in `--help`): `--setting-sources user,project,local`, `--settings`, `--strict-mcp-config`. Actual effectiveness is untested | `help.txt`, ADR-0002 |
+| Permission flags | D: `--permission-mode` (`acceptEdits, auto, bypassPermissions, manual, dontAsk, plan`), `--permission-prompts host|none`, `--tools`, `--allowedTools`, `--disallowedTools`, `--max-budget-usd` (marked "API", whether it applies to subscription login is **U**) | `help.txt` |
+| Prohibited | `--bare` (skips OAuth/keychain, accepts only an API key, and conflicts with the subscription-only policy) and `ANTHROPIC_API_KEY` in the environment (`-p` always uses it when present) | ADR-0002 risks 1, 2 |
+| Egress while logged out | O: only `api.anthropic.com:443`. `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` reduced the CONNECT count from 4 to 0. The effect on real inference is **U** | P02-F01 |
+| `CLAUDE_CONFIG_DIR` isolation | O on the error path: setting the variable returns `loggedIn:false` even when the machine has a real login. Whether real credentials are in Keychain or in a file per config directory is **U** | P02, ADR-0002, P04 |
 
-### 4.2 Codex app-server (bản pin **0.173.0** từ 2026-12-04, owner chốt; các quan sát O ở bảng dưới đo trên 0.167.0 của POC P03; app-server ghi `[experimental]`)
-| Hạng mục | Trạng thái | Căn cứ |
+### 4.2 Codex app-server (pinned to **0.173.0** as of 2026-12-04 by the owner, with the O results below measured on POC P03's 0.167.0; app-server is marked `[experimental]`)
+| Item | Status | Evidence |
 |---|---|---|
-| Handshake `initialize` → `initialized` | O: trả `codexHome, platformFamily, platformOs, userAgent`, không có version giao thức hay capability map | P03 |
-| `account/read` | O: `account:null, requiresOpenaiAuth:true` khi chưa đăng nhập | P03 |
-| `account/rateLimits/read` chưa đăng nhập | O: lỗi `-32600` "codex account authentication required to read rate limits". Code `-32600` đứng riêng là lỗi chung; phân loại theo **cặp** code + message | P03 |
-| `model/list` | O: 9 entry khi chưa đăng nhập, offline (catalog của bản này). Danh sách theo entitlement của account là **U** | P03 |
-| `modelProvider/capabilities/read` (params `{}`) | O: `imageGeneration, webSearch`. Là cờ của provider cấu hình, không phải quyền theo account | P03 |
-| `thread/start`, `turn/start`, `turn/interrupt`, `thread/resume` | Tên có trong schema sinh từ binary 0.167.0 (106 method; 180 với `--experimental`). Chỉ `turn/interrupt` và `thread/resume` có fixture mock (8 frame); **chưa chạy thật**; payload là **U** ngoài những gì schema nói | P03 P03-F02 |
-| `thread/compact/start`, `turn/steer`, `thread/fork` | D (tên trong schema/ADR-0002), chưa thử | ADR-0002 |
-| `account/login/start` | D, **chưa chạy**. Có `codex login status` (O: exit 1 "Not logged in") | P03, ADR-0002 |
-| Method có side effect | `account/rateLimitResetCredit/consume`, `account/sendAddCreditsNudgeEmail`: **deny mặc định** (ADR-0002 quyết định 6, ADR-0013 mục 1); phải có test từng method | ADR-0002 |
-| Egress chưa đăng nhập, không bọc Seatbelt | O: `chatgpt.com:443`, `github.com:443`, hai host đều bị 403 mà RPC vẫn đúng. Egress khi đã đăng nhập là **U** | P03-F01, ADR-0013 |
-| Cô lập `CODEX_HOME` | O: file auth store, tắt analytics (`--strict-config`), `auth.json` vắng trước và sau. Account thật là **U** | P03 |
+| Handshake `initialize` → `initialized` | O: returns `codexHome, platformFamily, platformOs, userAgent`, with no protocol version or capability map | P03 |
+| `account/read` | O: `account:null, requiresOpenaiAuth:true` while logged out | P03 |
+| `account/rateLimits/read` while logged out | O: error `-32600` "codex account authentication required to read rate limits". `-32600` alone is generic. Classify using the **pair** of code + message | P03 |
+| `model/list` | O: 9 entries while logged out and offline (the catalog for this version). The list by account entitlement is **U** | P03 |
+| `modelProvider/capabilities/read` (params `{}`) | O: `imageGeneration, webSearch`. These flags describe the configured provider and do not establish account entitlements | P03 |
+| `thread/start`, `turn/start`, `turn/interrupt`, `thread/resume` | Names appear in the schema generated by the 0.167.0 binary (106 methods, 180 with `--experimental`). Only `turn/interrupt` and `thread/resume` have mock fixtures (8 frames). **No real runs**. Payloads are **U** beyond what the schema specifies | P03 P03-F02 |
+| `thread/compact/start`, `turn/steer`, `thread/fork` | D (names appear in the schema/ADR-0002), untested | ADR-0002 |
+| `account/login/start` | D, **not run**. `codex login status` is available (O: exit 1 "Not logged in") | P03, ADR-0002 |
+| Methods with side effects | `account/rateLimitResetCredit/consume`, `account/sendAddCreditsNudgeEmail`: **deny by default** (ADR-0002 decision 6, ADR-0013 section 1). Test each method | ADR-0002 |
+| Egress while logged out, without Seatbelt | O: `chatgpt.com:443`, `github.com:443`. Both hosts received 403 and the RPC still behaved as expected. Egress while logged in is **U** | P03-F01, ADR-0013 |
+| `CODEX_HOME` isolation | O: file-based auth store, analytics disabled (`--strict-config`), and `auth.json` absent before and after. Real-account behavior is **U** | P03 |
 
-### 4.3 Hệ quả cho thiết kế (không phải tuyên bố về CLI)
-- Luồng đăng nhập trong app là **U** cho cả hai CLI. Mặc định của kế hoạch (Q3): app **không tự thực hiện login**. Onboarding tạo account (thư mục profile 0700 do Emza sở hữu), hiện đúng **một lệnh** để người dùng tự chạy trong Terminal với biến `CLAUDE_CONFIG_DIR` hay `CODEX_HOME` trỏ vào thư mục đó, rồi nút "Kiểm tra lại" gọi lệnh đã quan sát (`claude auth status`, Codex `account/read`). Bước 1 của task M3-T12 và M3-T13 là chạy `claude auth --help` và `codex login --help` (không cần account, không tốn chi phí) để ghi lệnh đăng nhập thật vào evidence trước khi viết văn bản hướng dẫn.
-- Không sao chép credential giữa account (`providers-context.md`: "No automatic credential copying").
-- Sau khi login thật, mọi trường "Unknown" trên có thể đổi. Mỗi lần đổi version CLI phải chạy lại contract test và phép đo egress F01 (ADR-0013 mục 8).
+### 4.3 Design implications (without making claims about the CLIs)
+- In-app login is **U** for both CLIs. The plan's default (Q3) is that the app **does not perform login automatically**. Onboarding creates an account (an Emza-owned 0700 profile directory) and shows exactly **one command** for the user to run in Terminal with `CLAUDE_CONFIG_DIR` or `CODEX_HOME` pointing to that directory. A "Check again" button then runs the observed command (`claude auth status` or Codex `account/read`). Step 1 of M3-T12 and M3-T13 is to run `claude auth --help` and `codex login --help` (no account required and no cost) to record the actual login command in the evidence before writing instructions.
+- Do not copy credentials between accounts (`providers-context.md`: "No automatic credential copying").
+- After a real login, any of the "Unknown" fields above may change. Every CLI version change requires rerunning the contract tests and F01 egress measurements (ADR-0013 section 8).
 
-## 5. Quyết định kiến trúc cần chốt (ADR, "số kiểm lúc tạo")
+## 5. Architecture decisions to finalize (ADRs, "verify numbering when created")
 
-Run 2 đã dành ADR-0018 đến 0021 (chưa có file); ADR-0022 đến 0028 đã tồn tại. ADR của M3 đề xuất từ **0029**, số thật kiểm lúc tạo file. Mỗi ADR do task M3-T01 viết; không task code nào bắt đầu trước ADR của nó được owner (hoặc session cha thay TL) nhận.
+Run 2 reserved ADR-0018 through 0021 (no files yet). ADR-0022 through 0028 already exist. Proposed M3 ADR numbering starts at **0029**, to be verified when the files are created. Task M3-T01 writes each ADR. No implementation task starts before the owner (or the parent session acting as TL) accepts its ADR.
 
-### 5.1 ADR-0029 — Mô hình session provider: một session theo (package, account)
-| # | Phương án | Ưu | Nhược |
+### 5.1 ADR-0029 — Provider session model: one session per (package, account)
+| # | Option | Pros | Cons |
 |---|---|---|---|
-| A | **Pool session theo (gói, account)** trong một daemon; `RunService` giữ một hàng đợi có trần cho mỗi session; Leader quyết định session | Một daemon, một DB, một socket; khớp "Account độc lập với bot" | Sửa `RunService` (một session cố định hôm nay); phải giữ hạn mức đồng thời tổng |
-| B | Một daemon cho mỗi account | Không đổi runtime | Nhiều socket/DB lock; supervisor nhân đôi; trái "một writer SQLite" (`persistence.md`) |
-| C | Giữ một session, đổi provider bằng restart daemon | Không code | Mất run đang chạy; không đạt "disconnect UI preserves run" khi đổi account |
+| A | **Pool sessions by (package, account)** within one daemon. `RunService` maintains one bounded queue per session. The Leader determines the session | One daemon, one DB, one socket, and consistent with accounts being independent of bots | Requires changes to `RunService` (currently one fixed session) and an overall concurrency limit |
+| B | One daemon per account | No runtime changes | Multiple sockets and DB locks, duplicated supervisor, and conflicts with the "single SQLite writer" rule (`persistence.md`) |
+| C | Keep one session and restart the daemon to switch providers | No code changes | Loses the active run and fails "disconnect UI preserves run" when switching accounts |
 
-**Đề xuất: A**, trần số session đồng thời PROVISIONAL (đo ở pha test), bounded queue theo session, health `provider` báo theo từng session (R2-11). Đây là quyết định của làn backend; M3-T07 thực thi.
+**Proposal: A**, with a PROVISIONAL concurrent session limit (measure during testing), a bounded queue per session, and per-session `provider` health reporting (R2-11). This is a backend decision implemented by M3-T07.
 
-### 5.2 ADR-0030 — Mở rộng SDK additive và trách nhiệm của adapter
-- `SDK_PROTOCOL_VERSION` **giữ 1** nếu mọi thay đổi additive với `#[serde(default)]` và `Unknown` (mẫu đã dùng ở `attachments`). Nếu một thay đổi phá tương thích thì tăng lên 2 kèm ADR riêng. Đề xuất: giữ 1.
-- Thêm (tên là đề xuất của Emza, không phải API của CLI): `HostCommand::Start` mang `model` (tùy chọn) và `resume` (chuỗi mờ, tùy chọn); `ProviderEvent::SessionBound{native_session}`; cặp lệnh/sự kiện đọc **trạng thái account** (đã đăng nhập / chưa / không rõ, kèm loại lỗi có kiểu) và **liệt kê model** (kèm nguồn, thời điểm, nhãn entitlement). Provider không hỗ trợ thì trả `Unsupported`/`Unknown`, không bịa.
-- **Lỗi có kiểu** (M3 engineering row "typed provider errors"): `auth_required`, `session_not_found`, `rate_limited`, `billing`, `network`, `cli_unsupported_version`, `cli_exited`, `unknown`. Mỗi loại gắn cờ **observed** (đã thấy trong POC) hay **docs-only**: hôm nay chỉ `auth_required` và `session_not_found` của Claude, và `auth_required` của Codex (cặp `-32600` + message) là observed. `rate_limit`, `billing_error`, `authentication_failed` của Claude (event `system/api_retry`) chỉ là D.
-- Adapter là **process plugin** theo SDK stdio (ADR-0008, ADR-0015 #3): gói phụ thuộc `emza-sdk` + `emza-protocol`, không import crate POC; chép có chọn lọc mã POC (parser tổng của `poc/P02-claude-code/src/lib.rs`, `poc/P03-codex/src`).
-- Không có control-protocol interrupt của Claude (không trong help) nên `interrupt` của Claude = SIGINT tới tiến trình con; hạn 5 s theo S3 giữ nguyên.
+### 5.2 ADR-0030 — Additive SDK extensions and adapter responsibilities
+- **Keep `SDK_PROTOCOL_VERSION` at 1** if all changes are additive using `#[serde(default)]` and `Unknown` (the pattern already used for `attachments`). If any change breaks compatibility, increase it to 2 and record a separate ADR. Proposal: keep 1.
+- Add the following Emza-proposed names, which are separate from CLI APIs: `HostCommand::Start` with optional `model` and `resume` (opaque string), `ProviderEvent::SessionBound{native_session}`, and command/event pairs to read **account status** (logged in / logged out / unknown, with a typed error) and **list models** (with source, timestamp, and entitlement label). If a provider lacks support, return `Unsupported`/`Unknown` without inventing results.
+- **Typed errors** (M3 engineering row "typed provider errors"): `auth_required`, `session_not_found`, `rate_limited`, `billing`, `network`, `cli_unsupported_version`, `cli_exited`, `unknown`. Mark each as **observed** (in the POC) or **docs-only**. Currently, only Claude's `auth_required` and `session_not_found` and Codex's `auth_required` (the `-32600` + message pair) are observed. Claude's `rate_limit`, `billing_error`, and `authentication_failed` (`system/api_retry` event) are D only.
+- The adapter is a **process plugin** using the SDK over stdio (ADR-0008, ADR-0015 #3). The package depends on `emza-sdk` + `emza-protocol` without importing POC crates. Reuse selected POC code (the general parser in `poc/P02-claude-code/src/lib.rs` and `poc/P03-codex/src`).
+- Claude has no documented control-protocol interrupt in help, so Claude `interrupt` sends SIGINT to the child process. The 5 s deadline under S3 still applies.
 
-### 5.3 ADR-0031 — Account, profile và cô lập
-- `account` độc lập với bot (`domain.md`, `providers-context.md`). Bảng chỉ chứa **tham chiếu và trạng thái**: id, provider, nhãn, đường dẫn tương đối của profile dir, trạng thái, lần kiểm cuối. **Không** cột nào chứa token, API key, hay nội dung credential.
-- Profile dir `0700` dưới thư mục dữ liệu của Emza (`<data>/accounts/<id>/{config,home}`), tạo bởi daemon; plugin-host tiêm `CLAUDE_CONFIG_DIR`/`CODEX_HOME` (và `HOME`, `TMPDIR` trỏ vào profile nếu thử nghiệm cho thấy cần) **theo từng lần spawn**; allowlist tĩnh `ALLOWED_ENV` giữ nguyên; thêm mảng tiêm có tên cố định, mọi tên khác bị từ chối. `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `*_TOKEN`, proxy tùy ý: không bao giờ vào env (ADR-0002 quyết định 3, ADR-0013).
-- Chế độ chi phí: account là **subscription** hay **API key**; API key chỉ khi owner cấp ngân sách rõ cho account đó (ADR-0013 mục 3, `USER-accounts-spend`). Mặc định M3: chỉ subscription.
-- `CLAUDE_CODE_OAUTH_TOKEN` (từ `claude setup-token`): đưa token qua env mâu thuẫn quy tắc "secret không qua env". **Mặc định: không hỗ trợ trong M3**, ghi Unknown.
-- `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`: **ứng viên** mặc định (P02-F01); tác động lên suy luận thật là U, nên bật chỉ sau khi chạy lại phép đo ở BLOCKED-USER.
-- Gỡ account: bỏ bản ghi và **không xóa profile dir** (đánh dấu mồ côi, giống "gỡ không xóa dữ liệu người dùng im lặng" của registry); xóa thư mục là hành động riêng có xác nhận. Ghi `audit_event` (R2-02) khi tạo/liên kết/gỡ account.
-- Ranh giới còn lại, nói thẳng: plugin chạy cùng uid, nên quyền file 0700 **không** chặn một tiến trình độc hại đọc profile của account khác nếu đoán được đường dẫn; cô lập mạnh cần sandbox OS (P08, Unknown). Test cô lập của M3 chứng minh **env và cwd không lẫn**, không chứng minh sandbox.
-- Keychain: hành vi theo từng config dir với login thật là U (P04 chỉ dùng Keychain tạm với secret giả). ADR-0003 quyết định 4 (LaunchAgent trong user session) giữ nguyên cho node; ở M3 chỉ máy MacBook của owner.
+### 5.3 ADR-0031 — Accounts, profiles, and isolation
+- `account` is independent of the bot (`domain.md`, `providers-context.md`). The table stores only **references and state**: ID, provider, label, relative profile directory path, status, and time last checked. **No** column contains tokens, API keys, or credential contents.
+- The daemon creates a `0700` profile directory under Emza's data directory (`<data>/accounts/<id>/{config,home}`). Plugin-host injects `CLAUDE_CONFIG_DIR`/`CODEX_HOME` **on each spawn** (and `HOME` and `TMPDIR` pointing into the profile if tests show they are required). Keep the static `ALLOWED_ENV` allowlist and add a separate injection array with fixed names. Reject all other names. Never pass `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `*_TOKEN`, or arbitrary proxy settings into the environment (ADR-0002 decision 3, ADR-0013).
+- Cost mode: an account uses either a **subscription** or an **API key**. API keys require the owner to grant an explicit budget for the account (ADR-0013 section 3, `USER-accounts-spend`). M3 defaults to subscription only.
+- `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`): passing the token via the environment conflicts with the "no secrets via env" rule. **Unsupported by default in M3** and recorded as Unknown.
+- `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` is a **candidate** default (P02-F01). Its effect on real inference is U, so enable it only after rerunning the measurement currently marked BLOCKED-USER.
+- When removing an account, delete the record and **retain the profile directory** (mark it orphaned, following the registry rule that removal must not silently delete user data). Directory deletion is a separate action requiring confirmation. Write an `audit_event` (R2-02) on account creation/linking/removal.
+- Isolation limit: plugins run under the same UID, so 0700 file permissions **cannot** stop a malicious process from reading another account's profile if it can guess the path. Strong isolation requires OS sandboxing (P08, Unknown). M3 isolation tests verify **that accounts do not share env or cwd**, leaving sandboxing unproven.
+- Keychain behavior per config directory with a real login is U (P04 used only a temporary Keychain with a synthetic secret). ADR-0003 decision 4 (LaunchAgent in the user session) still applies to nodes. In M3, this covers only the owner's MacBook.
 
-### 5.4 ADR-0032 — Solo leader và membership (thay một phần ADR-0024)
-- Bảng (đề xuất): `bot_definition(id, name, provider, default_model, avatar_key, version)`, `membership(id, project_id, bot_definition_id, role, created_ms)`, cột `project.primary_leader_membership_id` (nullable cho tới khi onboarding tạo). Một project solo: **một** membership role `leader`, **không** team.
-- Cột `thread` hoặc bảng `thread_session` giữ (thread, membership) → `native_session` để resume.
-- Run mang snapshot bất biến: provider, account, model, tên bot lúc chạy (đúng `domain.md`: "Live definition references resolved to immutable run snapshot"). Đổi Leader không viết lại lịch sử.
-- Không có Leader thì thread **không chạy** và UI dẫn tới onboarding; riêng kênh `dev`/`test` seed một Leader dùng `mock` để `scripts/dev-desktop.sh` và e2e vẫn chạy, ghi rõ là seed.
-- M4 mở rộng (team, nhiều membership) mà không đổi nghĩa của các cột trên.
+### 5.4 ADR-0032 — Solo leader and membership (partially supersedes ADR-0024)
+- Proposed tables and column: `bot_definition(id, name, provider, default_model, avatar_key, version)`, `membership(id, project_id, bot_definition_id, role, created_ms)`, and `project.primary_leader_membership_id` (nullable until onboarding creates it). A solo project has **one** membership with role `leader` and **no** team.
+- A `thread` column or `thread_session` table stores the mapping (thread, membership) → `native_session` for resume.
+- A run stores an immutable snapshot of the provider, account, model, and bot name at execution time (per `domain.md`: "Live definition references resolved to immutable run snapshot"). Changing the Leader does not rewrite history.
+- Without a Leader, the thread **cannot run** and the UI leads to onboarding. The `dev`/`test` channels seed a Leader using `mock` so `scripts/dev-desktop.sh` and e2e continue to work. Identify this explicitly as seed data.
+- M4 extends the model with teams and multiple memberships while preserving the meaning of these columns.
 
 ### 5.5 ADR-0033 — Localization
-- Khóa tài nguyên dạng `<khu>.<màn>.<nội dung>`; catalog VI là nguồn (mọi chữ hiển thị hiện nay), JA là bản dịch, EN là dự phòng cho chuỗi thiếu. Tên kỹ thuật (Leader, model, provider, id) **không dịch**.
-- Locale là setting (key theo quy ước `<publisher>.<name>.<key>`, qua R2-22), mặc định theo OS rồi `vi`.
-- Mọi chuỗi mới của M3 đi qua khóa ngay từ đầu; chuỗi cũ chuyển khóa trong M3-T22.
-- Nhãn kit tiếng Anh (`GAP-07`): không vá kit vendored; chỉ ghi nhận hoặc bọc ở `crates/design-system` nếu kit cho tham số nhãn. Phần không bọc được ghi vào gap audit.
-- Phông và ngắt dòng tiếng Nhật trong Rune: Unknown, kiểm ở M3-T23 trước khi hứa.
+- Resource keys have the format `<area>.<screen>.<content>`. The VI catalog is the source (all current display text), JA is translated, and EN is the fallback for missing strings. Technical names (Leader, model, provider, ID) **stay untranslated**.
+- Locale is a setting (key follows `<publisher>.<name>.<key>`, via R2-22) and defaults to the OS locale, then `vi`.
+- All new M3 strings use keys from the start. Existing strings move to keys in M3-T22.
+- English kit labels (`GAP-07`): record them or wrap them in `crates/design-system` if the kit accepts label parameters. Leave the vendored kit untouched. Record any labels that cannot be wrapped in the gap audit.
+- Japanese fonts and line breaking in Rune: Unknown. Verify in M3-T23 before committing to support.
 
-## 6. Đợt, làn, thứ tự (ADR-0028)
+## 6. Waves, workstreams, and sequence (ADR-0028)
 
-Nguyên tắc (ADR-0028 mục 1 đến 5): **code theo đợt cho subagent sonnet** (mỗi chuỗi một worktree, nhánh `m3/<chuỗi>`, tác giả `boykioyb`, không push, không trailer `Co-Authored-By`), session cha duyệt diff và gộp, **không task nào lên quá SUBMITTED trước pha test**, test dồn về pha cuối. Hai phần *không* được dời sang cuối: **mỗi bước migration kèm test `persistence.md` cùng commit; mỗi lệnh wire mới kèm fixture round-trip cùng commit.** Mọi lần gộp qua sàn gate của ADR-0028 mục 2 (fmt, clippy `-D warnings`, build, **mọi test cũ vẫn xanh**, `check-architecture`, `check-ui-kit`, `cargo deny`, `scripts/secret-scan.sh`, không `Co-Authored-By`).
+Principles (ADR-0028 sections 1 through 5): **assign implementation waves to Sonnet subagents** (one worktree per sequence, branch `m3/<sequence>`, author `boykioyb`, no push, no `Co-Authored-By` trailer). The parent session reviews the diff and merges. **No task advances beyond SUBMITTED before the test phase**, which comes last. Two items *cannot* be deferred: **each migration step includes the `persistence.md` tests in the same commit, and each new wire command includes a round-trip fixture in the same commit.** Every merge meets the minimum gate in ADR-0028 section 2 (fmt, clippy `-D warnings`, build, **all existing tests still pass**, `check-architecture`, `check-ui-kit`, `cargo deny`, `scripts/secret-scan.sh`, no `Co-Authored-By`).
 
-**Hai làn, không chạm nhau:**
-- **Làn Backend (BE):** `sdk/`, `crates/{protocol,transport,application,runtime,storage,plugin-host,telemetry}`, `apps/server`, `packages/providers/*`, `scripts/` e2e. Chuỗi migration gộp **tuần tự** (một mảng `MIGRATIONS`).
-- **Làn UI:** `apps/desktop`, `crates/design-system`, `crates/client`. **Một người một lúc** trong làn này (tiền lệ T25 đến T31 chạy tuần tự vì cùng đụng `shell/view.rs`). Task nào chạm `apps/desktop` hoặc `crates/design-system` có cột Làn = **UI**, đi qua làn UI hiện có; `crates/client` đặt vào làn UI vì chỉ làn UI dùng nó (khớp `run2/plan.md` mục 6.3).
+**Two workstreams with no overlapping files:**
+- **Backend workstream (BE):** `sdk/`, `crates/{protocol,transport,application,runtime,storage,plugin-host,telemetry}`, `apps/server`, `packages/providers/*`, and e2e in `scripts/`. Merge migration sequences **serially** (one `MIGRATIONS` array).
+- **UI workstream:** `apps/desktop`, `crates/design-system`, `crates/client`. **One person at a time** in this workstream, following T25 through T31, which ran serially because they all touched `shell/view.rs`. Any task touching `apps/desktop` or `crates/design-system` has Workstream = **UI** and uses the existing UI workstream. `crates/client` belongs here because only the UI workstream uses it (per `run2/plan.md` section 6.3).
 
-| Đợt | Nội dung | Điều kiện vào | Chạy với |
+| Wave | Work | Entry criteria | Runs alongside |
 |---|---|---|---|
-| **Đợt 0** (tài liệu, ngay bây giờ) | M3-T00 (cổng owner), M3-T01 (năm ADR) | Owner xem mục 10 | Đợt 1 của run 2 |
-| **Đợt 1: nền backend** | M3-T02 SDK, M3-T03 plugin-host env, M3-T04/T05/T06 migration, M3-T09 redaction | Đợt 2 của run 2 đã gộp cho phần chạm `crates/storage`, `protocol`, `wiring`; ADR của đợt 0 được nhận | Làn UI: M3-T21 (hạ tầng i18n, không cần backend) |
-| **Đợt 2: backend lõi và provider** | M3-T07 pool, M3-T08 vòng đời, M3-T10 account service, M3-T11 wire, M3-T12 Claude, M3-T13 Codex, M3-T14 đăng ký gói, M3-T15 Leader, M3-T16 resume, M3-T17 usage | Đợt 1 gộp; **R2-44** (registry), **R2-22** (settings), **R2-11/R2-12** (health, supervisor) đã gộp | Làn UI: M3-T22 đến M3-T23 (chuỗi sang khóa, JA) |
-| **Đợt 3: UI M3** | M3-T20, T24 đến T30 | `M3-T11` gộp (wire + fixture); `M3-T21` xong | Làn BE: sửa theo review |
-| **Đợt 4: pha test** | M3-T40 đến M3-T49 | Mọi task code SUBMITTED | không |
-| **Đợt 5: chấm gate** | M3-T50 | Pha test xong | không |
+| **Wave 0** (documentation, now) | M3-T00 (owner gate), M3-T01 (five ADRs) | Owner reviews section 10 | Wave 1 of run 2 |
+| **Wave 1: backend foundation** | M3-T02 SDK, M3-T03 plugin-host env, M3-T04/T05/T06 migrations, M3-T09 redaction | Run 2 wave 2 is merged for work touching `crates/storage`, `protocol`, and `wiring`, and the wave 0 ADRs are accepted | UI workstream: M3-T21 (i18n infrastructure, no backend dependency) |
+| **Wave 2: core backend and providers** | M3-T07 pool, M3-T08 lifecycle, M3-T10 account service, M3-T11 wire, M3-T12 Claude, M3-T13 Codex, M3-T14 package registration, M3-T15 Leader, M3-T16 resume, M3-T17 usage | Wave 1 and **R2-44** (registry), **R2-22** (settings), **R2-11/R2-12** (health, supervisor) merged | UI workstream: M3-T22 through M3-T23 (move strings to keys, JA) |
+| **Wave 3: M3 UI** | M3-T20, T24 through T30 | `M3-T11` merged (wire + fixture) and `M3-T21` complete | BE workstream: review fixes |
+| **Wave 4: test phase** | M3-T40 through M3-T49 | All implementation tasks SUBMITTED | None |
+| **Wave 5: gate assessment** | M3-T50 | Test phase complete | None |
 
-### 6.1 Đồ thị phụ thuộc
+### 6.1 Dependency graph
 
-Nút `R2-*` là task của run 2 (`runs/M2/run2/break-task.md`): R2-02 audit, R2-11 daemon health, R2-12 supervisor, R2-21/22 settings, R2-42/43/44 registry. `OWN` = quyết định owner ở M3-T00.
+`R2-*` nodes are run 2 tasks (`runs/M2/run2/break-task.md`): R2-02 audit, R2-11 daemon health, R2-12 supervisor, R2-21/22 settings, R2-42/43/44 registry. `OWN` is the owner's decision in M3-T00.
 
 ```mermaid
 flowchart TD
-  OWN[M3-T00 cổng owner] --> ADR[M3-T01 năm ADR 0029-0033]
+  OWN[M3-T00 owner gate] --> ADR[M3-T01 five ADRs 0029-0033]
   ADR --> SDK[M3-T02 SDK additive]
-  ADR --> ENV[M3-T03 env theo account]
+  ADR --> ENV[M3-T03 per-account env]
   ADR --> MIGA[M3-T04 migration account]
   ADR --> MIGL[M3-T05 migration leader]
   MIGA --> MIGS[M3-T06 migration thread_session]
@@ -182,7 +182,7 @@ flowchart TD
   ADR --> RED[M3-T09 redaction]
 
   R2_02[R2-02 audit_event] --> MIGA
-  R2_44[R2-44 registry + chọn provider] --> POOL
+  R2_44[R2-44 registry + provider selection] --> POOL
   R2_11[R2-11 health] --> POOL
   R2_12[R2-12 supervisor + lifeline] --> LIFE
   R2_22[R2-22 settings wire] --> L10N
@@ -190,7 +190,7 @@ flowchart TD
   SDK --> POOL[M3-T07 pool session]
   ENV --> POOL
   MIGL --> POOL
-  POOL --> LIFE[M3-T08 respawn + mồ côi]
+  POOL --> LIFE[M3-T08 respawn + orphans]
   MIGA --> ACC[M3-T10 account service]
   ENV --> ACC
   RED --> ACC
@@ -198,183 +198,183 @@ flowchart TD
   MIGL --> WIRE
   POOL --> LEAD[M3-T15 Leader service]
   WIRE --> LEAD
-  SDK --> CL[M3-T12 gói claude-code]
-  SDK --> CX[M3-T13 gói codex]
+  SDK --> CL[M3-T12 claude-code package]
+  SDK --> CX[M3-T13 codex package]
   RED --> CL
   RED --> CX
-  CL --> PKG[M3-T14 manifest + seed + chọn gói]
+  CL --> PKG[M3-T14 manifest + seed + package selection]
   CX --> PKG
   R2_44 --> PKG
   MIGS --> RES[M3-T16 resume native]
   CL --> RES
   CX --> RES
   LEAD --> RES
-  CX --> USE[M3-T17 usage + quota đọc]
+  CX --> USE[M3-T17 usage + quota reads]
   CL --> USE
 
   WIRE --> CLI[M3-T20 client]
   CLI --> ONB[M3-T24 onboarding]
-  L10N[M3-T21 hạ tầng i18n] --> STR[M3-T22 chuỗi sang khóa]
+  L10N[M3-T21 i18n infrastructure] --> STR[M3-T22 move strings to keys]
   STR --> JA[M3-T23 catalog JA]
-  CLI --> ACS[M3-T25 màn account]
-  LEAD --> LDR[M3-T26 Leader thay bot.rs]
+  CLI --> ACS[M3-T25 account screen]
+  LEAD --> LDR[M3-T26 Leader replaces bot.rs]
   CLI --> LDR
   ONB --> ACS
   LDR --> CMP[M3-T27 composer chip + IME]
-  RES --> INS[M3-T28 inspector thật]
+  RES --> INS[M3-T28 real provider inspector]
   USE --> INS
-  LIFE --> DISC[M3-T29 ngắt kết nối + resume UX]
+  LIFE --> DISC[M3-T29 disconnect + resume UX]
   RES --> DISC
-  CMP --> ERR[M3-T30 lỗi có kiểu]
+  CMP --> ERR[M3-T30 typed errors]
   DISC --> ERR
 
-  ERR --> TEST[Đợt 4: M3-T40..T49]
+  ERR --> TEST[Wave 4: M3-T40..T49]
   JA --> TEST
   INS --> TEST
   PKG --> TEST
-  TEST --> GATE[M3-T50 chấm gate]
+  TEST --> GATE[M3-T50 gate assessment]
 ```
 
-**Đường găng:** owner (M3-T00) → ADR → M3-T04 → M3-T05 → M3-T06 (migration tuần tự, mỗi bước có test) → M3-T07 → M3-T15 → M3-T16 → UI (M3-T26, T28, T29) → pha test → M3-T50. Chuỗi provider (M3-T12/T13 → T14) và chuỗi i18n (M3-T21 → T22 → T23) chạy song song, không qua migration.
+**Critical path:** owner (M3-T00) → ADR → M3-T04 → M3-T05 → M3-T06 (serial migrations, each with tests) → M3-T07 → M3-T15 → M3-T16 → UI (M3-T26, T28, T29) → test phase → M3-T50. The provider sequence (M3-T12/T13 → T14) and i18n sequence (M3-T21 → T22 → T23) run concurrently and have no migration dependency.
 
-**Cạnh phụ thuộc vào run 2 (chặn thật):**
-| Run 2 | M3 bị chặn | Nếu chưa xong |
+**Blocking dependencies on run 2:**
+| Run 2 | Blocked M3 work | If incomplete |
 |---|---|---|
-| R2-44 registry + chọn provider theo gói (kênh `stable` hiện vẫn đi đường env) | M3-T07, M3-T14 | Chạy provider thật bằng `EMZA_PROVIDER` + `EMZA_PROVIDER_PROGRAM` ở dev; **không** tính là "chạy qua registry"; ghi vào exit gate như một điều kiện chưa đạt |
-| R2-22 settings wire (khóa `locale`, và settings theo gói) | M3-T21 (cài đặt ngôn ngữ), M3-T25 | Lưu locale trong `prefs` của desktop tạm (như theme hôm nay), ghi là tạm |
-| R2-11 health thật (`provider=up/down` theo session), R2-12 supervisor + lifeline | M3-T07, M3-T08, M3-T29 | Giữ health hiện có; test mồ côi PARTIAL |
-| R2-02 `audit_event` | M3-T04, M3-T10 | Ghi audit bằng log cấu trúc có mã; thiếu bảng thì **không** tuyên bố audit append-only |
-| R2-21 migration v8, R2-42 v9, R2-32 v10 | số migration M3 | Số M3 cấp sau v10; nếu run 2 cắt vault (mục 11 của `run2/plan.md`) thì số lùi, không đánh lại số đã phát hành |
+| R2-44 registry + provider selection by package (the `stable` channel currently still uses the environment-based path) | M3-T07, M3-T14 | Run real providers in dev via `EMZA_PROVIDER` + `EMZA_PROVIDER_PROGRAM`. This **does not** count as "running through the registry." Record the unmet condition in the exit gate |
+| R2-22 settings wire (`locale` key and per-package settings) | M3-T21 (language settings), M3-T25 | Temporarily store the locale in desktop `prefs` (as with the current theme) and label it temporary |
+| R2-11 actual health (`provider=up/down` per session), R2-12 supervisor + lifeline | M3-T07, M3-T08, M3-T29 | Keep the existing health reporting. Orphan tests are PARTIAL |
+| R2-02 `audit_event` | M3-T04, M3-T10 | Record audit events in structured logs with codes. Without the table, **do not** claim an append-only audit |
+| R2-21 migration v8, R2-42 v9, R2-32 v10 | M3 migration numbers | Assign M3 numbers after v10. If run 2 cuts vault scope (section 11 of `run2/plan.md`), use lower numbers without renumbering released migrations |
 
-### 6.2 Sổ cấp số migration M3 (đề xuất, số thật cấp lúc merge)
-| Thứ tự | Task | Nội dung | Ghi chú |
+### 6.2 M3 migration numbering register (proposed, actual numbers assigned at merge)
+| Order | Task | Contents | Notes |
 |---|---|---|---|
-| kế sau v10 | M3-T04 | `account`, `account_model` | Không cột secret; test cài mới, nâng từ bước trước, từ chối DB mới hơn, ngắt giữa chừng |
-| kế tiếp | M3-T05 | `bot_definition`, `membership`, `project.primary_leader_membership_id` | Có thể dựng lại `project` như v4 (SQLite không thêm FK vào bảng có sẵn); dùng bộ chạy `rebuilds_tables` của ADR-0024 mục 4 |
-| kế tiếp | M3-T06 | `thread_session(thread_id, membership_id, native_session, bound_ms)` | Index theo thread |
-Quy tắc như `run2/plan.md` 6.2: task mang migration chỉ gộp sau task giữ số liền trước; test dùng `SCHEMA_VERSION`, không số literal; chủ máy chép `~/.emza/emza.sqlite` trước lần đầu chạy build có migration mới (ADR-0024 mục 12).
+| After v10 | M3-T04 | `account`, `account_model` | No secret columns. Test fresh install, upgrade from the previous version, rejection of a newer DB, and interruption midway |
+| Next | M3-T05 | `bot_definition`, `membership`, `project.primary_leader_membership_id` | May rebuild `project` as in v4 (SQLite cannot add an FK to an existing table). Use the `rebuilds_tables` runner from ADR-0024 section 4 |
+| Next | M3-T06 | `thread_session(thread_id, membership_id, native_session, bound_ms)` | Index by thread |
+Follow `run2/plan.md` 6.2. Merge a migration task only after the previous-numbered task has merged. Tests use `SCHEMA_VERSION` rather than a numeric literal. The machine owner copies `~/.emza/emza.sqlite` before the first run of a build that includes a new migration (ADR-0024 section 12).
 
-## 7. Task: tóm tắt (chi tiết ở `break-task.md`)
+## 7. Task summary (details in `break-task.md`)
 
-Số lượng: **40 task** (T00 đến T50, số cách quãng): 2 tài liệu đợt 0, 6 nền backend, 10 backend lõi và provider, 11 UI, 10 test, 1 chấm gate (chi tiết ở `break-task.md`).
+Total: **40 tasks** (T00 through T50, with gaps). These comprise 2 documentation tasks in wave 0, 6 for the backend foundation, 10 for core backend and providers, 11 UI tasks, 10 test tasks, and 1 gate assessment (details in `break-task.md`).
 
-| Nhóm | Task | Làn |
+| Group | Task | Workstream |
 |---|---|---|
-| Cổng và ADR | M3-T00, M3-T01 | tài liệu |
-| Nền backend | M3-T02, T03, T04, T05, T06, T09 | BE |
-| Runtime và provider | M3-T07, T08, T10, T11, T12, T13, T14, T15, T16, T17 | BE |
-| UI (**chạm `apps/desktop` hoặc `crates/design-system`, làn UI tuần tự**) | M3-T20 đến T30 | UI |
-| Pha test | M3-T40 đến T49 | BE + UI |
-| Chấm gate | M3-T50 | session cha |
+| Gate and ADRs | M3-T00, M3-T01 | Documentation |
+| Backend foundation | M3-T02, T03, T04, T05, T06, T09 | BE |
+| Runtime and providers | M3-T07, T08, T10, T11, T12, T13, T14, T15, T16, T17 | BE |
+| UI (**touches `apps/desktop` or `crates/design-system`, serial UI workstream**) | M3-T20 through T30 | UI |
+| Test phase | M3-T40 through T49 | BE + UI |
+| Gate assessment | M3-T50 | Parent session |
 
-Ánh xạ về backlog:
+Backlog mapping:
 | Backlog | Task |
 |---|---|
-| M3-01 Native shell | M3-T24, T25 (màn mới); khung đã có |
+| M3-01 Native shell | M3-T24, T25 (new screens). The shell already exists |
 | M3-02 Onboarding | M3-T24 |
 | M3-03 Account login/discovery | M3-T03, T04, T10, T11, T12, T13, T25 |
 | M3-04 Solo project leader | M3-T05, T07, T15, T26 |
 | M3-05 Group/thread/chat/composer | M3-T14, T27, T30 |
 | M3-06 Streaming/resume/inspector | M3-T06, T08, T16, T17, T28, T29 |
 | M3-07 Localization + IME | M3-T21, T22, T23, T27, T46 |
-| Xuyên suốt: không secret trong log | M3-T09, T42 |
+| Cross-cutting: no secrets in logs | M3-T09, T42 |
 
-## 8. Exit gate M3 và cách chấm
+## 8. M3 exit gate and assessment
 
-Exit gate (`milestones.md`): **"Real supported provider end-to-end; account isolation; disconnect UI preserves run; no secret logs"**. Hàng engineering M3: "Feature UI structure, typed provider errors, account isolation and real provider contract tests".
+Exit gate (`milestones.md`): **"Real supported provider end-to-end; account isolation; disconnect UI preserves run; no secret logs"**. M3 engineering row: "Feature UI structure, typed provider errors, account isolation and real provider contract tests".
 
-### 8.1 Bảng chấm
+### 8.1 Assessment table
 
-Trạng thái đầu vào: tất cả **NOT RUN**. Cột cuối là kết quả cao nhất đạt được **không cần owner cấp thêm quyền** (mặc định của ADR-0028 mục 8).
+Starting status: all **NOT RUN**. The last column lists the highest outcome possible **without additional owner authorization** (the default in ADR-0028 section 8).
 
-| ID | Tiêu chí | Chấm bằng | Cần owner | Kết quả tối đa nếu thiếu quyền |
+| ID | Criterion | Assessment | Owner needed | Highest outcome without permission |
 |---|---|---|---|---|
-| G3-1 | Real supported provider end-to-end | Một prompt cố định chạy qua UI → daemon → gói `emza/claude-code` (hoặc `emza/codex`) → CLI **đã đăng nhập** → stream về UI, kèm interrupt và resume; log đã redact; số tiền đo được ≤ trần | **Có**: cho chạy CLI đã đăng nhập, **trần chi phí bằng số** | **BLOCKED-USER.** Fixture đã ghi cho ra "PROVISIONAL-mock", **không** tính PASS (STATUS.md, quyết định PO M1: evidence mock = PROVISIONAL) |
-| G3-2 | Provider chạy **qua package registry** | Daemon chọn gói first-party qua R2-44 trên kênh định nghĩa ở Q4; hash khớp; gói tắt thì không chạy | Không | PASS có điều kiện nếu R2-44 chưa gộp: chạy bằng đường env, ghi rõ |
-| G3-3 | Account isolation | Hai account cùng provider: biến môi trường, cwd, thư mục profile không lẫn (test sentinel kiểu P04); không thừa kế `ANTHROPIC_API_KEY`/`OPENAI_API_KEY`; spawn từ chối biến ngoài danh sách tiêm | Không (sentinel) | PASS ở mức **env/filesystem trên fixture**. Isolation của **Keychain và login thật** = BLOCKED-USER (`P04.real`) |
-| G3-4 | Disconnect UI preserves run | Đóng UI giữa run (provider fixture có độ trễ) → run vẫn `running` trong daemon, đủ event khi mở lại; daemon khởi động lại → run `lost`, resume native chỉ khi provider báo hỗ trợ | Không (fixture) | PASS trên provider fixture; với CLI thật BLOCKED-USER |
-| G3-5 | No secret logs | Plant sentinel vào mỗi account dir và vào stderr giả của fixture; chạy e2e; `rg` log của daemon, event store, DB, evidence, stderr được lưu: 0 khớp; `scripts/secret-scan.sh` exit 0 | Không | PASS với sentinel. "Không lộ credential **thật**" chỉ kiểm được trong lần chạy G3-1: BLOCKED-USER |
-| G3-6 | Typed provider errors | Bảng lỗi ở ADR-0030, mỗi loại có test; loại docs-only ghi rõ không có evidence | Không | PASS cho loại observed; loại docs-only ghi "chưa có evidence thật" |
-| G3-7 | Real provider **contract tests** (hàng engineering M3) | Test khớp schema/fixture theo từng phiên bản CLI pin; test version-drift báo rõ | Không cho phần fixture; **Có** cho phần thật | PARTIAL: fixture `real-*` của P02 và schema P03 là bằng chứng thật cho nhánh chưa đăng nhập; còn lại mock |
-| G3-8 | Solo leader thật | Không còn hằng số tên bot ngoài dữ liệu; `rg` xác nhận `bot.rs` không có chữ "Leader" cứng; ADR-0027 mục 8 đóng | Không | PASS |
-| G3-9 | Localization VI/JA + IME | Mọi chuỗi qua khóa; catalog đủ; test headless IME Telex/VNI/Hiragana giả lập preedit; A-IME-1…4 trên máy thật | **Có**: người gõ trên máy thật | Headless PASS; máy thật = BLOCKED-USER (như A-IME của M2) |
-| G3-10 | A11y/cửa sổ thật | VoiceOver, fullscreen, trackpad | Có (owner) | BLOCKED-USER |
-| G3-11 | Điều kiện nền | `scripts/ci-local.sh` exit 0; `--check`; release check; e2e real; migration và wire fixture đủ | Không | — |
-| G3-12 | ADR-0002/0003/0013 đóng | Mỗi ADR có status cập nhật và mặc định ghi sẵn (mục 9) | Owner nhận | "accepted với mặc định" hoặc ghi còn mở trong verdict |
+| G3-1 | Real supported provider end-to-end | A fixed prompt goes through UI → daemon → `emza/claude-code` (or `emza/codex`) package → **authenticated** CLI → stream back to the UI, with interrupt and resume. Logs are redacted, and measured cost is ≤ the limit | **Yes**: permission to run the authenticated CLI with a **numeric cost limit** | **BLOCKED-USER.** Recorded fixtures yield "PROVISIONAL-mock" and **do not** count as PASS (STATUS.md, M1 PO decision: mock evidence = PROVISIONAL) |
+| G3-2 | Provider runs **through the package registry** | Daemon selects a first-party package via R2-44 on the channel defined in Q4. The hash matches, and a disabled package does not run | No | Conditional PASS if R2-44 has yet to merge: use the environment-based path and record it explicitly |
+| G3-3 | Account isolation | Two accounts with the same provider have distinct environment variables, working directories, and profile directories (P04-style sentinel test). Neither inherits `ANTHROPIC_API_KEY`/`OPENAI_API_KEY`. Spawn rejects variables outside the injection list | No (sentinels) | PASS for **env/filesystem isolation on fixtures**. **Keychain and real-login** isolation = BLOCKED-USER (`P04.real`) |
+| G3-4 | Disconnect UI preserves run | Close the UI mid-run (using a delayed provider fixture) → run stays `running` in the daemon and all events are available on reopening. Restart the daemon → run becomes `lost`, with native resume only if the provider reports support | No (fixture) | PASS on the provider fixture. BLOCKED-USER on a real CLI |
+| G3-5 | No secret logs | Plant a sentinel in each account directory and in synthetic fixture stderr. Run e2e. `rg` finds 0 matches in daemon logs, event store, DB, evidence, and persisted stderr. `scripts/secret-scan.sh` exits 0 | No | PASS with sentinels. "No **real** credential leaks" can be checked only in the G3-1 run: BLOCKED-USER |
+| G3-6 | Typed provider errors | Use the ADR-0030 error table with tests for each type. Explicitly mark docs-only types as lacking evidence | No | PASS for observed types. Mark docs-only types "no real evidence yet" |
+| G3-7 | Real provider **contract tests** (M3 engineering row) | Test against the schema/fixtures for each pinned CLI version. The version-drift test must report drift clearly | No for fixtures, **yes** for real testing | PARTIAL: P02 `real-*` fixtures and the P03 schema are real evidence for the logged-out path. The rest uses mocks |
+| G3-8 | Real solo leader | No hardcoded bot name outside the data. `rg` confirms `bot.rs` does not hardcode "Leader". Close ADR-0027 section 8 | No | PASS |
+| G3-9 | VI/JA localization + IME | All strings use keys, catalogs are complete, headless IME tests simulate Telex/VNI/Hiragana preedit, and A-IME-1…4 run on a real machine | **Yes**: a person typing on a real machine | Headless PASS. Real machine = BLOCKED-USER (as with M2 A-IME) |
+| G3-10 | A11y and real window | VoiceOver, fullscreen, trackpad | Yes (owner) | BLOCKED-USER |
+| G3-11 | Baseline gates | `scripts/ci-local.sh` exit 0, `--check`, release check, real e2e, and complete migration and wire fixtures | No | — |
+| G3-12 | ADR-0002/0003/0013 closed | Update the status of each ADR and record its defaults in advance (section 9) | Owner accepts | "Accepted with defaults" or recorded as still open in the verdict |
 
-### 8.2 Quy tắc verdict
-- **PASS** chỉ khi G3-1 đạt bằng provider thật trong trần chi phí **và** G3-3, G3-4, G3-5 đạt không còn BLOCKED-USER cho phần liên quan.
-- **PASS có điều kiện** khi mọi tiêu chí không cần owner đạt, mục BLOCKED-USER liệt kê tường minh với mitigation (adapter trên fixture + sentinel), và không có finding Major bảo mật mở. **Đây là trạng thái thật mà kế hoạch dự kiến nếu owner không cho phép chạy CLI thật.**
-- **FAIL** nếu có secret lọt log, biến `*_API_KEY` lọt env spawn, hay account lẫn nhau. Không tuyên bố PASS cho điều chưa chạy (CLAUDE.md: "Không tự đánh dấu pass nếu thiếu bằng chứng").
-- Không tuyên bố hard token cap, sandbox, quota, zero spend (CLAUDE.md). Chi phí thật chỉ ghi measured khi có số từ lần chạy thật; còn lại "estimated" hoặc "unknown".
+### 8.2 Verdict rules
+- **PASS** only if G3-1 succeeds with a real provider within the cost limit **and** G3-3, G3-4, and G3-5 pass with no relevant checks still BLOCKED-USER.
+- **Conditional PASS** when all criteria that do not require the owner pass, BLOCKED-USER items are listed explicitly with mitigations (fixture-based adapters + sentinels), and no Major security finding remains open. **This is the outcome the plan expects if the owner does not authorize running a real CLI.**
+- **FAIL** if a secret leaks into logs, a `*_API_KEY` variable enters the spawn environment, or accounts are mixed up. Do not claim PASS for an unrun check (CLAUDE.md: "Do not mark a check as passed without evidence").
+- Do not claim hard token caps, sandboxing, quota, or zero spend (CLAUDE.md). Real cost is "measured" only when there is a value from a real run. Otherwise use "estimated" or "unknown".
 
-### 8.3 Quy trình chạy provider thật (BLOCKED-USER, task M3-T49)
-Chỉ chạy khi owner nói bằng lời trong chat: *provider nào, tài khoản nào, trần chi phí bằng số (USD hoặc số lượt), cho phép đăng nhập hay đã đăng nhập sẵn*. Mặc định không có phép = không chạy.
-1. Account thử riêng, không phải account công việc; **chỉ subscription**, không API key (ADR-0013).
-2. Prompt cố định, nhỏ, không công cụ ghi (Claude: bộ công cụ tối thiểu qua `--tools` và `--permission-mode` thận trọng; **giá trị nào bảo đảm không ghi là Unknown**, chọn lúc chạy, ghi vào evidence). `--max-budget-usd` ghi ở help là cho API; có hiệu lực với subscription hay không là **U**, nên trần chi phí thật là **số lượt** và phiên theo dõi của owner, không dựa vào cờ này.
-3. Egress qua proxy ghi host (script `run-f01.sh` kiểu P02-F01) để đo lại đích khi đã đăng nhập (U), và quyết định `DISABLE_NONESSENTIAL_TRAFFIC`.
-4. Mọi output qua redact trước khi lưu; sau đó quét sentinel và `secret-scan.sh`.
-5. Evidence: lệnh, exit code, số lượt, chi phí owner đọc từ dashboard của nhà cung cấp, không chép credential. Ghi bản CLI thật đã dùng; khác bản pin thì chạy lại contract test trước.
-6. Sau lần chạy: chuyển các dòng "U" ở mục 4 thành O hoặc giữ U; cập nhật fixture thành bản **thật** (khác `mock-*.jsonl` viết tay).
+### 8.3 Real provider procedure (BLOCKED-USER, task M3-T49)
+Run only after the owner explicitly states in chat the *provider, account, numeric cost limit (USD or number of runs), and whether login is authorized or already complete*. Without permission, the default is to leave the run unexecuted.
+1. Use a dedicated test account separate from work accounts, **subscription only**, with no API key (ADR-0013).
+2. Use a fixed, small prompt with no write tools (Claude: a minimal toolset via `--tools` and a conservative `--permission-mode`. **Which values prevent writes is Unknown**, so choose them at run time and record them in the evidence). Help describes `--max-budget-usd` as an API flag. Whether it works for subscriptions is **U**, so enforce the actual limit through **the number of runs** and owner monitoring, without relying on that flag.
+3. Route egress through a proxy that logs hosts (a P02-F01-style `run-f01.sh` script) to remeasure authenticated destinations (U) and make a decision on `DISABLE_NONESSENTIAL_TRAFFIC`.
+4. Redact all output before saving, then scan for sentinels and run `secret-scan.sh`.
+5. Evidence includes commands, exit codes, number of runs, and the cost the owner reads from the provider's dashboard, with no credential copies. Record the actual CLI version used. If it differs from the pin, rerun the contract tests first.
+6. After the run, change "U" rows in section 4 to O where supported or keep them U. Update fixtures with **real** recordings, distinct from handwritten `mock-*.jsonl` files.
 
-### 8.4 Mặc định khi chưa có phép
-Adapter chạy trên fixture đã ghi của P02 và P03 (thư mục `poc/P02-claude-code/recorded/`, `poc/P03-codex/fixtures/`, chỉ chép có chọn lọc vào `packages/providers/*/tests/fixtures`). Mọi test ghi rõ nhãn **PROVISIONAL-mock**; test-checklist có cột "Loại dữ liệu" (thật / mock viết tay / schema).
+### 8.4 Default without permission
+Adapters run on recorded P02 and P03 fixtures (directories `poc/P02-claude-code/recorded/` and `poc/P03-codex/fixtures/`, with selected files copied into `packages/providers/*/tests/fixtures`). Every test is explicitly marked **PROVISIONAL-mock**. The test checklist includes a "Data type" column (real / handwritten mock / schema).
 
-## 9. Điều kiện vào: ba ADR còn proposed
+## 9. Entry criteria: three ADRs still proposed
 
-ADR-0002, 0003, 0013 đều ghi "đóng trước M3" và còn `proposed`. M3-T00 xin owner nhận với mặc định dưới đây; không nhận thì kế hoạch vẫn chạy trên mặc định nhưng exit gate ghi "ADR chưa accepted".
+ADR-0002, 0003, and 0013 are all marked for closure before M3 and remain `proposed`. M3-T00 asks the owner to accept them with the defaults below. Without acceptance, the plan uses the defaults and the exit gate records "ADRs not yet accepted".
 
-| ADR | Quyết định cần | Mặc định nếu không trả lời |
+| ADR | Decision needed | Default if unanswered |
 |---|---|---|
-| 0002 | Chọn A: process `claude -p` stream-json, Codex `app-server` stdio; env allowlist; nhóm method (2),(3) của Codex deny mặc định | Nhận theo đề xuất |
-| 0003 | Node cần Keychain/browser chạy LaunchAgent trong user session; sandbox thiếu thì **tắt capability nhạy cảm**, không tuyên bố có sandbox | Nhận; M3 chỉ chạy trên MacBook của owner; không tuyên bố sandbox |
-| 0013 | Chính sách A: fail closed, subscription-only; pooling tắt; API key chỉ khi owner cấp ngân sách | Nhận; không test account = mock only |
+| 0002 | Choose A: run `claude -p` with stream-json and Codex `app-server` over stdio, use an env allowlist, and deny Codex method groups (2),(3) by default | Accept as proposed |
+| 0003 | Nodes that need Keychain/browser access run as a LaunchAgent in the user session. If sandboxing is unavailable, **disable sensitive capabilities** and make no sandbox claim | Accept. M3 runs only on the owner's MacBook and makes no sandbox claim |
+| 0013 | Policy A: fail closed, subscription-only, pooling disabled, and API keys only when the owner grants a budget | Accept. Without a test account, use mock only |
 
-## 10. Rủi ro, câu hỏi mở cho owner
+## 10. Risks and open questions for the owner
 
-### 10.1 Rủi ro
-| # | Rủi ro | Ảnh hưởng | Giảm thiểu |
+### 10.1 Risks
+| # | Risk | Impact | Mitigation |
 |---|---|---|---|
-| R1 | Hình dạng event Claude (`stream_event`, tool, delta, compact) **chưa từng quan sát thật** | Parser sai khi có account | Parser tổng (không panic với event lạ, đã có ở P02), giữ và đếm event lạ; hiển thị Unknown; contract test khi có lần chạy thật |
-| R2 | Phát hiện lỗi auth Claude bằng **so khớp chuỗi** `Not logged in` | Vỡ khi CLI đổi chữ hay locale | Ghép với `terminal_reason`/`is_error`; test chạy lại mỗi bản pin; fallback `unknown` an toàn (không retry vô hạn, không đoán là đã đăng nhập) |
-| R3 | Codex app-server ghi **experimental**; bản pin 0.173.0 mới có help và schema, app-server của bản này chưa chạy; payload `thread/*`, `turn/*` chưa thấy thật | Adapter Codex dễ vỡ | Pin version, sinh lại schema theo bản pin, adapter chỉ gọi tập method đã liệt kê; method lạ bị từ chối mặc định |
-| R4 | Cô lập Keychain theo từng profile **chưa kiểm với login thật** (P04 chỉ secret giả) | Hai account có thể dùng chung credential | Không tuyên bố cô lập Keychain; ưu tiên file auth store của Codex (P03 đã chọn); cảnh báo trong UI; BLOCKED-USER |
-| R5 | `claude -p` **chạy hooks `.claude/settings.json` và `.mcp.json` của repo không hỏi** (ADR-0002 rủi ro 3) | Repo độc hại chạy lệnh | `--setting-sources`, `--strict-mcp-config`, `--settings` trong acceptance của M3-T12; hiệu quả thật U, kiểm trên fixture repo độc hại ở pha test; thiếu bằng chứng thì chỉ chạy trong thư mục làm việc do Emza chọn, không phải repo người dùng |
-| R6 | `ANTHROPIC_API_KEY` lọt env → chi tiền API ngoài ý muốn | Spend | Allowlist tĩnh + test âm (M3-T43); adapter tự kiểm env trước spawn CLI |
-| R7 | Mô hình một-session sửa thành pool (M3-T07) chạm vùng đã ổn định của `RunService` | Hồi quy run 1 | Sàn gate "mọi test cũ vẫn xanh"; mutation `crates/runtime` ở pha test |
-| R8 | Spawn CLI theo mỗi lượt tạo tiến trình cháu; daemon bị SIGKILL để mồ côi; respawn trong tiến trình chưa có | Tiến trình rác, tốn tiền nếu CLI thật chạy tiếp | M3-T08 làm sớm (đợt 2), dựa lifeline của R2-12; kết quả PARTIAL/Unknown nếu không kiểm được với CLI thật (đã ghi ở `run2/plan.md`) |
-| R9 | Phông và độ rộng chữ Nhật trong Rune chưa thử | UI JA vỡ | M3-T23 đo trước; không hứa JA đẹp, chỉ hiển thị đúng và không cắt chữ |
-| R10 | UI đã nhiều (1018 test) nhưng mọi chuỗi viết cứng | Chuyển khóa sinh nhiều diff, dễ hồi quy | M3-T22 chạy riêng một làn, snapshot hình trước/sau theo cùng `snap.sh` của T24; test cũ nào đổi assert thì ghi lý do trong review.md |
-| R11 | Login của hai CLI chưa rõ (U) | Onboarding sai hướng dẫn | Mặc định người dùng login ở Terminal; bước 0 đọc `--help` không tốn chi phí (mục 4.3) |
-| R12 | Gộp migration tuần tự trên cùng mảng với run 2 | Xung đột số | Sổ cấp số 6.2; số cấp lúc merge; không đánh lại số đã có DB dev |
-| R13 | Fixture sẽ bị nhầm với bằng chứng thật | Tuyên bố PASS sai | Cột "Loại dữ liệu" trong test-checklist; verdict nói thẳng PROVISIONAL-mock |
+| R1 | Claude event shapes (`stream_event`, tool, delta, compact) **have never been observed in a real run** | Parser may fail with a real account | Use the general parser from P02, which does not panic on unknown events. Retain and count unknown events, display Unknown, and run contract tests when a real run is available |
+| R2 | Claude auth error detection relies on **string matching** for `Not logged in` | Breaks if the CLI changes text or locale | Combine with `terminal_reason`/`is_error` and rerun tests on each pin. Safely fall back to `unknown`, without indefinite retries or assumptions that the user is logged in |
+| R3 | Codex app-server is marked **experimental**. The 0.173.0 pin has only help and schema recorded. Its app-server has yet to run, and `thread/*` and `turn/*` payloads have not been observed in real use | Codex adapter is brittle | Pin the version, regenerate the schema from the pin, and call only the listed methods. Deny unknown methods by default |
+| R4 | Keychain isolation by profile **has not been tested with real login** (P04 used only synthetic secrets) | Two accounts might share credentials | Make no Keychain isolation claim. Prefer the file auth store selected in P03 for Codex, warn in the UI, and record BLOCKED-USER |
+| R5 | `claude -p` **runs repository hooks from `.claude/settings.json` and `.mcp.json` without asking** (ADR-0002 risk 3) | A malicious repository can run commands | Include `--setting-sources`, `--strict-mcp-config`, and `--settings` in M3-T12 acceptance. Actual effectiveness is U. Test on a malicious-repository fixture during the test phase. Without evidence, run only in a working directory selected by Emza outside the user's repository |
+| R6 | `ANTHROPIC_API_KEY` leaks into the environment → unintended API charges | Spend | Static allowlist + negative test (M3-T43). The adapter checks the environment before spawning the CLI |
+| R7 | Replacing the single-session model with a pool (M3-T07) changes a stable part of `RunService` | Regression in run 1 behavior | Minimum gate requires "all existing tests still pass". Run mutation tests for `crates/runtime` in the test phase |
+| R8 | Per-turn CLI spawning creates grandchildren, daemon SIGKILL leaves orphans, and in-process respawn is not implemented | Stray processes and potential charges if the real CLI keeps running | Implement M3-T08 early (wave 2), using the R2-12 lifeline. Record PARTIAL/Unknown if it cannot be verified on a real CLI (as noted in `run2/plan.md`) |
+| R9 | Japanese fonts and glyph width in Rune are untested | Broken JA UI | M3-T23 measures first. Commit only to correct rendering without clipped text |
+| R10 | The UI already has broad coverage (1018 tests), but all strings are hardcoded | Moving strings to keys creates large diffs and regression risk | Run M3-T22 in its own workstream and capture before/after snapshots with the same T24 `snap.sh`. Explain any changed existing assertion in review.md |
+| R11 | Login for both CLIs is still unclear (U) | Incorrect onboarding instructions | Default to user-run Terminal login. Step 0 reads `--help` at no cost (section 4.3) |
+| R12 | Migrations merge serially in the same array as run 2 | Numbering conflicts | Use the numbering register in 6.2. Assign numbers at merge and preserve numbers already in development DBs |
+| R13 | Fixtures could be mistaken for real evidence | Incorrect PASS claim | Add a "Data type" column to the test checklist. State PROVISIONAL-mock explicitly in the verdict |
 
-### 10.2 Câu hỏi mở cho owner (kèm mặc định nếu không trả lời)
-| # | Câu hỏi | Mặc định |
+### 10.2 Open questions for the owner (with defaults if unanswered)
+| # | Question | Default |
 |---|---|---|
-| Q1 | Cho phép chạy CLI **đã đăng nhập** (Claude Code và/hoặc Codex) để chấm G3-1, kèm trần chi phí bằng số và account thử riêng? | Không. Adapter chỉ chạy trên fixture; G3-1 = BLOCKED-USER; verdict tối đa PASS có điều kiện |
-| Q2 | Provider nào làm "real supported provider" đầu tiên cho exit gate? | Claude Code. Lý do: có nhiều quan sát nhất (P02, cả egress F01) và là CLI owner đang dùng; Codex làm song song nhưng gate cần một cái. Codex app-server đang ghi experimental |
-| Q3 | Đăng nhập: người dùng tự chạy lệnh login ở Terminal với biến trỏ profile, Emza chỉ kiểm trạng thái? Hay Emza phải tự khởi động login trong app (cần chạy thử `account/login/start` của Codex và lệnh `claude auth` chưa biết)? | Tự chạy ở Terminal; không in-app login trong M3 |
-| Q4 | Kênh `stable`: gói first-party `emza/claude-code`/`emza/codex` được chọn qua registry (khác mock, vốn bị cấm ở stable), hay vẫn qua `EMZA_PROVIDER` env cho tới khi có chữ ký/sandbox (R2-44, Q15 của run 2)? | Gói first-party built-in (publisher `emza`, hash lúc seed) chọn qua registry ở mọi kênh khi người dùng bật; `EMZA_PROVIDER` giữ làm ghi đè dev. Cần Security duyệt |
-| Q5 | Cho mọi phiên bản CLI hay chỉ pin? Có chấp nhận chặn CLI ngoài danh sách pin (`cli_unsupported_version`) hay chỉ cảnh báo? | Chỉ cảnh báo, chạy tiếp, ghi Unknown; chặn khi contract test báo schema lệch |
-| Q6 | ADR-0024 liệt kê vault ở M3. M3 có gắn `project.vault_id` không? | Không. R2-32 chỉ có mô hình ACL thuần, chưa gắn vào project (`run2/plan.md` 5.3); cột để null; vault vào M6/M7 |
-| Q7 | Gỡ account có xóa profile dir (token ở đó) không? | Không xóa; đánh dấu mồ côi; xóa là hành động riêng có xác nhận |
-| Q8 | Ngôn ngữ mặc định và dự phòng? | Theo OS nếu là vi/ja, nếu không thì vi; chuỗi thiếu dùng en. Chữ Nhật do ai duyệt: nếu không có người bản ngữ, bản JA ghi "dịch máy chưa duyệt" |
-| Q9 | Bảng câu chữ Lô 13 (tên project mặc định "Emza", nhãn) đã duyệt chưa? (ADR-0024 mục 5 ghi chờ owner duyệt) | Giữ nguyên chữ hiện tại làm catalog VI nguồn |
-| Q10 | Đổi tên hiển thị của Leader (không phải chữ "Leader") ở M3 hay để M4? | Cho đổi tên bot definition ở onboarding; tên mặc định lấy từ catalog, không hằng số |
-| Q11 | Bao nhiêu session đồng thời trong pool (ADR-0029)? | PROVISIONAL 4, đo ở pha test; vượt thì xếp hàng có trần |
+| Q1 | May we run the **authenticated** CLI (Claude Code and/or Codex) for G3-1, with a numeric cost limit and a dedicated test account? | No. The adapter runs only on fixtures, G3-1 = BLOCKED-USER, and the highest verdict is Conditional PASS |
+| Q2 | Which provider should satisfy "real supported provider" first for the exit gate? | Claude Code. It has the most observations (P02, including F01 egress) and is the owner's current CLI. Codex proceeds in parallel, but the gate requires one provider. Codex app-server is marked experimental |
+| Q3 | For login, should the user run the command in Terminal with the environment variable pointing to the profile and let Emza check status? Or should Emza initiate login in the app (which requires testing Codex `account/login/start` and the unknown `claude auth` command)? | User runs the command in Terminal. No in-app login in M3 |
+| Q4 | On the `stable` channel, should the first-party `emza/claude-code`/`emza/codex` packages be selected via the registry (mock is prohibited on stable), or should they still use the `EMZA_PROVIDER` environment variable until signing/sandboxing exists (R2-44, run 2 Q15)? | Select built-in first-party packages (publisher `emza`, hash at seed time) through the registry on all channels when enabled by the user. Keep `EMZA_PROVIDER` as a dev override. Security review is required |
+| Q5 | Allow all CLI versions or pin only? Should versions outside the pin list be blocked (`cli_unsupported_version`) or only warn? | Warn, continue, and record Unknown. Block if a contract test reports schema drift |
+| Q6 | ADR-0024 lists vaults in M3. Should M3 attach `project.vault_id`? | No. R2-32 has only the ACL model, without a project link (`run2/plan.md` 5.3). Leave the column null and put vault integration in M6/M7 |
+| Q7 | Should removing an account delete the profile directory (which contains its token)? | Keep the directory and mark it orphaned. Deletion is a separate action with confirmation |
+| Q8 | What are the default and fallback languages? | Use the OS locale if it is vi/ja, otherwise vi. Missing strings use en. For Japanese review, label JA "unreviewed machine translation" if no native speaker is available |
+| Q9 | Has the Batch 13 copy table (default project name "Emza", labels) been approved? (ADR-0024 section 5 is awaiting owner approval) | Keep the current copy as the source VI catalog |
+| Q10 | Allow changing the Leader display name (distinct from the "Leader" label) in M3, or defer it to M4? | Allow renaming the bot definition during onboarding. Read the default name from the catalog instead of a constant |
+| Q11 | How many concurrent sessions should the pool allow (ADR-0029)? | PROVISIONAL 4, to be measured in testing. Additional sessions enter a bounded queue |
 
-**Owner đã trả lời:**
-- **2026-12-04, bản pin Codex CLI: `codex-cli 0.173.0`** (bản đang cài trên máy dev, thay 0.167.0 của POC P03). Schema và help lưu ở `packages/providers/codex/fixtures/`; binary và SHA-256 ghi ở evidence M3-T13 (`docs/delivery/runs/M3/evidence/m3-pkg-codex/README.md`). Cùng ngày, owner cho đo lại phần chưa đăng nhập trên 0.173.0 (evidence (`docs/delivery/runs/M3/evidence/codex-pin-0.173.0/README.md`)): khung JSON-RPC, `initialize`, `account/read`, lỗi `-32600` của `account/rateLimits/read`, `modelProvider/capabilities/read` cần `params:{}` vẫn đúng (nay là O trên bản pin); `model/list` có 11 entry; `account/read` thêm `userId`, `workspaceRouting` (null khi chưa đăng nhập). Egress đổi: app-server đồng bộ plugin từ GitHub mỗi lần khởi động; tắt bốn feature flag thì 0 kết nối trong khung đo. Owner duyệt cho gói Codex tạo profile mới với bốn flag đó tắt; có bắt profile có sẵn hay không và allowlist egress chờ Security (P03-F01, M3-T14). Câu hỏi Q5 (chỉ cảnh báo hay chặn khi CLI khác bản pin) vẫn theo mặc định.
+**Owner responses:**
+- **2026-12-04, Codex CLI pin: `codex-cli 0.173.0`** (the version installed on the development machine, replacing POC P03's 0.167.0). Schema and help are stored in `packages/providers/codex/fixtures/`, and the binary and SHA-256 are recorded in the M3-T13 evidence (`docs/delivery/runs/M3/evidence/m3-pkg-codex/README.md`). On the same day, the owner authorized remeasuring the logged-out path on 0.173.0 (evidence (`docs/delivery/runs/M3/evidence/codex-pin-0.173.0/README.md`)). JSON-RPC framing, `initialize`, `account/read`, the `-32600` error from `account/rateLimits/read`, and the requirement for `modelProvider/capabilities/read` to receive `params:{}` still hold (now O on the pin). `model/list` has 11 entries. `account/read` adds `userId` and `workspaceRouting` (null when logged out). Egress changed: app-server synchronizes plugins from GitHub at every startup. Disabling four feature flags produced 0 connections during the measurement window. The owner approved creating new Codex package profiles with those four flags disabled. Whether to enforce the same settings on existing profiles and which egress to allow are pending Security review (P03-F01, M3-T14). Q5 (warn or block when the CLI differs from the pin) remains at its default.
 
-### 10.3 Dependency ngoài có thể cần (chỉ liệt kê, **không thêm**; thêm phải hỏi session cha: tên, phiên bản, giấy phép, lý do)
-- Không crate mới là điều kiện bắt buộc của kế hoạch. Đã có trong workspace: `serde`, `serde_json`, `base64`, `sha2`, `nix` 0.28.0 (`signal`, `socket`), `unicode-normalization`, `unicode-segmentation`, `rusqlite` theo ghim.
-- Có thể cần, **chưa quyết, chưa kiểm**: (a) crate đọc locale hệ thống macOS cho M3-T21 (hoặc gọi API qua mã có sẵn của Rune, **chưa kiểm** Rune có sẵn không); (b) `nix` feature `process` hoặc `event` nếu M3-T08 chọn kqueue (ứng viên của R2-12, "chưa đọc API"); (c) thư viện parse TOML cho manifest đã được R2-41 xử lý (`toml` 0.9.8, ADR-0028 mục 6), M3 không thêm; (d) phông có glyph tiếng Nhật nếu Rune không có dự phòng (**Unknown**, kiểm ở M3-T23, có thể là tài nguyên không phải crate).
-- CLI ngoài workspace: `claude` (pin 2.1.322 POC, `stable` 2.1.330), `codex` (pin 0.173.0 từ 2026-12-04; POC P03 đo trên 0.167.0). Gói của Emza **không đóng gói** CLI; máy dev đã có sẵn. Cài hay nâng CLI là quyết định của owner.
+### 10.3 Possible external dependencies (list only, **do not add**; ask the parent session before adding, with name, version, license, and rationale)
+- The plan requires no new crates. The workspace already includes `serde`, `serde_json`, `base64`, `sha2`, `nix` 0.28.0 (`signal`, `socket`), `unicode-normalization`, `unicode-segmentation`, and pinned `rusqlite`.
+- Possibly needed, **undecided and unverified**: (a) a crate for reading the macOS system locale in M3-T21 (or an API call via existing Rune code, **unverified** whether Rune provides it), (b) `nix` feature `process` or `event` if M3-T08 selects kqueue (a candidate from R2-12, "API not yet reviewed"), (c) TOML parsing for manifests already covered by R2-41 (`toml` 0.9.8, ADR-0028 section 6), with no M3 addition, (d) a font with Japanese glyphs if Rune has no fallback (**Unknown**, verify in M3-T23, possibly an asset rather than a crate).
+- CLIs outside the workspace: `claude` (POC pin 2.1.322, `stable` 2.1.330), `codex` (pinned to 0.173.0 as of 2026-12-04, with POC P03 measured on 0.167.0). Emza packages **do not bundle** the CLIs. They are already installed on the development machine. The owner decides whether to install or upgrade them.
 
-## 11. Quy trình mỗi task, bàn giao
-- Mỗi task một nhánh `m3/<chuỗi>`, một worktree, subagent sonnet; commit tác giả `boykioyb`, **không `Co-Authored-By`, không "Generated with"**; kiểm `git log --format='%(trailers:key=Co-Authored-By)' <base>..HEAD` rỗng trước khi báo xong. Không push.
-- Trạng thái tối đa trước pha test: `SUBMITTED (code xong, chưa có test acceptance)`.
-- Task đụng `apps/desktop` hay `crates/design-system`: báo làn UI, một người một lúc, không đụng file ngoài cột "Phạm vi file".
-- `STATUS.md` và `milestones.md` do session cha cập nhật (M3 chuyển `IN PROGRESS` khi đợt 1 bắt đầu).
-- Báo cáo cuối task: đạt gì, chưa đạt gì, evidence, rủi ro, bước tiếp.
+## 11. Per-task workflow and handoff
+- Each task uses one `m3/<sequence>` branch, one worktree, and a Sonnet subagent. Commits use author `boykioyb` and **omit `Co-Authored-By` and "Generated with"**. Verify that `git log --format='%(trailers:key=Co-Authored-By)' <base>..HEAD` is empty before reporting completion. Do not push.
+- Highest status before the test phase: `SUBMITTED (code complete, acceptance tests pending)`.
+- A task touching `apps/desktop` or `crates/design-system` must declare the UI workstream, proceed one person at a time, and stay within the "File scope" column.
+- The parent session updates `STATUS.md` and `milestones.md` (M3 moves to `IN PROGRESS` when wave 1 starts).
+- End-of-task report: what was achieved, what remains, evidence, risks, and next steps.
