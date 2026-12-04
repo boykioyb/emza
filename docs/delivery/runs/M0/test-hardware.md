@@ -1,58 +1,58 @@
-# M0-T04 — Test hardware và platform matrix cho M1 POC
+# M0-T04 — Test hardware and platform matrix for the M1 POCs
 
-Ngày kiểm: **2026-12-01**. Phần "Máy dev hiện có" lấy từ lệnh chạy thật trên máy này (`sw_vers`, `uname`, `sysctl`, `system_profiler`). Mục nào chưa kiểm được ghi `UNKNOWN`; hardware chưa có ghi `THIẾU`, **cần người dùng cung cấp**.
+Checked: **2026-12-01**. The "Current dev machine" section comes from commands actually run on this machine (`sw_vers`, `uname`, `sysctl`, `system_profiler`). Unchecked items are recorded as `UNKNOWN`; missing hardware is recorded as `MISSING`, **to be provided by the user**.
 
-## 1. Máy dev hiện có (đã kiểm)
+## 1. Current dev machine (checked)
 
-| Thuộc tính | Giá trị |
+| Property | Value |
 |---|---|
-| Model | MacBook Pro, chip Apple M4, arm64 |
+| Model | MacBook Pro, Apple M4 chip, arm64 |
 | RAM | 16 GB |
-| Disk | 460 GiB, còn ~78 GiB trống |
+| Disk | 460 GiB, ~78 GiB free |
 | macOS | 27.0 (build 26A428) |
-| Rust | rustc/cargo 1.94.1 (stable mới nhất 1.100.1, cần update) |
-| Claude Code | 2.1.322 (mới nhất 2.1.333) |
-| Codex CLI | 0.167.0 (mới nhất 0.172.0) |
-| Công cụ khác | rustup 1.29.0, brew, docker (`/usr/local/bin/docker`, daemon chưa kiểm), ssh. Chưa có: `cargo-deny`, Apple `container`, tart, lima |
-| Bàn phím/IME bật | Chỉ **U.S.**; ngôn ngữ hệ thống en-US. **Chưa bật IME Việt và Nhật** |
-| Đăng nhập provider (Claude/Codex) | UNKNOWN (không kiểm để tránh chạm credential) |
+| Rust | rustc/cargo 1.94.1 (latest stable 1.100.1, needs updating) |
+| Claude Code | 2.1.322 (latest 2.1.333) |
+| Codex CLI | 0.167.0 (latest 0.172.0) |
+| Other tools | rustup 1.29.0, brew, docker (`/usr/local/bin/docker`, daemon not checked), ssh. Not installed: `cargo-deny`, Apple `container`, tart, lima |
+| Enabled keyboards/IMEs | **U.S.** only; system language en-US. **Vietnamese and Japanese IMEs not enabled** |
+| Provider login (Claude/Codex) | UNKNOWN (not checked, to avoid touching credentials) |
 
-## 2. Ma trận theo POC
+## 2. Per-POC matrix
 
-| POC (critical *) | Cần gì | Hiện có | Trạng thái | Ghi chú |
+| POC (critical *) | Needs | Available | Status | Notes |
 |---|---|---|---|---|
-| P01* Rune UI, IME VN/JP, resize, split, streaming | macOS native, **toolchain upstream Rune tại commit `71add23e` là Rust 1.99.1** (edition 2024); MSRV thực tế UNKNOWN, P01 kiểm; máy dev đang 1.94.1, Xcode command line tools/Metal GPU (Apple silicon có sẵn), bật Telex/VNI và Hiragana/Kana, màn hình ngoài hoặc đổi kích cỡ, nên cả màn Retina và non-Retina | Máy M4 + macOS 27.0 | **MỘT PHẦN** | IME chỉ cần thêm trong System Settings (không tốn tiền). Bàn phím vật lý JIS: UNKNOWN/THIẾU, không bắt buộc. Rune = anomalyco/rune (pre-release, xem version-candidates mục 2) |
-| P02* Claude Code headless | Claude Code CLI + tài khoản test được cấp quyền | CLI có (2.1.322) | **UNKNOWN** | Tài khoản test và quyền dùng: cần người dùng |
-| P03* Codex app-server | Codex CLI + tài khoản test | CLI có (0.167.0) | **UNKNOWN** | Cần người dùng cung cấp tài khoản |
-| P04* 2 tài khoản mỗi provider | 2 account Claude + 2 account Codex (test, được phép) | Không biết | **THIẾU (cần người dùng)** | Lưu qua Vault, không in vào log |
-| P05* Quota và billing | Account có gói subscription (test account do user cấp). Node headless theo thứ tự ADR-0013: (1) LaunchAgent trong user session đã đăng nhập, (2) disable provider OAuth cho node đó, (3) **API key chỉ khi user cấp ngân sách trước** (API key tính tiền theo API, trái policy A nếu tự áp dụng). Không dùng "headless chỉ API key" làm mặc định | UNKNOWN | **THIẾU (cần người dùng)** | Chi phí chưa được cấp phép: không chạy gọi tốn tiền khi chưa duyệt. Codex adapter dùng **method allowlist** theo bản đã pin (ADR-0013): mặc định từ chối mọi method ngoài allowlist, kể cả method mới/lạ chưa phân loại; chỉ nhóm đọc quota được phép. Hai ca side effect bị chặn rõ: consume earned reset và gửi nudge email cho workspace owner. Đọc quota, tiêu reset và gửi email là ba thao tác khác nhau; contract theo version xác nhận ở P03/P05 |
-| P06 Parallel worktrees | git, repo mẫu | git có (kiểm lại ở M1) | OK, dự kiến | Repo hiện chưa là git repo (`Is a git repository: false`) |
-| P07 Handoff cross-provider/node | P02+P03, 2 node | như P02/P03/P11 | Phụ thuộc | |
-| P08* OS sandbox + gateway | macOS có `sandbox-exec`, tài khoản Slack test/mock, kiểm chặn curl/subprocess/browser | `sandbox-exec` có (DEPRECATED) | **MỘT PHẦN** | Slack: dùng mock, không gửi thật. Nên có máy/user macOS riêng để thử deny cross-project mà không rủi ro dữ liệu: THIẾU |
-| P09 PTY native | Terminal TUI mẫu (vim, htop, claude), Unicode | Có | OK, dự kiến | |
-| P10* Daemon IPC và remote | Chạy daemon local, reconnect; remote cần 1 máy thứ hai hoặc loopback | 1 máy | **MỘT PHẦN** | Loopback đủ cho bản đầu; remote thật cần máy thứ hai |
-| P11* 2 Mac Mini node | **2 Mac Mini** Apple silicon, cùng LAN, SSH, macOS đã cập nhật; tuỳ chọn 1 switch/Ethernet | **0 Mac Mini xác nhận** | **THIẾU (cần người dùng)** | Cần: model/chip/RAM, macOS version, địa chỉ mạng, tài khoản SSH, quyền enroll. Tối thiểu có thể dùng MacBook này làm node 1, nhưng vẫn cần ≥1 Mac Mini nữa và tốt nhất là 2 để đúng đặc tả |
-| P12* Partition/crash | P11 + cách cắt mạng (tắt Wi-Fi/Ethernet hoặc `pfctl`), cắt nguồn giả lập bằng kill -9 | Như P11 | **THIẾU (theo P11)** | Có thể mô phỏng partition bằng `pfctl` trên máy test, cần quyền admin |
-| P13 Plugin runtime | Máy dev | Có | OK, dự kiến | |
-| P14 Vault + SQLite | Máy dev, Keychain | Có | OK, dự kiến | Keychain không đầu (headless) cần kiểm ở Mac Mini: UNKNOWN |
-| P15 Resource lifecycle | Đo RAM/CPU, thời gian dài | M4 16 GB | OK, dự kiến | 16 GB có thể chật khi chạy nhiều worker cùng lúc; chưa đo |
-| P16 Browser/UI automation | Chrome/Edge/Brave, profile riêng, quyền Accessibility + Screen Recording | UNKNOWN | UNKNOWN | Quyền macOS phải được người dùng bật thủ công |
+| P01* Rune UI, VN/JP IME, resize, split, streaming | native macOS, **Rune's upstream toolchain at commit `71add23e` is Rust 1.99.1** (edition 2024); actual MSRV UNKNOWN, checked by P01; the dev machine is on 1.94.1, Xcode command line tools/Metal GPU (built into Apple silicon), Telex/VNI and Hiragana/Kana enabled, an external display or resizing, ideally both Retina and non-Retina displays | M4 machine + macOS 27.0 | **PARTIAL** | IMEs only need adding in System Settings (free). Physical JIS keyboard: UNKNOWN/MISSING, not required. Rune = anomalyco/rune (pre-release, see version-candidates section 2) |
+| P02* Claude Code headless | Claude Code CLI + an authorized test account | CLI available (2.1.322) | **UNKNOWN** | Test account and usage rights: needs the user |
+| P03* Codex app-server | Codex CLI + a test account | CLI available (0.167.0) | **UNKNOWN** | Needs the user to provide an account |
+| P04* 2 accounts per provider | 2 Claude accounts + 2 Codex accounts (test, permitted) | Unknown | **MISSING (needs the user)** | Stored through the Vault, never printed to logs |
+| P05* Quota and billing | Accounts with a subscription plan (test accounts provided by the user). Headless nodes in ADR-0013 order: (1) a LaunchAgent in a logged-in user session, (2) disable provider OAuth for that node, (3) **an API key only when the user grants a budget in advance** (API keys bill per API use, violating policy A if applied on our own). "Headless means API key only" is never the default | UNKNOWN | **MISSING (needs the user)** | Costs not authorized: no paid calls without approval. The Codex adapter uses a **method allowlist** per the pinned version (ADR-0013): every method outside the allowlist is refused by default, including new/unknown unclassified methods; only the quota-read group is allowed. Two side-effect cases are explicitly blocked: consuming an earned reset and sending a nudge email to the workspace owner. Reading quota, consuming resets and sending emails are three different operations; the per-version contract is confirmed in P03/P05 |
+| P06 Parallel worktrees | git, a sample repo | git available (rechecked in M1) | OK, expected | The repo is not a git repo yet (`Is a git repository: false`) |
+| P07 Cross-provider/node handoff | P02+P03, 2 nodes | as P02/P03/P11 | Dependent | |
+| P08* OS sandbox + gateway | macOS with `sandbox-exec`, a test/mock Slack account, checks blocking curl/subprocess/browser | `sandbox-exec` available (DEPRECATED) | **PARTIAL** | Slack: mocked, nothing really sent. A separate macOS machine/user would allow testing cross-project denial without data risk: MISSING |
+| P09 Native PTY | Sample TUI terminals (vim, htop, claude), Unicode | Available | OK, expected | |
+| P10* Daemon IPC and remote | A local daemon, reconnects; remote needs a second machine or loopback | 1 machine | **PARTIAL** | Loopback is enough for the first version; real remote needs a second machine |
+| P11* 2 Mac Mini nodes | **2 Apple silicon Mac Minis**, same LAN, SSH, updated macOS; optionally a switch/Ethernet | **0 Mac Minis confirmed** | **MISSING (needs the user)** | Needed: model/chip/RAM, macOS version, network address, SSH account, enrollment rights. At minimum this MacBook can be node 1, but ≥1 more Mac Mini is still needed, ideally 2 to match the spec |
+| P12* Partition/crash | P11 + a way to cut the network (turn off Wi-Fi/Ethernet or `pfctl`), simulated power loss via kill -9 | As P11 | **MISSING (per P11)** | Partitions can be simulated with `pfctl` on the test machine, needs admin rights |
+| P13 Plugin runtime | Dev machine | Available | OK, expected | |
+| P14 Vault + SQLite | Dev machine, Keychain | Available | OK, expected | Headless Keychain needs checking on a Mac Mini: UNKNOWN |
+| P15 Resource lifecycle | RAM/CPU measurement, long durations | M4 16 GB | OK, expected | 16 GB may be tight with many concurrent workers; not measured |
+| P16 Browser/UI automation | Chrome/Edge/Brave, a separate profile, Accessibility + Screen Recording permissions | UNKNOWN | UNKNOWN | macOS permissions must be enabled manually by the user |
 
-## 3. Ma trận OS / kiến trúc / CI
+## 3. OS / architecture / CI matrix
 
-| Mục | Giá trị cần | Hiện có | Trạng thái |
+| Item | Needed | Available | Status |
 |---|---|---|---|
-| macOS tối thiểu hỗ trợ | **UNKNOWN** (Rune dev bundle ghi macOS 13.0+, chưa chốt cho Emza) | Chỉ 27.0 | THIẾU: ít nhất 1 macOS cũ hơn (đề xuất N-1) để kiểm tương thích, chưa chốt |
-| Kiến trúc | arm64; x86_64 chưa có yêu cầu | arm64 | OK; Intel: UNKNOWN yêu cầu |
-| Linux headless (`testing-ci.md` có job Linux) | 1 runner Linux, hoặc Docker | Docker có (daemon chưa kiểm) | UNKNOWN |
-| CI macOS runner | GitHub Actions macOS hoặc self-hosted | UNKNOWN | UNKNOWN. Chi phí runner chưa được cấp phép: không tạo |
-| Quyết định deploy/lưu trữ của Emza | SQLite và PostgreSQL theo mô hình triển khai: **proposed** tại [ADR-0005](../../../adr/ADR-0005-sqlite-vs-postgresql-deployment.md) (chặn M2 chỉ cần P14; `.remote` cần P11/P12 trước M5). Chưa có quyết định deploy nào được chốt cho Emza | Docker có (daemon chưa kiểm) | Không ảnh hưởng ma trận POC desktop. Lưu ý: quyết định Docker Compose (web, worker, Caddy, PostgreSQL) ngày 2026-11-24 thuộc **pm-cookpit**, không áp dụng cho Emza |
+| Minimum supported macOS | **UNKNOWN** (the Rune dev bundle says macOS 13.0+, not settled for Emza) | Only 27.0 | MISSING: at least 1 older macOS (proposed N-1) for compatibility checks, not settled |
+| Architecture | arm64; no x86_64 requirement yet | arm64 | OK; Intel: requirement UNKNOWN |
+| Headless Linux (`testing-ci.md` has a Linux job) | 1 Linux runner, or Docker | Docker available (daemon not checked) | UNKNOWN |
+| macOS CI runner | GitHub Actions macOS or self-hosted | UNKNOWN | UNKNOWN. Runner costs not authorized: not created |
+| Emza deployment/storage decision | SQLite and PostgreSQL per deployment model: **proposed** in [ADR-0005](../../../adr/ADR-0005-sqlite-vs-postgresql-deployment.md) (blocking M2 only needs P14; `.remote` needs P11/P12 before M5). No deployment decision has been settled for Emza | Docker available (daemon not checked) | Does not affect the desktop POC matrix. Note: the Docker Compose decision (web, worker, Caddy, PostgreSQL) of 2026-11-24 belongs to **pm-cookpit** and does not apply to Emza |
 
-## 4. Hardware/đầu vào còn thiếu — cần người dùng cung cấp
+## 4. Missing hardware/inputs — to be provided by the user
 
-1. **2 Mac Mini** (P11/P12, critical): model, chip, RAM, macOS, mạng, SSH, quyền.
-2. **Tài khoản test** Claude Code ×2 và Codex ×2 + xác nhận phạm vi/chi phí được phép (P02–P05, critical).
-3. ~~Xác nhận "Rune"~~ **Đã xong 2026-12-01**: anomalyco/rune. Còn UNKNOWN cho P01/P16: IME Telex/VNI/Nhật, docking, multi-window giới hạn, VoiceOver, terminal widget (xem version-candidates).
-4. Bật **IME Việt và Nhật** trên máy dev (người dùng hoặc em làm khi được phép; thay đổi cài đặt hệ thống).
-5. Máy/macOS thứ hai cũ hơn để kiểm tương thích (khuyến nghị, chưa bắt buộc).
-6. Quyết định chi phí cho CI macOS runner (nếu dùng).
+1. **2 Mac Minis** (P11/P12, critical): model, chip, RAM, macOS, network, SSH, permissions.
+2. **Test accounts** Claude Code ×2 and Codex ×2 + confirmation of the permitted scope/cost (P02–P05, critical).
+3. ~~Confirm "Rune"~~ **Done 2026-12-01**: anomalyco/rune. Still UNKNOWN for P01/P16: Telex/VNI/Japanese IME, docking, multi-window limits, VoiceOver, terminal widget (see version-candidates).
+4. Enable the **Vietnamese and Japanese IMEs** on the dev machine (the user, or the agent when permitted; a system settings change).
+5. A second, older machine/macOS for compatibility checks (recommended, not required).
+6. A cost decision for a macOS CI runner (if used).
