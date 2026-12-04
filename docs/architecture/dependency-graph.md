@@ -124,30 +124,30 @@ package: providers-mock providers-claude-code providers-codex
 tooling: xtask tests-harness
 ```
 
-### 1.4 Rule cấm (internal)
-| # | Rule | Nguồn | Cách kiểm |
+### 1.4 Forbidden rules (internal)
+| # | Rule | Source | How it is checked |
 |---|---|---|---|
-| F1 | `domain`, `protocol`, `sdk`, `design-system` không phụ thuộc crate nội bộ nào | architecture-rules (domain thuần; DTO tách domain; design system không phụ thuộc business; SDK công khai) | khối `deps forbid` |
-| F2 | `application` chỉ phụ thuộc `domain`; không import storage/transport/UI cụ thể | architecture-rules | `deps forbid` |
-| F3 | Capability crate không phụ thuộc lẫn nhau; giao tiếp qua port ở `application` | architecture-rules, ADR-0015 #9 | `deps forbid` |
-| F4 | Capability chỉ được phụ thuộc `application`, `domain`; riêng `transport` thêm `protocol`, `plugin-host` thêm `sdk` | architecture-rules | `deps forbid` |
-| F5 | **UI không gọi runtime/DB trực tiếp:** `desktop` không phụ thuộc `application`, `domain` hay bất kỳ capability nào; chỉ qua `client` → `protocol` | architecture-rules ("UI calls service, never writes database"), R01 runtime độc lập UI | `deps forbid` |
-| F6 | `client` chỉ phụ thuộc `protocol` | ADR-0015 #4 | `deps forbid` |
-| F7 | **Plugin không truy cập DB:** `packages/*` chỉ được phụ thuộc `sdk` (và `protocol` nếu thật cần); không bao giờ `storage`, `domain`, `application`. `plugin-host` không phụ thuộc `storage` (F3); dữ liệu cho plugin chỉ qua host API có ACL | CLAUDE.md, plugin-conventions, ADR-0008 | `deps forbid` |
-| F8 | Không crate nào phụ thuộc `apps/*` | repository-layout (`main.rs` chỉ wiring) | `deps forbid` |
-| F9 | Chỉ `apps/*` (và tests-harness) phụ thuộc `telemetry`; thư viện dùng facade `tracing` | architecture-rules (telemetry không tạo cycle), ADR-0015 #8 | `deps forbid` |
-| F10 | Không crate nào phụ thuộc `xtask`/`tests-harness` | testing-ci | `deps forbid` |
-| F11 | Không cycle | architecture-rules | script/xtask |
+| F1 | `domain`, `protocol`, `sdk`, `design-system` depend on no internal crate | architecture-rules (pure domain; DTOs separate from the domain; the design system does not depend on business logic; public SDK) | `deps forbid` block |
+| F2 | `application` depends only on `domain`; it does not import a concrete storage/transport/UI | architecture-rules | `deps forbid` |
+| F3 | Capability crates do not depend on each other; they talk through ports in `application` | architecture-rules, ADR-0015 #9 | `deps forbid` |
+| F4 | Capabilities may depend only on `application` and `domain`; `transport` may also use `protocol`, `plugin-host` may also use `sdk` | architecture-rules | `deps forbid` |
+| F5 | **The UI does not call the runtime/DB directly:** `desktop` does not depend on `application`, `domain` or any capability; only through `client` → `protocol` | architecture-rules ("UI calls service, never writes database"), R01 runtime independent of the UI | `deps forbid` |
+| F6 | `client` depends only on `protocol` | ADR-0015 #4 | `deps forbid` |
+| F7 | **Plugins do not access the DB:** `packages/*` may depend only on `sdk` (and `protocol` if really needed); never `storage`, `domain` or `application`. `plugin-host` does not depend on `storage` (F3); plugins get data only through the host API with ACLs | CLAUDE.md, plugin-conventions, ADR-0008 | `deps forbid` |
+| F8 | No crate depends on `apps/*` | repository-layout (`main.rs` is wiring only) | `deps forbid` |
+| F9 | Only `apps/*` (and tests-harness) depend on `telemetry`; libraries use the `tracing` facade | architecture-rules (telemetry creates no cycle), ADR-0015 #8 | `deps forbid` |
+| F10 | No crate depends on `xtask`/`tests-harness` | testing-ci | `deps forbid` |
+| F11 | No cycles | architecture-rules | script/xtask |
 
 ```deps forbid
-# <from> -> <to> [except <allowed>]; tên là crate, group hoặc *.
+# <from> -> <to> [except <allowed>]; names are crates, groups or *.
 pure -> *                                                     # F1
 application -> * except domain                                # F2
 capability -> capability                                      # F3
 capability -> * except application domain protocol sdk        # F4 (khung chung)
-storage runtime scheduler cluster governance vault security settings learning maintenance workbench -> protocol sdk   # F4 chi tiết
-transport -> sdk                                              # F4 chi tiết
-plugin-host -> protocol                                       # F4 chi tiết
+storage runtime scheduler cluster governance vault security settings learning maintenance workbench -> protocol sdk   # F4 in detail
+transport -> sdk                                              # F4 in detail
+plugin-host -> protocol                                       # F4 in detail
 desktop -> core capability domain                             # F5
 clientlib -> * except protocol                                # F6
 package -> * except sdk protocol                              # F7
@@ -156,30 +156,30 @@ pure core capability clientlib package -> observability       # F9
 * -> tooling                                                  # F10
 ```
 
-### 1.5 Rule external dependency (kiểm ở M2 bằng xtask + `cargo deny`)
-Tên crate ngoài là **candidate**, chưa pin (xem `runs/M0/version-candidates.md`). `allow` = chỉ những crate nội bộ liệt kê mới được phụ thuộc trực tiếp; `deny` = những crate liệt kê không được phụ thuộc.
+### 1.5 External dependency rules (checked in M2 by xtask + `cargo deny`)
+External crate names are **candidates**, not pinned (see `runs/M0/version-candidates.md`). `allow` = only the listed internal crates may depend on it directly; `deny` = the listed crates may not depend on it.
 ```deps external
-allow sqlx: storage                                  # SQL chỉ ở storage (persistence.md)
-allow rusqlite: storage                              # nếu P14 chọn rusqlite thay SQLx
+allow sqlx: storage                                  # SQL only in storage (persistence.md)
+allow rusqlite: storage                              # if P14 picks rusqlite instead of SQLx
 allow rune: desktop design-system                    # anomalyco/rune, git rev pin (ADR-0001, ADR-0015 #6)
-allow rune-theme-opencode: design-system              # theme của Rune (tokens + font), cùng repo và rev với rune (ADR-0026); như rune-kit, chỉ design-system
+allow rune-theme-opencode: design-system              # Rune's theme (tokens + fonts), same repo and rev as rune (ADR-0026); like rune-kit, design-system only
 allow unicode-normalization: desktop server vault    # NFC search/title validation (T17); the daemon stores group titles in NFC (contract 10, ADR-0023); the vault gateway normalizes document text and search queries to NFC before they reach the index (R2-32)
 allow unicode-segmentation: desktop                  # grapheme-cluster title limit (T17)
-allow jiff: desktop                                  # ngày địa phương dd-mm-yyyy cho tiêu đề thread gốc mới (ADR-0022 pha 2, Lô 11)
+allow jiff: desktop                                  # local dd-mm-yyyy date for the title of a new root thread (ADR-0022 phase 2, Lô 11)
 allow base64: protocol sdk                          # chunks of an attachment on the wire and on a provider's stdio (contract 12, ADR-0025); `emza-protocol` and `emza-sdk` offer the codec, client, daemon, host and mock use that
 allow sha2: protocol storage plugin-host                      # SHA-256 of an attachment: the shared helper (protocol) and the blob store that hashes what it receives (storage), contract 12, ADR-0025; plugin-host also hashes package files and computes the package digest (ADR-0021, R2-43)
 allow toml: plugin-host                              # parses the package manifest `emza.toml` (ADR-0021, R2-41); 0.9.8 as proven offline in P13
 allow semver: plugin-host                            # package version and SDK compatibility range (ADR-0021, R2-41)
 allow tonic: protocol transport client               # gRPC candidate (ADR-0004)
 allow prost: protocol
-allow axum: transport                                # chỉ nếu cần HTTP/WS
+allow axum: transport                                # only if HTTP/WS is needed
 allow rustls: transport client
 allow nix: server plugin-host transport client supervisor # libc wrappers, unsafe_code stays forbidden: sigwait (server), killpg provider group (plugin-host, T05-F01), peer uid (transport, T08a), send buffer size of the client's UDS (client, contract 12: 8 KiB by default on macOS makes a 20 MiB attachment take 21 s at one flush per frame), SIGTERM and killpg of the daemon's own process group, and sigwait of the shutdown signals (supervisor, ADR-0019)
 allow portable-pty: workbench runtime                # PTY candidate (P09)
 allow alacritty_terminal: workbench design-system    # emulator candidate (P09)
-deny tokio: domain                                   # MUST: domain không phụ thuộc Tokio runtime
-deny tokio: application sdk                          # SHOULD (đề xuất): port async không gắn runtime; review ở T07
-deny anyhow: domain application protocol sdk         # rust-conventions: anyhow chỉ ở binary/diagnostic edge
+deny tokio: domain                                   # MUST: the domain does not depend on the Tokio runtime
+deny tokio: application sdk                          # SHOULD (proposed): async ports are not tied to a runtime; reviewed in T07
+deny anyhow: domain application protocol sdk         # rust-conventions: anyhow only at binary/diagnostic edges
 deny bincode: *                                      # repo archived (version-candidates §5)
 ```
 
