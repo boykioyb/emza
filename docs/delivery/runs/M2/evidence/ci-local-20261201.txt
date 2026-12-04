@@ -1,20 +1,20 @@
 == fmt: cargo fmt --all -- --check
 == check: cargo check --workspace --all-targets --locked
-    Checking emza-domain v0.0.0 (/Users/user/emza/crates/domain)
-    Checking emza-protocol v0.0.0 (/Users/user/emza/crates/protocol)
-    Checking emza-sdk v0.0.0 (/Users/user/emza/sdk)
-    Checking emza-telemetry v0.0.0 (/Users/user/emza/crates/telemetry)
-    Checking emza-design-system v0.0.0 (/Users/user/emza/crates/design-system)
-    Checking xtask v0.0.0 (/Users/user/emza/xtask)
-    Checking emza-application v0.0.0 (/Users/user/emza/crates/application)
-    Checking emza-providers-mock v0.0.0 (/Users/user/emza/packages/providers/mock)
-    Checking emza-runtime v0.0.0 (/Users/user/emza/crates/runtime)
-    Checking emza-storage v0.0.0 (/Users/user/emza/crates/storage)
-    Checking emza-plugin-host v0.0.0 (/Users/user/emza/crates/plugin-host)
-    Checking emza-transport v0.0.0 (/Users/user/emza/crates/transport)
-    Checking emza-client v0.0.0 (/Users/user/emza/crates/client)
-    Checking emza-server v0.0.0 (/Users/user/emza/apps/server)
-    Checking emza-desktop v0.0.0 (/Users/user/emza/apps/desktop)
+    Checking emza-domain v0.0.0 (<repo>/crates/domain)
+    Checking emza-protocol v0.0.0 (<repo>/crates/protocol)
+    Checking emza-sdk v0.0.0 (<repo>/sdk)
+    Checking emza-telemetry v0.0.0 (<repo>/crates/telemetry)
+    Checking emza-design-system v0.0.0 (<repo>/crates/design-system)
+    Checking xtask v0.0.0 (<repo>/xtask)
+    Checking emza-application v0.0.0 (<repo>/crates/application)
+    Checking emza-providers-mock v0.0.0 (<repo>/packages/providers/mock)
+    Checking emza-runtime v0.0.0 (<repo>/crates/runtime)
+    Checking emza-storage v0.0.0 (<repo>/crates/storage)
+    Checking emza-plugin-host v0.0.0 (<repo>/crates/plugin-host)
+    Checking emza-transport v0.0.0 (<repo>/crates/transport)
+    Checking emza-client v0.0.0 (<repo>/crates/client)
+    Checking emza-server v0.0.0 (<repo>/apps/server)
+    Checking emza-desktop v0.0.0 (<repo>/apps/desktop)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.00s
 == clippy: cargo clippy --workspace --all-targets --locked -- -D warnings
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.29s
@@ -200,11 +200,11 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 == doctest: cargo test --workspace --doc --locked
    Compiling serde v1.0.229
-   Compiling emza-protocol v0.0.0 (/Users/user/emza/crates/protocol)
-   Compiling emza-sdk v0.0.0 (/Users/user/emza/sdk)
-   Compiling emza-plugin-host v0.0.0 (/Users/user/emza/crates/plugin-host)
-   Compiling emza-client v0.0.0 (/Users/user/emza/crates/client)
-   Compiling emza-transport v0.0.0 (/Users/user/emza/crates/transport)
+   Compiling emza-protocol v0.0.0 (<repo>/crates/protocol)
+   Compiling emza-sdk v0.0.0 (<repo>/sdk)
+   Compiling emza-plugin-host v0.0.0 (<repo>/crates/plugin-host)
+   Compiling emza-client v0.0.0 (<repo>/crates/client)
+   Compiling emza-transport v0.0.0 (<repo>/crates/transport)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.94s
    Doc-tests emza_application
 

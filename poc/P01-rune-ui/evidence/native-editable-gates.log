@@ -1,8 +1,8 @@
 gate=fmt exit=0
-   Compiling emza-p01-rune-ui v0.1.0 (/Users/user/emza/poc/P01-rune-ui)
+   Compiling emza-p01-rune-ui v0.1.0 (<repo>/poc/P01-rune-ui)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.77s
 gate=build exit=0
-   Compiling emza-p01-rune-ui v0.1.0 (/Users/user/emza/poc/P01-rune-ui)
+   Compiling emza-p01-rune-ui v0.1.0 (<repo>/poc/P01-rune-ui)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 2.74s
      Running unittests src/main.rs (target/debug/deps/emza_p01_rune_ui-9360a12d07b5c953)
 
@@ -13,6 +13,6 @@ test view::tests::split_panes_scroll_and_focus_independently ... ok
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
 
 gate=test exit=0
-    Checking emza-p01-rune-ui v0.1.0 (/Users/user/emza/poc/P01-rune-ui)
+    Checking emza-p01-rune-ui v0.1.0 (<repo>/poc/P01-rune-ui)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.36s
 gate=clippy exit=0

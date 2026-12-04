@@ -2,7 +2,7 @@
 # commit:  491411d9a08421f1e65d6c61b5efda8ac1cceb08
 # started: 2026-12-03T04:21:18Z
 == build (offline, locked)
-   Compiling emza-desktop v0.0.0 (/Users/user/emza/.claude/worktrees/exciting-kowalevski-5531f9/apps/desktop)
+   Compiling emza-desktop v0.0.0 (<repo>/.claude/worktrees/exciting-kowalevski-5531f9/apps/desktop)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.67s
 == build the live-daemon test
 == [usage] desktop live source + composer against the real daemon

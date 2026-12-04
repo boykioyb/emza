@@ -1,4 +1,4 @@
-   Compiling emza-storage v0.0.0 (/Users/user/emza/.claude/worktrees/awesome-tharp-7eb0fc/crates/storage)
+   Compiling emza-storage v0.0.0 (<repo>/.claude/worktrees/awesome-tharp-7eb0fc/crates/storage)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.61s
      Running tests/threads.rs (target/debug/deps/threads-46cc7ebbdf3fb531)
 

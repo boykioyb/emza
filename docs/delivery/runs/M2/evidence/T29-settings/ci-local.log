@@ -1,15 +1,15 @@
 == fmt: cargo fmt --all -- --check
 == check: cargo check --workspace --all-targets --locked
-    Checking emza-design-system v0.0.0 (/Users/user/emza/crates/design-system)
-    Checking emza-desktop v0.0.0 (/Users/user/emza/apps/desktop)
+    Checking emza-design-system v0.0.0 (<repo>/crates/design-system)
+    Checking emza-desktop v0.0.0 (<repo>/apps/desktop)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.10s
 == clippy: cargo clippy --workspace --all-targets --locked -- -D warnings
-    Checking emza-design-system v0.0.0 (/Users/user/emza/crates/design-system)
-    Checking emza-desktop v0.0.0 (/Users/user/emza/apps/desktop)
+    Checking emza-design-system v0.0.0 (<repo>/crates/design-system)
+    Checking emza-desktop v0.0.0 (<repo>/apps/desktop)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.91s
 == test: cargo test --workspace --locked
-   Compiling emza-design-system v0.0.0 (/Users/user/emza/crates/design-system)
-   Compiling emza-desktop v0.0.0 (/Users/user/emza/apps/desktop)
+   Compiling emza-design-system v0.0.0 (<repo>/crates/design-system)
+   Compiling emza-desktop v0.0.0 (<repo>/apps/desktop)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 2.34s
      Running unittests src/lib.rs (target/debug/deps/emza_application-03bcbbc7eaa526df)
 
@@ -793,7 +793,7 @@ ERROR crate: CYCLE giữa các node: application, domain, storage
 RESULT: FAIL (2 lỗi)
 == cargo-deny: cargo deny check
 warning[duplicate]: found 2 duplicate entries for crate 'bitflags'
-   ┌─ /Users/user/emza/Cargo.lock:40:1
+   ┌─ <repo>/Cargo.lock:40:1
    │  
 40 │ ╭ bitflags 1.3.2 registry+https://github.com/rust-lang/crates.io-index
 41 │ │ bitflags 2.13.2 registry+https://github.com/rust-lang/crates.io-index
@@ -1121,7 +1121,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'bitflags'
          └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'block2'
-   ┌─ /Users/user/emza/Cargo.lock:43:1
+   ┌─ <repo>/Cargo.lock:43:1
    │  
 43 │ ╭ block2 0.5.1 registry+https://github.com/rust-lang/crates.io-index
 44 │ │ block2 0.6.2 registry+https://github.com/rust-lang/crates.io-index
@@ -1190,7 +1190,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'block2'
      └── wgpu-hal v30.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'cfg_aliases'
-   ┌─ /Users/user/emza/Cargo.lock:56:1
+   ┌─ <repo>/Cargo.lock:56:1
    │  
 56 │ ╭ cfg_aliases 0.1.1 registry+https://github.com/rust-lang/crates.io-index
 57 │ │ cfg_aliases 0.2.2 registry+https://github.com/rust-lang/crates.io-index
@@ -1238,7 +1238,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'cfg_aliases'
          └── rune v0.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'foldhash'
-    ┌─ /Users/user/emza/Cargo.lock:115:1
+    ┌─ <repo>/Cargo.lock:115:1
     │  
 115 │ ╭ foldhash 0.1.5 registry+https://github.com/rust-lang/crates.io-index
 116 │ │ foldhash 0.2.0 registry+https://github.com/rust-lang/crates.io-index
@@ -1389,7 +1389,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'foldhash'
       └── spellbook v0.4.2 (*)
 
 warning[duplicate]: found 3 duplicate entries for crate 'hashbrown'
-    ┌─ /Users/user/emza/Cargo.lock:137:1
+    ┌─ <repo>/Cargo.lock:137:1
     │  
 137 │ ╭ hashbrown 0.15.5 registry+https://github.com/rust-lang/crates.io-index
 138 │ │ hashbrown 0.16.1 registry+https://github.com/rust-lang/crates.io-index
@@ -1562,7 +1562,7 @@ warning[duplicate]: found 3 duplicate entries for crate 'hashbrown'
       └── wgpu-hal v30.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'jni'
-    ┌─ /Users/user/emza/Cargo.lock:159:1
+    ┌─ <repo>/Cargo.lock:159:1
     │  
 159 │ ╭ jni 0.21.1 registry+https://github.com/rust-lang/crates.io-index
 160 │ │ jni 0.22.4 registry+https://github.com/rust-lang/crates.io-index
@@ -1587,7 +1587,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'jni'
                       └── emza-design-system v0.0.0 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'jni-sys'
-    ┌─ /Users/user/emza/Cargo.lock:162:1
+    ┌─ <repo>/Cargo.lock:162:1
     │  
 162 │ ╭ jni-sys 0.3.1 registry+https://github.com/rust-lang/crates.io-index
 163 │ │ jni-sys 0.4.1 registry+https://github.com/rust-lang/crates.io-index
@@ -1676,7 +1676,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'jni-sys'
           └── rune v0.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'linux-raw-sys'
-    ┌─ /Users/user/emza/Cargo.lock:177:1
+    ┌─ <repo>/Cargo.lock:177:1
     │  
 177 │ ╭ linux-raw-sys 0.4.15 registry+https://github.com/rust-lang/crates.io-index
 178 │ │ linux-raw-sys 0.12.1 registry+https://github.com/rust-lang/crates.io-index
@@ -1794,7 +1794,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'linux-raw-sys'
           └── zbus v5.19.0 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'miniz_oxide'
-    ┌─ /Users/user/emza/Cargo.lock:186:1
+    ┌─ <repo>/Cargo.lock:186:1
     │  
 186 │ ╭ miniz_oxide 0.8.9 registry+https://github.com/rust-lang/crates.io-index
 187 │ │ miniz_oxide 0.9.1 registry+https://github.com/rust-lang/crates.io-index
@@ -1861,7 +1861,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'miniz_oxide'
               └── resvg v0.45.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'objc2'
-    ┌─ /Users/user/emza/Cargo.lock:201:1
+    ┌─ <repo>/Cargo.lock:201:1
     │  
 201 │ ╭ objc2 0.5.3 registry+https://github.com/rust-lang/crates.io-index
 202 │ │ objc2 0.6.5 registry+https://github.com/rust-lang/crates.io-index
@@ -2020,7 +2020,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'objc2'
       └── wgpu-hal v30.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'objc2-app-kit'
-    ┌─ /Users/user/emza/Cargo.lock:203:1
+    ┌─ <repo>/Cargo.lock:203:1
     │  
 203 │ ╭ objc2-app-kit 0.2.2 registry+https://github.com/rust-lang/crates.io-index
 204 │ │ objc2-app-kit 0.3.2 registry+https://github.com/rust-lang/crates.io-index
@@ -2049,7 +2049,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'objc2-app-kit'
           └── rune v0.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'objc2-foundation'
-    ┌─ /Users/user/emza/Cargo.lock:212:1
+    ┌─ <repo>/Cargo.lock:212:1
     │  
 212 │ ╭ objc2-foundation 0.2.2 registry+https://github.com/rust-lang/crates.io-index
 213 │ │ objc2-foundation 0.3.2 registry+https://github.com/rust-lang/crates.io-index
@@ -2144,7 +2144,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'objc2-foundation'
       └── wgpu-hal v30.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'png'
-    ┌─ /Users/user/emza/Cargo.lock:247:1
+    ┌─ <repo>/Cargo.lock:247:1
     │  
 247 │ ╭ png 0.17.16 registry+https://github.com/rust-lang/crates.io-index
 248 │ │ png 0.18.1 registry+https://github.com/rust-lang/crates.io-index
@@ -2190,7 +2190,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'png'
       └── rune v0.0.1 (*)
 
 warning[duplicate]: found 3 duplicate entries for crate 'redox_syscall'
-    ┌─ /Users/user/emza/Cargo.lock:269:1
+    ┌─ <repo>/Cargo.lock:269:1
     │  
 269 │ ╭ redox_syscall 0.4.1 registry+https://github.com/rust-lang/crates.io-index
 270 │ │ redox_syscall 0.5.18 registry+https://github.com/rust-lang/crates.io-index
@@ -2250,7 +2250,7 @@ warning[duplicate]: found 3 duplicate entries for crate 'redox_syscall'
                           └── emza-design-system v0.0.0 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'roxmltree'
-    ┌─ /Users/user/emza/Cargo.lock:275:1
+    ┌─ <repo>/Cargo.lock:275:1
     │  
 275 │ ╭ roxmltree 0.20.0 registry+https://github.com/rust-lang/crates.io-index
 276 │ │ roxmltree 0.21.2 registry+https://github.com/rust-lang/crates.io-index
@@ -2292,7 +2292,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'roxmltree'
           └── rune-text v0.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'rustc-hash'
-    ┌─ /Users/user/emza/Cargo.lock:294:1
+    ┌─ <repo>/Cargo.lock:294:1
     │  
 294 │ ╭ rustc-hash 1.1.0 registry+https://github.com/rust-lang/crates.io-index
 295 │ │ rustc-hash 2.1.3 registry+https://github.com/rust-lang/crates.io-index
@@ -2369,7 +2369,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'rustc-hash'
       └── rune-text v0.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'rustix'
-    ┌─ /Users/user/emza/Cargo.lock:297:1
+    ┌─ <repo>/Cargo.lock:297:1
     │  
 297 │ ╭ rustix 0.38.44 registry+https://github.com/rust-lang/crates.io-index
 298 │ │ rustix 1.1.6 registry+https://github.com/rust-lang/crates.io-index
@@ -2485,7 +2485,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'rustix'
       └── zbus v5.19.0 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'syn'
-    ┌─ /Users/user/emza/Cargo.lock:339:1
+    ┌─ <repo>/Cargo.lock:339:1
     │  
 339 │ ╭ syn 2.0.119 registry+https://github.com/rust-lang/crates.io-index
 340 │ │ syn 3.0.10 registry+https://github.com/rust-lang/crates.io-index
@@ -3060,7 +3060,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'syn'
       └── zvariant_utils v4.2.0 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'thiserror'
-    ┌─ /Users/user/emza/Cargo.lock:344:1
+    ┌─ <repo>/Cargo.lock:344:1
     │  
 344 │ ╭ thiserror 1.0.69 registry+https://github.com/rust-lang/crates.io-index
 345 │ │ thiserror 2.0.21 registry+https://github.com/rust-lang/crates.io-index
@@ -3149,7 +3149,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'thiserror'
               └── rune v0.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'thiserror-impl'
-    ┌─ /Users/user/emza/Cargo.lock:346:1
+    ┌─ <repo>/Cargo.lock:346:1
     │  
 346 │ ╭ thiserror-impl 1.0.69 registry+https://github.com/rust-lang/crates.io-index
 347 │ │ thiserror-impl 2.0.21 registry+https://github.com/rust-lang/crates.io-index
@@ -3240,7 +3240,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'thiserror-impl'
                   └── rune v0.0.1 (*)
 
 warning[duplicate]: found 4 duplicate entries for crate 'windows-sys'
-    ┌─ /Users/user/emza/Cargo.lock:413:1
+    ┌─ <repo>/Cargo.lock:413:1
     │  
 413 │ ╭ windows-sys 0.45.0 registry+https://github.com/rust-lang/crates.io-index
 414 │ │ windows-sys 0.52.0 registry+https://github.com/rust-lang/crates.io-index
@@ -3429,7 +3429,7 @@ warning[duplicate]: found 4 duplicate entries for crate 'windows-sys'
       └── zbus v5.19.0 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows-targets'
-    ┌─ /Users/user/emza/Cargo.lock:417:1
+    ┌─ <repo>/Cargo.lock:417:1
     │  
 417 │ ╭ windows-targets 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 418 │ │ windows-targets 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -3469,7 +3469,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows-targets'
               └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_aarch64_gnullvm'
-    ┌─ /Users/user/emza/Cargo.lock:420:1
+    ┌─ <repo>/Cargo.lock:420:1
     │  
 420 │ ╭ windows_aarch64_gnullvm 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 421 │ │ windows_aarch64_gnullvm 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -3511,7 +3511,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows_aarch64_gnullvm
                   └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_aarch64_msvc'
-    ┌─ /Users/user/emza/Cargo.lock:422:1
+    ┌─ <repo>/Cargo.lock:422:1
     │  
 422 │ ╭ windows_aarch64_msvc 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 423 │ │ windows_aarch64_msvc 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -3553,7 +3553,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows_aarch64_msvc'
                   └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_i686_gnu'
-    ┌─ /Users/user/emza/Cargo.lock:424:1
+    ┌─ <repo>/Cargo.lock:424:1
     │  
 424 │ ╭ windows_i686_gnu 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 425 │ │ windows_i686_gnu 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -3595,7 +3595,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows_i686_gnu'
                   └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_i686_msvc'
-    ┌─ /Users/user/emza/Cargo.lock:427:1
+    ┌─ <repo>/Cargo.lock:427:1
     │  
 427 │ ╭ windows_i686_msvc 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 428 │ │ windows_i686_msvc 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -3637,7 +3637,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows_i686_msvc'
                   └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_x86_64_gnu'
-    ┌─ /Users/user/emza/Cargo.lock:429:1
+    ┌─ <repo>/Cargo.lock:429:1
     │  
 429 │ ╭ windows_x86_64_gnu 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 430 │ │ windows_x86_64_gnu 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -3679,7 +3679,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows_x86_64_gnu'
                   └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_x86_64_gnullvm'
-    ┌─ /Users/user/emza/Cargo.lock:431:1
+    ┌─ <repo>/Cargo.lock:431:1
     │  
 431 │ ╭ windows_x86_64_gnullvm 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 432 │ │ windows_x86_64_gnullvm 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -3721,7 +3721,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows_x86_64_gnullvm'
                   └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_x86_64_msvc'
-    ┌─ /Users/user/emza/Cargo.lock:433:1
+    ┌─ <repo>/Cargo.lock:433:1
     │  
 433 │ ╭ windows_x86_64_msvc 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 434 │ │ windows_x86_64_msvc 0.52.6 registry+https://github.com/rust-lang/crates.io-index

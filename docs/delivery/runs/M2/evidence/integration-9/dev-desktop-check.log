@@ -1,5 +1,5 @@
 == build (offline, locked)
-   Compiling emza-desktop v0.0.0 (/Users/user/emza/.worktrees/m2-integration/apps/desktop)
+   Compiling emza-desktop v0.0.0 (<repo>/.worktrees/m2-integration/apps/desktop)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.34s
 == build the live-daemon test
 == [usage] desktop live source + composer against the real daemon

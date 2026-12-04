@@ -214,7 +214,7 @@
     Checking rune-edit v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
     Checking rune-media v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
 error[E0658]: `if let` guards are experimental
-   --> /Users/user/.cargo/git/checkouts/rune-c9b805e9ed8a3730/71add23/crates/rune-edit/src/input.rs:278:23
+   --> ~/.cargo/git/checkouts/rune-c9b805e9ed8a3730/71add23/crates/rune-edit/src/input.rs:278:23
     |
 278 |             Key::Left if !line && let Some(to) = self.visual_step(layout, false, word) => self.move_h(to, m.shift, false, layout),
     |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -223,7 +223,7 @@ error[E0658]: `if let` guards are experimental
     = help: you can write `if matches!(<expr>, <pattern>)` instead of `if let <pattern> = <expr>`
 
 error[E0658]: `if let` guards are experimental
-   --> /Users/user/.cargo/git/checkouts/rune-c9b805e9ed8a3730/71add23/crates/rune-edit/src/input.rs:285:24
+   --> ~/.cargo/git/checkouts/rune-c9b805e9ed8a3730/71add23/crates/rune-edit/src/input.rs:285:24
     |
 285 |             Key::Right if !line && let Some(to) = self.visual_step(layout, true, word) => self.move_h(to, m.shift, true, layout),
     |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

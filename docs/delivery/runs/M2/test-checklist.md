@@ -84,7 +84,7 @@ Headless chỉ mô phỏng `Ime::Preedit/Commit` (Enter và Gửi khi đang pree
 | `unsafe_code = forbid`, cấm unwrap/expect/panic ở code production | PASS (T01) | lint workspace |
 | Plugin không có đường tới DB (F7) | PASS (T01) | xtask: inject `providers-mock:storage` thì exit 1 |
 | Desktop không gọi runtime/DB trực tiếp (F5) | PASS (T01) | xtask: inject `desktop:storage` thì exit 1 |
-| Lỗi từ wire (message, mã lạ) không lên màn hình hay nhãn a11y của chat (T14-F01) | PASS headless + ảnh native | `t14_f01_error_text_from_the_wire_is_never_shown` (có ca `"Bearer abc123 /Users/user/.ssh"`); [ảnh](evidence/T16c/native-error-masked.png) |
+| Lỗi từ wire (message, mã lạ) không lên màn hình hay nhãn a11y của chat (T14-F01) | PASS headless + ảnh native | `t14_f01_error_text_from_the_wire_is_never_shown` (có ca `"Bearer abc123 /Users/demo/.ssh"`); [ảnh](evidence/T16c/native-error-masked.png) |
 | Finding Major đang mở chạm lát cắt | Không có | P16-F02/F04 (egress), P07 F1/F3 (checkpoint M4), P08 (CLI thật): lát cắt không dùng |
 | Socket daemon `0600`, kiểm uid peer | NOT RUN | T08 |
 | Env allowlist khi spawn plugin | NOT RUN | T05 |

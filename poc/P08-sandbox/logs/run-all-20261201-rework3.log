@@ -50,10 +50,10 @@ exit=0 dump_bytes=2375
 exit=0 dump_bytes=0
 
 ## 6. TC-T05-01 archive fixtures (zip slip / symlink escape / size bomb)
-created: /Users/user/emza/poc/P08-sandbox/scripts/../fixtures/zip-slip.zip /Users/user/emza/poc/P08-sandbox/scripts/../fixtures/symlink-escape.zip /Users/user/emza/poc/P08-sandbox/scripts/../fixtures/size-bomb.zip
-/Users/user/emza/poc/P08-sandbox/scripts/../fixtures/zip-slip.zip 175 bytes compressed
-/Users/user/emza/poc/P08-sandbox/scripts/../fixtures/symlink-escape.zip 131 bytes compressed
-/Users/user/emza/poc/P08-sandbox/scripts/../fixtures/size-bomb.zip 305876 bytes compressed
+created: <repo>/poc/P08-sandbox/scripts/../fixtures/zip-slip.zip <repo>/poc/P08-sandbox/scripts/../fixtures/symlink-escape.zip <repo>/poc/P08-sandbox/scripts/../fixtures/size-bomb.zip
+<repo>/poc/P08-sandbox/scripts/../fixtures/zip-slip.zip 175 bytes compressed
+<repo>/poc/P08-sandbox/scripts/../fixtures/symlink-escape.zip 131 bytes compressed
+<repo>/poc/P08-sandbox/scripts/../fixtures/size-bomb.zip 305876 bytes compressed
 --- zip-slip ---
 {"archive": "fixtures/zip-slip.zip", "entry": "../../etc/fixture-escape.txt", "reason": "path-escapes-target-dir"}
 {"archive": "fixtures/zip-slip.zip", "result": "REJECTED", "written_files": 0}

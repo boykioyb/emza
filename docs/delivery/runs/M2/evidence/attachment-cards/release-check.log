@@ -1,6 +1,6 @@
-    Checking emza-telemetry v0.0.0 (/Users/user/emza/.worktrees/ui-18-1/crates/telemetry)
-    Checking emza-protocol v0.0.0 (/Users/user/emza/.worktrees/ui-18-1/crates/protocol)
-    Checking emza-design-system v0.0.0 (/Users/user/emza/.worktrees/ui-18-1/crates/design-system)
-    Checking emza-client v0.0.0 (/Users/user/emza/.worktrees/ui-18-1/crates/client)
-    Checking emza-desktop v0.0.0 (/Users/user/emza/.worktrees/ui-18-1/apps/desktop)
+    Checking emza-telemetry v0.0.0 (<repo>/.worktrees/ui-18-1/crates/telemetry)
+    Checking emza-protocol v0.0.0 (<repo>/.worktrees/ui-18-1/crates/protocol)
+    Checking emza-design-system v0.0.0 (<repo>/.worktrees/ui-18-1/crates/design-system)
+    Checking emza-client v0.0.0 (<repo>/.worktrees/ui-18-1/crates/client)
+    Checking emza-desktop v0.0.0 (<repo>/.worktrees/ui-18-1/apps/desktop)
     Finished `release` profile [optimized] target(s) in 3.42s

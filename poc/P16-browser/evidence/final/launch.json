@@ -3,9 +3,9 @@
   "proxy": [
     "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3",
     "-B",
-    "/Users/user/emza/poc/P08-sandbox/scripts/allowlist-proxy.py",
+    "<repo>/poc/P08-sandbox/scripts/allowlist-proxy.py",
     "60821",
-    "/Users/user/emza/poc/P16-browser/evidence/final/proxy-audit.jsonl"
+    "<repo>/poc/P16-browser/evidence/final/proxy-audit.jsonl"
   ],
   "chrome": [
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",

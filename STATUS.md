@@ -201,7 +201,7 @@ Blocker: DevOps chạy 2 thread ghi đè scripts/ của nhau lúc 15:19–15:20,
 | `cargo fmt --all -- --check` | `poc/P07-handoff/` | 0 | sạch |
 | `cargo clippy --all-targets --offline -- -D warnings` | `poc/P07-handoff/` | 0 | 0 warning |
 | `cargo test --offline` | `poc/P07-handoff/` | 0 | 11 integration + 2 unit test pass |
-| Probe TL ngoài repo, `cargo test --offline -- --nocapture` | `~/.openmausbot/workspaces/2b9338de-…/drafts/p07-review` | 0 | in quan sát: khóa PEM bị redact sót (F1), panic UTF-8 (F2), git của workspace chạy lệnh qua fsmonitor/filter/textconv/ext-diff (F3), `max_tokens=` bị nhận nhầm là secret (F4) |
+| Probe TL ngoài repo, `cargo test --offline -- --nocapture` | `<scratch>/drafts/p07-review` | 0 | in quan sát: khóa PEM bị redact sót (F1), panic UTF-8 (F2), git của workspace chạy lệnh qua fsmonitor/filter/textconv/ext-diff (F3), `max_tokens=` bị nhận nhầm là secret (F4) |
 
 - P07: TL chấp nhận PASS 3/3 checklist, PROVISIONAL-mock. Mục "Redaction" hạ xuống PARTIAL. F1/F3 High thành yêu cầu trước M4, ghi vào ADR-0006. Không sửa code POC.
 - T17: ADR-0013 mục egress thêm quy tắc 4–8: deny-all của Codex vẫn chạy, chặn bypass proxy, Seatbelt chỉ mở cổng loopback (chưa kiểm), không thay env allowlist, khớp `host:port` (P16-F02). ADR vẫn Proposed.
@@ -385,7 +385,7 @@ Blocker: DevOps chạy 2 thread ghi đè scripts/ của nhau lúc 15:19–15:20,
 
 ## M2-T13/T16c rework theo 4 điểm PO (TL làm thay Dev-7, 2026-12-01 ~22:00)
 
-- **1. T14-F01:** test hồi quy `t14_f01_error_text_from_the_wire_is_never_shown` có thêm ca dùng đúng chuỗi PO đưa: `provider_quota` + `"Bearer abc123 /Users/user/.ssh"`. Chuỗi gốc không xuất hiện trong text hay nhãn; nhãn là `provider_quota · Provider báo đã hết hạn mức.`. Mutation thay `safe_error` bằng message gốc exit 101.
+- **1. T14-F01:** test hồi quy `t14_f01_error_text_from_the_wire_is_never_shown` có thêm ca dùng đúng chuỗi PO đưa: `provider_quota` + `"Bearer abc123 /Users/demo/.ssh"`. Chuỗi gốc không xuất hiện trong text hay nhãn; nhãn là `provider_quota · Provider báo đã hết hạn mức.`. Mutation thay `safe_error` bằng message gốc exit 101.
 - **2. Phím không vào ô nhập trên cửa sổ thật:**
   - Nguyên nhân: sau khi mở app, không có phần tử nào được focus, nên phím (CGEvent hoặc người gõ trước khi click) không vào đâu.
   - Sửa: `chat/live.rs` gọi `tx.focus_when_shown(composer::INPUT, false)` khi bootstrap chuyển sang Ready.
@@ -1170,3 +1170,11 @@ T45 · **SUBMITTED**, chưa DONE, chưa push, chưa gộp. Nhánh `m2/composer-p
 - Evidence: [attachments-ui](docs/delivery/runs/M2/evidence/attachments-ui/README.md).
 - Chưa thử: hộp thoại native, kéo thả từ Finder, dán ảnh chụp thật, VoiceOver.
 
+
+### Dọn đường dẫn máy dev và tên người khỏi repo (2026-12-04)
+**SUBMITTED**. Chỉ thay chuỗi, không đổi hành vi.
+- Log/evidence: `/Users/user/emza` thành `<repo>`, `/Users/user/.openmausbot` và `~/.openmausbot/workspaces/…` thành `<scratch>`, `/Users/user/` còn lại thành `~/` (250 file, không file nào được tham chiếu bằng SHA-256 trong repo).
+- `compose.sh` của T21/T23: ảnh owner không còn trỏ vào máy dev mà bắt buộc truyền qua `OWNER_C`/`OWNER_S`/`OWNER`.
+- Fixture test: `C:\Users\hoa`, `/Users/ann`, `/Users/user/.ssh` đổi thành `demo`; docs nhắc chuỗi của PO (T14-F01) cập nhật theo.
+- Không đổi: fixture giả trung tính (`/Users/someone`, `/Users/x`, `/Users/fixture`, `/home/me`), `/private/tmp/p02-…` trong stream thu thật, tài khoản `boykioyb`, mô tả máy trong ADR-0003.
+- Lệnh: `cargo test -p emza-telemetry -p emza-server -p emza-protocol` exit 0, `cargo test -p emza-desktop -- t14_f01 inspector` exit 0 (19 pass), `cargo build -p emza-client --examples` exit 0, `scripts/secret-scan.sh` exit 0, `bash -n` hai `compose.sh` exit 0.

@@ -1,5 +1,5 @@
 == fmt: cargo fmt --all -- --check
-Diff in /Users/user/emza/apps/server/src/main.rs:83:
+Diff in <repo>/apps/server/src/main.rs:83:
      match server.serve() {
          Ok(()) => ExitCode::SUCCESS,
          Err(e) => {
@@ -12,7 +12,7 @@ Diff in /Users/user/emza/apps/server/src/main.rs:83:
              ExitCode::from(70)
          }
      }
-Diff in /Users/user/emza/crates/telemetry/src/lib.rs:23:
+Diff in <repo>/crates/telemetry/src/lib.rs:23:
  /// `sk-…`/`ghp_…`-style keys, `Bearer <x>`, and values after `token|secret|password|key|authorization`
  /// followed by `=` or `:`. It is a safety net; callers still must not log message bodies.
  pub fn redact(input: &str) -> String {
@@ -28,7 +28,7 @@ Diff in /Users/user/emza/crates/telemetry/src/lib.rs:23:
      let mut out: Vec<String> = Vec::new();
      let mut mask_next = false;
      for word in input.split(' ') {
-Diff in /Users/user/emza/crates/telemetry/src/lib.rs:30:
+Diff in <repo>/crates/telemetry/src/lib.rs:30:
          let lower = word.to_ascii_lowercase();
 -        let secret_prefix = ["sk-", "ghp_", "gho_", "xoxb-", "akia"].iter().any(|p| lower.starts_with(p));
 +        let secret_prefix = ["sk-", "ghp_", "gho_", "xoxb-", "akia"]
@@ -37,7 +37,7 @@ Diff in /Users/user/emza/crates/telemetry/src/lib.rs:30:
          let kv = word.find(['=', ':']).filter(|i| {
              let k = lower[..*i].trim_matches(|c: char| !c.is_ascii_alphanumeric() && c != '_');
              NAMES.contains(&k) && word.len() > i + 1
-Diff in /Users/user/emza/crates/telemetry/src/lib.rs:41:
+Diff in <repo>/crates/telemetry/src/lib.rs:41:
          } else if let Some(i) = kv {
              out.push(format!("{}[redacted]", &word[..=i]));
          } else {
@@ -50,7 +50,7 @@ Diff in /Users/user/emza/crates/telemetry/src/lib.rs:41:
                  mask_next = true;
              }
              out.push(word.to_owned());
-Diff in /Users/user/emza/crates/telemetry/src/lib.rs:76:
+Diff in <repo>/crates/telemetry/src/lib.rs:76:
      #[test]
      fn redact_masks_keys_bearer_and_assignments() {
          assert_eq!(redact("key sk-FAKE123 used"), "key [redacted] used");
@@ -62,7 +62,7 @@ Diff in /Users/user/emza/crates/telemetry/src/lib.rs:76:
          assert_eq!(redact("token=abc123 ok"), "token=[redacted] ok");
          assert_eq!(redact("password: hunter2"), "password: [redacted]");
          assert_eq!(redact("nothing to hide"), "nothing to hide");
-Diff in /Users/user/emza/crates/transport/src/memory.rs:29:
+Diff in <repo>/crates/transport/src/memory.rs:29:
  }
  
  fn bad(msg: &str) -> ErrorBody {
@@ -75,7 +75,7 @@ Diff in /Users/user/emza/crates/transport/src/memory.rs:29:
  }
  
  fn lock(m: &Mutex<State>) -> MutexGuard<'_, State> {
-Diff in /Users/user/emza/crates/transport/src/memory.rs:54:
+Diff in <repo>/crates/transport/src/memory.rs:54:
  
  impl MemoryBackend {
      pub fn new(deltas: usize, step: Duration) -> Self {
@@ -88,7 +88,7 @@ Diff in /Users/user/emza/crates/transport/src/memory.rs:54:
      }
  }
  
-Diff in /Users/user/emza/crates/transport/src/memory.rs:61:
+Diff in <repo>/crates/transport/src/memory.rs:61:
  impl Backend for MemoryBackend {
      fn thread_list(&self, group_id: Option<&str>) -> Result<Vec<ThreadDto>, ErrorBody> {
          let s = lock(&self.state);
@@ -101,7 +101,7 @@ Diff in /Users/user/emza/crates/transport/src/memory.rs:61:
      }
  
      fn thread_create(&self, group_id: &str, title: &str) -> Result<ThreadDto, ErrorBody> {
-Diff in /Users/user/emza/crates/transport/src/memory.rs:70:
+Diff in <repo>/crates/transport/src/memory.rs:70:
          }
          let mut s = lock(&self.state);
          s.next += 1;
@@ -114,7 +114,7 @@ Diff in /Users/user/emza/crates/transport/src/memory.rs:70:
          s.threads.push(t.clone());
          Ok(t)
      }
-Diff in /Users/user/emza/crates/transport/src/memory.rs:86:
+Diff in <repo>/crates/transport/src/memory.rs:86:
              s.runs.insert(id.clone(), Run::default());
              id
          };
@@ -136,7 +136,7 @@ Diff in /Users/user/emza/crates/transport/src/memory.rs:86:
          std::thread::spawn(move || {
              for i in 0..deltas {
                  std::thread::sleep(step);
-Diff in /Users/user/emza/crates/transport/src/memory.rs:94:
+Diff in <repo>/crates/transport/src/memory.rs:94:
                  if lock(&state).runs.get(&rid).is_none_or(|r| r.interrupted) {
                      return;
                  }
@@ -163,7 +163,7 @@ Diff in /Users/user/emza/crates/transport/src/memory.rs:94:
                  push(&state, &rid, Event::RunCompleted);
              }
          });
-Diff in /Users/user/emza/crates/transport/src/memory.rs:108:
+Diff in <repo>/crates/transport/src/memory.rs:108:
          {
              let mut s = lock(&self.state);
              let r = s.runs.get_mut(run_id).ok_or_else(|| bad("unknown run"))?;
@@ -176,7 +176,7 @@ Diff in /Users/user/emza/crates/transport/src/memory.rs:108:
                  return Ok(());
              }
              r.interrupted = true;
-Diff in /Users/user/emza/crates/transport/src/memory.rs:119:
+Diff in <repo>/crates/transport/src/memory.rs:119:
  
      fn run_last_seq(&self, run_id: &str) -> Result<u64, ErrorBody> {
          let s = lock(&self.state);
@@ -197,7 +197,7 @@ Diff in /Users/user/emza/crates/transport/src/memory.rs:119:
          let s = lock(&self.state);
          let r = s.runs.get(run_id).ok_or_else(|| bad("unknown run"))?;
          let from = usize::try_from(since_seq.unwrap_or(0)).unwrap_or(usize::MAX);
-Diff in /Users/user/emza/crates/transport/src/memory.rs:129:
+Diff in <repo>/crates/transport/src/memory.rs:129:
          let events = r.events.iter().skip(from).take(limit).cloned().collect();
 -        Ok(RunEvents { events, last_seq: r.events.len() as u64 })
 +        Ok(RunEvents {
@@ -207,7 +207,7 @@ Diff in /Users/user/emza/crates/transport/src/memory.rs:129:
      }
  }
  
-Diff in /Users/user/emza/crates/transport/src/server.rs:14:
+Diff in <repo>/crates/transport/src/server.rs:14:
  use std::os::unix::fs::{DirBuilderExt, FileTypeExt, PermissionsExt};
  use std::os::unix::net::{UnixListener, UnixStream};
  use std::path::{Path, PathBuf};
@@ -217,7 +217,7 @@ Diff in /Users/user/emza/crates/transport/src/server.rs:14:
  use std::time::Duration;
  
  /// Concurrent connections allowed; the next one gets an error frame and is closed.
-Diff in /Users/user/emza/crates/transport/src/server.rs:39:
+Diff in <repo>/crates/transport/src/server.rs:39:
  impl fmt::Display for BindError {
      fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
          match self {
@@ -236,7 +236,7 @@ Diff in /Users/user/emza/crates/transport/src/server.rs:39:
              }
              BindError::Io(p, e) => write!(f, "{}: {e}", p.display()),
          }
-Diff in /Users/user/emza/crates/transport/src/server.rs:72:
+Diff in <repo>/crates/transport/src/server.rs:72:
  
  impl fmt::Debug for Server {
      fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -247,7 +247,7 @@ Diff in /Users/user/emza/crates/transport/src/server.rs:72:
      }
  }
  
-Diff in /Users/user/emza/crates/transport/src/server.rs:79:
+Diff in <repo>/crates/transport/src/server.rs:79:
  /// Binds the socket: parent dir `0700`, stale socket replaced only if nobody answers, socket `0600`.
 -pub fn bind(path: &Path, backend: Arc<dyn Backend>, log: Arc<dyn Log>) -> Result<Server, BindError> {
 +pub fn bind(
@@ -258,7 +258,7 @@ Diff in /Users/user/emza/crates/transport/src/server.rs:79:
      let io = |e| BindError::Io(path.to_path_buf(), e);
      if let Some(dir) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
          if !dir.exists() {
-Diff in /Users/user/emza/crates/transport/src/server.rs:84:
+Diff in <repo>/crates/transport/src/server.rs:84:
 -            std::fs::DirBuilder::new().recursive(true).mode(0o700).create(dir).map_err(io)?;
 +            std::fs::DirBuilder::new()
 +                .recursive(true)
@@ -268,7 +268,7 @@ Diff in /Users/user/emza/crates/transport/src/server.rs:84:
          }
          let mode = std::fs::metadata(dir).map_err(io)?.permissions().mode() & 0o777;
          if mode & 0o077 != 0 {
-Diff in /Users/user/emza/crates/transport/src/server.rs:100:
+Diff in <repo>/crates/transport/src/server.rs:100:
      let listener = UnixListener::bind(path).map_err(io)?;
      std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600)).map_err(io)?;
      listener.set_nonblocking(true).map_err(io)?;
@@ -281,7 +281,7 @@ Diff in /Users/user/emza/crates/transport/src/server.rs:100:
      Ok(Server {
          listener,
          path: path.to_path_buf(),
-Diff in /Users/user/emza/crates/transport/src/server.rs:198:
+Diff in <repo>/crates/transport/src/server.rs:198:
          let _ = stream.set_read_timeout(Some(READ_TICK));
          let _ = stream.set_write_timeout(Some(WRITE_TIMEOUT));
          let conn = self.id.to_string();
@@ -291,7 +291,7 @@ Diff in /Users/user/emza/crates/transport/src/server.rs:198:
          let mut buf: Vec<u8> = Vec::new();
          let mut subs: BTreeMap<String, Sub> = BTreeMap::new();
          let mut chunk = [0u8; 8192];
-Diff in /Users/user/emza/crates/transport/src/server.rs:206:
+Diff in <repo>/crates/transport/src/server.rs:206:
              match stream.read(&mut chunk) {
                  Ok(0) => break,
                  Ok(n) => buf.extend_from_slice(&chunk[..n]),
@@ -304,7 +304,7 @@ Diff in /Users/user/emza/crates/transport/src/server.rs:206:
                  Err(_) => break,
              }
              loop {
-Diff in /Users/user/emza/crates/transport/src/server.rs:234:
+Diff in <repo>/crates/transport/src/server.rs:234:
                  break;
              }
          }
@@ -314,7 +314,7 @@ Diff in /Users/user/emza/crates/transport/src/server.rs:234:
      }
  
      fn too_large(&self, stream: &mut UnixStream, conn: &str, len: usize) {
-Diff in /Users/user/emza/crates/transport/src/server.rs:241:
+Diff in <repo>/crates/transport/src/server.rs:241:
          self.log.log(
              Level::Warn,
              "frame too large, closing",
@@ -343,7 +343,7 @@ Diff in /Users/user/emza/crates/transport/src/server.rs:241:
          let req = match wire::parse_request(body) {
              Ok(r) => r,
              Err((rid, e)) => {
-Diff in /Users/user/emza/crates/transport/src/server.rs:253:
+Diff in <repo>/crates/transport/src/server.rs:253:
 -                self.log.log(Level::Debug, "bad frame", &[("conn", conn.to_owned()), ("code", e.code.clone())]);
 +                self.log.log(
 +                    Level::Debug,
@@ -353,7 +353,7 @@ Diff in /Users/user/emza/crates/transport/src/server.rs:253:
                  return send(stream, &wire::error_frame(rid.as_deref(), &e));
              }
          };
-Diff in /Users/user/emza/crates/transport/src/server.rs:258:
+Diff in <repo>/crates/transport/src/server.rs:258:
          self.log.log(
              Level::Debug,
              "request",
@@ -366,7 +366,7 @@ Diff in /Users/user/emza/crates/transport/src/server.rs:258:
          );
          let reply: Result<Value, ErrorBody> = match req {
              Request::Thread(ThreadCommand::List { group_id, .. }) => self
-Diff in /Users/user/emza/crates/transport/src/server.rs:265:
+Diff in <repo>/crates/transport/src/server.rs:265:
                  .backend
                  .thread_list(group_id.as_deref())
                  .map(|t| json!({ "threads": t })),
@@ -413,7 +413,7 @@ Diff in /Users/user/emza/crates/transport/src/server.rs:265:
          };
          match reply {
              Ok(result) => send(stream, &wire::ack(&rid, result)),
-Diff in /Users/user/emza/crates/transport/src/server.rs:304:
+Diff in <repo>/crates/transport/src/server.rs:304:
                  retryable: false,
              });
          }
@@ -428,7 +428,7 @@ Diff in /Users/user/emza/crates/transport/src/server.rs:304:
          Ok(json!({ "run_id": run_id, "last_seq": last }))
      }
  
-Diff in /Users/user/emza/crates/transport/src/server.rs:311:
+Diff in <repo>/crates/transport/src/server.rs:311:
      /// Sends new events of every subscribed run; drops a subscription after its terminal event.
 -    fn pump(&self, stream: &mut UnixStream, subs: &mut BTreeMap<String, Sub>) -> std::io::Result<()> {
 +    fn pump(
@@ -439,7 +439,7 @@ Diff in /Users/user/emza/crates/transport/src/server.rs:311:
          let mut done: Vec<String> = Vec::new();
          for (run_id, sub) in subs.iter_mut() {
              match self.backend.run_events(run_id, Some(sub.sent), PAGE) {
-Diff in /Users/user/emza/crates/transport/src/server.rs:321:
+Diff in <repo>/crates/transport/src/server.rs:321:
                          let v = serde_json::to_value(&env).map_err(std::io::Error::other)?;
                          write_frame(stream, &v)?;
                          sub.sent = env.seq;
@@ -451,7 +451,7 @@ Diff in /Users/user/emza/crates/transport/src/server.rs:321:
                              done.push(run_id.clone());
                          }
                      }
-Diff in /Users/user/emza/crates/transport/src/wire.rs:63:
+Diff in <repo>/crates/transport/src/wire.rs:63:
  
  /// Parses one frame. On failure returns the request id when it could be read, plus the error.
  pub fn parse_request(line: &[u8]) -> Result<Request, (Option<String>, ErrorBody)> {
@@ -473,17 +473,17 @@ Diff in /Users/user/emza/crates/transport/src/wire.rs:63:
      if ty.starts_with("thread.") {
 !! fmt: exit 1, expected 0
 == check: cargo check --workspace --all-targets --locked
-    Checking emza-telemetry v0.0.0 (/Users/user/emza/crates/telemetry)
-    Checking emza-server v0.0.0 (/Users/user/emza/apps/server)
-    Checking emza-desktop v0.0.0 (/Users/user/emza/apps/desktop)
+    Checking emza-telemetry v0.0.0 (<repo>/crates/telemetry)
+    Checking emza-server v0.0.0 (<repo>/apps/server)
+    Checking emza-desktop v0.0.0 (<repo>/apps/desktop)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.82s
 == clippy: cargo clippy --workspace --all-targets --locked -- -D warnings
-    Checking emza-telemetry v0.0.0 (/Users/user/emza/crates/telemetry)
-    Checking emza-server v0.0.0 (/Users/user/emza/apps/server)
-    Checking emza-desktop v0.0.0 (/Users/user/emza/apps/desktop)
+    Checking emza-telemetry v0.0.0 (<repo>/crates/telemetry)
+    Checking emza-server v0.0.0 (<repo>/apps/server)
+    Checking emza-desktop v0.0.0 (<repo>/apps/desktop)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.60s
 == test: cargo test --workspace --locked
-   Compiling emza-server v0.0.0 (/Users/user/emza/apps/server)
+   Compiling emza-server v0.0.0 (<repo>/apps/server)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.41s
      Running unittests src/lib.rs (target/debug/deps/emza_application-03bcbbc7eaa526df)
 
@@ -964,7 +964,7 @@ ERROR crate: CYCLE giữa các node: application, domain, storage
 RESULT: FAIL (2 lỗi)
 == cargo-deny: cargo deny check
 warning[duplicate]: found 2 duplicate entries for crate 'bitflags'
-   ┌─ /Users/user/emza/Cargo.lock:40:1
+   ┌─ <repo>/Cargo.lock:40:1
    │  
 40 │ ╭ bitflags 1.3.2 registry+https://github.com/rust-lang/crates.io-index
 41 │ │ bitflags 2.13.2 registry+https://github.com/rust-lang/crates.io-index
@@ -1281,7 +1281,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'bitflags'
          └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'block2'
-   ┌─ /Users/user/emza/Cargo.lock:43:1
+   ┌─ <repo>/Cargo.lock:43:1
    │  
 43 │ ╭ block2 0.5.1 registry+https://github.com/rust-lang/crates.io-index
 44 │ │ block2 0.6.2 registry+https://github.com/rust-lang/crates.io-index
@@ -1346,7 +1346,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'block2'
      └── wgpu-hal v30.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'foldhash'
-    ┌─ /Users/user/emza/Cargo.lock:113:1
+    ┌─ <repo>/Cargo.lock:113:1
     │  
 113 │ ╭ foldhash 0.1.5 registry+https://github.com/rust-lang/crates.io-index
 114 │ │ foldhash 0.2.0 registry+https://github.com/rust-lang/crates.io-index
@@ -1493,7 +1493,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'foldhash'
       └── spellbook v0.4.2 (*)
 
 warning[duplicate]: found 3 duplicate entries for crate 'hashbrown'
-    ┌─ /Users/user/emza/Cargo.lock:135:1
+    ┌─ <repo>/Cargo.lock:135:1
     │  
 135 │ ╭ hashbrown 0.15.5 registry+https://github.com/rust-lang/crates.io-index
 136 │ │ hashbrown 0.16.1 registry+https://github.com/rust-lang/crates.io-index
@@ -1660,7 +1660,7 @@ warning[duplicate]: found 3 duplicate entries for crate 'hashbrown'
       └── wgpu-hal v30.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'jni'
-    ┌─ /Users/user/emza/Cargo.lock:157:1
+    ┌─ <repo>/Cargo.lock:157:1
     │  
 157 │ ╭ jni 0.21.1 registry+https://github.com/rust-lang/crates.io-index
 158 │ │ jni 0.22.4 registry+https://github.com/rust-lang/crates.io-index
@@ -1681,7 +1681,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'jni'
                   └── emza-desktop v0.0.0 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'jni-sys'
-    ┌─ /Users/user/emza/Cargo.lock:160:1
+    ┌─ <repo>/Cargo.lock:160:1
     │  
 160 │ ╭ jni-sys 0.3.1 registry+https://github.com/rust-lang/crates.io-index
 161 │ │ jni-sys 0.4.1 registry+https://github.com/rust-lang/crates.io-index
@@ -1766,7 +1766,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'jni-sys'
           └── rune v0.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'linux-raw-sys'
-    ┌─ /Users/user/emza/Cargo.lock:175:1
+    ┌─ <repo>/Cargo.lock:175:1
     │  
 175 │ ╭ linux-raw-sys 0.4.15 registry+https://github.com/rust-lang/crates.io-index
 176 │ │ linux-raw-sys 0.12.1 registry+https://github.com/rust-lang/crates.io-index
@@ -1880,7 +1880,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'linux-raw-sys'
           └── zbus v5.19.0 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'miniz_oxide'
-    ┌─ /Users/user/emza/Cargo.lock:184:1
+    ┌─ <repo>/Cargo.lock:184:1
     │  
 184 │ ╭ miniz_oxide 0.8.9 registry+https://github.com/rust-lang/crates.io-index
 185 │ │ miniz_oxide 0.9.1 registry+https://github.com/rust-lang/crates.io-index
@@ -1943,7 +1943,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'miniz_oxide'
               └── resvg v0.45.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'objc2'
-    ┌─ /Users/user/emza/Cargo.lock:198:1
+    ┌─ <repo>/Cargo.lock:198:1
     │  
 198 │ ╭ objc2 0.5.3 registry+https://github.com/rust-lang/crates.io-index
 199 │ │ objc2 0.6.5 registry+https://github.com/rust-lang/crates.io-index
@@ -2098,7 +2098,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'objc2'
       └── wgpu-hal v30.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'objc2-app-kit'
-    ┌─ /Users/user/emza/Cargo.lock:200:1
+    ┌─ <repo>/Cargo.lock:200:1
     │  
 200 │ ╭ objc2-app-kit 0.2.2 registry+https://github.com/rust-lang/crates.io-index
 201 │ │ objc2-app-kit 0.3.2 registry+https://github.com/rust-lang/crates.io-index
@@ -2123,7 +2123,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'objc2-app-kit'
           └── rune v0.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'objc2-foundation'
-    ┌─ /Users/user/emza/Cargo.lock:209:1
+    ┌─ <repo>/Cargo.lock:209:1
     │  
 209 │ ╭ objc2-foundation 0.2.2 registry+https://github.com/rust-lang/crates.io-index
 210 │ │ objc2-foundation 0.3.2 registry+https://github.com/rust-lang/crates.io-index
@@ -2214,7 +2214,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'objc2-foundation'
       └── wgpu-hal v30.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'png'
-    ┌─ /Users/user/emza/Cargo.lock:244:1
+    ┌─ <repo>/Cargo.lock:244:1
     │  
 244 │ ╭ png 0.17.16 registry+https://github.com/rust-lang/crates.io-index
 245 │ │ png 0.18.1 registry+https://github.com/rust-lang/crates.io-index
@@ -2256,7 +2256,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'png'
       └── rune v0.0.1 (*)
 
 warning[duplicate]: found 3 duplicate entries for crate 'redox_syscall'
-    ┌─ /Users/user/emza/Cargo.lock:265:1
+    ┌─ <repo>/Cargo.lock:265:1
     │  
 265 │ ╭ redox_syscall 0.4.1 registry+https://github.com/rust-lang/crates.io-index
 266 │ │ redox_syscall 0.5.18 registry+https://github.com/rust-lang/crates.io-index
@@ -2310,7 +2310,7 @@ warning[duplicate]: found 3 duplicate entries for crate 'redox_syscall'
                       └── emza-desktop v0.0.0 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'roxmltree'
-    ┌─ /Users/user/emza/Cargo.lock:271:1
+    ┌─ <repo>/Cargo.lock:271:1
     │  
 271 │ ╭ roxmltree 0.20.0 registry+https://github.com/rust-lang/crates.io-index
 272 │ │ roxmltree 0.21.2 registry+https://github.com/rust-lang/crates.io-index
@@ -2348,7 +2348,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'roxmltree'
           └── rune-text v0.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'rustc-hash'
-    ┌─ /Users/user/emza/Cargo.lock:288:1
+    ┌─ <repo>/Cargo.lock:288:1
     │  
 288 │ ╭ rustc-hash 1.1.0 registry+https://github.com/rust-lang/crates.io-index
 289 │ │ rustc-hash 2.1.3 registry+https://github.com/rust-lang/crates.io-index
@@ -2421,7 +2421,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'rustc-hash'
       └── rune-text v0.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'rustix'
-    ┌─ /Users/user/emza/Cargo.lock:291:1
+    ┌─ <repo>/Cargo.lock:291:1
     │  
 291 │ ╭ rustix 0.38.44 registry+https://github.com/rust-lang/crates.io-index
 292 │ │ rustix 1.1.6 registry+https://github.com/rust-lang/crates.io-index
@@ -2533,7 +2533,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'rustix'
       └── zbus v5.19.0 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'syn'
-    ┌─ /Users/user/emza/Cargo.lock:333:1
+    ┌─ <repo>/Cargo.lock:333:1
     │  
 333 │ ╭ syn 2.0.119 registry+https://github.com/rust-lang/crates.io-index
 334 │ │ syn 3.0.10 registry+https://github.com/rust-lang/crates.io-index
@@ -3099,7 +3099,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'syn'
       └── zvariant_utils v4.2.0 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'thiserror'
-    ┌─ /Users/user/emza/Cargo.lock:338:1
+    ┌─ <repo>/Cargo.lock:338:1
     │  
 338 │ ╭ thiserror 1.0.69 registry+https://github.com/rust-lang/crates.io-index
 339 │ │ thiserror 2.0.21 registry+https://github.com/rust-lang/crates.io-index
@@ -3184,7 +3184,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'thiserror'
               └── rune v0.0.1 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'thiserror-impl'
-    ┌─ /Users/user/emza/Cargo.lock:340:1
+    ┌─ <repo>/Cargo.lock:340:1
     │  
 340 │ ╭ thiserror-impl 1.0.69 registry+https://github.com/rust-lang/crates.io-index
 341 │ │ thiserror-impl 2.0.21 registry+https://github.com/rust-lang/crates.io-index
@@ -3271,7 +3271,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'thiserror-impl'
                   └── rune v0.0.1 (*)
 
 warning[duplicate]: found 4 duplicate entries for crate 'windows-sys'
-    ┌─ /Users/user/emza/Cargo.lock:403:1
+    ┌─ <repo>/Cargo.lock:403:1
     │  
 403 │ ╭ windows-sys 0.45.0 registry+https://github.com/rust-lang/crates.io-index
 404 │ │ windows-sys 0.52.0 registry+https://github.com/rust-lang/crates.io-index
@@ -3452,7 +3452,7 @@ warning[duplicate]: found 4 duplicate entries for crate 'windows-sys'
       └── zbus v5.19.0 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows-targets'
-    ┌─ /Users/user/emza/Cargo.lock:407:1
+    ┌─ <repo>/Cargo.lock:407:1
     │  
 407 │ ╭ windows-targets 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 408 │ │ windows-targets 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -3488,7 +3488,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows-targets'
               └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_aarch64_gnullvm'
-    ┌─ /Users/user/emza/Cargo.lock:410:1
+    ┌─ <repo>/Cargo.lock:410:1
     │  
 410 │ ╭ windows_aarch64_gnullvm 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 411 │ │ windows_aarch64_gnullvm 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -3526,7 +3526,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows_aarch64_gnullvm
                   └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_aarch64_msvc'
-    ┌─ /Users/user/emza/Cargo.lock:412:1
+    ┌─ <repo>/Cargo.lock:412:1
     │  
 412 │ ╭ windows_aarch64_msvc 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 413 │ │ windows_aarch64_msvc 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -3564,7 +3564,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows_aarch64_msvc'
                   └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_i686_gnu'
-    ┌─ /Users/user/emza/Cargo.lock:414:1
+    ┌─ <repo>/Cargo.lock:414:1
     │  
 414 │ ╭ windows_i686_gnu 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 415 │ │ windows_i686_gnu 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -3602,7 +3602,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows_i686_gnu'
                   └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_i686_msvc'
-    ┌─ /Users/user/emza/Cargo.lock:417:1
+    ┌─ <repo>/Cargo.lock:417:1
     │  
 417 │ ╭ windows_i686_msvc 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 418 │ │ windows_i686_msvc 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -3640,7 +3640,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows_i686_msvc'
                   └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_x86_64_gnu'
-    ┌─ /Users/user/emza/Cargo.lock:419:1
+    ┌─ <repo>/Cargo.lock:419:1
     │  
 419 │ ╭ windows_x86_64_gnu 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 420 │ │ windows_x86_64_gnu 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -3678,7 +3678,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows_x86_64_gnu'
                   └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_x86_64_gnullvm'
-    ┌─ /Users/user/emza/Cargo.lock:421:1
+    ┌─ <repo>/Cargo.lock:421:1
     │  
 421 │ ╭ windows_x86_64_gnullvm 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 422 │ │ windows_x86_64_gnullvm 0.52.6 registry+https://github.com/rust-lang/crates.io-index
@@ -3716,7 +3716,7 @@ warning[duplicate]: found 2 duplicate entries for crate 'windows_x86_64_gnullvm'
                   └── winit v0.30.13 (*)
 
 warning[duplicate]: found 2 duplicate entries for crate 'windows_x86_64_msvc'
-    ┌─ /Users/user/emza/Cargo.lock:423:1
+    ┌─ <repo>/Cargo.lock:423:1
     │  
 423 │ ╭ windows_x86_64_msvc 0.42.2 registry+https://github.com/rust-lang/crates.io-index
 424 │ │ windows_x86_64_msvc 0.52.6 registry+https://github.com/rust-lang/crates.io-index

@@ -1,6 +1,6 @@
 # 2026-12-02 09:20:23 +07  scripts/dev-desktop.sh --check
 == build (offline, locked)
-   Compiling emza-desktop v0.0.0 (/Users/user/emza/apps/desktop)
+   Compiling emza-desktop v0.0.0 (<repo>/apps/desktop)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.27s
 == build the live-daemon test
 == [usage] desktop live source + composer against the real daemon

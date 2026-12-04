@@ -1,4 +1,4 @@
-   Compiling emza-transport v0.0.0 (/Users/user/emza/.claude/worktrees/awesome-tharp-7eb0fc/crates/transport)
+   Compiling emza-transport v0.0.0 (<repo>/.claude/worktrees/awesome-tharp-7eb0fc/crates/transport)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 1.36s
      Running unittests src/lib.rs (target/debug/deps/emza_transport-fbc5183d4efcebc5)
 

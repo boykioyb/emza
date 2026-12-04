@@ -1,4 +1,4 @@
-   Compiling emza-plugin-host v0.0.0 (/Users/user/emza/.claude/worktrees/awesome-tharp-7eb0fc/crates/plugin-host)
+   Compiling emza-plugin-host v0.0.0 (<repo>/.claude/worktrees/awesome-tharp-7eb0fc/crates/plugin-host)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 1.96s
      Running tests/descendants.rs (target/debug/deps/descendants-2ba2260c9836cb67)
 

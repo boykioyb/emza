@@ -999,7 +999,7 @@ fn attachment_upload_phase(
             attachment_text(),
         ),
         (
-            "C:\\Users\\hoa\\ảnh dán.png",
+            "C:\\Users\\demo\\ảnh dán.png",
             "ảnh dán.png",
             "image/png",
             attachment_image(),

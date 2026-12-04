@@ -30,6 +30,6 @@
     Checking rune-media v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
     Checking rune-kit v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
     Checking rune-theme-opencode v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
-    Checking emza-design-system v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/design-system)
-    Checking emza-desktop v0.0.0 (/Users/user/emza/.worktrees/m2-integration/apps/desktop)
+    Checking emza-design-system v0.0.0 (<repo>/.worktrees/m2-integration/crates/design-system)
+    Checking emza-desktop v0.0.0 (<repo>/.worktrees/m2-integration/apps/desktop)
     Finished `release` profile [optimized] target(s) in 22.99s

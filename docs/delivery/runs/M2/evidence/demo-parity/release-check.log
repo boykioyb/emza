@@ -20,12 +20,12 @@
     Checking core-graphics-types v0.1.3
     Checking core-graphics v0.23.2
     Checking wgpu-hal v30.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
-    Checking emza-protocol v0.0.0 (/Users/user/emza/crates/protocol)
+    Checking emza-protocol v0.0.0 (<repo>/crates/protocol)
     Checking winit v0.30.13 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
     Checking parley_engine v0.12.0 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
     Checking rune-image v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
     Checking rune-spell v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
-    Checking emza-client v0.0.0 (/Users/user/emza/crates/client)
+    Checking emza-client v0.0.0 (<repo>/crates/client)
     Checking parley v0.12.0
     Checking wgpu-core-deps-apple v30.0.1
     Checking wgpu-core v30.0.1
@@ -38,6 +38,6 @@
     Checking rune v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
     Checking rune-kit v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
     Checking rune-theme-opencode v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
-    Checking emza-design-system v0.0.0 (/Users/user/emza/crates/design-system)
-    Checking emza-desktop v0.0.0 (/Users/user/emza/apps/desktop)
+    Checking emza-design-system v0.0.0 (<repo>/crates/design-system)
+    Checking emza-desktop v0.0.0 (<repo>/apps/desktop)
     Finished `release` profile [optimized] target(s) in 15.98s

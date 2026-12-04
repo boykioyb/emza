@@ -1,6 +1,6 @@
 == build
-   Compiling emza-protocol v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/protocol)
-   Compiling emza-client v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/client)
+   Compiling emza-protocol v0.0.0 (<repo>/.worktrees/m2-integration/crates/protocol)
+   Compiling emza-client v0.0.0 (<repo>/.worktrees/m2-integration/crates/client)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.29s
 == daemon: real sock=/tmp/emza-e2e.6YUFHU/d.sock
 PASS  [usage] events complete, seq contiguous from 1 (client rc=0)

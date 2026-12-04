@@ -1,4 +1,4 @@
-binary=/Users/user/.openmausbot/tools/npm/lib/node_modules/@openai/codex/node_modules/@openai/codex-darwin-arm64/vendor/aarch64-apple-darwin/bin/codex
+binary=<scratch>/tools/npm/lib/node_modules/@openai/codex/node_modules/@openai/codex-darwin-arm64/vendor/aarch64-apple-darwin/bin/codex
 --- F01-log (no otel config, proxy=log) ---
 env: otel_none=False proxy_mode=log HTTPS_PROXY=127.0.0.1:18901
 rpc_result: {"ok": true, "error": null, "exit": 0, "model_count": 9, "account_is_none": true, "auth_error": "codex account authentication required to read rate limits"}

@@ -89,5 +89,5 @@ PASS  temp dir removed (/tmp/p11.Xpa5ci)
 PASS  no .der/.pem/.key files in poc/P11-multinode source tree (target/ excluded)
 PASS  no 'BEGIN .. PRIVATE' text in poc/P11-multinode (rune-upstream vendor tree not scanned: its test has a FAKE key string)
 PASS  no leftover /tmp/p11.* dirs
-# summary: checks=70 failures=0  evidence=/Users/user/emza/poc/P11-multinode/evidence/run-20261201T082352Z.txt
+# summary: checks=70 failures=0  evidence=<repo>/poc/P11-multinode/evidence/run-20261201T082352Z.txt
 RESULT PASS (local, PROVISIONAL)
