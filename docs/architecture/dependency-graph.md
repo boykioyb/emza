@@ -250,15 +250,15 @@ flowchart LR
   P09 & P10 & P14 --> P15
   P01 & P08 & P13 --> P16
   P07 & P11 --> P12
-  USERacc["USER: test account + trần chi tiêu"] --> P0xr["P02.real / P03.real"] --> P04r["P04.real"] --> P05r["P05.real"]
+  USERacc["USER: test account + spending cap"] --> P0xr["P02.real / P03.real"] --> P04r["P04.real"] --> P05r["P05.real"]
   P02 & P03 --> P0xr
   P0xr & P07 --> P07r["P07.real"]
   USERhw["USER: 2 Mac Mini"] --> P11r["P11.remote"] --> P12r["P12.remote"]
   P11 --> P11r
   P12 --> P12r
-  P0xr & P04r & P05r & P11r & P12r -. "mềm (M1)" .-> M1
-  P05r == "cứng" ==> M3
-  P12r == "cứng" ==> M5
+  P0xr & P04r & P05r & P11r & P12r -. "soft (M1)" .-> M1
+  P05r == "hard" ==> M3
+  P12r == "hard" ==> M5
 ```
 
 ### 2.3 Gate ADR → milestone
@@ -266,9 +266,9 @@ flowchart LR
 flowchart LR
   M1 --> M2 --> M3 --> M4 --> M5 --> M6 --> M7 --> M8
   M8 --> M9 & M10 & M11 & M12
-  A4["ADR-0004/0005/0008/0010/0011/0014/0015 (1 máy)"] --> M2
+  A4["ADR-0004/0005/0008/0010/0011/0014/0015 (1 machine)"] --> M2
   A1["ADR-0001/0002/0003/0013 + P02–P05.real"] --> M3
-  A6["ADR-0006/0007 local (1 máy)"] --> M4
+  A6["ADR-0006/0007 local (1 machine)"] --> M4
   A4r["ADR-0003/0004/0005/0006/0007/0010 .remote + P11/P12.remote"] --> M5
   A9["ADR-0009 (MVP viewer)"] --> M6
   A12["ADR-0012 retention"] --> M7
@@ -278,43 +278,43 @@ flowchart LR
   A13c["ADR-0013.cloud"] --> M12
 ```
 
-### 2.4 Cạnh (nguồn máy đọc)
+### 2.4 Edges (machine-readable source)
 ```deps usergate
-# USER node: milestone ĐẦU TIÊN được phép (và bắt buộc) phụ thuộc CỨNG. Sớm hơn chỉ được nối mềm (~).
-USER-accounts-spend: M3          # P02–P05 cần provider thật trước M3
-USER-hardware-p11: M5            # P11/P12 remote cần 2 Mac Mini thật trước M5 (milestones.md:45–48)
+# USER node: the FIRST milestone allowed (and required) to depend on it HARD. Earlier ones may only link softly (~).
+USER-accounts-spend: M3          # P02–P05 need real providers before M3
+USER-hardware-p11: M5            # P11/P12 remote need 2 real Mac Minis before M5 (milestones.md:45–48)
 ```
 
 ```deps delivery
 M0:
-USER-accounts-spend: M0          # audit Q2/Q4, ADR-0013: test account + trần chi tiêu
+USER-accounts-spend: M0          # audit Q2/Q4, ADR-0013: test account + spending cap
 USER-hardware-p11: M0            # audit Q1: 2 Mac Mini
-# --- POC chạy ở M1 bằng tài nguyên đang có (phạm vi: bảng 2.1); đợt tính tự động bởi script ---
+# --- POCs run in M1 with the resources at hand (scope: table 2.1); waves computed by the script ---
 P01: M0
 P08: M0
-P10: M0                          # UDS + mTLS loopback; remote thật ở P11.remote
+P10: M0                          # UDS + mTLS loopback; real remote in P11.remote
 P14: M0
-P02: P08                         # phần không cần account + mock (PROVISIONAL)
+P02: P08                         # the no-account part + mock (PROVISIONAL)
 P03: P08                         # generate-json-schema/initialize + mock (PROVISIONAL)
 P09: P10
 P13: P08
-P11: P08 P10                     # local: control plane + 2 node process trên 1 máy
-P04: P02 P03                     # Keychain/LaunchAgent với secret test của Emza
+P11: P08 P10                     # local: control plane + 2 node processes on 1 machine
+P04: P02 P03                     # Keychain/LaunchAgent with an Emza test secret
 P06: P02 P03
 P15: P09 P10 P14
 P16: P01 P08 P13
-P05: P04                         # env allowlist + deny method có side effect, trên mock
+P05: P04                         # env allowlist + deny side-effecting methods, on a mock
 P07: P02 P03 P06 P14             # provider mock = PROVISIONAL
-P12: P07 P11                     # local: kill -9 + partition giả lập trên 1 máy
-# --- Evidence thật cần tài nguyên chỉ user cấp (cạnh USER cứng) ---
+P12: P07 P11                     # local: kill -9 + simulated partition on 1 machine
+# --- Real evidence needing resources only the user provides (hard USER edges) ---
 P02.real: P02 USER-accounts-spend
 P03.real: P03 USER-accounts-spend
-P04.real: P04 P02.real P03.real  # 2 account mỗi provider, login headless
-P05.real: P05 P04.real           # quota reported vs estimated; zero spend vẫn UNKNOWN tới khi đo
+P04.real: P04 P02.real P03.real  # 2 accounts per provider, headless login
+P05.real: P05 P04.real           # quota reported vs estimated; zero spend stays UNKNOWN until measured
 P07.real: P07 P02.real P03.real
 P11.remote: P11 USER-hardware-p11
 P12.remote: P12 P11.remote
-# --- ADR: chỉ đóng bằng cạnh cứng (mock không đóng ADR) ---
+# --- ADRs: closed only by hard edges (mocks do not close ADRs) ---
 ADR-0001: P01 P09 P16
 ADR-0002: P02.real P03.real P04.real P05.real
 ADR-0003: P04.real P08 P16
@@ -323,13 +323,13 @@ ADR-0004: P10
 ADR-0004.remote: ADR-0004 P11.remote
 ADR-0005: P14
 ADR-0005.remote: ADR-0005 P11.remote P12.remote
-ADR-0006: P02.real P03.real P07.real P12     # P12 = local, 1 máy
+ADR-0006: P02.real P03.real P07.real P12     # P12 = local, 1 machine
 ADR-0006.remote: ADR-0006 P11.remote P12.remote
-ADR-0007: P11 P12                            # local, 1 máy
+ADR-0007: P11 P12                            # local, 1 machine
 ADR-0007.remote: ADR-0007 P11.remote P12.remote
 ADR-0008: P08 P13
 ADR-0009: P01
-ADR-0010: P04 P14                            # chỉ phần Keychain cho secret của Emza, không cần account provider
+ADR-0010: P04 P14                            # only the Keychain part for Emza's secrets, no provider account needed
 ADR-0010.remote: ADR-0010 P11.remote
 ADR-0011: M0
 ADR-0012: P01 P14 P15
@@ -337,7 +337,7 @@ ADR-0013: P04.real P05.real USER-accounts-spend
 ADR-0014: M0
 ADR-0015: M0 P01
 # --- Milestone ---
-# M1: cứng = mỗi POC có kết quả ghi lại (không phải PASS); critical/non-critical theo quy tắc M1 ở §2.1 (F10)
+# M1: hard = every POC has a recorded result (not PASS); critical/non-critical per the M1 rules in §2.1 (F10)
 M1: P01 P02 P03 P04 P05 P06 P07 P08 P09 P10 P11 P12 P13 P14 P15 P16 ~P02.real ~P03.real ~P04.real ~P05.real ~P11.remote ~P12.remote
 M2: M1 ADR-0004 ADR-0005 ADR-0008 ADR-0010 ADR-0011 ADR-0014 ADR-0015
 M3: M2 ADR-0001 ADR-0002 ADR-0003 ADR-0013 P02.real P03.real P04.real P05.real
@@ -357,8 +357,8 @@ ADR-0013.cloud: ADR-0013 M8
 M12: M8 ADR-0013.cloud ADR-0005.remote
 ```
 
-### 2.5 Cạnh bắt buộc theo gate (nguồn máy đọc, follow-up Re-review 3)
-Khối này mã hóa cột "Cạnh cứng" và "cạnh mềm" của bảng **Điều kiện đủ theo gate** (§2.1), tách khỏi khối `deps delivery` để xóa nhầm một cạnh trong graph không tự làm yếu yêu cầu. Script (§3) kiểm từng dòng là cạnh **trực tiếp** trong `deps delivery`: `X` phải là cạnh cứng, `~X` phải là cạnh mềm. Bao đóng bắc cầu không thay được cạnh trực tiếp (ví dụ `M1 → P16 → P13` không thay `M1 → P13`), vì gate được kiểm theo từng POC/ADR có tên trong bảng. M6–M12 ghi "như khối 2.4", nên không có dòng riêng. Đổi khối này = đổi chính sách gate, cần PO duyệt.
+### 2.5 Required edges per gate (machine-readable source, Re-review 3 follow-up)
+This block encodes the "Hard edges" and "soft edges" columns of the **Sufficient conditions per gate** table (§2.1), kept separate from the `deps delivery` block so that accidentally deleting an edge in the graph does not silently weaken the requirement. The script (§3) checks that each line is a **direct** edge in `deps delivery`: `X` must be a hard edge, `~X` must be a soft edge. The transitive closure does not replace a direct edge (for example `M1 → P16 → P13` does not replace `M1 → P13`), because gates are checked per named POC/ADR in the table. M6–M12 say "as in block 2.4", so they have no line of their own. Changing this block = changing the gate policy, which needs PO approval.
 ```deps required
 M1: P01 P02 P03 P04 P05 P06 P07 P08 P09 P10 P11 P12 P13 P14 P15 P16 ~P02.real ~P03.real ~P04.real ~P05.real ~P11.remote ~P12.remote
 M2: M1 ADR-0004 ADR-0005 ADR-0008 ADR-0010 ADR-0011 ADR-0014 ADR-0015
@@ -368,19 +368,19 @@ ADR-0006: P02.real P03.real P07.real P12
 ADR-0007: P11 P12
 M5: M4 P11.remote P12.remote ADR-0003.remote ADR-0004.remote ADR-0005.remote ADR-0006.remote ADR-0007.remote ADR-0010.remote
 ```
-Script còn kiểm hai điều kiện suy ra: (a) tập node `Pnn` khai báo trong `deps delivery` trùng đúng tập `Pnn` cứng ở dòng `M1:` của khối này, nên thêm POC mới mà quên gate M1 cũng là exit 1; (b) mọi node trong thứ tự QA 1..16 (§2.2) đều đã khai báo.
+The script also checks two derived conditions: (a) the set of `Pnn` nodes declared in `deps delivery` equals exactly the set of hard `Pnn` on this block's `M1:` line, so adding a new POC but forgetting the M1 gate is also exit 1; (b) every node in QA's order 1..16 (§2.2) is declared.
 
-## 3. Kiểm tra
+## 3. Checks
 
-Lệnh (từ root repo, chỉ cần `python3`):
+Command (from the repo root, needs only `python3`):
 ```sh
 python3 -c "$(sed -n '/^```python check-graph/,/^```$/p' docs/architecture/dependency-graph.md | sed '1d;$d')" docs/architecture/dependency-graph.md
 ```
-Tự kiểm script bắt được lỗi (phải exit 1): thêm `--inject-crate domain:storage`, `--inject-delivery M0:M2`, hoặc cạnh vi phạm policy gate như `--inject-delivery M2:P11.remote`. Cạnh mềm khi inject viết `A:~B`.
+Self-check that the script catches errors (must exit 1): add `--inject-crate domain:storage`, `--inject-delivery M0:M2`, or an edge that violates the gate policy such as `--inject-delivery M2:P11.remote`. Soft edges are injected as `A:~B`.
 
-Script kiểm thêm policy F01: (a) milestone trước gate trong `deps usergate` không được phụ thuộc **cứng** vào node `USER-*`, và milestone ở gate đó phải phụ thuộc cứng; (b) cạnh mềm chỉ trỏ tới node bị chặn cứng bởi `USER-*`; (c) node `ADR-*` không có cạnh mềm.
+The script also checks the F01 policy: (a) milestones before the gate in `deps usergate` may not depend **hard** on a `USER-*` node, and the milestone at that gate must depend on it hard; (b) soft edges point only to nodes hard-blocked by `USER-*`; (c) `ADR-*` nodes have no soft edges.
 
-Script kiểm thêm cạnh bắt buộc (follow-up Re-review 3): (d) mỗi cạnh trong khối `deps required` (§2.5) có mặt **trực tiếp** trong `deps delivery` và đúng loại cứng/mềm; (e) mọi node `Pnn` trong delivery có ở dòng `M1:` của `deps required`; (f) mọi node trong thứ tự QA đã khai báo. Tự kiểm cạnh bị **thiếu** (phải exit 1): `--drop-delivery M1:P13`, hoặc bỏ `P13` khỏi dòng `M1:` trên bản sao ngoài repo (§4.0).
+The script also checks required edges (Re-review 3 follow-up): (d) every edge in the `deps required` block (§2.5) is present **directly** in `deps delivery` with the right hard/soft kind; (e) every `Pnn` node in delivery is on the `M1:` line of `deps required`; (f) every node in QA's order is declared. Self-check for a **missing** edge (must exit 1): `--drop-delivery M1:P13`, or remove `P13` from the `M1:` line in a copy outside the repo (§4.0).
 
 ```python check-graph
 import re, sys
