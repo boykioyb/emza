@@ -30,34 +30,34 @@ Closing the client does not stop the runtime (R02): reopening must show running/
 ┌───────────────────────────────────────────────────────────────────────┐
 │ ● ● ●   Emza · <project>                    [●Connected] [⌘K] [⚙]    │ titlebar 40
 ├────────────┬──────────────────────────────────────────┬───────────────┤
-│ 260 (200–  │ ──────────────────────────────────────── │ (hidden by    │
-│ 360)       │ MESSAGE LIST                             │  default)     │
-│            │                                          │ 360 (320–480) │
+│ SIDEBAR    │ THREAD HEADER                            │ INSPECTOR     │
+│ 260 (200–  │ ──────────────────────────────────────── │ (hidden)      │
+│ 360)       │ MESSAGE LIST                             │ 360 (320–480) │
 │            │                                          │               │
 │            │ ──────────────────────────────────────── │               │
 │            │ COMPOSER                                 │               │
 └────────────┴──────────────────────────────────────────┴───────────────┘
+```
 - Default: sidebar + chat. Inspector closed (no clutter, per workspace.md). No terminal.
 - Illustrative breakpoints 1440/1100/800/560: <1100 the inspector becomes a right overlay; <800 the sidebar becomes a 48px rail; <560 single pane (the sidebar is a drawer). The composer is never clipped; the message list scrolls internally.
 - Shortcuts: ⌘K palette (slice 1 only: switch thread, new thread, open settings), ⌘N new thread, ⌘, settings (placeholder), ⌘⇧I toggle inspector, Esc stops the run (when the composer has focus and a stream is active).
 - Dark theme by default `#141517/#1B1C1F/#202226`, accent `#10B981`; light per the workspace.md table. Follows the OS, can be changed.
 - Titlebar connection badge: `Connected` (green) / `Reconnecting…` (yellow) / `Disconnected` (red) — with text, not colour alone.
-- Titlebar badge kết nối: `Connected` (xanh) / `Reconnecting…` (vàng) / `Disconnected` (đỏ) — kèm chữ, không chỉ màu.
+
 **S1 states:**
 | State | Display |
-| State | Hiển thị |
+|---|---|
 | Loading (startup) | Shell frame + sidebar skeleton; chat pane "Connecting to the runtime…" |
 | Empty (0 projects) | Centre of the screen: "No projects yet" + **Create project** button; the sidebar has only Settings |
 | Runtime not running | S6 banner of type `runtime-down`, button "Restart runtime" |
 | Ready | as in the mockup |
-| Ready | như mockup |
+
 **S1 acceptance**
 - S1-1 Startup → shell shown ≤ 1 s (frame), skeleton until data arrives; no white screen.
 - S1-2 Resize down to 560 px: the composer is not clipped, no page-wide horizontal scroll.
 - S1-3 Inspector closed on first open; open/closed state and sidebar width are remembered per device.
 - S1-4 Dark/light switch instantly, main text contrast ≥ 4.5:1 (also check secondary `#A1A4AE` on `#202226`).
 - S1-5 Tab order: sidebar → header → message list → composer → inspector; visible focus ring.
-- S1-5 Thứ tự Tab: sidebar → header → message list → composer → inspector; focus ring nhìn thấy được.
 - S1-6 Reduced motion: disables streaming animation/skeleton shimmer.
 
 ## 3. S2 — Sidebar (group / thread)
@@ -115,18 +115,18 @@ Thread row (32 tall, 2 lines in the comfortable density): title (1 line, ellipsi
 ├────────────────────────────────────────────────────────────────────┤
 │ COMPOSER (S4)                                                      │
 └────────────────────────────────────────────────────────────────────┘
+```
 Content rules (per workspace.md): by default only the Leader/bot answer is shown; internal activity (tool calls, provider-supplied thinking summaries) is collapsed under `▸` and can be expanded. **Do not show or promise “hidden reasoning”**; show only what the provider actively emits.
-Quy tắc nội dung (theo workspace.md): mặc định chỉ hiện câu trả lời của Leader/bot; hoạt động nội bộ (tool call, thinking-summary do provider cung cấp) thu gọn dưới `▸`, mở rộng được. **Không hiển thị hay hứa “hidden reasoning”**; chỉ hiện nội dung provider chủ động phát ra.
+
 **A message has:** avatar/name, time, content (basic markdown: paragraphs, lists, code blocks with copy, links, tables scrolling horizontally inside their block), attachments (chips), a footer `duration · tokens · steps` (click opens S5). Hover actions (slice 1): Copy, Quote, Retry (only for failed/interrupted bot messages), Inspect. Forward/Fork/Reminder/Pin/Export/Delete: outside the slice (not rendered).
-**Message gồm:** avatar/tên, giờ, nội dung (markdown cơ bản: đoạn, danh sách, code block có copy, link, bảng cuộn ngang trong khối), file đính kèm (chip), footer `thời lượng · token · số bước` (click mở S5). Hành động hover (slice 1): Copy, Quote, Retry (chỉ message bot lỗi/interrupted), Inspect. Forward/Fork/Reminder/Pin/Export/Delete: ngoài slice (không render).
+
 ### State machine of a run (bot message)
-### Máy trạng thái của một run (bot message)
 ```
 queued → starting → streaming ⇄ tool-running → completed
                       │  └→ interrupting → interrupted
                       └→ failed(error)           ; disconnected → (reconnecting → resumed | lost)
+```
 | State | Display | Controls |
-| Trạng thái | Hiển thị | Điều khiển |
 |---|---|---|
 | Empty thread | "Bắt đầu với Leader-A" + 3 gợi ý prompt (tĩnh) + hint ⌘N | Composer enabled |
 | Loading history | 4 skeleton message; composer enabled | — |
