@@ -26,7 +26,7 @@ const MAX_PROMPT_JSON_BYTES: usize = MAX_FRAME_BYTES - 1024;
 /// the inspector keeps its own 64 KiB bound.
 pub(super) const MAX_REPLY_BYTES: usize = 512 * 1024;
 #[cfg(debug_assertions)]
-pub(super) const FIXTURE_PROMPT: &str = "Cho tôi xem tiến trình và kết quả mẫu.";
+pub(super) const FIXTURE_PROMPT: &str = "Show me the progress and a sample result.";
 
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum RunState {
@@ -93,9 +93,9 @@ pub(super) struct Run {
     /// the detail of `run.failed`); they never change the state.
     replay: Option<Replay>,
     /// A finished history run whose reply was not replayed (Lô 7): the last event `seq` to load
-    /// it up to. The row says so and offers "Tải nội dung" instead of an empty bubble.
+    /// it up to. The row says so and offers "Load content" instead of an empty bubble.
     reply_unloaded: Option<u64>,
-    /// "Tải nội dung" was pressed; `chat::live` replays this run once it can.
+    /// "Load content" was pressed; `chat::live` replays this run once it can.
     load_requested: bool,
     /// History run stored before the schema kept its message: Retry would resend another run's
     /// text, so it is off.
@@ -129,7 +129,7 @@ pub(super) const USAGE_INCOMPLETE: &str = "chat.state.usage.incomplete";
 
 /// A replay not finished this long after its subscription is given up on (measured from the
 /// subscription, not from the last event): the run keeps its summary state and the content that
-/// did arrive, later events are still taken, and a run with no text offers "Tải nội dung" (Lô 7).
+/// did arrive, later events are still taken, and a run with no text offers "Load content" (Lô 7).
 const REPLAY_WATCHDOG: f64 = 10.0;
 
 impl Run {
@@ -173,18 +173,19 @@ impl Run {
             RunStatus::Interrupted => RunState::Interrupted,
             RunStatus::Failed => RunState::Failed(ErrorBody {
                 code: "failed".to_owned(),
-                message: "Run đã kết thúc với lỗi.".to_owned(),
+                message: "The run ended with an error.".to_owned(),
                 retryable: false,
             }),
             // No event says it: the daemon stopped before the run ended.
             RunStatus::Lost => RunState::Failed(ErrorBody {
                 code: "run_lost".to_owned(),
-                message: "Daemon dừng khi run đang chạy; trạng thái cuối chưa rõ.".to_owned(),
+                message: "The daemon stopped while the run was going; its final state is unknown."
+                    .to_owned(),
                 retryable: true,
             }),
             RunStatus::Unknown => RunState::Failed(ErrorBody {
                 code: "unknown_state".to_owned(),
-                message: "Trạng thái run không nhận ra.".to_owned(),
+                message: "Unrecognized run state.".to_owned(),
                 retryable: false,
             }),
             _ => RunState::Starting,
@@ -319,7 +320,7 @@ impl Run {
                     RunState::Starting => self.state = RunState::Streaming,
                     // T14-F04: text after a tool means the tool is over even when its
                     // `tool.finished` never came (a gap, a provider that omits it): leave
-                    // "đang chạy công cụ" instead of staying there until the run ends.
+                    // "running a tool" instead of staying there until the run ends.
                     RunState::ToolRunning => {
                         self.pending_tools.clear();
                         self.state = RunState::Streaming;
@@ -443,7 +444,7 @@ struct Fixture {
     anchor: Option<f64>,
 }
 
-/// What "Dừng rồi gửi" confirmed: the run it stops and the text it will send.
+/// What "Stop and send" confirmed: the run it stops and the text it will send.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct PendingSend {
     pub(super) run: usize,
@@ -485,7 +486,7 @@ pub(crate) struct Chat {
     /// S4 "Running" (T13): Enter on a busy composer asked whether to stop the run and send the
     /// draft; the dialog is open.
     pub(super) confirm_stop_send: bool,
-    /// The user chose "Dừng rồi gửi": send exactly this text once that run has ended. Tied to the
+    /// The user chose "Stop and send": send exactly this text once that run has ended. Tied to the
     /// run it was confirmed on and to the confirmed text (an edited draft is not sent).
     pub(super) send_after_stop: Option<PendingSend>,
 }
@@ -571,7 +572,7 @@ impl Chat {
         }
     }
 
-    /// Fixture preview (labelled "Dữ liệu mô phỏng") rather than the daemon.
+    /// Fixture preview (labelled "Simulated data") rather than the daemon.
     #[cfg(debug_assertions)]
     pub(crate) fn is_fixture(&self) -> bool {
         self.fixture.is_some()
@@ -662,7 +663,7 @@ impl Chat {
     }
 
     /// Enter while a run can be stopped, with a draft to send and no IME composition (S4 "Running"):
-    /// ask "Dừng rồi gửi / Huỷ" instead of ignoring the key. The provider has no queue or steer
+    /// ask "Stop and send / Cancel" instead of ignoring the key. The provider has no queue or steer
     /// (slice 1, Q1), so stopping first is the only way to send now. Returns whether it asked.
     pub(super) fn ask_stop_and_send(&mut self, connected: bool) -> bool {
         let can_stop = self.runs.last().is_some_and(Run::can_stop);
@@ -679,7 +680,7 @@ impl Chat {
         false
     }
 
-    /// "Dừng rồi gửi": stop the run now (if it still runs) and remember the text to send once it has
+    /// "Stop and send": stop the run now (if it still runs) and remember the text to send once it has
     /// ended. If the run ended while the dialog was open, nothing is left to stop: the text goes
     /// out at the next poll.
     pub(super) fn confirm_stop_and_send(&mut self, clock: f64) {
@@ -701,7 +702,7 @@ impl Chat {
         self.send_after_stop = Some(PendingSend { run: id, text });
     }
 
-    /// The user left this chat's thread: a "Dừng rồi gửi" question or a send waiting on a run does
+    /// The user left this chat's thread: a "Stop and send" question or a send waiting on a run does
     /// not wait for them (the run is still going and the draft stays; coming back asks nothing and
     /// sends nothing the user did not just choose).
     pub(super) fn park(&mut self) {
@@ -710,12 +711,12 @@ impl Chat {
         self.request_older = false;
     }
 
-    /// "Huỷ", Esc or the ✕: nothing stops, the draft stays.
+    /// "Cancel", Esc or the ✕: nothing stops, the draft stays.
     pub(super) fn cancel_stop_and_send(&mut self) {
         self.confirm_stop_send = false;
     }
 
-    /// Dev snap hook (`EMZA_DEV_STOP_SEND`): the "Dừng rồi gửi" dialog open over a draft, from the
+    /// Dev snap hook (`EMZA_DEV_STOP_SEND`): the "Stop and send" dialog open over a draft, from the
     /// start (`--snap` cannot press Enter).
     #[cfg(debug_assertions)]
     pub(crate) fn dev_open_stop_send(&mut self, draft: &str) {
@@ -723,7 +724,7 @@ impl Chat {
         self.confirm_stop_send = true;
     }
 
-    /// Whether the "Dừng rồi gửi" question is open.
+    /// Whether the "Stop and send" question is open.
     pub(crate) fn asking_stop_and_send(&self) -> bool {
         self.confirm_stop_send
     }
@@ -736,7 +737,7 @@ impl Chat {
         }
     }
 
-    /// Poll hook after "Dừng rồi gửi": the text to send now, if its run has ended and sending is
+    /// Poll hook after "Stop and send": the text to send now, if its run has ended and sending is
     /// safe. Sends only after a stop or a normal end (`Interrupted`, `Completed`); a failed or lost
     /// run, a stop the runtime did not confirm, an edited draft and a dropped link each send nothing
     /// and say so in the composer (the draft stays). While an IME composition is open it waits.
@@ -880,7 +881,7 @@ impl Chat {
             };
             if clock - started >= REPLAY_WATCHDOG {
                 // Stalled: keep the summary state and whatever content arrived; late events are
-                // still taken (`Replay::stalled`). With no text, the row offers "Tải nội dung"
+                // still taken (`Replay::stalled`). With no text, the row offers "Load content"
                 // again (Lô 7) rather than an empty bubble; a press resumes from the cursor.
                 replay.stalled = true;
                 run.reply_unloaded = Some(replay.until);
@@ -1085,7 +1086,7 @@ impl Chat {
 
     /// Prepares an older finished run for loading its reply (`replay`), returns whether a
     /// subscription is needed. Only a run whose reply is still unloaded qualifies, so a run is
-    /// never replayed twice (by the scroll batch and by its own "Tải nội dung").
+    /// never replayed twice (by the scroll batch and by its own "Load content").
     pub(super) fn begin_replay(&mut self, wire_id: &str, last_seq: u64) -> bool {
         match self
             .runs
@@ -1111,7 +1112,7 @@ impl Chat {
         }
     }
 
-    /// "Tải nội dung" on run `id` (Lô 7). Returns whether the request was taken.
+    /// "Load content" on run `id` (Lô 7). Returns whether the request was taken.
     pub(super) fn request_reply(&mut self, id: usize) -> bool {
         match self.run_mut(id) {
             Some(run) if run.reply_unloaded() => {
@@ -1122,7 +1123,7 @@ impl Chat {
         }
     }
 
-    /// Runs whose "Tải nội dung" was pressed and not served yet: daemon id and last `seq`.
+    /// Runs whose "Load content" was pressed and not served yet: daemon id and last `seq`.
     pub(super) fn requested_replies(&self) -> Vec<(String, u64)> {
         self.runs
             .iter()

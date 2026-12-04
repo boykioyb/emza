@@ -346,11 +346,11 @@ impl World {
     }
 
     fn send_button(&self) -> rune::ElementInfo {
-        self.h.element("composer-send").expect("Gửi")
+        self.h.element("composer-send").expect("Send")
     }
 
     fn attach_button(&self) -> rune::ElementInfo {
-        self.h.element("composer-attach").expect("Đính kèm")
+        self.h.element("composer-attach").expect("Attach")
     }
 }
 
@@ -369,7 +369,7 @@ fn png() -> Vec<u8> {
 #[test]
 fn the_paperclip_is_off_with_its_reason_until_the_daemon_has_answered_and_then_it_works() {
     let mut w = Harness::ready();
-    let attach = w.element("composer-attach").expect("Đính kèm");
+    let attach = w.element("composer-attach").expect("Attach");
     assert!(
         !attach.focusable,
         "nobody asked the daemon yet: not offered"
@@ -405,7 +405,7 @@ fn the_paperclip_is_off_with_its_reason_until_the_daemon_has_answered_and_then_i
     );
     let attach = w.attach_button();
     assert!(attach.focusable, "the daemon takes files: a Tab stop");
-    assert_eq!(attach.label.as_deref(), Some("Đính kèm"));
+    assert_eq!(attach.label.as_deref(), Some("Attach"));
 }
 
 #[test]
@@ -603,7 +603,7 @@ fn files_dropped_on_the_thread_and_an_image_pasted_become_chips() {
     let chips = w.chat().attach.chips(None);
     assert_eq!(chips[0].1.name, "thả.txt");
     assert!(
-        chips[1].1.name.starts_with("Ảnh dán ") && chips[1].1.name.ends_with(".png"),
+        chips[1].1.name.starts_with("Pasted image ") && chips[1].1.name.ends_with(".png"),
         "{}",
         chips[1].1.name
     );
@@ -641,8 +641,11 @@ fn a_file_over_the_limit_or_past_the_most_per_message_is_red_before_a_byte_is_se
     w.until("the small file went up", |w| w.d.begun.len() == 1);
     w.pump(8);
     let labels = w.chip_states();
-    assert!(labels[1].contains("300 B, quá 100 B"), "{labels:?}");
-    assert!(labels[2].contains("Quá số tệp tối đa"), "{labels:?}");
+    assert!(labels[1].contains("300 B, over 100 B"), "{labels:?}");
+    assert!(
+        labels[2].contains("Over the maximum number of files"),
+        "{labels:?}"
+    );
     // Nothing was begun for the red ones: only the small file went up.
     assert_eq!(
         w.d.begun,
@@ -657,7 +660,7 @@ fn a_file_over_the_limit_or_past_the_most_per_message_is_red_before_a_byte_is_se
     assert!(
         send.help
             .as_deref()
-            .is_some_and(|h| h.contains("Xoá tệp lỗi")),
+            .is_some_and(|h| h.contains("Remove the failed files")),
         "{:?}",
         send.help
     );
@@ -694,7 +697,7 @@ fn files_alone_are_not_a_message() {
     assert!(
         send.help
             .as_deref()
-            .is_some_and(|h| h.contains("Nhập nội dung đi kèm tệp")),
+            .is_some_and(|h| h.contains("Type a message to go with the files")),
         "{:?}",
         send.help
     );
@@ -1222,11 +1225,11 @@ fn a_refusal_of_the_daemon_is_a_red_chip_with_its_reason_in_words() {
     w.until("the refusal is a red card", |w| {
         w.chip_states()
             .iter()
-            .any(|label| label.contains("Quá lớn"))
+            .any(|label| label.contains("Too large"))
     });
     let labels = w.chip_states();
     // The reason in words, with no "Lỗi:" in front: the card is red and says why.
-    assert_eq!(labels, ["a.txt, 3 B, Quá lớn"], "{labels:?}");
+    assert_eq!(labels, ["a.txt, 3 B, Too large"], "{labels:?}");
     assert!(w.chat().attach.ids().is_empty());
     assert!(!w.chat().attach.busy(), "a failed upload is not going on");
 }
@@ -1329,7 +1332,7 @@ fn a_drag_with_files_over_the_screen_lights_the_composer_and_says_so_until_it_le
     assert!(w.chat().attach.dropping);
     assert!(
         w.h.element("attach-drop-hint").is_some(),
-        "Thả tệp để đính kèm"
+        "Drop files to attach"
     );
     w.h.rt.drag_files_leave();
     w.h.rt.frame(FRAME);
@@ -1470,8 +1473,8 @@ fn the_chip_shows_the_progress_of_the_upload_as_it_goes() {
         w.pump(1);
         if let Some(chip) = w.h.element("attach-chip-0")
             && let Some(label) = chip.label
-            && let Some(at) = label.find("Đang tải ")
-            && let Ok(percent) = label[at + "Đang tải ".len()..]
+            && let Some(at) = label.find("Uploading ")
+            && let Ok(percent) = label[at + "Uploading ".len()..]
                 .trim_end_matches('%')
                 .parse::<u32>()
         {
@@ -1498,7 +1501,7 @@ fn the_poll_says_something_changed_for_as_long_as_an_upload_goes_so_the_percent_
     w.until("the upload is moving", |w| {
         w.h.element("attach-chip-0")
             .and_then(|chip| chip.label)
-            .is_some_and(|label| label.contains("Đang tải ") && !label.contains("Đang tải 0%"))
+            .is_some_and(|label| label.contains("Uploading ") && !label.contains("Uploading 0%"))
     });
     let step = |w: &mut World| {
         let mut changed = false;

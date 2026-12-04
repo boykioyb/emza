@@ -90,7 +90,7 @@ fn s5_1_opens_exact_run_and_returns_keyboard_focus() {
 fn s5_2_and_s5_3_distinguish_unknown_from_observed_usage() {
     for (scenario, expected) in [
         (Scenario::MissingUsage, ["Unknown", "Unknown"]),
-        (Scenario::Normal, ["120 (đo được)", "45 (đo được)"]),
+        (Scenario::Normal, ["120 (observed)", "45 (observed)"]),
     ] {
         let mut r = ready((1440.0, 800.0), scenario);
         r.frame(2.0);
@@ -98,7 +98,7 @@ fn s5_2_and_s5_3_distinguish_unknown_from_observed_usage() {
         for (key, value) in [
             ("Input tokens", expected[0]),
             ("Output tokens", expected[1]),
-            ("Chi phí", "Unknown"),
+            ("Cost", "Unknown"),
             ("Quota", "Unknown"),
         ] {
             let path = info(&r, key).path;
@@ -111,9 +111,9 @@ fn s5_2_and_s5_3_distinguish_unknown_from_observed_usage() {
         }
         let footer = info(&r, "fixture-run-footer").label.expect("footer label");
         assert!(footer.contains(if scenario == Scenario::Normal {
-            "165 token (đo được)"
+            "165 tokens (observed)"
         } else {
-            "token: Unknown"
+            "tokens: Unknown"
         }));
     }
 }
@@ -231,9 +231,9 @@ fn s5_8_large_tool_output_is_bounded_and_inspects_metadata_on_demand() {
     });
     click(&mut r, "fixture-run-footer", 0.24);
     click(&mut r, "inspector-tabs/segment2", 0.25);
-    assert!(!visible_text(&r, "Đã ẩn nội dung tool"));
+    assert!(!visible_text(&r, "Tool content hidden"));
     click(&mut r, "tool-details-99", 0.26);
-    assert!(visible_text(&r, "Đã ẩn nội dung tool"));
+    assert!(visible_text(&r, "Tool content hidden"));
     assert!(
         r.elements()
             .iter()
@@ -271,9 +271,9 @@ fn s6_1_through_s6_3_mock_loss_and_replay_preserve_cached_view() {
         info(&r, "banner")
             .label
             .expect("live label")
-            .starts_with("Không kết nối")
+            .starts_with("Cannot connect")
     );
-    assert!(visible_text(&r, "Dữ liệu cũ"));
+    assert!(visible_text(&r, "Stale data"));
     // Lô 12: the thread screen of a playback without a chat has no composer (the old placeholder
     // slot is gone).
     assert!(r.find("send").is_none(), "real composer is gated by T00");
@@ -286,12 +286,12 @@ fn s6_1_through_s6_3_mock_loss_and_replay_preserve_cached_view() {
     assert_eq!(r.state.connection, Some(Connection::Reconnecting));
     // T30: the banner no longer counts attempts (its live region would announce every retry): it
     // says it is retrying, once.
-    assert!(visible_text(&r, "Đang thử lại"));
-    assert!(!visible_text(&r, "lần 1"));
+    assert!(visible_text(&r, "Retrying"));
+    assert!(!visible_text(&r, "attempt 1"));
     r.frame(2.7);
     assert_eq!(r.state.connection, Some(Connection::Connected));
-    assert!(visible_text(&r, "Đã kết nối lại."));
-    assert!(!visible_text(&r, "Dữ liệu cũ"));
+    assert!(visible_text(&r, "Reconnected."));
+    assert!(!visible_text(&r, "Stale data"));
     let run = r.state.inspector.run.as_ref().expect("run");
     assert!(
         run.events
@@ -316,7 +316,7 @@ fn disconnected_renderer_works_without_a_playback() {
         s.connection = Some(Connection::Disconnected);
     });
     r.frame(Duration::from_millis(200).as_secs_f64());
-    assert!(visible_text(&r, "Dữ liệu cũ"));
+    assert!(visible_text(&r, "Stale data"));
 }
 
 #[test]
@@ -333,7 +333,7 @@ fn s5_chat_footer_opens_the_specific_retry_attempt() {
     click(&mut r, "chat-run-footer-1", 0.02);
     assert_eq!(
         info(&r, "inspector-status").text.as_deref(),
-        Some("◐ Đang chạy")
+        Some("◐ Running")
     );
     press(&mut r, Key::Escape, 1.6);
     click(&mut r, "chat-run-footer-0", 1.63);
@@ -346,7 +346,7 @@ fn s5_chat_footer_opens_the_specific_retry_attempt() {
 }
 
 /// T15-F03/F05 in the view (T27): once events were dropped the Timeline and Raw tabs say how many,
-/// and a run with one delta shows its stream time as Unknown, never "0.000 ms (đo được)".
+/// and a run with one delta shows its stream time as Unknown, never "0.000 ms (observed)".
 #[test]
 fn t27_inspector_says_dropped_events_and_does_not_invent_a_stream_time() {
     let mut r = ready((1440.0, 800.0), Scenario::Normal);
@@ -371,7 +371,7 @@ fn t27_inspector_says_dropped_events_and_does_not_invent_a_stream_time() {
         info(&r, "events-dropped")
             .text
             .expect("note")
-            .starts_with("Đã bỏ"),
+            .starts_with("Dropped"),
         "Timeline says events were dropped"
     );
     click(&mut r, "inspector-tabs/segment3", 0.32);

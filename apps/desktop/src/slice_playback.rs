@@ -70,7 +70,7 @@ pub fn configure(s: &mut State) {
     if std::env::var_os("EMZA_DEV_INSPECTOR").is_some() {
         s.set_inspector_open(true);
         // The run the chat shows, so the tabs have data to draw (it was the sidebar fixture's
-        // "Run không còn dữ liệu" when the chat fixture is on).
+        // "Run data is no longer available" when the chat fixture is on).
         if let Some(id) = s.chat.as_ref().and_then(crate::chat::Chat::latest_attempt) {
             s.inspector.target = crate::inspector::state::Target::Chat(id);
         }
@@ -112,7 +112,7 @@ pub fn configure(s: &mut State) {
         }
         Ok("group-text") => {
             s.ws.begin_group();
-            s.ws.title_edit.replace_text("Thiết kế hệ thống");
+            s.ws.title_edit.replace_text("System design");
         }
         Ok("thread") => {
             if let Some(group) = s.ws.open_group_id().map(str::to_owned) {
@@ -135,7 +135,7 @@ pub fn configure(s: &mut State) {
     if std::env::var_os("EMZA_DEV_STOP_SEND").is_some()
         && let Some(chat) = s.chat.as_mut()
     {
-        chat.dev_open_stop_send("Tiếp theo: tóm tắt giúp mình phần còn lại");
+        chat.dev_open_stop_send("Next: summarize the rest for me");
     }
     if std::env::var_os("EMZA_DEV_TOAST").is_some() {
         crate::shell::toast::show(s, crate::shell::toast::COPIED);

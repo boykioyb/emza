@@ -1,5 +1,5 @@
 //! The sidebar (Lô 15, after the Rune opencode demo): the project, two navigation rows with an icon
-//! ("Tìm" opens the ⌘K palette, which finds a group; "Group mới" makes one) and the groups, most
+//! ("Find" opens the ⌘K palette, which finds a group; "New group" makes one) and the groups, most
 //! recently active first. A group is one line: a letter badge in a tint derived from its id, its
 //! name, and a dot when something happened since the user looked. What the second line and the time
 //! used to say (the newest thread, the thread count, the last activity) is in the row's accessible
@@ -101,7 +101,7 @@ fn header(s: &State, theme: &Theme, sidebar: kit::Sidebar, layer: &mut Vec<El>) 
     let mut sidebar = sidebar
         .header(project)
         .header(
-            // "Tìm" is the ⌘K palette, which lists the groups and filters them.
+            // "Find" is the ⌘K palette, which lists the groups and filters them.
             SidebarRow::new(t("workspace.sidebar.find"))
                 .icon(&icons::SEARCH)
                 .detail("⌘K")

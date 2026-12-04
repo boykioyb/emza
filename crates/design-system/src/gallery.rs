@@ -149,23 +149,23 @@ fn describe(s: &GalleryState, t: &Theme) -> String {
 fn controls_bar(s: &GalleryState, t: &Theme) -> El {
     let k = t.kit();
     let scheme = SegmentedControl::new(
-        &["Tự động", "Tối", "Sáng"],
+        &["Auto", "Dark", "Light"],
         Some(match s.dark {
             None => 0,
             Some(true) => 1,
             Some(false) => 2,
         }),
     )
-    .label("Giao diện")
+    .label("Appearance")
     .on_pick(|s: &mut GalleryState, i, _| {
         s.dark = [None, Some(true), Some(false)][i];
     })
     .build(&k);
     let density = SegmentedControl::new(
-        &["Thoải mái", "Gọn"],
+        &["Comfortable", "Compact"],
         Some(usize::from(s.density == Density::Compact)),
     )
-    .label("Mật độ")
+    .label("Density")
     .on_pick(|s: &mut GalleryState, i, _| {
         s.density = if i == 0 {
             Density::Comfortable
@@ -175,7 +175,7 @@ fn controls_bar(s: &GalleryState, t: &Theme) -> El {
     })
     .build(&k);
     let hc = Switch::new(s.contrast == Contrast::High)
-        .label("Tương phản cao")
+        .label("High contrast")
         .on_toggle(|s: &mut GalleryState| {
             s.contrast = if s.contrast == Contrast::High {
                 Contrast::Standard
@@ -185,7 +185,7 @@ fn controls_bar(s: &GalleryState, t: &Theme) -> El {
         })
         .build(&k);
     let rm = Switch::new(s.reduced)
-        .label("Giảm chuyển động")
+        .label("Reduce motion")
         .on_toggle(|s: &mut GalleryState| s.reduced = !s.reduced)
         .build(&k);
     row()
@@ -292,22 +292,22 @@ fn typography(t: &Theme) -> El {
     col()
         .gap(space::XS)
         .child(
-            text("Reading 14/22 — Xin chào, đây là nội dung chat. こんにちは")
+            text("Reading 14/22 — Hello, this is chat content. こんにちは")
                 .font(f.reading)
                 .color(t.text),
         )
         .child(
-            text("UI 13/20 — Thread mới, Cài đặt")
+            text("UI 13/20 — New thread, Settings")
                 .font(f.ui)
                 .color(t.text),
         )
         .child(
-            text("UI medium — Tên bot, tiêu đề")
+            text("UI medium — Bot name, title")
                 .font(f.ui_medium)
                 .color(t.text),
         )
         .child(
-            text("Caption 11/16 — 10:42 · 12.4s · 3 bước")
+            text("Caption 11/16 — 10:42 · 12.4s · 3 steps")
                 .font(f.caption)
                 .color(t.text_secondary),
         )
@@ -447,12 +447,12 @@ fn icon_buttons(t: &Theme) -> El {
         .gap(space::MD)
         .items_center()
         .child(
-            IconButton::new(&icons::COMMAND, "Bảng lệnh")
+            IconButton::new(&icons::COMMAND, "Command palette")
                 .shortcut("⌘K")
                 .view(t),
         )
         .child(
-            IconButton::new(&icons::SETTINGS, "Cài đặt")
+            IconButton::new(&icons::SETTINGS, "Settings")
                 .shortcut("⌘,")
                 .view(t),
         )
@@ -463,23 +463,23 @@ fn icon_buttons(t: &Theme) -> El {
                 .view(t),
         )
         .child(
-            IconButton::new(&icons::PLUS, "Thread mới")
+            IconButton::new(&icons::PLUS, "New thread")
                 .shortcut("⌘N")
                 .style(IconButtonStyle::Neutral)
                 .view(t),
         )
         .child(
-            IconButton::new(&icons::PAPERCLIP, "Đính kèm")
-                .disabled("Chưa có trong bản này")
+            IconButton::new(&icons::PAPERCLIP, "Attach")
+                .disabled("Not in this version yet")
                 .view(t),
         )
         .child(
-            IconButton::new(&icons::ARROW_UP, "Gửi")
+            IconButton::new(&icons::ARROW_UP, "Send")
                 .style(IconButtonStyle::Primary)
                 .view(t),
         )
         .child(
-            IconButton::new(&icons::SQUARE, "Dừng")
+            IconButton::new(&icons::SQUARE, "Stop")
                 .style(IconButtonStyle::Primary)
                 .view(t),
         )
@@ -493,19 +493,19 @@ fn controls(t: &Theme) -> El {
             row()
                 .gap(space::SM)
                 .items_center()
-                .child(Button::new("Gửi").variant(ButtonVariant::Submit).build(&k))
-                .child(Button::new("Hủy").build(&k))
-                .child(Button::new("Thử lại").icon(&icons::ROTATE_CCW).build(&k))
-                .child(Badge::new("Ghim").build(&k))
-                .child(Badge::new("Lỗi").variant(BadgeVariant::Accent).build(&k)),
+                .child(Button::new("Send").variant(ButtonVariant::Submit).build(&k))
+                .child(Button::new("Cancel").build(&k))
+                .child(Button::new("Retry").icon(&icons::ROTATE_CCW).build(&k))
+                .child(Badge::new("Pinned").build(&k))
+                .child(Badge::new("Error").variant(BadgeVariant::Accent).build(&k)),
         )
         .child(
             row()
                 .gap(space::SM)
                 .items_center()
                 .child(
-                    TextField::new("Tìm thread", &TextEdit::new(""))
-                        .placeholder("Tìm thread…")
+                    TextField::new("Find thread", &TextEdit::new(""))
+                        .placeholder("Find thread…")
                         .hide_label()
                         .build(&k)
                         .w(240.0),
@@ -513,9 +513,9 @@ fn controls(t: &Theme) -> El {
                 .child(Spinner::new().view(t))
                 .child(
                     text(if t.animate() {
-                        "spinner đang quay"
+                        "spinner spinning"
                     } else {
-                        "reduced motion: spinner tĩnh"
+                        "reduced motion: static spinner"
                     })
                     .font(t.fonts().caption)
                     .color(t.text_secondary),
@@ -523,7 +523,7 @@ fn controls(t: &Theme) -> El {
         )
         .child(
             // T27: the inspector's tabs are the kit's `SegmentedControl::as_tabs`.
-            crate::kit::SegmentedControl::new(&["Tổng quan", "Công cụ", "Tasks"], Some(0))
+            crate::kit::SegmentedControl::new(&["Overview", "Tools", "Tasks"], Some(0))
                 .as_tabs()
                 .fit()
                 .segment_state(2, crate::kit::KitState::Disabled)
@@ -535,8 +535,8 @@ fn rows(t: &Theme) -> El {
     let c = col().gap(space::XS).child(
         Breadcrumb {
             project: "Emza".into(),
-            title: "Thiết kế design system".into(),
-            note: Some("Dữ liệu mẫu".into()),
+            title: "Design system design".into(),
+            note: Some("Sample data".into()),
         }
         .view(t, None),
     );
@@ -560,7 +560,7 @@ fn chat(t: &Theme) -> El {
             }
             .view(
                 t,
-                text("Tóm tắt giúp mình thay đổi hôm nay")
+                text("Summarize today's changes for me")
                     .font(t.fonts().reading)
                     .color(t.text),
                 None,
@@ -576,13 +576,13 @@ fn chat(t: &Theme) -> El {
             .view(
                 t,
                 // T31: a reply is the kit's `Markdown` in the app; the gallery shows plain text.
-                text("Hôm nay có 3 thay đổi chính")
+                text("There are 3 major changes today")
                     .font(t.fonts().reading)
                     .color(t.text),
                 Some(
                     RunFooter {
                         duration: Some("12.4s".into()),
-                        tokens: Reported::unknown("provider không báo"),
+                        tokens: Reported::unknown("provider did not report"),
                         steps: Some(3),
                     }
                     .view(t),
@@ -593,19 +593,19 @@ fn chat(t: &Theme) -> El {
             ComposerFrame { focused: true }.view(
                 t,
                 None,
-                text("Nhắn cho Leader-A…")
+                text("Message Leader-A…")
                     .font(t.fonts().reading)
                     .color(t.text_secondary),
                 row()
                     .gap(space::XS)
                     .child(
-                        IconButton::new(&icons::PAPERCLIP, "Đính kèm")
-                            .disabled("Chưa có trong bản này")
+                        IconButton::new(&icons::PAPERCLIP, "Attach")
+                            .disabled("Not in this version yet")
                             .view(t),
                     )
                     .child(rune::el().grow(1.0))
                     .child(
-                        IconButton::new(&icons::ARROW_UP, "Gửi")
+                        IconButton::new(&icons::ARROW_UP, "Send")
                             .style(IconButtonStyle::Primary)
                             .view(t),
                     ),
@@ -621,14 +621,14 @@ fn presets(t: &Theme) -> El {
         .gap(space::SM)
         .child(
             Switch::new(true)
-                .label("Tương phản cao")
+                .label("High contrast")
                 .flat()
                 .control_size(ControlSize::Small)
                 .build(&kit::switch_row(t))
                 .key("preset-switch-row"),
         )
         .child(
-            Toast::new("preset-toast", "Đã sao chép")
+            Toast::new("preset-toast", "Copied")
                 .icon(&k, &icons::CHECK)
                 .build(&kit::overlay(t)),
         )
@@ -653,7 +653,7 @@ fn status(t: &Theme) -> El {
                 .child(ConnectionBanner { kind }.view(t)),
         );
     }
-    c.child(UnknownValue::new(Reported::unknown("provider không báo")).view(t))
+    c.child(UnknownValue::new(Reported::unknown("provider did not report")).view(t))
         .child(
             StatusBar {
                 left: "~/Projects/emza".into(),

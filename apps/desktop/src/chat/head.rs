@@ -24,8 +24,8 @@ pub(crate) const OPENING: &str = "thread-opening";
 /// Key of the row that says who took the thread.
 pub(crate) const LEADER: &str = "thread-leader";
 
-/// "Trong 03-12-2026 · chưa có tin", "Trong Thiết kế shell · 3 tin · cập nhật 09:04": where the
-/// thread is, how many messages (`run_count`: "chưa có tin" at none), and when it last had news (only
+/// "In 03-12-2026 · no messages yet", "In Shell design · 3 messages · updated 09:04": where the
+/// thread is, how many messages (`run_count`: "no messages yet" at none), and when it last had news (only
 /// with messages). Child threads are not counted (ADR-0027). A thread that is itself a child (old
 /// data) says whose it is instead of its group. A figure the summary lacks is left out.
 pub(crate) fn line(ws: &Workspace, card: &Card, now: Timestamp) -> String {
@@ -62,7 +62,7 @@ fn line_of(
     parts.join(" · ")
 }
 
-/// "Bạn tạo thread này hôm nay lúc 14:02"; without a creation time the sentence stops at "này".
+/// "You created this thread today at 14:02"; without a creation time the sentence stops at "thread".
 pub(crate) fn opening_text(created_at: Option<&str>, now: Timestamp) -> String {
     match created_at.and_then(|at| time::made(at, now)) {
         Some(when) => t_args("chat.head.opening_when", &[("when", &when)]),
@@ -137,7 +137,7 @@ pub(crate) fn opening(card: Option<&Card>, ws: &Workspace, theme: &Theme) -> El 
         )
 }
 
-/// "Leader nhận thread này" (ADR-0027): the bot's avatar in the avatar column and a line of one
+/// "Leader took this thread" (ADR-0027): the bot's avatar in the avatar column and a line of one
 /// sentence, the name 14 / 600 in the strong ink and the rest 14 in the body ink, on a line of 20. It
 /// says who answers; it is a convention of the display (M2 has one bot for every thread), not a stored
 /// event, so it has no time of its own (the opening event above it has the time). The name and the
@@ -189,20 +189,20 @@ mod tests {
 
     #[test]
     fn the_line_says_only_what_the_summary_told() {
-        let place = || Some("Trong 03-12-2026".to_owned());
+        let place = || Some("In 03-12-2026".to_owned());
         // An empty thread of a group named for the day.
         assert_eq!(
             line_of(place(), Some(0), None, now()),
-            "Trong 03-12-2026 · chưa có tin"
+            "In 03-12-2026 · no messages yet"
         );
         // A figure the daemon did not tell is left out, never written as 0.
-        assert_eq!(line_of(place(), None, None, now()), "Trong 03-12-2026");
+        assert_eq!(line_of(place(), None, None, now()), "In 03-12-2026");
         assert_eq!(
             line_of(place(), Some(3), None, now()),
-            "Trong 03-12-2026 · 3 tin"
+            "In 03-12-2026 · 3 messages"
         );
         // No place known (a group not in the list yet): the rest alone, or nothing at all.
-        assert_eq!(line_of(None, Some(0), None, now()), "chưa có tin");
+        assert_eq!(line_of(None, Some(0), None, now()), "no messages yet");
         assert_eq!(line_of(None, None, None, now()), "");
     }
 
@@ -222,24 +222,21 @@ mod tests {
 
     #[test]
     fn the_line_says_when_a_thread_with_messages_last_had_news() {
-        let place = || Some("Trong Thiết kế shell".to_owned());
+        let place = || Some("In Shell design".to_owned());
         let utc =
             |stamp: &str| time::when_in(stamp, now(), &jiff::tz::TimeZone::UTC).expect("a time");
         let said = line_of(place(), Some(3), Some("2026-12-03T07:04:00Z"), now());
         // The same day reads as a clock; the zone is the machine's, so compare with its own reading.
         let at = time::when("2026-12-03T07:04:00Z", now()).expect("a time");
-        assert_eq!(
-            said,
-            format!("Trong Thiết kế shell · 3 tin · cập nhật {at}")
-        );
+        assert_eq!(said, format!("In Shell design · 3 messages · updated {at}"));
         assert_eq!(utc("2026-12-03T09:04:00Z"), "09:04");
         // Nothing to update on a thread with no messages, and no time to say when it is unknown.
         assert!(
-            !line_of(place(), Some(0), Some("2026-12-03T07:04:00Z"), now()).contains("cập nhật")
+            !line_of(place(), Some(0), Some("2026-12-03T07:04:00Z"), now()).contains("updated")
         );
-        assert!(!line_of(place(), Some(3), None, now()).contains("cập nhật"));
+        assert!(!line_of(place(), Some(3), None, now()).contains("updated"));
         assert!(
-            !line_of(place(), None, Some("2026-12-03T07:04:00Z"), now()).contains("cập nhật"),
+            !line_of(place(), None, Some("2026-12-03T07:04:00Z"), now()).contains("updated"),
             "messages not known: no update claimed"
         );
     }
@@ -248,14 +245,14 @@ mod tests {
     fn the_opening_line_says_when_and_stops_at_this_without_a_time() {
         let said = opening_text(Some("2026-12-03T07:02:00Z"), now());
         assert!(
-            said.starts_with("Bạn tạo thread này hôm nay lúc ")
-                || said.starts_with("Bạn tạo thread này hôm qua lúc "),
+            said.starts_with("You created this thread today at ")
+                || said.starts_with("You created this thread yesterday at "),
             "{said}"
         );
-        assert_eq!(opening_text(None, now()), "Bạn tạo thread này");
+        assert_eq!(opening_text(None, now()), "You created this thread");
         assert_eq!(
             opening_text(Some("không phải giờ"), now()),
-            "Bạn tạo thread này",
+            "You created this thread",
             "a stamp that does not parse is not guessed"
         );
     }

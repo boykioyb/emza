@@ -257,18 +257,18 @@ fn overview(s: &State, run: &Run, theme: &Theme) -> El {
             Reported::unknown(t("inspector.reason.provider_model")),
         ),
         (
-            "Chờ trong hàng đợi",
+            "Queue wait",
             t("inspector.metric.queue_wait"),
             Reported::unknown(t("inspector.reason.queue_wait")),
         ),
         ("TTFT", t("inspector.metric.ttft"), timing(run.ttft_us())),
         (
-            "Thời gian stream",
+            "Stream time",
             t("inspector.metric.stream_time"),
             timing(run.stream_us()),
         ),
         (
-            "Tổng thời gian",
+            "Total time",
             t("inspector.metric.total_time"),
             timing(run.total_us()),
         ),
@@ -288,7 +288,7 @@ fn overview(s: &State, run: &Run, theme: &Theme) -> El {
             run.usage(run.output),
         ),
         (
-            "Chi phí",
+            "Cost",
             t("inspector.metric.cost"),
             Reported::unknown(t("inspector.reason.cost")),
         ),

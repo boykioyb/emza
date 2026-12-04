@@ -1,8 +1,8 @@
 //! The feed of a group (the main screen when a group is picked): its root threads as cards, oldest
 //! at the top and the newest at the bottom, stuck to the bottom like a chat; scrolling to the top
-//! asks for older ones. Under it the composer "Bắt đầu thread trong <group>": Enter makes a thread
+//! asks for older ones. Under it the composer "Start a thread in <group>": Enter makes a thread
 //! titled by the message's first line and sends the message in it; the new card shows at the end
-//! and is not opened. "Thread mới" makes an empty one in a dialog.
+//! and is not opened. "New thread" makes an empty one in a dialog.
 //!
 //! The list is one focus stop (`FEED_LIST`): ↑/↓/Home/End/PageUp/PageDown move the keyboard's card,
 //! Enter opens it, and the list points at it for assistive tech (`active_descendant`).
@@ -89,13 +89,13 @@ pub fn view(s: &State, theme: &Theme, group: &str) -> El {
     )
 }
 
-/// The line over the list (Lô 17): "Thread mới" at the right edge of the reading column, as the Rune
+/// The line over the list (Lô 17): "New thread" at the right edge of the reading column, as the Rune
 /// opencode demo has "New session" on the line of its first heading, and, when the last refresh
 /// failed, what went wrong. No count: the list's name says how many threads it holds (the count
 /// as a line of its own was the "N thread" the owner found noisy).
 ///
 /// It is a fixed line, not part of the list: the list sticks to the bottom and its first row (a
-/// heading, "Cũ hơn") scrolls away on a long feed, which would take the button with it.
+/// heading, "Older") scrolls away on a long feed, which would take the button with it.
 fn bar(ws: &Workspace, theme: &Theme, group: &str) -> El {
     let group = group.to_owned();
     let line = row()
@@ -373,8 +373,8 @@ fn list(ws: &Workspace, theme: &Theme, group: &str, title: &str) -> El {
     )
 }
 
-/// "Cũ hơn", "Hôm qua" or "Hôm nay" over the first thread of its group: dim, lined up with the rows'
-/// titles. Said by each row's name ("tạo hôm nay"), so it is hidden from assistive tech.
+/// "Older", "Yesterday" or "Today" over the first thread of its group: dim, lined up with the rows'
+/// titles. Said by each row's name ("created today"), so it is hidden from assistive tech.
 fn day_heading(label: String, theme: &Theme) -> El {
     text(label)
         .key("day")
@@ -384,7 +384,7 @@ fn day_heading(label: String, theme: &Theme) -> El {
         .px(space::MD)
 }
 
-/// "Bắt đầu thread trong <group>": the same writing area as a chat's.
+/// "Start a thread in <group>": the same writing area as a chat's.
 fn composer(ws: &Workspace, theme: &Theme, group: &str, title: &str, connected: bool) -> El {
     let Some(feed) = ws.feed(group) else {
         return el();
@@ -415,7 +415,7 @@ fn composer(ws: &Workspace, theme: &Theme, group: &str, title: &str, connected: 
     let sendable = connected
         && !feed.composing
         && super::title::from_message(feed.draft.text.trim()).is_some();
-    // The toolbar is the thread composer's too (`ComposerToolbar`): "Đính kèm", then the send button.
+    // The toolbar is the thread composer's too (`ComposerToolbar`): "Attach", then the send button.
     // No context line: a feed has no run yet, and nothing is made up for it.
     let why = if !connected {
         Some(t("workspace.feed.composer.why.offline"))

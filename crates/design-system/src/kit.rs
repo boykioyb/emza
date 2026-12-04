@@ -40,7 +40,7 @@ use rune::{ChromeInsets, Color, El, Shadow};
 use crate::{Contrast, Theme, radius, size, space};
 
 /// Opacity of the black scrim over the window behind a dialog, the ⌘K palette or a toast (Lô 13).
-/// The kit's own 30 % turned the whole light window into a grey slab ("nhựa" to the owner); a
+/// The kit's own 30 % turned the whole light window into a grey slab ("plastic" to the owner); a
 /// dialog stands out by its shadow and its edge, the scrim only says "this is modal".
 pub fn scrim_alpha(theme: &Theme) -> f32 {
     match (theme.contrast, theme.dark) {
@@ -142,7 +142,7 @@ pub const PRIMARY_DISABLED_ALPHA: f32 = 0.38;
 /// The kit with the accent in the Submit skin (T20 Send, T23 dialog primary): the one
 /// accent-filled control of a surface. Disabled it is the same accent faded
 /// ([`PRIMARY_DISABLED_ALPHA`]), still the primary button but plainly off, with no sheen, shadow,
-/// hover or press. (T21/T23 made it a flat grey step; the owner found it weaker than "Hủy" next
+/// hover or press. (T21/T23 made it a flat grey step; the owner found it weaker than "Cancel" next
 /// to it, 2026-12-03, and asked for the accent.)
 pub fn primary(theme: &Theme, enabled: bool) -> Kit {
     let mut k = theme.kit();
@@ -171,7 +171,7 @@ pub const SEND_OFF_ARROW_ALPHA: f32 = 0.6;
 /// The icon-only Send while it cannot be pressed (Lô 16, as `session-bottom.png`: a faint tile and
 /// a faint arrow, not the green button faded): [`primary`] off (no sheen, shadow, hover or press)
 /// with a neutral tile and the arrow in the secondary ink at [`SEND_OFF_ARROW_ALPHA`]. A dialog's
-/// disabled primary is still the faded accent ([`primary_button`]); it sits beside "Hủy".
+/// disabled primary is still the faded accent ([`primary_button`]); it sits beside "Cancel".
 pub fn quiet_primary(theme: &Theme) -> Kit {
     let mut k = primary(theme, false);
     k.c.bg_icon_button_contrast = k.alpha(theme.text_secondary, SEND_OFF_TILE_ALPHA);

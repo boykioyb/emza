@@ -113,7 +113,7 @@ fn t19_titlebar_actions_are_named_icon_buttons() {
         1,
         "one button in the header's actions"
     );
-    for (key, name) in [("sidebar-find", "Tìm"), ("sidebar-settings", "Cài đặt")] {
+    for (key, name) in [("sidebar-find", "Find"), ("sidebar-settings", "Settings")] {
         let e = info(&r, key);
         assert!(e.focusable, "{key} is reachable by keyboard");
         assert!(
@@ -144,18 +144,18 @@ fn t19_inspector_toggle_button_and_shortcut_agree() {
 /// Item 2: the project shows as a heading. (Inbox / My Work / Calendar were disabled kit rows here
 /// until Lô 13 took them out.) T20 replaced the "Cá nhân" / "Groups" headers and the
 /// header icon actions with icon + label rows, as Point 4 asks. Lô 12: the sidebar's one action is
-/// "Group mới"; "Thread mới" (⌘N) is the feed's button and the rail's.
+/// "New group"; "New thread" (⌘N) is the feed's button and the rail's.
 #[test]
 fn t19_sidebar_uses_kit_rows_and_icon_actions() {
     let r = ready((1440.0, 800.0), Prefs::default());
     let project = info(&r, "sidebar-project");
     assert_eq!(project.role, "button", "the project switcher (Lô 14.2)");
-    assert_eq!(project.label.as_deref(), Some("Dự án Emza"));
+    assert_eq!(project.label.as_deref(), Some("Project Emza"));
     for key in ["inbox", "my-work", "calendar"] {
         assert!(!has(&r, key), "{key} is gone");
     }
     {
-        let (key, name) = ("new-group", "Group mới");
+        let (key, name) = ("new-group", "New group");
         let e = info(&r, key);
         assert_eq!(e.label.as_deref(), Some(name));
         // T25: a kit `SidebarRow` is a `listitem` (the role is the kit's, not set by hand); it is
@@ -191,7 +191,7 @@ fn t19_thread_header_is_one_breadcrumb_with_the_project_first_and_no_tabs() {
     assert_eq!(header.role, "heading");
     assert_eq!(
         header.label.as_deref(),
-        Some("Emza › Thiết kế shell › Dựng khung cho workspace")
+        Some("Emza › Shell design › Workspace shell scaffolding")
     );
     assert!(!has(&r, "thread-tabs"), "no tab list on a thread either");
     assert!(!has(&r, "segment0"));
@@ -238,7 +238,7 @@ fn t19_thread_header_is_one_breadcrumb_with_the_project_first_and_no_tabs() {
     assert!(!has(&r, "crumb-1"), "the path stops at the group");
     assert!(!has(&r, "nav-back"), "no back button on the bar");
     let title = info(&r, "thread-title");
-    assert_eq!(title.text.as_deref(), Some("Dựng khung cho workspace"));
+    assert_eq!(title.text.as_deref(), Some("Workspace shell scaffolding"));
     assert_eq!(title.role, "heading");
     assert_eq!(title.text_style.expect("style").size, 22.0);
 }
@@ -291,7 +291,7 @@ fn t19_reduced_motion_follows_the_system() {
         !info(&r, "settings-motion")
             .text
             .expect("text")
-            .contains("đang bật")
+            .contains("· on")
     );
     r.set_system_reduced_motion(true);
     r.frame(FRAME);
@@ -299,7 +299,7 @@ fn t19_reduced_motion_follows_the_system() {
         info(&r, "settings-motion")
             .text
             .expect("text")
-            .contains("đang bật")
+            .contains("· on")
     );
 }
 

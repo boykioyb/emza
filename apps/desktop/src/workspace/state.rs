@@ -175,7 +175,7 @@ pub struct Feed {
     /// Bumped when cards are inserted before the ones listed (an older page), so the virtualised
     /// list knows its rows are not only appended.
     pub rows_epoch: u64,
-    /// "Bắt đầu thread trong …".
+    /// "Start a thread in …".
     pub draft: TextEdit,
     /// The files of the first message (Lô 18).
     pub attach: crate::attach::Attach,
@@ -244,13 +244,13 @@ pub struct Crumb {
     pub route: Route,
 }
 
-/// What the project switcher's "Dự án mới", the sidebar's "Group mới" and the feed's "Thread mới"
+/// What the project switcher's "New project", the sidebar's "New group" and the feed's "New thread"
 /// dialogs are making.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Dialog {
-    /// "Dự án mới" of the project switcher.
+    /// "New project" of the project switcher.
     NewProject,
-    /// "Đổi tên dự án" of the project switcher: the project (its id) the name is for.
+    /// "Rename project" of the project switcher: the project (its id) the name is for.
     RenameProject {
         project: String,
     },
@@ -516,12 +516,12 @@ impl Workspace {
         }
     }
 
-    /// "Dự án mới": an empty name, to be typed.
+    /// "New project": an empty name, to be typed.
     pub fn begin_project(&mut self) -> bool {
         self.begin(Dialog::NewProject, String::new())
     }
 
-    /// "Đổi tên dự án": the name of the project on screen, selected, to be replaced. Opens nothing
+    /// "Rename project": the name of the project on screen, selected, to be replaced. Opens nothing
     /// without a project on screen.
     pub fn begin_rename_project(&mut self) -> bool {
         let Some(project) = self.project.clone() else {
@@ -988,7 +988,7 @@ impl Workspace {
 
     // ── dialogs and what they ask for ───────────────────────────────────────────────────────
 
-    /// "Group mới": today's date, selected so typing replaces it (a group per day stands in for a
+    /// "New group": today's date, selected so typing replaces it (a group per day stands in for a
     /// thread per day, ADR-0027). Opens nothing while a request of a dialog is still with the daemon
     /// (a second one would race it).
     pub fn begin_group(&mut self) -> bool {
@@ -996,7 +996,7 @@ impl Workspace {
         self.begin(Dialog::NewGroup, date)
     }
 
-    /// "Thread mới" in `group`: an empty title, to be typed.
+    /// "New thread" in `group`: an empty title, to be typed.
     pub fn begin_thread(&mut self, group: &str) -> bool {
         self.begin(
             Dialog::NewThread {

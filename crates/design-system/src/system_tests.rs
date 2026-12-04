@@ -25,19 +25,19 @@ fn view(s: &S, _cx: &mut Cx<S>) -> El {
     match s.case {
         Case::Buttons => root
             .child(
-                IconButton::new(&icons::COMMAND, "Bảng lệnh")
+                IconButton::new(&icons::COMMAND, "Command palette")
                     .shortcut("⌘K")
                     .view(&t)
                     .key("cmd"),
             )
             .child(
-                IconButton::new(&icons::PAPERCLIP, "Đính kèm")
-                    .disabled("Chưa có trong bản này")
+                IconButton::new(&icons::PAPERCLIP, "Attach")
+                    .disabled("Not in this version yet")
                     .view(&t)
                     .key("attach"),
             )
             .child(
-                IconButton::new(&icons::ARROW_UP, "Gửi")
+                IconButton::new(&icons::ARROW_UP, "Send")
                     .style(IconButtonStyle::Primary)
                     .view(&t)
                     .key("send"),
@@ -163,9 +163,9 @@ fn icon_button_has_accessible_name_tooltip_and_28pt_target_in_both_densities() {
     for density in [Density::Comfortable, Density::Compact] {
         let rt = runtime(Case::Buttons, Appearance::new(true).density(density));
         for (key, name) in [
-            ("cmd", "Bảng lệnh"),
-            ("attach", "Đính kèm"),
-            ("send", "Gửi"),
+            ("cmd", "Command palette"),
+            ("attach", "Attach"),
+            ("send", "Send"),
             ("insp", "Inspector"),
         ] {
             let b = by_key(&rt, key);
@@ -186,11 +186,11 @@ fn icon_button_has_accessible_name_tooltip_and_28pt_target_in_both_densities() {
 
 #[test]
 fn icon_button_tooltip_text_has_label_reason_and_shortcut() {
-    let b = IconButton::new(&icons::COMMAND, "Bảng lệnh").shortcut("⌘K");
-    assert_eq!(b.tooltip(), "Bảng lệnh  ⌘K");
-    let d = IconButton::new(&icons::PAPERCLIP, "Đính kèm").disabled("Chưa có trong bản này");
-    assert_eq!(d.tooltip(), "Đính kèm — Chưa có trong bản này");
-    assert_eq!(d.label_text(), "Đính kèm");
+    let b = IconButton::new(&icons::COMMAND, "Command palette").shortcut("⌘K");
+    assert_eq!(b.tooltip(), "Command palette  ⌘K");
+    let d = IconButton::new(&icons::PAPERCLIP, "Attach").disabled("Not in this version yet");
+    assert_eq!(d.tooltip(), "Attach — Not in this version yet");
+    assert_eq!(d.label_text(), "Attach");
 }
 
 #[test]

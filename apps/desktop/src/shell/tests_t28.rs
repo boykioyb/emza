@@ -38,6 +38,18 @@ fn ready() -> Runtime<State> {
     runtime_in(Phase::Ready, WIDE)
 }
 
+fn ready_with_vietnamese_group() -> Runtime<State> {
+    let mut r = ready();
+    r.state
+        .ws
+        .groups
+        .iter_mut()
+        .find(|row| row.id == "g-shell")
+        .expect("fixture group")
+        .title = "Thiết kế shell".into();
+    r
+}
+
 fn settle(r: &mut Runtime<State>) {
     for _ in 0..30 {
         r.frame(FRAME);
@@ -130,7 +142,7 @@ fn t28_opens_on_the_field_lists_commands_then_groups_and_resets_each_time() {
     // Filter and highlight are left behind: text typed, the highlight moved down, then closed.
     press(&mut r, Key::Down);
     assert_eq!(active(&r).as_deref(), Some("settings"));
-    type_text(&mut r, "cài");
+    type_text(&mut r, "sett");
     assert_eq!(rows(&r), ["settings"]);
     press(&mut r, Key::Escape);
     assert!(!r.state.palette_open);
@@ -154,11 +166,11 @@ fn t28_opens_on_the_field_lists_commands_then_groups_and_resets_each_time() {
 fn t28_filter_matches_commands_and_groups_across_nfc_and_nfd() {
     let mut r = ready();
     open(&mut r);
-    type_text(&mut r, "cài");
+    type_text(&mut r, "sett");
     assert_eq!(rows(&r), ["settings"], "a command by its words");
-    let mut r = ready();
+    let mut r = ready_with_vietnamese_group();
     open(&mut r);
-    // "Thiết kế shell" is the first fixture group: typed composed...
+    // The NFC/NFD coverage uses a Vietnamese group title only inside this test.
     type_text(&mut r, "thiết kế");
     assert_eq!(
         rows(&r),
@@ -166,12 +178,12 @@ fn t28_filter_matches_commands_and_groups_across_nfc_and_nfd() {
         "a group by its title, any case"
     );
     // ...and decomposed (e + combining circumflex + combining acute).
-    let mut r = ready();
+    let mut r = ready_with_vietnamese_group();
     open(&mut r);
     type_text(&mut r, "thie\u{302}\u{301}t ke\u{302}\u{301}");
     assert_eq!(rows(&r), ["group-g-shell"], "NFD input matches NFC text");
     // Every word must occur, in any order.
-    let mut r = ready();
+    let mut r = ready_with_vietnamese_group();
     open(&mut r);
     type_text(&mut r, "shell thiết");
     assert_eq!(rows(&r), ["group-g-shell"]);
@@ -183,7 +195,7 @@ fn t28_filter_matches_commands_and_groups_across_nfc_and_nfd() {
     assert!(
         live(&r)
             .iter()
-            .any(|e| e.text.as_deref() == Some("Không có lệnh hay group khớp")),
+            .any(|e| e.text.as_deref() == Some("No matching command or group")),
         "the empty list is said, not blank"
     );
     press(&mut r, Key::Enter);
@@ -279,14 +291,14 @@ fn t28_keys_during_an_ime_composition_do_not_reach_the_list() {
     assert!(rows(&r).is_empty(), "the committed text filters");
     let mut r = ready();
     open(&mut r);
-    type_text(&mut r, "cài");
+    type_text(&mut r, "sett");
     press(&mut r, Key::Enter);
     assert!(r.state.settings_open, "after a commit Enter runs the row");
 }
 
 #[test]
 fn t28_rows_that_cannot_run_are_skipped_and_cannot_be_chosen() {
-    // No project yet: "Thread mới" needs one, groups are not offered.
+    // No project yet: "New thread" needs one, groups are not offered.
     let mut r = runtime_in(Phase::Empty, WIDE);
     open(&mut r);
     assert_eq!(rows(&r), ["new-thread", "settings"]);
@@ -315,13 +327,13 @@ fn t28_the_panel_keeps_one_height_while_the_list_narrows() {
     let mut r = ready();
     open(&mut r);
     let full = info(&r, "palette-dialog").rect;
-    type_text(&mut r, "cài");
+    type_text(&mut r, "sett");
     assert_eq!(rows(&r).len(), 1);
     let narrowed = info(&r, "palette-dialog").rect;
     assert_eq!(full, narrowed, "no jump as the filter narrows");
 }
 
-/// Lô 15: the sidebar's "Tìm" row is the way into the palette (there is no search field in the
+/// Lô 15: the sidebar's "Find" row is the way into the palette (there is no search field in the
 /// sidebar any more): it opens the palette on its filter field, also from the drawer of a narrow
 /// window (which it replaces).
 #[test]
@@ -329,7 +341,7 @@ fn t28_the_sidebar_find_row_opens_the_palette_on_its_field() {
     let mut r = ready();
     assert!(!has(&r, "group-search"), "no search field in the sidebar");
     let find = info(&r, "sidebar-find");
-    assert_eq!(find.label.as_deref(), Some("Tìm group (⌘K)"));
+    assert_eq!(find.label.as_deref(), Some("Find group (⌘K)"));
     assert!(find.focusable, "a Tab stop");
     let (x, y) = r.find("sidebar-find").expect("hit point");
     r.pointer_move(x, y);
@@ -351,7 +363,7 @@ fn t28_the_sidebar_find_row_opens_the_palette_on_its_field() {
     assert!(field_focused(&r));
 }
 
-/// A sidebar folded to the rail has no "Tìm" row: the rail's palette button (and ⌘K) is the way.
+/// A sidebar folded to the rail has no "Find" row: the rail's palette button (and ⌘K) is the way.
 #[test]
 fn t28_a_sidebar_folded_to_the_rail_has_no_find_row() {
     let mut r = ready();
@@ -372,7 +384,7 @@ fn t28_a_sidebar_folded_to_the_rail_has_no_find_row() {
 fn t28_filter_finds_a_group_by_its_title() {
     let mut r = ready();
     open(&mut r);
-    type_text(&mut r, "thiết kế");
+    type_text(&mut r, "shell");
     assert_eq!(rows(&r), ["group-g-shell"], "the palette finds it");
 }
 

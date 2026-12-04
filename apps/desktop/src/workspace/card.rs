@@ -1,8 +1,8 @@
 //! A thread as the feed of a group shows it (Lô 15, after the Rune opencode demo's session list):
 //! one line, the title, then dimmed how many replies and child threads it has, and at the right
-//! how long ago it last had news ("3 giờ", "1 ngày", one short style since Lô 17); "đang trả lời"
-//! shows while the newest reply is still being written. The group it was made in ("Cũ hơn", "Hôm
-//! qua", "Hôm nay") is the heading above its first row ([`bucket_heading`]), not part of the row. The whole row is the press target, and its accessible name
+//! how long ago it last had news ("3 hours", "1 day", one short style since Lô 17); "answering"
+//! shows while the newest reply is still being written. The group it was made in ("Older",
+//! "Yesterday", "Today") is the heading above its first row ([`bucket_heading`]), not part of the row. The whole row is the press target, and its accessible name
 //! says everything it shows and the time it was made. Among the messages of a root thread a child
 //! thread is a link-like row ([`view_in_thread`]).
 
@@ -59,7 +59,7 @@ pub fn name(card: &Card, now: Timestamp) -> String {
             &[("day", &day.to_lowercase())],
         ));
     }
-    // A short time is said as the row shows it, with "trước" after a count ("3 giờ trước"): the name
+    // A short time is said as the row shows it, with "ago" after a count ("3 hours ago"): the name
     // contains what the row shows.
     if let Some(at) = elapsed(card, now) {
         parts.push(t_args("workspace.card.active", &[("when", &at.said())]));
@@ -93,8 +93,8 @@ fn news_at(card: &Card) -> Option<&str> {
         .or(card.created_at.as_deref())
 }
 
-/// The heading to put above `card` in the feed (Lô 17): the group it was made in ("Cũ hơn", "Hôm
-/// qua", "Hôm nay"), when `prev` (the row above it) is in another group or there is none. A card with
+/// The heading to put above `card` in the feed (Lô 17): the group it was made in ("Older",
+/// "Yesterday", "Today"), when `prev` (the row above it) is in another group or there is none. A card with
 /// no usable creation time has no heading. The rows are oldest first, so the groups come in order.
 pub fn bucket_heading(prev: Option<&Card>, card: &Card, now: Timestamp) -> Option<&'static str> {
     let own = time::bucket(card.created_at.as_deref()?, now)?;
@@ -172,8 +172,8 @@ pub fn view(card: &Card, theme: &Theme, now: Timestamp, cursor: bool) -> El {
     line
 }
 
-/// What a child thread's line says after its title (Lô 21): "chưa có tin" for none, "N trả lời" for
-/// some, with "· cuối HH:MM" (when it last had news, `last_activity_at`) once it has some. A figure the
+/// What a child thread's line says after its title (Lô 21): "no messages yet" for none, "N replies" for
+/// some, with "· last HH:MM" (when it last had news, `last_activity_at`) once it has some. A figure the
 /// daemon did not tell is left out; nothing is written as a 0 it did not report.
 pub fn chip_meta(card: &Card, now: Timestamp) -> Option<String> {
     let last = card
@@ -212,7 +212,7 @@ pub const LINK_PAD: f32 = 6.0;
 
 /// A child thread among the messages of a thread (Lô 15, a chip in Lô 20, a flat link since Lô 21, as
 /// Slack's "N replies" line): no border and no fill, 26 high, "↳" and the title in bold in the link
-/// colour, what it holds dimmed ("chưa có tin", "2 trả lời · cuối 09:03"); under the pointer or the
+/// colour, what it holds dimmed ("no messages yet", "2 replies · last 09:03"); under the pointer or the
 /// keyboard a faint fill and "Xem thread ›". A Tab stop of its own, opened with Enter or Space as well
 /// as a press (the transcript is one list of messages, not a list with a cursor). The caller lines its
 /// icon up with the messages' text (`MessageBubble::INDENT`, less [`LINK_PAD`]). It does not name who
@@ -332,10 +332,10 @@ mod tests {
     #[test]
     fn counts_leave_out_zero_and_unknown() {
         let mut c = card();
-        assert_eq!(counts(&c), "2 reply");
+        assert_eq!(counts(&c), "2 replies");
         // Child threads are not counted on screen (ADR-0027), whatever the card has.
         c.child_count = Some(3);
-        assert_eq!(counts(&c), "2 reply");
+        assert_eq!(counts(&c), "2 replies");
         assert!(
             !name(&c, now()).contains("thread con"),
             "{}",
@@ -350,7 +350,7 @@ mod tests {
     #[test]
     fn the_time_at_the_right_is_the_last_activity_else_the_creation() {
         let mut c = card();
-        assert_eq!(ago(&c, now()).as_deref(), Some("1 giờ"), "last news");
+        assert_eq!(ago(&c, now()).as_deref(), Some("1 hour"), "last news");
         c.last_activity_at = None;
         // Eleven days ago by the calendar: a date, not a count of days.
         assert_eq!(
@@ -377,7 +377,7 @@ mod tests {
         today.created_at = Some("2026-12-01T09:30:00Z".into());
         assert_eq!(
             bucket_heading(None, &first, now()),
-            Some("Cũ hơn"),
+            Some("Older"),
             "the first row has one"
         );
         assert_eq!(
@@ -387,11 +387,11 @@ mod tests {
         );
         assert_eq!(
             bucket_heading(Some(&same), &yesterday, now()),
-            Some("Hôm qua")
+            Some("Yesterday")
         );
         assert_eq!(
             bucket_heading(Some(&yesterday), &today, now()),
-            Some("Hôm nay")
+            Some("Today")
         );
         let mut unknown = card();
         unknown.created_at = None;
@@ -407,9 +407,9 @@ mod tests {
         let mut c = card();
         c.last_run_state = Some(RunStatus::Streaming);
         let name = name(&c, now());
-        assert!(name.starts_with("Báo cáo, 2 reply, "), "{name}");
-        assert!(name.contains("tạo "), "{name}");
-        assert!(name.contains("hoạt động 1 giờ trước"), "{name}");
+        assert!(name.starts_with("Báo cáo, 2 replies, "), "{name}");
+        assert!(name.contains("created "), "{name}");
+        assert!(name.contains("active 1 hour ago"), "{name}");
         // The visible short time is inside what the name says.
         assert!(name.contains(&ago(&c, now()).expect("a time")), "{name}");
     }
@@ -423,21 +423,21 @@ mod tests {
         c.run_count = Some(2);
         assert_eq!(
             chip_meta(&c, now()),
-            Some(format!("2 trả lời · cuối {at}")),
+            Some(format!("2 replies · last {at}")),
             "replies and the time of the last"
         );
         // None yet: that, and no time (nothing happened since it was made).
         c.run_count = Some(0);
-        assert_eq!(chip_meta(&c, now()).as_deref(), Some("chưa có tin"));
+        assert_eq!(chip_meta(&c, now()).as_deref(), Some("no messages yet"));
         // A figure the daemon did not tell is left out, not written as 0.
         c.run_count = None;
-        assert_eq!(chip_meta(&c, now()), Some(format!("cuối {at}")));
+        assert_eq!(chip_meta(&c, now()), Some(format!("last {at}")));
         c.last_activity_at = None;
         assert_eq!(chip_meta(&c, now()), None, "nothing known, nothing said");
         c.run_count = Some(3);
-        assert_eq!(chip_meta(&c, now()).as_deref(), Some("3 trả lời"));
+        assert_eq!(chip_meta(&c, now()).as_deref(), Some("3 replies"));
         // The name says the same and that it is being answered.
         c.last_run_state = Some(RunStatus::Streaming);
-        assert_eq!(chip_name(&c, now()), "Báo cáo, 3 trả lời, đang trả lời");
+        assert_eq!(chip_name(&c, now()), "Báo cáo, 3 replies, answering");
     }
 }

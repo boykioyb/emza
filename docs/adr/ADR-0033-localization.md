@@ -58,3 +58,11 @@ Locale mặc định `vi` và catalog VI là nguồn nên đặt locale về `vi
 - `GAP-07`: kit có tham số nhãn để bọc không: chưa kiểm.
 - IME Telex/VNI/Hiragana trên máy thật: BLOCKED-USER (`P01.md` PARTIAL).
 - Ai duyệt bản JA (Q8) và bảng câu chữ Lô 13 (Q9): owner chưa trả lời.
+
+## Amendment 2026-12-04 (owner): English is the source
+The owner chose English as the default and the source language; Vietnamese and Japanese stay selectable. This replaces decision 2, the lookup chain, the default locale and the rollback above:
+- **Catalogs:** `en` is the source and holds every key (app `apps/desktop/src/i18n/en/`, components `crates/design-system/src/i18n/en.rs`). `vi` and `ja` are translations of it; the JA catalog is still machine-translated and not reviewed by a native speaker (Q8).
+- **Lookup:** the chosen language, then `en`, then the key itself. Vietnamese is no longer a fallback.
+- **Default locale:** "Auto" follows the system when it is Vietnamese or Japanese and is English otherwise. The thread-local current language of `emza-design-system` starts as `en`. The daemon's `emza.core.locale` defaults to `en`.
+- **Plurals:** a template filled with `count` = 1 uses `<key>.one` when the current language has it (`Translator::singular`), so English says "1 reply" and "2 replies". A language without plural forms (`vi`, `ja`) simply has no `.one` keys.
+- **Rollback:** set the locale to `vi` to get the previous interface back; reverting the amendment restores the Vietnamese source catalog.

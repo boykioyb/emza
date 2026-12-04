@@ -152,7 +152,7 @@ fn the_sidebar_lists_groups_with_preview_time_and_the_open_one_selected() {
     let shell = info(&r, "group-g-shell");
     assert_eq!(shell.role, "listitem");
     let label = shell.label.expect("a name");
-    for part in ["Thiết kế shell", "Báo cáo tuần", "4 thread", "hoạt động"] {
+    for part in ["Shell design", "Weekly report", "4 thread", "active"] {
         assert!(label.contains(part), "{part:?} in {label:?}");
     }
     assert!(shell.item_selected, "the open group is the selected row");
@@ -178,7 +178,7 @@ fn a_group_with_news_shows_a_dot_and_opening_it_clears_the_dot() {
         !info(&r, "group-g-jp")
             .label
             .expect("name")
-            .contains("có thay đổi mới")
+            .contains("has new changes")
     );
     r.update(|s, _| {
         s.ws.touch_group("g-jp", "2026-12-01T12:00:00Z", Some("Việc mới"));
@@ -188,7 +188,7 @@ fn a_group_with_news_shows_a_dot_and_opening_it_clears_the_dot() {
     assert!(
         jp.label
             .as_deref()
-            .is_some_and(|l| l.contains("có thay đổi mới") && l.contains("Việc mới")),
+            .is_some_and(|l| l.contains("has new changes") && l.contains("Việc mới")),
         "{:?}",
         jp.label
     );
@@ -202,7 +202,7 @@ fn a_group_with_news_shows_a_dot_and_opening_it_clears_the_dot() {
         !info(&r, "group-g-jp")
             .label
             .expect("name")
-            .contains("có thay đổi mới")
+            .contains("has new changes")
     );
     // Activity in the group that is open is not news to the user who is looking at it.
     r.update(|s, _| {
@@ -213,12 +213,12 @@ fn a_group_with_news_shows_a_dot_and_opening_it_clears_the_dot() {
         !info(&r, "group-g-jp")
             .label
             .expect("name")
-            .contains("có thay đổi mới")
+            .contains("has new changes")
     );
 }
 
 /// Lô 13: Inbox, My Work and Calendar are gone (nothing behind them, and in English): the sidebar
-/// is the project, "Group mới", the search, the groups and Settings. Tab goes from the search to the
+/// is the project, "New group", the search, the groups and Settings. Tab goes from the search to the
 /// group list.
 #[test]
 fn the_sidebar_has_no_fake_inbox_my_work_or_calendar() {
@@ -337,7 +337,7 @@ fn a_thousand_groups_mount_a_window_of_rows_and_picking_one_stays_local() {
     assert!(r.state.outbox.is_empty(), "picking is entirely local");
 }
 
-/// "Group mới" is the sidebar's one action; without groups the main pane offers "Tạo group".
+/// "New group" is the sidebar's one action; without groups the main pane offers "Create group".
 #[test]
 fn with_no_group_the_main_pane_says_so_and_offers_group_moi() {
     let mut s = state(false);
@@ -353,7 +353,7 @@ fn with_no_group_the_main_pane_says_so_and_offers_group_moi() {
 // ── the feed ───────────────────────────────────────────────────────────────────────────────────
 
 /// Cards oldest on top, newest at the bottom, each with its title, counts and state; the newest
-/// card is the one that is "đang trả lời".
+/// card is the one that is "answering".
 #[test]
 fn the_feed_stacks_cards_oldest_to_newest_with_their_counts_and_state() {
     let r = feed();
@@ -361,7 +361,7 @@ fn the_feed_stacks_cards_oldest_to_newest_with_their_counts_and_state() {
     let ys: Vec<f32> = order.iter().map(|id| info(&r, &card(id)).rect[1]).collect();
     assert!(ys.windows(2).all(|w| w[0] < w[1]), "oldest on top: {ys:?}");
     let weekly = info(&r, &card("t-weekly")).label.expect("a name");
-    for part in ["Báo cáo tuần", "4 reply", "đang trả lời"] {
+    for part in ["Weekly report", "4 replies", "answering"] {
         assert!(weekly.contains(part), "{part:?} in {weekly:?}");
     }
     assert!(
@@ -373,7 +373,7 @@ fn the_feed_stacks_cards_oldest_to_newest_with_their_counts_and_state() {
         !root.contains("thread con"),
         "child threads are not counted on screen (ADR-0027): {root:?}"
     );
-    assert!(!root.contains("đang trả lời"), "{root:?}");
+    assert!(!root.contains("answering"), "{root:?}");
     assert!(has(&r, "feed-new-thread"));
     assert!(has(&r, "feed-composer"));
     // The newest card sits above the composer, inside the window.
@@ -499,7 +499,7 @@ fn a_card_opens_its_thread_and_back_returns_to_the_feed_by_button_esc_and_cmd_br
         );
         assert_eq!(
             info(&r, "thread-header").label.as_deref(),
-            Some("Emza › Thiết kế shell › Dựng khung cho workspace")
+            Some("Emza › Shell design › Workspace shell scaffolding")
         );
         assert!(
             has(&r, "message-list") && has(&r, "composer-input"),
@@ -562,14 +562,14 @@ fn esc_during_an_ime_composition_does_not_leave_the_thread() {
 }
 
 /// The child cards among the messages are Tab stops of their own: Enter and Space open them, and
-/// their name says what the chip shows (Lô 21: its title and "2 trả lời" or "chưa có tin").
+/// their name says what the chip shows (Lô 21: its title and "2 replies" or "no messages yet").
 #[test]
 fn child_cards_among_the_messages_are_reachable_and_open_with_enter_and_space() {
     let mut r = thread();
     let first = card(FIXTURE_CHILDREN[0]);
     let name = info(&r, &first).label.expect("a name");
     assert!(
-        name.contains("Kiểm tra kết nối") && name.contains("2 trả lời"),
+        name.contains("Connection check") && name.contains("2 replies"),
         "{name:?}"
     );
     assert!(info(&r, &first).focusable, "a Tab stop");
@@ -635,7 +635,7 @@ fn a_breadcrumb_step_trims_the_way_back_instead_of_growing_it() {
     );
     assert_eq!(
         info(&r, "thread-header").label.as_deref(),
-        Some("Emza › Thiết kế shell › Dựng khung cho workspace › Kiểm tra kết nối"),
+        Some("Emza › Shell design › Workspace shell scaffolding › Connection check"),
         "Group › Thread › Thread con"
     );
     click(&mut r, "crumb-1");
@@ -729,7 +729,7 @@ fn back_restores_the_scroll_of_the_feed_by_button_esc_and_cmd_bracket() {
     }
 }
 
-/// ⌘N opens "Thread mới" in the group on screen, also from a thread of it; "Thread mới" of the
+/// ⌘N opens "New thread" in the group on screen, also from a thread of it; "New thread" of the
 /// feed does the same and prefills today's date.
 #[test]
 fn cmd_n_opens_a_new_thread_in_the_open_group_also_from_a_thread() {
@@ -792,7 +792,7 @@ fn a_card_says_its_meta_on_one_line_with_dots_and_leaves_out_zeros() {
     let root = meta(FIXTURE_THREAD);
     assert_eq!(root, "1 reply", "its two child threads are not counted");
     let weekly = meta("t-weekly");
-    assert_eq!(weekly, "4 reply");
+    assert_eq!(weekly, "4 replies");
     // One line: the title row and this one only (the meta is a single text).
     let line = live(&r)
         .into_iter()
@@ -825,9 +825,11 @@ fn feed_secondary_text_uses_the_secondary_ink_and_there_is_no_thread_count_line(
     }
     assert!(!has(&r, "feed-count"), "no \"N thread\" line over the list");
     assert!(
-        !live(&r)
-            .iter()
-            .any(|e| e.text.as_deref().is_some_and(|t| t.ends_with(" thread"))),
+        !live(&r).iter().any(|e| e.text.as_deref().is_some_and(|t| t
+            .split(' ')
+            .next()
+            .is_some_and(|n| n.parse::<u32>().is_ok())
+            && (t.ends_with(" thread") || t.ends_with(" threads")))),
         "and no count drawn anywhere"
     );
     // The count is in the list's name, once.
@@ -835,7 +837,7 @@ fn feed_secondary_text_uses_the_secondary_ink_and_there_is_no_thread_count_line(
     assert!(
         list.label
             .as_deref()
-            .is_some_and(|l| l.ends_with(", 4 thread")),
+            .is_some_and(|l| l.ends_with(", 4 threads")),
         "{:?}",
         list.label
     );
@@ -893,19 +895,19 @@ fn a_feed_row_is_one_line_with_the_time_at_the_right() {
     assert!(row.rect[3] <= limit + 0.5, "{} <= {limit}", row.rect[3]);
     let name = row.label.expect("a name");
     assert!(
-        name.contains("4 reply") && name.contains("tạo ") && name.contains("đang trả lời"),
+        name.contains("4 replies") && name.contains("created ") && name.contains("answering"),
         "{name}"
     );
     // What the row shows at its right is in its name (voice control says what it sees), and
-    // "đang trả lời" is still a status that is announced.
+    // "answering" is still a status that is announced.
     let shown = when.text.clone().expect("a time");
     assert!(
-        name.contains(&format!("hoạt động {shown}")),
+        name.contains(&format!("active {shown}")),
         "{name} / {shown}"
     );
     assert_eq!(answering.role, "status");
     assert!(
-        title.text.as_deref() == Some("Báo cáo tuần")
+        title.text.as_deref() == Some("Weekly report")
             && when.text.as_deref().is_some_and(|t| !t.is_empty()),
         "the title and a time"
     );
@@ -952,7 +954,7 @@ fn a_child_thread_in_a_chat_is_a_flat_link_with_a_hook_and_no_chevron() {
     );
     assert_eq!(title.text_style.expect("style").weight, 600.0, "bold");
     assert_eq!(
-        meta.text.as_deref().map(|m| m.starts_with("2 trả lời")),
+        meta.text.as_deref().map(|m| m.starts_with("2 replies")),
         Some(true)
     );
     assert!(
@@ -973,7 +975,7 @@ fn a_child_thread_in_a_chat_is_a_flat_link_with_a_hook_and_no_chevron() {
     assert!(
         row.label
             .as_deref()
-            .is_some_and(|l| l.starts_with("Kiểm tra kết nối, 2 trả lời")),
+            .is_some_and(|l| l.starts_with("Connection check, 2 replies")),
         "named by its title and what it holds: {:?}",
         row.label
     );
@@ -1017,7 +1019,7 @@ fn a_child_thread_link_is_as_wide_as_its_content_and_lined_up_with_the_text() {
     assert!(link.rect[3] <= 26.5, "a line, not a card: {:?}", link.rect);
 }
 
-/// Lô 15, Lô 17: a heading stands over the first row of each group ("Cũ hơn", "Hôm qua", "Hôm nay"),
+/// Lô 15, Lô 17: a heading stands over the first row of each group ("Older", "Yesterday", "Today"),
 /// not of each day: two older days share one; the rows keep oldest on top.
 #[test]
 fn a_heading_stands_over_the_first_row_of_each_group_only() {
@@ -1072,7 +1074,7 @@ fn a_heading_stands_over_the_first_row_of_each_group_only() {
     let said: Vec<_> = headings.iter().filter_map(|h| h.text.as_deref()).collect();
     assert_eq!(
         said,
-        ["Cũ hơn", "Hôm qua", "Hôm nay"],
+        ["Older", "Yesterday", "Today"],
         "one heading per group"
     );
     for heading in &headings {
@@ -1087,7 +1089,7 @@ fn a_heading_stands_over_the_first_row_of_each_group_only() {
 }
 
 /// Lô 17: a feed row is 32 pt tall and rows are 40 pt apart (the demo's rhythm; they were 34 and 42),
-/// and "Thread mới" is on its own line over the list, at the right edge of the reading column, as
+/// and "New thread" is on its own line over the list, at the right edge of the reading column, as
 /// tall as a button: no count line beside it.
 #[test]
 fn lo17_feed_rows_are_32_tall_and_the_new_thread_action_is_at_the_columns_right_edge() {
@@ -1164,7 +1166,7 @@ fn lo17_an_empty_feed_is_one_dim_line_and_a_failed_one_reads_as_a_failure() {
     }
 }
 
-/// Lô 17: at midnight the groups move ("Hôm qua" becomes "Cũ hơn", "Hôm nay" becomes "Hôm qua") while
+/// Lô 17: at midnight the groups move ("Yesterday" becomes "Older", "Today" becomes "Yesterday") while
 /// nothing else changes: a heading row in the middle of the list goes away and the headings are read
 /// again, so none is stale.
 #[test]
@@ -1185,18 +1187,18 @@ fn lo17_the_groups_move_on_when_the_day_changes() {
             .filter_map(|e| e.text)
             .collect()
     };
-    assert_eq!(headings(&r), ["Cũ hơn", "Hôm qua", "Hôm nay"]);
+    assert_eq!(headings(&r), ["Older", "Yesterday", "Today"]);
     // A day on: what was today is yesterday, what was yesterday is older, and the two older days and
     // yesterday's thread now share one heading.
     NOW.store(1_796_119_200 + 86_400, Ordering::Relaxed);
     settle(&mut r);
     assert_eq!(
         headings(&r),
-        ["Cũ hơn", "Hôm qua"],
+        ["Older", "Yesterday"],
         "the headings are read again"
     );
     // The same number of rows with another word over one of them: one thread, made yesterday, is
-    // under "Hôm qua" now and under "Cũ hơn" a day on. The heading row keeps its key and its place,
+    // under "Yesterday" now and under "Older" a day on. The heading row keeps its key and its place,
     // so only a new version of the list makes it read again.
     NOW.store(1_796_119_200, Ordering::Relaxed);
     let mut s = state(false);
@@ -1206,17 +1208,17 @@ fn lo17_the_groups_move_on_when_the_day_changes() {
         .retain(|id| id == "t-fixture");
     let mut r = runtime_of(s, WIDE);
     r.poll = Some(crate::shell::poll);
-    assert_eq!(headings(&r), ["Hôm qua"]);
+    assert_eq!(headings(&r), ["Yesterday"]);
     NOW.store(1_796_119_200 + 86_400, Ordering::Relaxed);
     settle(&mut r);
     assert_eq!(
         headings(&r),
-        ["Cũ hơn"],
+        ["Older"],
         "the word over the same row moved on"
     );
 }
 
-/// Lô 15: "3 giờ" moves on by itself: the view is rebuilt once a minute even when nothing
+/// Lô 15: "3 hours" moves on by itself: the view is rebuilt once a minute even when nothing
 /// else changes (a clock that goes forward is read at each rebuild).
 #[test]
 fn the_times_on_screen_move_on_each_minute_without_any_other_change() {
@@ -1242,15 +1244,15 @@ fn the_times_on_screen_move_on_each_minute_without_any_other_change() {
             .and_then(|e| e.text)
             .expect("a time")
     };
-    assert_eq!(when(&r), "4 phút");
+    assert_eq!(when(&r), "4 minutes");
     // Within the same wall-clock minute nothing is rebuilt (the clock moves by seconds).
     NOW.store(1_796_119_200 + 30, Ordering::Relaxed);
     settle(&mut r);
-    assert_eq!(when(&r), "4 phút");
+    assert_eq!(when(&r), "4 minutes");
     // A minute and more on: the times are read again, with no other change in the app.
     NOW.store(1_796_119_200 + 3600, Ordering::Relaxed);
     settle(&mut r);
-    assert_eq!(when(&r), "1 giờ");
+    assert_eq!(when(&r), "1 hour");
     // Not on the Settings screen, which shows no times: nothing to rebuild there.
     r.update(|s, _| s.settings_open = true);
     settle(&mut r);
@@ -1326,9 +1328,7 @@ fn a_group_is_one_line_with_a_letter_badge() {
     );
     let label = row.label.expect("a name");
     assert!(
-        label.starts_with("Thiết kế shell, ")
-            && label.contains("thread")
-            && label.contains("hoạt động"),
+        label.starts_with("Shell design, ") && label.contains("thread") && label.contains("active"),
         "{label}"
     );
     // The badge is the group's initial, in a tint fixed by its id: two groups can differ, and a
@@ -1337,7 +1337,7 @@ fn a_group_is_one_line_with_a_letter_badge() {
         .into_iter()
         .find(|e| e.path.starts_with(&format!("{}/", row.path)) && e.text.is_some())
         .and_then(|e| e.text);
-    assert_eq!(initial.as_deref(), Some("T"));
+    assert_eq!(initial.as_deref(), Some("S"));
 }
 
 /// Lô 15: a group's badge keeps its tint when the group is renamed (the tint comes from its id), and
@@ -1365,7 +1365,7 @@ fn a_group_badge_keeps_its_tint_when_the_group_is_renamed() {
         "Xin chào",
         "Báo cáo",
         "Quản lý",
-        "Dự án",
+        "Projects",
         "Kiểm thử",
         "Hạ tầng",
         "Mới",
@@ -1411,7 +1411,7 @@ fn a_group_badge_keeps_its_tint_when_the_group_is_renamed() {
 /// keeps it): a heading is a row of its own, so the thread's row keeps its place and its height.
 #[test]
 fn an_older_page_in_front_leaves_the_row_in_view_where_it_is() {
-    // Lô 17: the headings are groups, not days: an older page in front is "Cũ hơn" like the card that
+    // Lô 17: the headings are groups, not days: an older page in front is "Older" like the card that
     // was first, so the heading moves to the new first row either way, and the row in view stays.
     for (older_at, heading_stays) in [
         ("2026-11-20T07:00:00Z", false), // the same day as the oldest card (20-11, 08:00)
@@ -1467,13 +1467,13 @@ fn an_older_page_in_front_leaves_the_row_in_view_where_it_is() {
 }
 
 /// Lô 14.2 in fixture mode (no daemon): the menu swaps between the two sample projects, each with
-/// its own groups, and "Dự án mới" makes a project here and opens it, empty.
+/// its own groups, and "New project" makes a project here and opens it, empty.
 #[test]
 fn in_fixture_mode_the_switcher_swaps_projects_and_a_new_one_is_made_here() {
     use crate::workspace::fixture::{FIXTURE_PROJECT, OTHER_PROJECT};
     use crate::workspace::projects::{NEW, TRIGGER, item_key};
     let mut r = feed();
-    assert_eq!(info(&r, TRIGGER).label.as_deref(), Some("Dự án Emza"));
+    assert_eq!(info(&r, TRIGGER).label.as_deref(), Some("Project Emza"));
     assert!(has(&r, "group-g-shell"));
     // The second project is empty: the sidebar shows none of the first's groups.
     click(&mut r, TRIGGER);
@@ -1485,10 +1485,10 @@ fn in_fixture_mode_the_switcher_swaps_projects_and_a_new_one_is_made_here() {
     assert!(!has(&r, "group-g-shell") && !has(&r, "group-g-jp"));
     assert_eq!(
         info(&r, TRIGGER).label.as_deref(),
-        Some("Dự án Dự án thứ hai")
+        Some("Project Second project")
     );
     assert!(has(&r, "empty-new-group"), "the empty pane offers a group");
-    // "Group mới" there makes a group in it, and only in it.
+    // "New group" there makes a group in it, and only in it.
     click(&mut r, "new-group");
     r.paste("Nhóm của dự án hai".to_owned());
     press(&mut r, Key::Enter);
@@ -1500,33 +1500,33 @@ fn in_fixture_mode_the_switcher_swaps_projects_and_a_new_one_is_made_here() {
     settle(&mut r);
     assert!(has(&r, "group-g-shell") && has(&r, "group-g-jp"));
     assert_eq!(r.state.ws.groups.len(), 2);
-    // "Dự án mới": a name is required; with one the project opens, empty.
+    // "New project": a name is required; with one the project opens, empty.
     click(&mut r, TRIGGER);
     click(&mut r, NEW);
     assert!(has(&r, "create-dialog"));
     press(&mut r, Key::Enter);
     assert!(r.state.ws.title_error, "no name, no project");
-    r.paste("Dự án mới của tôi".to_owned());
+    r.paste("Project mới của tôi".to_owned());
     press(&mut r, Key::Enter);
     settle(&mut r);
     assert!(!has(&r, "create-dialog"));
     assert_eq!(
         info(&r, TRIGGER).label.as_deref(),
-        Some("Dự án Dự án mới của tôi")
+        Some("Project Project mới của tôi")
     );
     assert!(r.state.ws.groups.is_empty());
     assert!(has(&r, "empty-new-group"));
     assert_eq!(r.state.ws.projects.len(), 3);
-    // "Đổi tên dự án": the name is there, selected; a new one renames it here (fixture mode).
+    // "Rename project": the name is there, selected; a new one renames it here (fixture mode).
     click(&mut r, TRIGGER);
     click(&mut r, crate::workspace::projects::RENAME);
     assert!(has(&r, "create-dialog"));
-    assert_eq!(r.state.ws.title_edit.text, "Dự án mới của tôi");
+    assert_eq!(r.state.ws.title_edit.text, "Project mới của tôi");
     r.paste("Tên mới".to_owned());
     press(&mut r, Key::Enter);
     settle(&mut r);
     assert!(!has(&r, "create-dialog"));
-    assert_eq!(info(&r, TRIGGER).label.as_deref(), Some("Dự án Tên mới"));
+    assert_eq!(info(&r, TRIGGER).label.as_deref(), Some("Project Tên mới"));
 }
 
 /// Lô 14.2 on a window too narrow for the sidebar: the switcher is in the drawer, its menu opens
@@ -1554,7 +1554,7 @@ fn in_the_drawer_the_menu_opens_over_it_and_a_pick_keeps_the_drawer() {
     assert!(r.state.drawer_open, "the drawer stays: a group is next");
 }
 
-// ── Lô 16: "Thread mới" and the composers ────────────────────────────────────────────────────────
+// ── Lô 16: "New thread" and the composers ────────────────────────────────────────────────────────
 
 /// The same as `runtime_of`, in the light theme (the owner looked at the light one).
 fn light(state: State) -> Runtime<State> {
@@ -1566,7 +1566,7 @@ fn light(state: State) -> Runtime<State> {
     r
 }
 
-/// Lô 16: "Thread mới" is the light action of `home.png`'s "New session": the pen and the word in the
+/// Lô 16: "New thread" is the light action of `home.png`'s "New session": the pen and the word in the
 /// muted ink, no fill and no edge at rest, a fill on hover, 28 pt like an `IconButton`, the same
 /// accessible name and the ⌘N tooltip, and it still opens the dialog.
 #[test]
@@ -1575,12 +1575,12 @@ fn thread_moi_is_a_light_action_not_a_boxed_button() {
         let button = info(&r, "feed-new-thread");
         assert_eq!(
             button.label.as_deref(),
-            Some("Thread mới"),
+            Some("New thread"),
             "the name is kept"
         );
         assert_eq!(
             button.help.as_deref(),
-            Some("Thread mới  ⌘N"),
+            Some("New thread  ⌘N"),
             "with its shortcut"
         );
         assert_eq!(button.fill.a, 0.0, "no fill at rest: {:?}", button.fill);
@@ -1599,7 +1599,7 @@ fn thread_moi_is_a_light_action_not_a_boxed_button() {
         assert!(
             live(&r)
                 .iter()
-                .any(|e| under(e) && e.text.as_deref() == Some("Thread mới")),
+                .any(|e| under(e) && e.text.as_deref() == Some("New thread")),
             "and the word"
         );
         // It keeps its place on the feed's bar: left of the bar's end, on the bar's row.
@@ -1630,7 +1630,7 @@ fn thread_moi_is_a_light_action_not_a_boxed_button() {
 }
 
 /// Lô 16: the composer of the feed and the composer of a thread are built by one toolbar
-/// (`ComposerToolbar`): "Đính kèm" (disabled, "Chưa có trong bản này"), then the send button at the
+/// (`ComposerToolbar`): "Attach" (disabled, "Not in this version yet"), then the send button at the
 /// end, with the same keys, the same order and the same insets. The context line belongs to the
 /// thread (where runs are), not to the feed, which has no run to speak of.
 #[test]
@@ -1658,7 +1658,7 @@ fn the_feed_and_the_thread_composers_share_one_toolbar() {
     for (name, attach, send, toolbar, frame) in
         [("feed", &fa, &fs, &ft, &ff), ("thread", &ta, &ts, &tt, &tf)]
     {
-        assert_eq!(attach.label.as_deref(), Some("Đính kèm"), "{name}");
+        assert_eq!(attach.label.as_deref(), Some("Attach"), "{name}");
         assert!(!attach.focusable, "{name}: disabled, out of the Tab order");
         assert!(
             attach
@@ -1752,7 +1752,7 @@ fn the_feed_send_is_faint_until_there_is_something_to_send() {
     assert!(!off.focusable);
     r.update(|s, tx| {
         tx.focus(crate::workspace::feed::COMPOSER, true);
-        s.ws.feed_mut(FIXTURE_GROUP).draft = rune::TextEdit::new("Bắt đầu một việc");
+        s.ws.feed_mut(FIXTURE_GROUP).draft = rune::TextEdit::new("Start a task");
     });
     settle(&mut r);
     let on = info(&r, "composer-send");
@@ -1763,7 +1763,7 @@ fn the_feed_send_is_faint_until_there_is_something_to_send() {
     assert!(on.focusable);
     assert_eq!(
         on.label.as_deref(),
-        Some("Bắt đầu thread"),
+        Some("Start thread"),
         "the feed's own name"
     );
 }
@@ -1795,7 +1795,7 @@ fn the_sidebar_has_find_and_new_group_rows_and_no_search_field() {
 fn the_chrome_names_the_project_once_and_the_footer_says_only_the_link() {
     let mut r = runtime_of(state(false), WIDE);
     let bar = info(&r, "status-bar");
-    assert_eq!(bar.label.as_deref(), Some("Đã kết nối"));
+    assert_eq!(bar.label.as_deref(), Some("Connected"));
     assert!(
         !has(&r, "status-folder"),
         "no folder and project name in the footer"
@@ -1835,19 +1835,19 @@ fn the_empty_main_pane_explains_a_group_and_offers_one_accent_button() {
     let mut r = runtime_of(s, WIDE);
     assert_eq!(
         info(&r, "empty-title").text.as_deref(),
-        Some("Chưa có group")
+        Some("No groups yet")
     );
     assert!(
         info(&r, "empty-hint")
             .text
-            .is_some_and(|t| t.contains("Group gom các thread cùng chủ đề"))
+            .is_some_and(|t| t.contains("A group gathers threads on one topic"))
     );
     let button = info(&r, "empty-new-group");
     assert_eq!(button.fill, theme(&r).accent, "the primary button");
     assert!(
         live(&r)
             .iter()
-            .any(|e| e.path.starts_with(&button.path) && e.text.as_deref() == Some("Tạo group")),
+            .any(|e| e.path.starts_with(&button.path) && e.text.as_deref() == Some("Create group")),
         "named Tạo group"
     );
     click(&mut r, "empty-new-group");

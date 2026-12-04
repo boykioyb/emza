@@ -21,7 +21,7 @@ fn runtime(scenario: Scenario, speed: f64, size: (f32, f32)) -> Runtime<State> {
 
 fn runtime_in(scenario: Scenario, speed: f64, size: (f32, f32), dark: bool) -> Runtime<State> {
     let mut state = State::new(Phase::Ready, Prefs::default(), None);
-    // The fixture thread is the screen (breadcrumb "Thiết kế shell › Dựng khung cho workspace").
+    // The fixture thread is the screen (breadcrumb "Shell design › Workspace shell scaffolding").
     state.ws = crate::workspace::state::Workspace::fixture();
     state.ws.open_thread(crate::inspector::view::FIXTURE_THREAD);
     state.chat = Some(Chat::new(scenario, speed).expect("valid fixture"));
@@ -115,24 +115,24 @@ fn all_seven_protocol_fixtures_project_into_headless_chat() {
         };
         assert_eq!(visible_text(&rt, "run-text-0"), expected, "{scenario:?}");
         let status = match scenario {
-            Failed => "Lỗi",
-            Interrupted => "Đã dừng",
-            _ => "Hoàn tất",
+            Failed => "Error",
+            Interrupted => "Stopped",
+            _ => "Completed",
         };
-        // T20: a finished reply no longer draws "Hoàn tất" over its text (the footer says it
+        // T20: a finished reply no longer draws "Completed" over its text (the footer says it
         // ended); the status element keeps the word as its accessible name, so assistive tech
         // still gets it. Stopped and failed runs keep the visible word.
         let run_status = element(&rt, "run-status-0").expect("run status");
         assert_eq!(run_status.label.as_deref(), Some(status), "{scenario:?}");
-        if status == "Hoàn tất" {
+        if status == "Completed" {
             assert!(run_status.text.is_none(), "{scenario:?}");
         } else {
             assert_eq!(visible_text(&rt, "run-status-0"), status, "{scenario:?}");
         }
         let usage = if scenario == Normal {
-            "165 token (đo được)"
+            "165 tokens (observed)"
         } else {
-            "token: Unknown"
+            "tokens: Unknown"
         };
         assert!(
             rt.elements()
@@ -147,7 +147,7 @@ fn all_seven_protocol_fixtures_project_into_headless_chat() {
 fn s3_1_user_and_starting_show_at_first_frame_then_first_delta() {
     let mut rt = runtime(Scenario::Normal, 1.0, (1100.0, 720.0));
     assert!(element(&rt, "user-bubble-0").is_some());
-    assert_eq!(visible_text(&rt, "run-status-0"), "Đang khởi động…");
+    assert_eq!(visible_text(&rt, "run-status-0"), "Starting…");
     advance(&mut rt, 199);
     assert!(element(&rt, "run-text-0").is_none());
     advance(&mut rt, 200);
@@ -155,9 +155,9 @@ fn s3_1_user_and_starting_show_at_first_frame_then_first_delta() {
     // character on the line after a layout gap (it was one text run "Xin chào, ▍").
     assert_eq!(visible_text(&rt, "run-text-0"), "Xin chào,▍");
     advance(&mut rt, 400);
-    assert_eq!(visible_text(&rt, "run-status-0"), "Đang chạy công cụ");
+    assert_eq!(visible_text(&rt, "run-status-0"), "Running a tool");
     advance(&mut rt, 650);
-    assert_eq!(visible_text(&rt, "run-status-0"), "Đang trả lời");
+    assert_eq!(visible_text(&rt, "run-status-0"), "Answering");
 }
 
 #[test]
@@ -211,11 +211,11 @@ fn s3_4_stop_shows_pending_and_ack_freezes_partial() {
     let mut rt = runtime(Scenario::Interrupted, 1.0, (1100.0, 720.0));
     advance(&mut rt, 220);
     click(&mut rt, "stop-run");
-    assert_eq!(visible_text(&rt, "run-status-0"), "Đang dừng…");
+    assert_eq!(visible_text(&rt, "run-status-0"), "Stopping…");
     assert!(element(&rt, "stop-pending").is_some());
     let partial = chat(&rt).runs[0].text.clone();
     advance(&mut rt, 600);
-    assert_eq!(visible_text(&rt, "run-status-0"), "Đã dừng");
+    assert_eq!(visible_text(&rt, "run-status-0"), "Stopped");
     append(&mut rt, "late delta");
     assert_eq!(visible_text(&rt, "run-text-0"), partial);
 }
@@ -227,12 +227,12 @@ fn s3_5_unconfirmed_stop_stays_unconfirmed_until_fixture_ack() {
     tick(&mut rt, 4.0);
     rt.update(|state, _| state.chat.as_mut().expect("chat").stop(4.0, false));
     tick(&mut rt, 8.999);
-    assert_eq!(visible_text(&rt, "run-status-0"), "Đang dừng…");
+    assert_eq!(visible_text(&rt, "run-status-0"), "Stopping…");
     tick(&mut rt, 9.0);
-    assert_eq!(visible_text(&rt, "run-status-0"), "Dừng chưa xác nhận");
+    assert_eq!(visible_text(&rt, "run-status-0"), "Stop not confirmed");
     assert!(element(&rt, "retry-stop").is_some());
     tick(&mut rt, 12.001);
-    assert_eq!(visible_text(&rt, "run-status-0"), "Đã dừng");
+    assert_eq!(visible_text(&rt, "run-status-0"), "Stopped");
 }
 
 #[test]
@@ -248,8 +248,8 @@ fn s3_6_retry_keeps_error_and_starts_a_separate_row() {
     );
     click(&mut rt, "retry-0");
     assert_eq!(chat(&rt).runs.len(), 2);
-    assert_eq!(visible_text(&rt, "run-status-0"), "Lỗi");
-    assert_eq!(visible_text(&rt, "run-status-1"), "Đang khởi động…");
+    assert_eq!(visible_text(&rt, "run-status-0"), "Error");
+    assert_eq!(visible_text(&rt, "run-status-1"), "Starting…");
     advance(&mut rt, 220);
     assert_eq!(visible_text(&rt, "run-text-1"), "Đang xử lý…▍");
 }
@@ -279,7 +279,7 @@ fn s3_9_code_copies_and_wide_table_scrolls_inside_reply() {
     rt.frame(0.02);
     assert_eq!(
         rt.state.toast.as_ref().map(|t| t.text.as_str()),
-        Some("Đã sao chép")
+        Some("Copied")
     );
     let table = element(&rt, "b2").expect("table");
     assert!(
@@ -399,7 +399,7 @@ fn s3_11_and_s3_12_stream_and_status_have_accessible_text_and_no_reasoning_ui() 
         element(&rt, "run-status-0")
             .and_then(|el| el.label)
             .as_deref(),
-        Some("Đang trả lời")
+        Some("Answering")
     );
     assert!(!rt.elements().into_iter().any(|el| {
         el.text
@@ -410,7 +410,7 @@ fn s3_11_and_s3_12_stream_and_status_have_accessible_text_and_no_reasoning_ui() 
 
 /// Point 4 of the T16c rework: Design's `Breadcrumb` (with `Avatar`) heads the chat and its
 /// `StatusBar` closes the window. A fixture preview says it is mock data; with no link state the
-/// footer says `Unknown` ("Chưa rõ") rather than connected.
+/// footer says `Unknown` ("Unknown") rather than connected.
 #[test]
 fn t16c_fixture_chat_has_breadcrumb_header_and_unknown_status_bar() {
     // No project yet: the fixture preview shows (`slice_playback::show_chat`); same fallback
@@ -420,7 +420,7 @@ fn t16c_fixture_chat_has_breadcrumb_header_and_unknown_status_bar() {
     assert_eq!(header.role, "heading");
     assert_eq!(
         header.label.as_deref(),
-        Some("Emza › Thiết kế shell › Dựng khung cho workspace")
+        Some("Emza › Shell design › Workspace shell scaffolding")
     );
     assert!(
         rt.elements()
@@ -430,7 +430,7 @@ fn t16c_fixture_chat_has_breadcrumb_header_and_unknown_status_bar() {
     );
     let bar = element(&rt, "status-bar").expect("status bar");
     assert_eq!(bar.role, "status");
-    assert_eq!(bar.label.as_deref(), Some("Chưa rõ"));
+    assert_eq!(bar.label.as_deref(), Some("Unknown"));
     // The footer sits under the composer, inside the window.
     let composer = element(&rt, "composer-input").expect("composer");
     assert!(bar.target[1] >= composer.target[1] + composer.target[3]);
@@ -458,10 +458,7 @@ fn t19_bot_hover_actions_copy_inspect_and_retry_only_when_failed() {
     let row = element(&rt, "bot-actions-0").expect("actions row");
     assert_eq!(row.role, "toolbar");
     assert!(row.opacity < 0.01, "hidden until hover: {}", row.opacity);
-    for (key, name) in [
-        ("copy-0", "Sao chép"),
-        ("inspect-0", "Xem run trong Inspector"),
-    ] {
+    for (key, name) in [("copy-0", "Copy"), ("inspect-0", "View run in Inspector")] {
         let e = element(&rt, key).expect(key);
         assert_eq!(e.label.as_deref(), Some(name));
         assert!(e.text.is_none(), "{key} is an icon button");
@@ -487,7 +484,7 @@ fn t19_bot_hover_actions_copy_inspect_and_retry_only_when_failed() {
     let mut rt = runtime(Scenario::Failed, 1.0, (1100.0, 720.0));
     advance(&mut rt, 1000);
     let retry = element(&rt, "retry-0").expect("retry for a failed run");
-    assert_eq!(retry.label.as_deref(), Some("Thử lại"));
+    assert_eq!(retry.label.as_deref(), Some("Retry"));
     for _ in 0..30 {
         rt.frame(FRAME);
     }
@@ -621,7 +618,7 @@ fn t14_f04_text_after_a_tool_leaves_the_running_state() {
         output_summary: None,
     });
     assert_eq!(run.state, RunState::Streaming);
-    // The view: a tool that never reported its end is "không rõ kết quả", not "đang chạy".
+    // The view: a tool that never reported its end is "unknown result", not "running".
     let mut rt = runtime(Scenario::Normal, 1.0, (1100.0, 720.0));
     advance(&mut rt, 220);
     rt.update(|state, _| {
@@ -639,7 +636,7 @@ fn t14_f04_text_after_a_tool_leaves_the_running_state() {
     rt.frame(FRAME);
     assert_eq!(
         visible_text(&rt, "run-tools-detail-0"),
-        "grep · không rõ kết quả"
+        "grep · unknown result"
     );
 }
 
@@ -755,7 +752,7 @@ fn lo17_measured_tokens_is_the_sum_only_when_every_run_observed() {
     assert_eq!(chat.measured_tokens(), Some(200), "the sum of the runs");
     chat.runs[1].tokens = Reported::Estimated("35".into());
     assert_eq!(chat.measured_tokens(), None, "one estimate: no total");
-    chat.runs[1].tokens = Reported::unknown("Provider chưa báo usage");
+    chat.runs[1].tokens = Reported::unknown("The provider has not reported usage");
     assert_eq!(chat.measured_tokens(), None, "one unknown: no total");
     chat.runs[1].tokens = Reported::Observed("not a number".into());
     assert_eq!(chat.measured_tokens(), None, "a figure that is not one");
@@ -787,7 +784,7 @@ fn lo20_both_senders_are_flat_left_aligned_rows_with_an_avatar_a_name_and_a_time
         }
         let mut text_left = Vec::new();
         for (bubble, name, initial) in [
-            ("user-bubble-0", "Bạn", "B"),
+            ("user-bubble-0", "You", "Y"),
             ("bot-bubble-0", "Leader", "L"),
         ] {
             let line = element(&rt, bubble).unwrap_or_else(|| panic!("{bubble}"));
@@ -950,7 +947,7 @@ fn lo15_bot_reply(dark: bool) {
     assert!(
         meta.text
             .as_deref()
-            .is_some_and(|t| t.contains("(đo được)") && !t.contains("observed"))
+            .is_some_and(|t| t.contains("(observed)") && !t.contains("measured"))
     );
     // Dim (not the body text) and still readable (4.5:1 on the window), in both themes.
     let ink = meta.text_color.expect("an ink");
@@ -966,7 +963,7 @@ fn lo15_bot_reply(dark: bool) {
         .into_iter()
         .find(|e| {
             e.path.starts_with(&format!("{}/", tools.path))
-                && e.text.as_deref().is_some_and(|t| t.starts_with("Đã dùng"))
+                && e.text.as_deref().is_some_and(|t| t.starts_with("Used "))
         })
         .expect("the tools title");
     assert_eq!(
@@ -976,12 +973,12 @@ fn lo15_bot_reply(dark: bool) {
     );
     // The composer.
     let context = element(&rt, "composer-context").expect("the context line");
-    assert_eq!(context.label.as_deref(), Some("Ngữ cảnh: chưa rõ"));
+    assert_eq!(context.label.as_deref(), Some("Context: unknown"));
     assert!(context.help.is_some(), "the reason is the tooltip");
     assert_eq!(context.text_color, Some(theme.text_secondary));
 }
 
-/// Lô 16: the thread's toolbar is the shared one: "Đính kèm", the context line, then Gửi (or Dừng
+/// Lô 16: the thread's toolbar is the shared one: "Attach", the context line, then Send (or Stop
 /// while a run goes), in that order, under the keys the feed's composer uses.
 #[test]
 fn lo16_the_thread_composer_toolbar_is_attach_context_then_the_action() {
@@ -1081,7 +1078,7 @@ fn lo211_the_copy_button_is_in_the_blocks_top_right_corner_and_there_is_no_row_u
         card.rect
     );
     // Name and key as before.
-    assert_eq!(button.label.as_deref(), Some("Sao chép mã"));
+    assert_eq!(button.label.as_deref(), Some("Copy code"));
 }
 
 #[test]
@@ -1155,7 +1152,7 @@ fn lo211_the_copy_button_shows_on_hover_or_focus_covers_the_code_and_copies_the_
         rt.frame(0.02);
         assert_eq!(
             rt.state.toast.as_ref().map(|t| t.text.as_str()),
-            Some("Đã sao chép")
+            Some("Copied")
         );
     }
 }

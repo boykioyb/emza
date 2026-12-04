@@ -85,7 +85,7 @@ fn t21_palette_uses_the_kit_dialog_surface() {
         .elements()
         .into_iter()
         .find(|e| {
-            e.text.as_deref() == Some("Đang mở") && !e.exiting && e.path.contains("palette-list")
+            e.text.as_deref() == Some("Open now") && !e.exiting && e.path.contains("palette-list")
         })
         .expect("the open group says so");
     assert_eq!(note.text_color, Some(kit.c.text_weak));

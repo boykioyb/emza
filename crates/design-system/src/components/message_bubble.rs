@@ -11,7 +11,7 @@ pub enum Sender {
 }
 
 impl Sender {
-    /// Who the message is from, as its header says it ("Bạn" for the user).
+    /// Who the message is from, as its header says it ("You" for the user).
     pub fn name(&self) -> &str {
         match self {
             Self::User => t("ds.message.you"),
@@ -68,7 +68,7 @@ impl MessageBubble {
     }
 
     /// The row. The avatar tile is decorative (hidden from assistive tech) and so is the header's
-    /// name and time: the group's own name ("Bạn, 09:00", "Leader, 09:00") says who and when once.
+    /// name and time: the group's own name ("You, 09:00", "Leader, 09:00") says who and when once.
     pub fn view(&self, theme: &Theme, body: El, footer: Option<El>) -> El {
         let f = theme.fonts();
         let name = self.sender.name();
@@ -131,14 +131,14 @@ mod tests {
             time: "10:42".into(),
         };
         assert_eq!(b.aria_label(), "Leader-A, 10:42");
-        // The user is "Bạn"; a message with no time is named by its sender alone.
+        // The user is "You"; a message with no time is named by its sender alone.
         let user = MessageBubble {
             sender: Sender::User,
             time: String::new(),
         };
-        assert_eq!(user.sender.name(), "Bạn");
-        assert_eq!(user.aria_label(), "Bạn");
-        assert_eq!(MessageBubble::header("Bạn", ""), "Bạn");
+        assert_eq!(user.sender.name(), "You");
+        assert_eq!(user.aria_label(), "You");
+        assert_eq!(MessageBubble::header("You", ""), "You");
         assert_eq!(
             MessageBubble::header("Leader-A", "10:42"),
             "Leader-A · 10:42"

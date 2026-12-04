@@ -4,13 +4,13 @@ use super::{IconButton, IconButtonStyle};
 use crate::i18n::t;
 use crate::{Theme, icons, space};
 
-/// The reason shown on "Đính kèm" while attachments do not exist yet (T13 non-goal, Lô 16.2 waits
+/// The reason shown on "Attach" while attachments do not exist yet (T13 non-goal, Lô 16.2 waits
 /// for the owner), in the current language.
 pub fn attach_soon() -> &'static str {
     t("ds.composer.attach_soon")
 }
 
-/// The toolbar under both composers, the thread's and the feed's (Lô 16): "Đính kèm", the context
+/// The toolbar under both composers, the thread's and the feed's (Lô 16): "Attach", the context
 /// line where there is a run, a spacer and the action (Gửi, or Dừng while a run goes). One builder
 /// with fixed keys, so the two composers have the same structure and cannot drift apart again (the
 /// feed's had only the send button). There is no mode, model or effort picker: provider and model
@@ -21,7 +21,7 @@ pub struct ComposerToolbar;
 impl ComposerToolbar {
     /// Key of the toolbar row.
     pub const KEY: &'static str = "composer-toolbar";
-    /// Key of "Đính kèm".
+    /// Key of "Attach".
     pub const ATTACH: &'static str = "composer-attach";
     /// Key of the send button.
     pub const SEND: &'static str = "composer-send";
@@ -49,7 +49,7 @@ impl ComposerToolbar {
         )
     }
 
-    /// "Đính kèm" (Lô 18): the paperclip. `off` is the reason it cannot be pressed (the tooltip), or
+    /// "Attach" (Lô 18): the paperclip. `off` is the reason it cannot be pressed (the tooltip), or
     /// `None` when it works; attach the press with `.on_press_tx(..)` on the result. A disabled one
     /// leaves the Tab order, so Tab still goes field → action (S4); an enabled one is a Tab stop
     /// between them.

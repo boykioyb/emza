@@ -1,6 +1,6 @@
 //! T20 (UI polish): chat-level checks. Centred reading column (max `CHAT_COLUMN`), the user's
 //! message left-aligned in it like the bot's (Lô 20; it was a capped bubble on the right), composer
-//! inside the column with the key hint in a tooltip, no visible "Hoàn tất", collapsed tool line that
+//! inside the column with the key hint in a tooltip, no visible "Completed", collapsed tool line that
 //! expands, the accent Send.
 
 use std::time::Duration;
@@ -22,7 +22,7 @@ const EPS: f32 = 0.5;
 
 fn answered(size: (f32, f32)) -> Runtime<State> {
     let mut state = State::new(Phase::Ready, Prefs::default(), None);
-    // The fixture thread is the screen (breadcrumb "Thiết kế shell › Dựng khung cho workspace").
+    // The fixture thread is the screen (breadcrumb "Shell design › Workspace shell scaffolding").
     state.ws = crate::workspace::state::Workspace::fixture();
     state.ws.open_thread(crate::inspector::view::FIXTURE_THREAD);
     state.chat = Some(Chat::new(Scenario::Normal, 1.0).expect("valid fixture"));
@@ -73,7 +73,7 @@ fn t20_messages_and_composer_share_a_centred_reading_column() {
         .find(|e| {
             e.path.contains("user-bubble-0")
                 && e.role == "group"
-                && e.label.as_deref().is_some_and(|l| l.starts_with("Bạn,"))
+                && e.label.as_deref().is_some_and(|l| l.starts_with("You,"))
         })
         .expect("user bubble group")
         .rect;
@@ -102,7 +102,7 @@ fn t20_messages_and_composer_share_a_centred_reading_column() {
         "composer centred: {} vs {mid}",
         center(toolbar)
     );
-    // The user's message starts at the column's left edge too, with its avatar tile ("B" for "Bạn")
+    // The user's message starts at the column's left edge too, with its avatar tile ("Y" for "You")
     // before the text.
     assert!(
         (user[0] - column_left).abs() < 2.0,
@@ -112,7 +112,7 @@ fn t20_messages_and_composer_share_a_centred_reading_column() {
     assert!(
         rt.elements()
             .iter()
-            .any(|e| { e.path.contains("user-bubble-0") && e.text.as_deref() == Some("B") }),
+            .any(|e| { e.path.contains("user-bubble-0") && e.text.as_deref() == Some("Y") }),
         "the avatar tile with the user's initial"
     );
 }
@@ -185,15 +185,15 @@ fn t20_composer_is_taller_with_short_placeholder_and_accent_send() {
     );
 }
 
-/// Point 6: a finished reply has no visible "Hoàn tất"; the tool line is one collapsed caption
-/// "Đã dùng N công cụ" that expands to the tool detail.
+/// Point 6: a finished reply has no visible "Completed"; the tool line is one collapsed caption
+/// "Used N tools" that expands to the tool detail.
 #[test]
 fn t20_finished_reply_has_quiet_status_and_collapsible_tools() {
     let mut rt = answered((1440.0, 900.0));
     assert!(
         !rt.elements()
             .iter()
-            .any(|e| e.text.as_deref() == Some("Hoàn tất")),
+            .any(|e| e.text.as_deref() == Some("Completed")),
         "no visible Hoàn tất"
     );
     // T26: the line is the kit's ghost `Collapsible`: the keyed root is a group and its trigger, the
@@ -211,7 +211,7 @@ fn t20_finished_reply_has_quiet_status_and_collapsible_tools() {
         trigger
             .label
             .as_deref()
-            .is_some_and(|l| l.starts_with("Đã dùng") && l.ends_with("công cụ")),
+            .is_some_and(|l| l.starts_with("Used ") && l.contains(" tool")),
         "{:?}",
         trigger.label
     );
@@ -244,11 +244,11 @@ fn t20_type_scale_reading_ui_caption() {
         // Emza's 22.
         ("Xin chào", 14.0, 22.4),
         // Lô 21: the thread's title is 22/28 and the line under it 13/20.
-        ("Dựng khung", 22.0, 28.0),
-        ("Trong Thiết kế shell", 13.0, 20.0),
+        ("Workspace shell", 22.0, 28.0),
+        ("In Shell design", 13.0, 20.0),
         // T26: the tool line is the kit `Collapsible`'s trigger text, 13/19.5 (the kit sets it;
         // it was an 11/16 caption).
-        ("Đã dùng", 13.0, 19.5),
+        ("Used ", 13.0, 19.5),
     ] {
         let s = style(needle);
         assert!(

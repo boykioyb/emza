@@ -70,7 +70,7 @@ pub fn close_settings(s: &mut State, tx: &mut Tx) {
 /// Key of the Settings screen's back button (focused as it opens).
 pub const SETTINGS_BACK: &str = "settings-back";
 
-/// ⌘N, the "Thread mới" row of the palette and the rail's button: the dialog of a new root thread
+/// ⌘N, the "New thread" row of the palette and the rail's button: the dialog of a new root thread
 /// in the group on screen. With no group open (or while a dialog's request is with the daemon)
 /// nothing opens.
 pub fn new_thread(s: &mut State, tx: &mut Tx) {
@@ -167,7 +167,7 @@ fn composing(s: &State) -> bool {
 /// Window-wide key capture. Returns true when the key was taken.
 pub fn on_key(s: &mut State, ev: &KeyEvent, tx: &mut Tx) -> bool {
     use crate::inspector::view::{close, open_latest};
-    // T13: the composer's "Dừng rồi gửi" question is a modal too: Esc belongs to it and the window
+    // T13: the composer's "Stop and send" question is a modal too: Esc belongs to it and the window
     // shortcuts wait (a ⌘N under it would move to a thread whose run it is about to stop).
     let asking = s
         .chat

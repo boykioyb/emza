@@ -459,8 +459,8 @@ pub(super) fn delta(text: &str) -> Value {
     json!({"type": "message.delta", "text": text})
 }
 
-/// Lô 12 bootstrap: `group.list` first; an empty daemon shows "Chưa có group nào" and the way to
-/// make one ("Tạo group" on the empty pane). Its dialog → `group.create`; the new group's feed lists its roots (none); the feed's
+/// Lô 12 bootstrap: `group.list` first; an empty daemon shows "No groups yet" and the way to
+/// make one ("Create group" on the empty pane). Its dialog → `group.create`; the new group's feed lists its roots (none); the feed's
 /// composer starts a thread titled by the message (`thread.create`) and then its first run
 /// (`run.start`), and the card that appears opens the chat.
 #[test]
@@ -493,14 +493,14 @@ fn lo12_bootstrap_lists_groups_and_an_empty_daemon_starts_from_group_moi() {
     );
     h.tick();
     assert_eq!(h.rt.state.phase, Phase::Ready);
-    assert!(h.texts().contains("Chưa có group nào"), "{}", h.texts());
+    assert!(h.texts().contains("No groups yet"), "{}", h.texts());
     assert_eq!(
         h.mock.lock().threads.len(),
         3,
         "no thread is asked for without a group (attachment.limits, project.list and group.list only)"
     );
 
-    // "Tạo group" on the empty pane, then the dialog.
+    // "Create group" on the empty pane, then the dialog.
     h.click("empty-new-group");
     h.type_text("Chung");
     h.key(Key::Enter, false);
@@ -578,7 +578,7 @@ fn lo12_bootstrap_lists_groups_and_an_empty_daemon_starts_from_group_moi() {
     );
     assert_eq!(
         h.element("status-bar").and_then(|el| el.label).as_deref(),
-        Some("Đã kết nối")
+        Some("Connected")
     );
     assert!(h.element(super::composer::INPUT).is_some());
     // Quota/context is not reported by any provider in this slice: the word Unknown, never 0.
@@ -626,17 +626,15 @@ fn s4_1_enter_sends_shift_enter_adds_a_line_and_blank_never_sends() {
 fn s4_send_is_locked_while_a_run_is_busy_and_typing_is_kept() {
     let mut h = Harness::ready();
     h.send("câu đầu", "r-1");
-    h.mock.events(
-        "r-1",
-        &[capabilities(false), started(), delta("Đang trả lời")],
-    );
+    h.mock
+        .events("r-1", &[capabilities(false), started(), delta("Answering")]);
     h.tick();
     assert!(h.element("composer-send").is_none());
     assert_eq!(
         h.element("composer-busy")
             .and_then(|el| el.label)
             .as_deref(),
-        Some("Provider không hỗ trợ dừng")
+        Some("The provider does not support stopping")
     );
     h.focus();
     h.type_text("câu sau");
@@ -674,10 +672,10 @@ fn s4_stop_sends_interrupt_and_only_the_interrupted_event_unlocks() {
     h.tick();
     assert!(h.element("stop-pending").is_none());
     assert!(h.element("composer-send").is_some());
-    assert!(h.texts().contains("Đã dừng"));
+    assert!(h.texts().contains("Stopped"));
 }
 
-/// T13 "Dừng rồi gửi" on the live path (mock daemon): Enter on a busy composer asks; confirming sends
+/// T13 "Stop and send" on the live path (mock daemon): Enter on a busy composer asks; confirming sends
 /// `run.interrupt` first and holds the draft; only the `run.interrupted` event releases it as a new
 /// `run.start`, once, with the confirmed text.
 #[test]
@@ -804,14 +802,14 @@ fn s3_run_failed_is_shown_and_unlocks_the_composer() {
         &[
             capabilities(true),
             started(),
-            json!({"type": "run.failed", "error": {"code": "provider_failed", "message": "Provider thoát với lỗi.", "retryable": true}}),
+            json!({"type": "run.failed", "error": {"code": "provider_failed", "message": "The provider exited with an error.", "retryable": true}}),
         ],
     );
     h.tick();
     let error = h.element("run-error-0").expect("run.failed is shown");
     assert_eq!(
         error.label.as_deref(),
-        Some("provider_failed · Provider thoát với lỗi.")
+        Some("provider_failed · The provider exited with an error.")
     );
     assert!(h.element("composer-send").is_some());
     assert!(h.element("retry-0").is_some());
@@ -918,7 +916,7 @@ fn t14_f01_error_text_from_the_wire_is_never_shown() {
     let error = h.element("run-error-0").expect("run.failed is shown");
     assert_eq!(
         error.label.as_deref(),
-        Some("provider_failed · Provider thoát với lỗi.")
+        Some("provider_failed · The provider exited with an error.")
     );
     assert_eq!(leaked(&h), Vec::<String>::new());
 
@@ -934,7 +932,10 @@ fn t14_f01_error_text_from_the_wire_is_never_shown() {
     );
     h.tick();
     let error = h.element("run-error-1").expect("second failure shown");
-    assert_eq!(error.label.as_deref(), Some("unknown_error · Run gặp lỗi."));
+    assert_eq!(
+        error.label.as_deref(),
+        Some("unknown_error · The run hit an error.")
+    );
     assert_eq!(leaked(&h), Vec::<String>::new());
 
     // The exact message from the PO brief, on the code the `error` mock scenario sends.
@@ -951,7 +952,7 @@ fn t14_f01_error_text_from_the_wire_is_never_shown() {
     let error = h.element("run-error-2").expect("third failure shown");
     assert_eq!(
         error.label.as_deref(),
-        Some("provider_quota · Provider báo đã hết hạn mức.")
+        Some("provider_quota · The provider reports its quota is used up.")
     );
     assert_eq!(leaked(&h), Vec::<String>::new());
     assert!(!h.texts().contains("Bearer abc123 /Users/demo/.ssh"));
@@ -973,7 +974,7 @@ fn t14_f01_error_text_from_the_wire_is_never_shown() {
     let error = h.element("run-error-0").expect("refusal shown");
     assert_eq!(
         error.label.as_deref(),
-        Some("run_busy · Runtime đang bận. Thử lại sau.")
+        Some("run_busy · The runtime is busy. Try again later.")
     );
     assert_eq!(leaked(&h), Vec::<String>::new());
 }
@@ -1236,11 +1237,11 @@ fn s4_2_composer_grows_to_eight_lines_then_scrolls_inside() {
 fn s4_7_controls_are_labelled_tab_reaches_send_and_targets_are_large_enough() {
     let mut h = Harness::ready();
     settle(&mut h);
-    assert_eq!(h.editor().label, Some("Nhập tin nhắn".to_owned()));
+    assert_eq!(h.editor().label, Some("Type a message".to_owned()));
     h.type_text("xin chào");
     settle(&mut h);
     let send = h.element("composer-send").expect("send button");
-    assert_eq!(send.label.as_deref(), Some("Gửi"));
+    assert_eq!(send.label.as_deref(), Some("Send"));
     assert!(
         send.rect[2] >= 28.0 && send.rect[3] >= 28.0,
         "{:?}",
@@ -1258,7 +1259,7 @@ fn s4_7_controls_are_labelled_tab_reaches_send_and_targets_are_large_enough() {
     h.tick();
     settle(&mut h);
     let stop = h.element("stop-run").expect("stop button");
-    assert_eq!(stop.label.as_deref(), Some("Dừng"));
+    assert_eq!(stop.label.as_deref(), Some("Stop"));
     assert!(stop.rect[2] >= 28.0 && stop.rect[3] >= 28.0);
 }
 
@@ -1295,7 +1296,7 @@ fn t19_composer_toolbar_is_icon_buttons_with_names_and_focus_ring() {
         "focus ring on connect"
     );
     let attach = h.element("composer-attach").expect("attach button");
-    assert_eq!(attach.label.as_deref(), Some("Đính kèm"));
+    assert_eq!(attach.label.as_deref(), Some("Attach"));
     assert!(!attach.focusable, "disabled attach is not a Tab stop");
     assert!(attach.opacity < 1.0, "attach looks disabled");
     assert!(attach.text.is_none(), "icon, not text");
@@ -1323,7 +1324,7 @@ fn t19_composer_toolbar_is_icon_buttons_with_names_and_focus_ring() {
     settle(&mut h);
     let stop = h.element("stop-run").expect("stop");
     assert!(stop.text.is_none(), "Dừng is an icon button");
-    assert_eq!(stop.label.as_deref(), Some("Dừng"));
+    assert_eq!(stop.label.as_deref(), Some("Stop"));
 }
 
 /// T26: the composer field is the kit's `TextArea::plain` (the same core editor under it). VNI

@@ -33,7 +33,7 @@ impl UnknownValue {
     pub const UNKNOWN_TEXT: &'static str = "Unknown";
 
     /// The same said in words where the line is a sentence (the composer's context), in the current
-    /// language ("chưa rõ" in Vietnamese).
+    /// language ("unknown" in Vietnamese).
     pub fn unknown_words() -> &'static str {
         t("ds.unknown.words")
     }
@@ -78,7 +78,7 @@ impl UnknownValue {
         }
     }
 
-    /// The value in Vietnamese for the dim composer line (Lô 15): "chưa rõ" for a value the provider
+    /// The value in Vietnamese for the dim composer line (Lô 15): "unknown" for a value the provider
     /// did not report (the reason is the tooltip), else [`UnknownValue::display`].
     pub fn display_vi(&self) -> String {
         match &self.value {
@@ -87,8 +87,8 @@ impl UnknownValue {
         }
     }
 
-    /// One dim line "`name`: value" for a toolbar (composer "Ngữ cảnh: chưa rõ"): caption size in
-    /// the secondary colour, no chip fill. Unknown reads "chưa rõ", in words, never a number or a
+    /// One dim line "`name`: value" for a toolbar (composer "Context: unknown"): caption size in
+    /// the secondary colour, no chip fill. Unknown reads "unknown", in words, never a number or a
     /// dash; the reason is the tooltip. The accessible name is the same line.
     pub fn caption_chip(&self, theme: &Theme, name: &str) -> El {
         let shown = format!("{name}: {}", self.display_vi());
@@ -119,20 +119,20 @@ mod tests {
     #[test]
     fn estimated_has_tilde_and_label() {
         let u = UnknownValue::new(Reported::Estimated("1.2k".into()));
-        assert_eq!(u.display(), "~1.2k (ước tính)");
+        assert_eq!(u.display(), "~1.2k (estimated)");
     }
 
     #[test]
     fn the_vietnamese_line_says_chua_ro_never_a_number() {
         let u = UnknownValue::new(Reported::unknown("provider không báo"));
-        assert_eq!(u.display_vi(), "chưa rõ");
+        assert_eq!(u.display_vi(), "unknown");
         let known = UnknownValue::new(Reported::Observed("42.1k tokens".into()));
-        assert_eq!(known.display_vi(), "42.1k tokens (đo được)");
+        assert_eq!(known.display_vi(), "42.1k tokens (observed)");
     }
 
     #[test]
     fn observed_has_source_label() {
         let u = UnknownValue::new(Reported::Observed("42".into()));
-        assert_eq!(u.display(), "42 (đo được)");
+        assert_eq!(u.display(), "42 (observed)");
     }
 }

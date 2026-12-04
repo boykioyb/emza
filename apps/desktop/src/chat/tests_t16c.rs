@@ -417,15 +417,15 @@ fn reopening_shows_every_question_and_the_true_final_state() {
     assert_eq!(
         ui.states(),
         [
-            "Hoàn tất",
-            "Hoàn tất",
-            "Hoàn tất",
-            "Hoàn tất",
-            "Đã dừng",
-            "Hoàn tất",
+            "Completed",
+            "Completed",
+            "Completed",
+            "Completed",
+            "Stopped",
+            "Completed",
             "failed:failed",
             "failed:run_lost",
-            "Đang khởi động…"
+            "Starting…"
         ]
     );
     // Replay budget: the 3 newest finished runs with events + the unfinished one. Not 9.
@@ -465,8 +465,8 @@ fn reopening_shows_every_question_and_the_true_final_state() {
         states[6], "failed:provider_failed",
         "the event refines the failure detail"
     );
-    assert_eq!(states[4], "Đã dừng");
-    assert_eq!(states[8], "Đang trả lời", "an unfinished run goes on live");
+    assert_eq!(states[4], "Stopped");
+    assert_eq!(states[8], "Answering", "an unfinished run goes on live");
     assert!(
         ui.chat().in_flight(),
         "the daemon's unfinished run locks Send as it should"
@@ -618,7 +618,7 @@ fn after_a_reconnect_the_thread_is_listed_again_and_only_new_runs_are_added() {
     assert_eq!(ui.chat().runs.len(), 2, "run 1 is not duplicated");
     assert_eq!(
         ui.states(),
-        ["Hoàn tất", "Hoàn tất"],
+        ["Completed", "Completed"],
         "a known run is left as it is; its end comes from its own subscription"
     );
 }
@@ -752,7 +752,7 @@ fn a_replay_that_never_finishes_is_dropped_after_the_watchdog_and_keeps_the_summ
     ui.replay(1, 1, None);
     ui.settle(12.0);
     assert!(!ui.chat().replaying(), "the watchdog ended the replay");
-    assert_eq!(ui.states(), ["Hoàn tất"]);
+    assert_eq!(ui.states(), ["Completed"]);
     assert_eq!(ui.texts(), ["đáp 1.0 "]);
 }
 
@@ -1148,7 +1148,7 @@ fn lo7_a_load_asked_while_the_link_is_down_goes_out_once_it_is_back() {
     ui.settle(0.5);
     assert_eq!(ui.subscribes_to(17), 1, "and only once");
     // The load sent after the reconnect has its watchdog: if it stalls too, the button comes back
-    // instead of "Đang tải nội dung…" forever.
+    // instead of "Loading content…" forever.
     ui.settle(12.0);
     assert!(
         ui.run_of(17).reply_unloaded(),
@@ -1177,7 +1177,7 @@ fn lo7_a_live_run_or_a_run_without_events_never_shows_the_note() {
     let mut ui = Ui::open();
     ui.answer_first_history(page(
         vec![
-            summary(5, RunStatus::Streaming, Some("đang chạy"), 3),
+            summary(5, RunStatus::Streaming, Some("running"), 3),
             summary(4, RunStatus::Completed, Some("không có event"), 0),
             summary(3, RunStatus::Unknown, Some("lạ"), 5),
             summary(2, RunStatus::Interrupted, Some("không có event"), 0),
@@ -1385,7 +1385,7 @@ fn five_runs(next_before: Option<String>) -> Ui {
 
 /// Replies not yet loaded are runs already listed, not older runs: a card older than every run
 /// listed shows when no older *page* exists, even with unloaded replies left (it would otherwise
-/// hide for as long as the user does not press "Tải nội dung").
+/// hide for as long as the user does not press "Load content").
 #[test]
 fn lo12_unloaded_replies_do_not_hide_a_card_older_than_the_oldest_run() {
     let mut ui = five_runs(None);

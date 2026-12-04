@@ -20,12 +20,12 @@ pub enum AttachmentState {
     Uploading {
         percent: u8,
     },
-    /// "25 MB, quá 20 MB" - blocks sending.
+    /// "25 MB, over 20 MB" - blocks sending.
     TooLarge {
         detail: String,
     },
     /// Unreadable / deleted / no permission / refused, in words that start with a capital and carry
-    /// no "Lỗi:" in front: the card is already red.
+    /// no "Error:" in front: the card is already red.
     Error {
         reason: String,
     },
@@ -78,7 +78,7 @@ impl AttachmentChip {
     }
 
     /// Name, size and the whole state, for assistive technology (the card cuts long text with "…").
-    /// The size is left out when the state's words already begin with it ("25 MB, quá 20 MB").
+    /// The size is left out when the state's words already begin with it ("25 MB, over 20 MB").
     pub fn aria_label(&self) -> String {
         let status = self.status_text();
         let mut parts = vec![self.name.clone()];
@@ -225,14 +225,14 @@ mod tests {
     fn too_large_and_refused_and_going_up_block_a_stored_file_does_not() {
         assert!(
             chip(AttachmentState::TooLarge {
-                detail: "25 MB, quá 20 MB".into()
+                detail: "25 MB, over 20 MB".into()
             })
             .blocks_send()
         );
         assert!(chip(AttachmentState::Uploading { percent: 3 }).blocks_send());
         assert!(
             chip(AttachmentState::Error {
-                reason: "Không tìm thấy tệp".into()
+                reason: "File not found".into()
             })
             .blocks_send()
         );

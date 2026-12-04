@@ -1,6 +1,5 @@
-//! The Vietnamese catalog: the source (ADR-0033, decision 2). One file per area of the app, so the areas
-//! can be converted one by one; the components' own keys (`ds.*`) are in `emza-design-system`.
-//! Add a key here first, then to `en.rs`, then to `ja.rs`.
+//! The Vietnamese catalog: a translation of `en/` (ADR-0033, decision 2 as amended 2026-12-04). One file
+//! per area of the app, mirroring `en/`; the components' own keys (`ds.*`) are in `emza-design-system`.
 
 use emza_design_system::i18n::Entries;
 

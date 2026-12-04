@@ -1,12 +1,12 @@
 //! The project switcher (Lô 14.2): the top row of the sidebar. With projects (the daemon lists
 //! them: contract 11) it is a button, "[badge] Project ▾", that opens the kit's `Menu`: the
-//! projects with a ✓ on the one on screen, then "Dự án mới" (the kit dialog with one required
-//! name; the new project opens, empty) and "Đổi tên dự án" (the same dialog, the name of the project
+//! projects with a ✓ on the one on screen, then "New project" (the kit dialog with one required
+//! name; the new project opens, empty) and "Rename project" (the same dialog, the name of the project
 //! on screen selected; a daemon that cannot rename says so). Without projects (a daemon that predates them) the row is
 //! the plain heading it was, because a menu with one entry and no way to make another would be a
 //! control that does nothing.
 //!
-//! The sidebar lists the groups of the project on screen only; "Group mới" makes one in it; the
+//! The sidebar lists the groups of the project on screen only; "New group" makes one in it; the
 //! breadcrumb starts with it; the next start opens the one the user had (`Prefs::last_project`).
 
 use emza_design_system::components::{Avatar, Icon};
@@ -24,9 +24,9 @@ const MENU_MIN_W: f32 = 240.0;
 pub const TRIGGER: &str = "sidebar-project";
 /// Key of the menu (its items are `project-{id}`, and `project-new`).
 pub const MENU: &str = "project-menu";
-/// Key of "Dự án mới" in the menu.
+/// Key of "New project" in the menu.
 pub const NEW: &str = "project-new";
-/// Key of "Đổi tên dự án" in the menu.
+/// Key of "Rename project" in the menu.
 pub const RENAME: &str = "project-rename";
 
 /// Key of the menu row of project `id`.

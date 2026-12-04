@@ -458,7 +458,7 @@ mod tests {
             },
             "2026-12-01T09:00:00Z",
         ));
-        assert_eq!(run.error, Some(("unknown_error", "Run gặp lỗi.")));
+        assert_eq!(run.error, Some(("unknown_error", "The run hit an error.")));
         let json = &run.events[0].json;
         assert!(!json.contains("Bearer"));
         assert!(!json.contains("/Users/demo"));
@@ -476,7 +476,7 @@ mod tests {
             },
             "2026-12-01T09:00:00Z",
         ));
-        assert_eq!(known.error, Some(("timeout", "Run quá thời gian chờ.")));
+        assert_eq!(known.error, Some(("timeout", "The run timed out.")));
     }
 
     fn delta(seq: u64, text: &str) -> EventEnvelope {

@@ -127,7 +127,7 @@ impl Chat {
 
 /// The reply `EMZA_DEV_REPLY_MD` seeds for the T26 snaps.
 #[cfg(debug_assertions)]
-const DEV_MARKDOWN: &str = "## Kết quả\n\nĐã xong **hai việc**:\n\n- đọc `Cargo.toml`\n- chạy kiểm tra\n\n```rs\nfn main() {\n    println!(\"xin chào\");\n}\n```\n\n| Mục | Trạng thái |\n| --- | --- |\n| Build | xong |\n| Test | 389 pass |\n\nXem [tài liệu](https://example.com/docs). ";
+const DEV_MARKDOWN: &str = "## Results\n\nCompleted **two tasks**:\n\n- read `Cargo.toml`\n- ran checks\n\n```rs\nfn main() {\n    println!(\"hello\");\n}\n```\n\n| Item | Status |\n| --- | --- |\n| Build | done |\n| Test | 389 pass |\n\nSee [the docs](https://example.com/docs). ";
 
 #[cfg(debug_assertions)]
 fn fixture_shown(s: &State) -> bool {

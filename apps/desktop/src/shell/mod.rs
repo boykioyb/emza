@@ -84,7 +84,7 @@ fn make_fixture(p: prefs::Prefs, path: Option<std::path::PathBuf>) -> State {
     let mut s = State::new(initial_phase(), p, path);
     if let Some(chat) = crate::chat::Chat::from_env() {
         s.phase = Phase::Ready;
-        s.project = Some("Dự án mẫu".into());
+        s.project = Some("Sample project".into());
         s.chat = Some(chat);
     } else if s.phase == Phase::Ready {
         s.project = Some("dev-project".into());
@@ -123,7 +123,7 @@ pub fn run() {
         .run();
 }
 
-/// Lô 15: the feed says "3 giờ trước", "hôm qua": those move on while nothing else changes, so the
+/// Lô 15: the feed says "3 hours ago", "yesterday": those move on while nothing else changes, so the
 /// view is rebuilt when the wall-clock minute changes, and only while a screen that shows times is
 /// up. The poll asks to be woken just after the next minute starts (a deadline of the frame loop,
 /// no timer thread). Returns whether the view needs to be rebuilt.
@@ -144,7 +144,7 @@ pub(crate) fn poll(s: &mut State, elapsed: f64, tx: &mut rune::Tx) -> bool {
     s.sync_prefs();
     let mut changed = toast::tick(s, elapsed, tx);
     changed |= tick_times(s, tx);
-    // T13: "Dừng rồi gửi" sends the draft once the stopped run has ended.
+    // T13: "Stop and send" sends the draft once the stopped run has ended.
     changed |= crate::chat::drive_send_after_stop(s, tx);
     // Lô 12: a screen the user came back to is scrolled where it was left.
     crate::workspace::nav::restore(s, tx);

@@ -1,5 +1,5 @@
 //! M2-T13 acceptance that runs headless (S4 "Running", A-IME-4): Enter on a busy composer asks
-//! "Dừng rồi gửi / Huỷ"; "Dừng rồi gửi" stops the run and sends the confirmed text once the run has
+//! "Dừng rồi gửi / Huỷ"; "Stop and send" stops the run and sends the confirmed text once the run has
 //! ended (never when the stop is unconfirmed, the run failed, the draft was edited, the link is down
 //! or an IME composition is open); Huỷ, Esc, the ✕ and a press outside change nothing; the dialog
 //! is a real modal (Esc and the window shortcuts do not reach the shell under it); what is sent is NFC.
@@ -104,7 +104,7 @@ fn t13_enter_while_running_asks_and_cancel_changes_nothing() {
     press(&mut rt, Key::Enter);
     let dialog = element(&rt, "stop-send-dialog").expect("Enter on a busy composer asks");
     assert_eq!(dialog.role, "dialog");
-    assert_eq!(dialog.label.as_deref(), Some("Dừng rồi gửi?"));
+    assert_eq!(dialog.label.as_deref(), Some("Stop and send?"));
     assert!(chat(&rt).confirm_stop_send);
     assert_eq!(chat(&rt).runs.len(), 1, "nothing was sent");
     assert!(
@@ -228,7 +228,7 @@ fn t13_only_a_safe_end_sends_and_every_refusal_says_why() {
     assert_eq!(chat.draft.text, "Tiếp theo nhé");
     assert!(
         chat.composer_error_text()
-            .is_some_and(|e| e.contains("chưa được gửi")),
+            .is_some_and(|e| e.contains("was not sent")),
         "{:?}",
         chat.composer_error
     );
@@ -246,7 +246,7 @@ fn t13_only_a_safe_end_sends_and_every_refusal_says_why() {
     assert_eq!(chat.take_send_after_stop(true), None);
     assert!(
         chat.composer_error_text()
-            .is_some_and(|e| e.contains("đã đổi")),
+            .is_some_and(|e| e.contains("changed after you confirmed")),
         "{:?}",
         chat.composer_error
     );
@@ -259,7 +259,7 @@ fn t13_only_a_safe_end_sends_and_every_refusal_says_why() {
     assert_eq!(chat.take_send_after_stop(false), None);
     assert!(
         chat.composer_error_text()
-            .is_some_and(|e| e.contains("Chưa kết nối")),
+            .is_some_and(|e| e.contains("Not connected")),
         "{:?}",
         chat.composer_error
     );
@@ -377,7 +377,7 @@ fn t13_after_confirming_an_edit_a_composition_and_a_dropped_link_are_respected()
     assert!(
         element(&rt, "composer-error")
             .and_then(|e| e.text)
-            .is_some_and(|t| t.contains("Chưa kết nối")),
+            .is_some_and(|t| t.contains("Not connected")),
         "the composer says the message was not sent"
     );
 }
@@ -594,7 +594,7 @@ fn t14_s3_7_a_dropped_link_keeps_the_draft_and_locks_send_with_a_reason() {
 /// "simulated data" note, no run footer, no figure); the loading phase has its own skeleton
 /// (`s1_1_…`) and a thread of 2,000 messages mounts a window of rows
 /// (`s3_10_two_thousand_messages_…`). Lô 22 (ADR-0027): what an empty thread does show of the bot is
-/// exactly one row, "Leader nhận thread này" (the display's convention that one bot takes every
+/// exactly one row, "Leader took this thread" (the display's convention that one bot takes every
 /// thread; not a message, so no text of a reply, no copy button, no time of its own).
 #[test]
 fn t14_s3_10_an_empty_thread_shows_the_composer_and_nothing_invented() {
@@ -614,7 +614,7 @@ fn t14_s3_10_an_empty_thread_shows_the_composer_and_nothing_invented() {
     );
     assert!(chat(&rt).runs.is_empty());
     let texts: Vec<String> = rt.elements().into_iter().filter_map(|e| e.text).collect();
-    for invented in ["Dữ liệu mô phỏng", "tokens:", "token", "0,9 s"] {
+    for invented in ["Simulated data", "tokens:", "token", "0,9 s"] {
         assert!(
             !texts.iter().any(|t| t.contains(invented)),
             "no {invented:?} in an empty thread: {texts:?}"
@@ -627,7 +627,7 @@ fn t14_s3_10_an_empty_thread_shows_the_composer_and_nothing_invented() {
         .filter(|e| e.key.as_deref() == Some("thread-leader") && !e.exiting)
         .collect();
     assert_eq!(leaders.len(), 1, "one Leader row: {leaders:?}");
-    assert_eq!(leaders[0].label.as_deref(), Some("Leader nhận thread này"));
+    assert_eq!(leaders[0].label.as_deref(), Some("Leader took this thread"));
     assert_eq!(
         texts.iter().filter(|t| t.as_str() == "Leader").count(),
         1,

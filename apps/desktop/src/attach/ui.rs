@@ -73,7 +73,7 @@ fn add_image(s: &mut State, target: &Target, png: &[u8], tx: &mut Tx) {
     }
 }
 
-/// "Ảnh dán 14.02.31.png": a pasted image is named by the time it was pasted, so two in one
+/// "Pasted image 14.02.31.png": a pasted image is named by the time it was pasted, so two in one
 /// message are told apart.
 fn pasted_name(now: jiff::Timestamp) -> String {
     let at = now.to_zoned_datetime(jiff::tz::TimeZone::system());
@@ -103,7 +103,7 @@ pub(crate) fn paste(
     false
 }
 
-/// "Đính kèm": the native dialog, several files at once.
+/// "Attach": the native dialog, several files at once.
 fn pick(target: &Target, tx: &mut Tx) {
     let target = target.clone();
     let options = FileDialogOptions {
@@ -141,7 +141,7 @@ pub(crate) fn button(
 pub(crate) const CARDS: &str = "attach-chips";
 /// Key of the column that holds the cards and, when it is owed, the provider's line.
 pub(crate) const CARDS_BLOCK: &str = "attach-chips-block";
-/// Key of the line "Provider có thể không đọc được tệp đính kèm".
+/// Key of the line "The provider may not be able to read attachments".
 pub(crate) const PROVIDER_NOTE: &str = "attach-provider-note";
 /// Space between the cards' last row and the provider's line: the frame's 8 less the line's own 2
 /// of leading (the owner's mockup, screen 3).

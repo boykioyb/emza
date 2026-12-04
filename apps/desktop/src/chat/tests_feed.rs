@@ -109,7 +109,7 @@ impl Harness {
         self.key(Key::Enter, false);
     }
 
-    /// Opens "Thread mới" (or whichever button) and submits what it is prefilled with plus `title`.
+    /// Opens "New thread" (or whichever button) and submits what it is prefilled with plus `title`.
     fn dialog_submit(&mut self, button: &str, title: &str) {
         self.click(button);
         self.type_text(title);
@@ -205,7 +205,7 @@ fn a_second_enter_while_waiting_does_not_make_a_second_thread() {
     assert_eq!(h.creates().len(), 1, "{:?}", h.creates());
     assert!(h.ws().creating());
     assert!(h.element("create-dialog").is_some(), "still open, waiting");
-    // "Đang tạo…" and no way to open another dialog meanwhile.
+    // "Creating…" and no way to open another dialog meanwhile.
     h.rt.update(|s, _| {
         assert!(!s.ws.begin_group(), "no second dialog while one waits");
     });
@@ -221,13 +221,13 @@ fn after_a_timeout_the_dialog_says_so_and_can_be_submitted_again() {
     assert!(!h.ws().creating(), "the wait is over");
     assert_eq!(
         h.dialog_error().as_deref(),
-        Some("Không tạo được. Runtime chưa trả lời. Xem feed trước khi tạo lại.")
+        Some("Could not create. The runtime has not answered. Check the feed before creating it again.")
             .or(h.dialog_error().as_deref()),
         "it says so"
     );
     assert!(
         h.dialog_error()
-            .is_some_and(|text| text.contains("chưa trả lời")),
+            .is_some_and(|text| text.contains("has not answered")),
         "{:?}",
         h.dialog_error()
     );
@@ -408,7 +408,7 @@ fn a_dropped_link_fails_a_waiting_dialog_and_composer_and_keeps_their_text() {
     h.tick();
     assert!(
         h.dialog_error()
-            .is_some_and(|text| text.contains("Mất kết nối")),
+            .is_some_and(|text| text.contains("Lost the connection")),
         "{:?}",
         h.dialog_error()
     );
@@ -542,12 +542,12 @@ fn an_old_daemon_that_does_not_know_group_list_is_said_clearly_not_as_runtime_do
     h.tick();
     assert_eq!(h.rt.state.phase, crate::shell::state::Phase::Ready);
     assert!(
-        matches!(&h.ws().groups_load, Load::Failed(text) if crate::i18n::t(text).contains("cập nhật runtime")),
+        matches!(&h.ws().groups_load, Load::Failed(text) if crate::i18n::t(text).contains("Update the runtime")),
         "{:?}",
         h.ws().groups_load
     );
     assert!(
-        h.texts().contains("Runtime chưa hỗ trợ group"),
+        h.texts().contains("The runtime does not support groups"),
         "the sidebar says why: {}",
         h.texts()
     );
@@ -582,7 +582,7 @@ fn a_roots_list_without_its_echo_is_an_old_daemon_and_the_feed_says_so() {
         "not runtime down"
     );
     assert!(
-        matches!(h.ws().feed("general").map(|f| f.load.clone()), Some(Load::Failed(text)) if crate::i18n::t(text).contains("cập nhật runtime")),
+        matches!(h.ws().feed("general").map(|f| f.load.clone()), Some(Load::Failed(text)) if crate::i18n::t(text).contains("Update the runtime")),
         "{:?}",
         h.ws().feed("general").map(|f| f.load.clone())
     );
@@ -639,7 +639,7 @@ fn the_three_invalid_request_sentences_of_contract_10_get_their_own_vietnamese_t
     h.mock.error(&rid, "invalid_request", INVALID_GROUP_TITLE);
     h.tick();
     let text = h.dialog_error().expect("the dialog's error");
-    assert!(text.contains("Tên group không hợp lệ"), "{text}");
+    assert!(text.contains("Invalid group name"), "{text}");
     assert!(
         !text.contains(INVALID_GROUP_TITLE),
         "no wire sentence: {text}"
@@ -664,7 +664,7 @@ fn the_three_invalid_request_sentences_of_contract_10_get_their_own_vietnamese_t
     assert!(
         matches!(
             h.ws().feed("general").map(|f| f.load.clone()),
-            Some(Load::Failed(text)) if crate::i18n::t(text).contains("từ chối cách mở danh sách")
+            Some(Load::Failed(text)) if crate::i18n::t(text).contains("refused this way of opening the list")
         ),
         "{:?}",
         h.ws().feed("general").map(|f| f.load.clone())
@@ -911,7 +911,7 @@ fn a_refused_refresh_keeps_the_cards_and_a_failed_feed_is_tried_again_when_the_l
     assert!(
         h.element("feed-note")
             .and_then(|e| e.text)
-            .is_some_and(|text| text.contains("Chưa làm mới được")),
+            .is_some_and(|text| text.contains("Could not refresh")),
         "and a line says the refresh was refused"
     );
     assert!(!h.texts().contains("secret detail"));

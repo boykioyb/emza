@@ -91,7 +91,7 @@ fn lo22_an_empty_thread_has_the_form_of_a_full_one_with_the_leader_row() {
     );
     assert_eq!(
         find(&rt, "thread-line").text.as_deref(),
-        Some("Trong 03-12-2026 · chưa có tin"),
+        Some("In 03-12-2026 · no messages yet"),
         "the group per day, and no count of child threads"
     );
     let opening = find(&rt, "thread-opening");
@@ -100,7 +100,7 @@ fn lo22_an_empty_thread_has_the_form_of_a_full_one_with_the_leader_row() {
         opening
             .label
             .as_deref()
-            .is_some_and(|said| said.starts_with("Bạn tạo thread này hôm nay lúc ")),
+            .is_some_and(|said| said.starts_with("You created this thread today at ")),
         "{:?}",
         opening.label
     );
@@ -136,7 +136,7 @@ fn lo22_child_threads_that_already_exist_are_links_after_the_leader_row_and_are_
     let rt = owners_with_children();
     assert_eq!(
         find(&rt, "thread-line").text.as_deref(),
-        Some("Trong 123123 · chưa có tin"),
+        Some("In 123123 · no messages yet"),
         "two child threads, and the line does not say so"
     );
     let leader = find(&rt, "thread-leader").rect;
@@ -175,11 +175,11 @@ fn lo21_the_head_leaves_out_what_the_daemon_did_not_tell() {
     let rt = open(ws, Chat::new_empty(), (1108.0, 716.0));
     assert_eq!(
         find(&rt, "thread-opening").label.as_deref(),
-        Some("Bạn tạo thread này")
+        Some("You created this thread")
     );
     assert_eq!(
         find(&rt, "thread-line").text.as_deref(),
-        Some("Trong 03-12-2026"),
+        Some("In 03-12-2026"),
         "no figure is written for what is not known"
     );
 }
@@ -206,8 +206,8 @@ fn lo21_child_threads_are_a_list_of_flat_links_each_a_button_in_time_order() {
         second.rect
     );
     for (link, name) in [
-        (&first, "13123, chưa có tin"),
-        (&second, "123123, chưa có tin"),
+        (&first, "13123, no messages yet"),
+        (&second, "123123, no messages yet"),
     ] {
         assert_eq!(link.role, "button");
         assert!(link.focusable, "a Tab stop of its own");
@@ -311,12 +311,12 @@ fn lo21_the_composer_says_what_the_thread_needs_and_is_640_wide_at_the_bottom() 
             rt.state.chat.as_ref().expect("chat"),
             Some("03-12-2026")
         ),
-        "Gửi tin đầu tiên vào 03-12-2026…",
+        "Send the first message to 03-12-2026…",
         "the first message of an empty thread"
     );
     assert_eq!(
         super::view::composer_placeholder(rt.state.chat.as_ref().expect("chat"), None),
-        "Gửi tin đầu tiên…"
+        "Send the first message…"
     );
     let composer = find(&rt, "composer-toolbar").rect;
     assert!(composer[2] <= 640.0, "640 wide: {composer:?}");
@@ -333,9 +333,9 @@ fn lo21_the_composer_says_what_the_thread_needs_and_is_640_wide_at_the_bottom() 
     assert_eq!(
         super::view::composer_placeholder(
             full.state.chat.as_ref().expect("chat"),
-            Some("Dựng khung cho workspace")
+            Some("Workspace shell scaffolding")
         ),
-        "Trả lời trong thread…",
+        "Reply in thread…",
         "a reply, once there are messages"
     );
 }
@@ -353,7 +353,7 @@ fn tile(rt: &Runtime<State>, row: &ElementInfo) -> ElementInfo {
         .expect("the avatar tile")
 }
 
-/// Lô 22 (ADR-0027): "Leader nhận thread này", right after the opening event and 8 under it: the bot's
+/// Lô 22 (ADR-0027): "Leader took this thread", right after the opening event and 8 under it: the bot's
 /// avatar tile in the avatar column and one sentence, the name 14 / 600 in the strong ink and the rest
 /// 14 / 400 in the body ink, both on a line of 20; not a control, named for assistive tech, with no
 /// time of its own.
@@ -362,7 +362,7 @@ fn lo22_the_leader_row_is_the_bots_tile_and_one_sentence() {
     let rt = owners();
     let row = find(&rt, "thread-leader");
     assert_eq!(row.role, "status");
-    assert_eq!(row.label.as_deref(), Some("Leader nhận thread này"));
+    assert_eq!(row.label.as_deref(), Some("Leader took this thread"));
     assert!(!row.focusable, "no focus");
     let opening = find(&rt, "thread-opening").rect;
     assert!(
@@ -383,7 +383,7 @@ fn lo22_the_leader_row_is_the_bots_tile_and_one_sentence() {
             })
             .unwrap_or_else(|| panic!("no {text:?} in the row"))
     };
-    let (name, rest) = (word("Leader"), word("nhận thread này"));
+    let (name, rest) = (word("Leader"), word("took this thread"));
     let (n, r) = (
         name.text_style.expect("a style"),
         rest.text_style.expect("a style"),
@@ -409,9 +409,11 @@ fn lo22_the_leader_row_is_the_bots_tile_and_one_sentence() {
     );
     // No time of its own: the only clock in the head is the opening event's.
     assert!(
-        !texts(&rt)
-            .iter()
-            .any(|t| t.contains("lúc") && t != "Bạn tạo thread này hôm nay lúc 14:02"),
+        !texts(&rt).iter().any(|t| t
+            .split(" at ")
+            .skip(1)
+            .any(|r| r.starts_with(|c: char| c.is_ascii_digit()))
+            && !t.starts_with("You created this thread")),
         "{:?}",
         texts(&rt)
     );
