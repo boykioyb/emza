@@ -348,7 +348,7 @@ pub(super) fn resolve_provider(
     db: &mut SqliteStore,
     packages: &Packages,
     selection: &Selection,
-) -> Result<(PathBuf, String), ErrorBody> {
+) -> Result<(PathBuf, String, bool), ErrorBody> {
     let store = packages.store().map_err(|_| unusable(AREA))?;
     if let Ok(report) = store.cleanup_staging()
         && report.removed > 0
@@ -376,7 +376,11 @@ pub(super) fn resolve_provider(
     let launch = service
         .launch_spec(&selection.id)
         .map_err(|error| launch_failure(&error))?;
-    Ok((launch.entrypoint, launch.provider_name))
+    Ok((
+        launch.entrypoint,
+        launch.provider_name,
+        launch.needs_account,
+    ))
 }
 
 /// The sentence a failed launch exits with.

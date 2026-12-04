@@ -1276,6 +1276,12 @@ impl SqliteStore {
         Ok(known.is_some())
     }
 
+    /// Whether a project id names a project. Composition roots use this to tell "no project" from
+    /// "project without a Leader"; the sidebar's paged reads never need it.
+    pub fn project_exists(&self, project: &ProjectId) -> Result<bool, PortError> {
+        self.has_project(project.as_str())
+    }
+
     /// Creates a group in `project` (contract 11) and moves the project's activity to its
     /// creation, in one transaction. A project that does not exist is `E_INVALID_PROJECT`.
     pub fn create_group_in(

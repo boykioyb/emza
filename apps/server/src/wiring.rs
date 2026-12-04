@@ -17,6 +17,7 @@ use emza_protocol::{Capabilities, ErrorBody, Event, EventEnvelope, MAX_FRAME_BYT
 use emza_runtime::{RunClock, RunEnvelope, RunEventEncoder, RunOutput, RunService, Timestamp};
 use emza_storage::{DbLock, SqliteStore};
 
+mod accounts;
 mod attachments;
 mod builtin;
 mod feed_cursor;
@@ -178,16 +179,17 @@ impl ProviderConfig {
         &self,
         db: &mut SqliteStore,
         packages: &packages::Packages,
-    ) -> Result<(SpawnSpec, String), ErrorBody> {
+    ) -> Result<(SpawnSpec, String, bool), ErrorBody> {
         match &self.selection {
-            Selection::Direct { spec, provider } => Ok((spec.clone(), provider.clone())),
+            Selection::Direct { spec, provider } => Ok((spec.clone(), provider.clone(), true)),
             Selection::Package(selection) => {
-                let (program, provider) = packages::resolve_provider(db, packages, selection)?;
+                let (program, provider, needs_account) =
+                    packages::resolve_provider(db, packages, selection)?;
                 let mut spec = SpawnSpec::new(program);
                 spec.env = self.env.clone();
                 // Same rule as a direct provider (M3-T09): stderr only through the shared redactor.
                 spec.stderr_redactor = Some(emza_telemetry::redact_text);
-                Ok((spec, provider))
+                Ok((spec, provider, needs_account))
             }
         }
     }
@@ -272,6 +274,14 @@ pub struct Wiring {
     settings: emza_settings::Registry,
     /// The package area and the channel: the `package.*` commands and the choice of the provider (R2-44).
     packages: packages::Packages,
+    /// Data directory account profile directories live under (`<data>/accounts/<id>`).
+    data_root: PathBuf,
+    /// Launch shape of the configured provider, cloned for bounded account probes.
+    provider_spec: SpawnSpec,
+    /// Provider name of the configured provider package/process.
+    provider_name: String,
+    /// Whether the configured provider may run only with an account profile.
+    provider_needs_account: bool,
     admission_error: Option<ErrorBody>,
     /// Last field: dropped after the store has closed, so the database is never free while open.
     _lock: DbLock,
@@ -343,15 +353,24 @@ impl Wiring {
         let abandoned = attachments.blobs.swept_on_open();
         // R2-44: on dev and test the provider is a package of the registry; the launch spec is asked once, here.
         let packages = packages::Packages::open(config.channel_kind(), &packages::root_of(db_path));
-        let (spec, expected) = config.resolve(&mut store, &packages)?;
+        let (spec, expected, provider_needs_account) = config.resolve(&mut store, &packages)?;
         let provider = spawn_provider(&spec, &expected)?;
         let mut service = RunService::new(store, provider, UtcClock, WireEncoder, capacity);
         service.set_attachment_source(Arc::new(attachments.blobs.reader()));
+        let data_root = db_path
+            .parent()
+            .filter(|parent| !parent.as_os_str().is_empty())
+            .unwrap_or_else(|| Path::new("."))
+            .to_path_buf();
         let mut wiring = Self {
             service,
             attachments,
             settings: settings::core_registry(),
             packages,
+            data_root,
+            provider_spec: spec,
+            provider_name: expected,
+            provider_needs_account,
             admission_error: None,
             _lock: lock,
         };

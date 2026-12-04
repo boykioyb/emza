@@ -772,6 +772,26 @@ impl Backend for LocalBackend {
         self.0.call(move |wiring| wiring.package(&actor, &command))
     }
 
+    fn account(
+        &self,
+        actor: &str,
+        command: &emza_protocol::AccountCommand,
+    ) -> Result<emza_protocol::AccountResult, ErrorBody> {
+        let actor = actor.to_owned();
+        let command = command.clone();
+        self.0.call(move |wiring| wiring.account(&actor, &command))
+    }
+
+    fn leader(
+        &self,
+        actor: &str,
+        command: &emza_protocol::LeaderCommand,
+    ) -> Result<emza_protocol::LeaderResult, ErrorBody> {
+        let actor = actor.to_owned();
+        let command = command.clone();
+        self.0.call(move |wiring| wiring.leader(&actor, &command))
+    }
+
     fn run_interrupt(&self, run_id: &str) -> Result<(), ErrorBody> {
         let run = run_id.to_owned();
         self.0.call(move |wiring| wiring.interrupt(&run))

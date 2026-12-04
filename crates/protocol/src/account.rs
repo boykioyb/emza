@@ -178,8 +178,6 @@ pub struct AccountPage {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AccountModel {
     pub model_id: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub label: Option<String>,
     /// Where the entry came from (`discovered`, `configured`, ...).
     pub source: String,
     /// UTC epoch milliseconds when this snapshot was fetched or configured.

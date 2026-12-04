@@ -93,8 +93,12 @@ impl TestDb {
             .collect();
         let config = ProviderConfig::new("test", "mock", mock_binary().to_owned(), args)
             .expect("allow the mock in the test channel");
-        Wiring::open(&self.0.join("daemon.sqlite"), config, NonZeroUsize::MIN)
-            .expect("open wiring with a local SQLite database")
+        let mut wiring = Wiring::open(&self.0.join("daemon.sqlite"), config, NonZeroUsize::MIN)
+            .expect("open wiring with a local SQLite database");
+        // These tests start the mock directly rather than through the dev/test package registry.
+        // Give that direct test shape the same account exception the mock manifest declares.
+        wiring.provider_needs_account = false;
+        wiring
     }
 }
 
@@ -509,6 +513,7 @@ fn port_errors_go_through_the_shared_table() {
     assert_eq!((full.code.as_str(), full.retryable), ("queue_full", true));
 }
 
+mod accounts;
 mod attachments;
 mod feed;
 mod packages;
