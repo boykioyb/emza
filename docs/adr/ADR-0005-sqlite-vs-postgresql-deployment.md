@@ -1,58 +1,58 @@
-# ADR-0005: SQLite vs PostgreSQL theo mô hình triển khai
+# ADR-0005: SQLite vs PostgreSQL by deployment model
 
-- **Status:** proposed · needs-POC — trước M2: `P14`; phần remote (`ADR-0005.remote`) trước M5: `P11.remote` (control plane trên Mac Mini), `P12.remote` (crash recovery) (node theo `dependency-graph.md` §2.4)
-- **Owner:** Dev-4 (Backend dữ liệu & migration) · Review: TL
-- **Nguồn:** decisions.md (open ADR #5), `docs/engineering/persistence.md`, `docs/architecture/domain.md`, `system.md`
-- **Ngày:** 2026-12-01 (M0-T02)
-- **Gate:** đóng trước M2 (SQLite migrations, event store)
+- **Status:** proposed · needs-POC — before M2: `P14`; remote part (`ADR-0005.remote`) before M5: `P11.remote` (control plane on a Mac Mini), `P12.remote` (crash recovery) (nodes per `dependency-graph.md` §2.4)
+- **Owner:** Dev-4 (Backend data & migrations) · Review: TL
+- **Sources:** decisions.md (open ADR #5), `docs/engineering/persistence.md`, `docs/architecture/domain.md`, `system.md`
+- **Date:** 2026-12-01 (M0-T02)
+- **Gate:** closed before M2 (SQLite migrations, event store)
 
 ## Context
-Spec: SQLite một writer duy nhất, không đặt DB trên NAS dùng chung; PostgreSQL adapter "khi deployment cần". SQLx, migration riêng mỗi dialect, contract test chung. Control plane MVP là single point of failure, không cam kết HA. Cần FTS5 có scope, outbox, WAL, backup/restore.
+Spec: SQLite with a single writer, never put the DB on a shared NAS; a PostgreSQL adapter "when the deployment needs it". SQLx, separate migrations per dialect, shared contract tests. The MVP control plane is a single point of failure with no HA commitment. Needs scoped FTS5, outbox, WAL, backup/restore.
 
-Phiên bản SQLx/SQLite và khả năng FTS5 qua SQLx: **UNKNOWN** cho tới M0-T04/P14.
+SQLx/SQLite versions and FTS5 support through SQLx: **UNKNOWN** until M0-T04/P14.
 
 ## Alternatives
-| # | Phương án | Ưu | Nhược |
+| # | Option | Pros | Cons |
 |---|---|---|---|
-| A | SQLite (WAL) cho cả local và control plane MVP; Postgres sau MVP | Không cần vận hành DB server; backup file; đủ cho 1 writer | Một writer; không HA; FTS5 khác Postgres FTS |
-| B | Postgres cho control plane từ MVP, SQLite cho local | Sẵn sàng scale/HA | Thêm vận hành trên Mac Mini; hai dialect ngay từ M2 → gấp đôi migration/test |
-| C | Chỉ Postgres | Một dialect | Local-first nặng nề; trái R09 |
+| A | SQLite (WAL) for both local and the MVP control plane; Postgres after the MVP | No DB server to operate; file backups; enough for 1 writer | One writer; no HA; FTS5 differs from Postgres FTS |
+| B | Postgres for the control plane from the MVP, SQLite for local | Ready to scale/HA | Extra operations on the Mac Mini; two dialects from M2 → double migrations/tests |
+| C | Postgres only | One dialect | Heavy for local-first; contradicts R09 |
 
 ## Trade-offs
-A giảm chi phí MVP và khớp local-first; rủi ro là khi cần Postgres phải port FTS và migration. Giảm rủi ro bằng storage port + contract test không phụ thuộc dialect ngay từ M2.
+A lowers MVP cost and fits local-first; the risk is having to port FTS and migrations when Postgres is needed. Mitigated by a storage port + dialect-independent contract tests from M2.
 
-## Decision dự kiến
-1. **A**: SQLite là DB authoritative cho local và control plane MVP; một writer service sở hữu file; WAL + busy timeout + foreign keys bật mỗi connection (P14 kiểm).
-2. PostgreSQL adapter: không làm trong MVP; mở lại khi có nhu cầu HA/multi-writer (M12-03) bằng ADR mới.
-3. Storage port và contract test viết dialect-agnostic từ M2 để thêm Postgres sau không đổi application.
-4. ID: UUIDv7 là ứng viên (thứ tự theo thời gian cho index); biểu diễn trên SQLite (BLOB 16 byte hay TEXT) và timestamp (INTEGER epoch hay TEXT RFC 3339) chốt trong P14.
-5. Blob lớn ngoài DB (content-addressed), DB chỉ giữ ref.
+## Proposed decision
+1. **A**: SQLite is the authoritative DB for local and the MVP control plane; one writer service owns the file; WAL + busy timeout + foreign keys enabled on every connection (checked by P14).
+2. PostgreSQL adapter: not done in the MVP; reopened when HA/multi-writer is needed (M12-03) with a new ADR.
+3. The storage port and contract tests are written dialect-agnostic from M2 so Postgres can be added later without changing the application.
+4. IDs: UUIDv7 is the candidate (time ordering for indexes); its SQLite representation (16-byte BLOB or TEXT) and timestamps (INTEGER epoch or RFC 3339 TEXT) are settled in P14.
+5. Large blobs live outside the DB (content-addressed); the DB only keeps refs.
 
 ## Consequences
-Không hứa HA. Backup = snapshot nhất quán (backup API/VACUUM INTO, chọn trong P14) + blob store. Cần test migration fresh/upgrade/failure/backup-restore từ M2.
+No HA promise. Backup = a consistent snapshot (backup API/VACUUM INTO, chosen in P14) + the blob store. Fresh/upgrade/failure/backup-restore migration tests are needed from M2.
 
-## POC để đóng
-- **P14**: migration, backup/restore, FTS5 scoped search, durable events/outbox, WAL/busy timeout, biểu diễn ID/timestamp.
-- **P12**: crash giữa transaction, recovery.
-- **P11**: control plane trên Mac Mini, tải từ hai node.
-- Chặn M2 chỉ cần **P14** (crash giữa transaction thử cục bộ trong P14). P12/P11 là xác nhận trước M5 (`ADR-0005.remote`), không chặn M2.
+## POC to close
+- **P14**: migrations, backup/restore, scoped FTS5 search, durable events/outbox, WAL/busy timeout, ID/timestamp representation.
+- **P12**: crash mid-transaction, recovery.
+- **P11**: control plane on a Mac Mini, load from two nodes.
+- Blocking M2 only needs **P14** (crash mid-transaction is tried locally in P14). P12/P11 are confirmations before M5 (`ADR-0005.remote`) and do not block M2.
 
-## POC evidence / rủi ro (M1, cập nhật 2026-12-01)
-Status giữ **proposed · needs-POC**: kết quả P14 đã ghi, nhưng còn mục mở bên dưới.
+## POC evidence / risks (M1, updated 2026-12-01)
+Status stays **proposed · needs-POC**: the P14 result is recorded, but open items remain below.
 - **P14** (Dev-4, `docs/poc/results/P14.md`), **PASS**, non-critical:
-  - migration N→N+1 có rollback khi lỗi; backup/restore bằng Online Backup API, gồm cả dòng chỉ còn trong WAL;
-  - FTS theo scope; durable events sau `kill -9` giữa transaction;
-  - secret giả không có trong DB/WAL/log/backup.
+  - N→N+1 migration with rollback on failure; backup/restore with the Online Backup API, including rows only present in the WAL;
+  - scoped FTS; durable events after `kill -9` mid-transaction;
+  - the fake secret is not in the DB/WAL/logs/backups.
 
-  Crate dùng: rusqlite 0.43.0 + SQLite bundled 3.54.1. **sqlx 0.9.1 chưa thử** nên chưa chốt crate (Context đang ghi SQLx). Biểu diễn ID/timestamp (#4) chưa kết luận: POC dùng `INTEGER`.
-- **Finding:** cách ly FTS theo vault **chỉ có được nhờ gateway**.
-  - Đối chứng âm: `MATCH` thô trên `docs_fts` trả 60 dòng của vault khác.
-  - Gateway chặn được nhờ hai cơ chế: `fts_quote` ép mỗi token thành phrase, vô hiệu column filter `col:` và toán tử FTS5 (cú pháp ở https://www.sqlite.org/fts5.html §3.6 Column Filters, kiểm 2026-12-01); và luôn gắn `WHERE vault_id = ?`.
-- **Đề xuất bổ sung Decision dự kiến** (TL/PO chốt khi đóng ADR):
-  - (a) chỉ storage port được phát lệnh FTS; không API nào nhận chuỗi `MATCH` thô;
-  - (b) `fts_scope_no_cross_vault_leak` và 7 query tấn công của P14 trở thành contract test ở M2.
-  - (c) Phương án thay thế nếu muốn cách ly vật lý: FTS table hoặc DB file riêng cho mỗi vault. Đổi lại sẽ có nhiều file, và migration/backup nhân theo số vault. Chưa cần cho MVP.
-- **Chưa kiểm:** concurrency/`SQLITE_BUSY`, WAL checkpoint, mất điện / OS crash, DB lớn, tokenizer tiếng Việt.
+  Crate used: rusqlite 0.43.0 + bundled SQLite 3.54.1. **sqlx 0.9.1 not tried**, so the crate is not settled (Context still says SQLx). ID/timestamp representation (#4) is not concluded: the POC uses `INTEGER`.
+- **Finding:** per-vault FTS isolation **holds only through the gateway**.
+  - Negative control: a raw `MATCH` on `docs_fts` returned 60 rows from another vault.
+  - The gateway blocks it through two mechanisms: `fts_quote` forces every token into a phrase, disabling the `col:` column filter and FTS5 operators (syntax at https://www.sqlite.org/fts5.html §3.6 Column Filters, checked 2026-12-01); and it always adds `WHERE vault_id = ?`.
+- **Proposed additions to the proposed decision** (settled by TL/PO when closing the ADR):
+  - (a) only the storage port may issue FTS commands; no API accepts a raw `MATCH` string;
+  - (b) `fts_scope_no_cross_vault_leak` and P14's 7 attack queries become contract tests in M2.
+  - (c) Alternative if physical isolation is wanted: a separate FTS table or DB file per vault. The trade-off is many files, with migrations/backups multiplied by the number of vaults. Not needed for the MVP.
+- **Not verified:** concurrency/`SQLITE_BUSY`, WAL checkpoints, power loss / OS crash, large DBs, a Vietnamese tokenizer.
 
 ## Evidence
-Dựa trên spec nội bộ và `docs/poc/results/P14.md` (2026-12-01). Phần SQLx vẫn UNKNOWN.
+Based on the internal spec and `docs/poc/results/P14.md` (2026-12-01). The SQLx part is still UNKNOWN.
