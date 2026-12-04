@@ -1,78 +1,78 @@
-# ADR-0028: Code tính năng M2 run 2 và M3 trước, test dồn về cuối (ngoại lệ có thời hạn)
+# ADR-0028: Feature code for M2 run 2 and M3 first, tests batched at the end (time-boxed exception)
 
-- **Status:** accepted (owner 2026-12-03) · hết hạn khi pha test của M3 xong, hoặc khi owner rút lại
-- **Owner:** TL (session cha) · người quyết: owner
-- **Ngày:** 2026-12-03
-- **Nguồn:** owner: "spawn subagent sử dụng sonnet, ưu tiên code tính năng trước, xong hết rồi test, hoàn thiện m2 + m3"; `quyet-dinh-session-cha.md`, "Lô 23".
-- **Ngoại lệ của:**
-  - `docs/engineering/testing-ci.md` và `review-checklist.md`: test đi cùng thay đổi;
-  - "Gate chặn" mục 2 của `docs/delivery/runs/M2/plan.md`: task có test cho acceptance của chính nó.
-- **Không đổi:** mọi chuẩn MUST khác, gồm kiến trúc, bảo mật, không credential thật và không hardcode.
+- **Status:** accepted (owner 2026-12-03) · expires when the M3 test phase is done, or when the owner withdraws it
+- **Owner:** TL (parent session) · decided by: owner
+- **Date:** 2026-12-03
+- **Source:** owner: "spawn subagents using sonnet, prioritise feature code first, test once everything is done, complete m2 + m3"; `quyet-dinh-session-cha.md`, "Lô 23".
+- **Exception to:**
+  - `docs/engineering/testing-ci.md` and `review-checklist.md`: tests go with the change;
+  - "Blocking gate" item 2 of `docs/delivery/runs/M2/plan.md`: a task has tests for its own acceptance.
+- **Unchanged:** every other MUST standard, including architecture, security, no real credentials and no hardcoding.
 
 ## Context
-- Run 2 của M2 (supervisor, settings, vault ACL, package registry, CI, chấm exit gate) có kế hoạch từ 2026-12-02 ([run2/plan.md](../delivery/runs/M2/run2/plan.md)) nhưng chưa có dòng code nào. M3 chưa có kế hoạch.
-- Owner muốn tốc độ:
-  - code tính năng của cả hai milestone trước, test sau;
-  - người viết code là subagent chạy model sonnet;
-  - session cha duyệt diff và gộp.
-- Kế hoạch run 2 viết trên baseline `d99be2c`. Từ đó v3, v4, v5 đã dùng cho thread con, project và đính kèm, nên sổ cấp số migration phải phát lại.
+- M2 run 2 (supervisor, settings, vault ACL, package registry, CI, exit gate scoring) has had a plan since 2026-12-02 ([run2/plan.md](../delivery/runs/M2/run2/plan.md)) but no code yet. M3 has no plan yet.
+- The owner wants speed:
+  - feature code for both milestones first, tests later;
+  - code written by subagents running the sonnet model;
+  - the parent session reviews diffs and merges.
+- The run 2 plan was written against baseline `d99be2c`. Since then v3, v4, v5 have been used for child threads, projects and attachments, so the migration number ledger must be reissued.
 
-## Quyết định
-1. **Thứ tự:**
-   - code tính năng M2 run 2, theo đợt;
-   - lập kế hoạch M3 (chỉ tài liệu) song song với đợt 1;
-   - code M3 sau khi đợt 2 của run 2 đã gộp;
-   - cuối cùng là **pha test**: test acceptance của từng task, test bảo mật âm (R2-33, R2-45), mutation, harness chấm exit gate (R2-60, R2-61), rồi các mục test của M3.
-2. **Sàn của mỗi lần gộp, không có ngoại lệ:**
+## Decision
+1. **Order:**
+   - M2 run 2 feature code, in waves;
+   - M3 planning (docs only) in parallel with wave 1;
+   - M3 code after run 2 wave 2 is merged;
+   - finally the **test phase**: acceptance tests per task, negative security tests (R2-33, R2-45), mutation, the exit gate scoring harness (R2-60, R2-61), then the M3 test items.
+2. **The floor for every merge, no exceptions:**
    - `cargo fmt --check`;
    - `clippy -D warnings`;
-   - build và check workspace;
-   - **mọi test đang có vẫn xanh**;
+   - workspace build and check;
+   - **every existing test stays green**;
    - `check-architecture`, `check-ui-kit`, `cargo deny`;
    - `scripts/secret-scan.sh`;
-   - không trailer `Co-Authored-By`.
+   - no `Co-Authored-By` trailer.
 
-   Session cha chạy đủ `scripts/ci-local.sh`, `--check`, release check và e2e `--real` ở `m2/integration` sau mỗi đợt gộp.
-3. **Phần không được dời sang cuối:**
-   - mỗi bước migration đi cùng test của `persistence.md` (cài mới, nâng từ bước liền trước, từ chối DB mới hơn, bước bị ngắt giữa chừng) trong cùng commit, vì bước migration là một chiều và lỗi phát hiện muộn buộc xóa mọi DB dev và e2e;
-   - lệnh wire mới có fixture round-trip trong `crates/protocol/tests/fixtures`, như mọi hợp đồng trước.
-4. **Không task nào lên quá SUBMITTED trước pha test.** `STATUS.md` ghi rõ "code xong, chưa có test acceptance".
-5. **Người làm:**
-   - subagent model sonnet (owner chọn), mỗi chuỗi một worktree và một nhánh `m2/r2-<chuỗi>`;
-   - thêm phụ thuộc ngoài phải hỏi session cha trước (tên, phiên bản, giấy phép, lý do);
-   - commit tác giả `boykioyb`, không push.
-6. **Câu hỏi mở của run 2:**
-   - Q1 được owner trả lời bằng "hoàn thiện m2";
-   - Q2 đến Q15 lấy mặc định ghi trong `run2/plan.md` mục 12;
-   - riêng Q12 dùng `toml` 0.9.8 đã kiểm ở P13, không `proptest`.
-7. **Sổ cấp số migration phát lại.** Thay bảng 6.2 của `run2/plan.md`; gộp đúng thứ tự này:
+   The parent session runs the full `scripts/ci-local.sh`, `--check`, the release check and e2e `--real` on `m2/integration` after every merge wave.
+3. **What may not be deferred to the end:**
+   - every migration step comes with its `persistence.md` tests (fresh install, upgrade from the previous step, newer DB refused, step interrupted midway) in the same commit, because migration steps are one-way and a late-found bug forces deleting every dev and e2e DB;
+   - new wire commands have round-trip fixtures in `crates/protocol/tests/fixtures`, like every previous contract.
+4. **No task goes beyond SUBMITTED before the test phase.** `STATUS.md` states clearly "code done, no acceptance tests yet".
+5. **Who does the work:**
+   - sonnet-model subagents (the owner's choice), one worktree and one `m2/r2-<chain>` branch per chain;
+   - adding an external dependency needs the parent session's approval first (name, version, licence, reason);
+   - commits authored by `boykioyb`, no push.
+6. **Run 2's open questions:**
+   - Q1 is answered by the owner's "complete m2";
+   - Q2 to Q15 take the defaults recorded in `run2/plan.md` section 12;
+   - Q12 specifically uses `toml` 0.9.8 already checked in P13, no `proptest`.
+7. **Reissued migration number ledger.** Replaces table 6.2 of `run2/plan.md`; merge in exactly this order:
 
-| Số | Task | Nội dung |
+| Number | Task | Content |
 |---|---|---|
-| v1 đến v5 | đã phát hành | thread và tin; `message.run_id`; thread con; project; đính kèm |
-| v6 | R2-01 | `schema_step` và tên các bước v1 đến v5 |
-| v7 | R2-02 | `audit_event` append-only |
+| v1 to v5 | shipped | threads and messages; `message.run_id`; child threads; projects; attachments |
+| v6 | R2-01 | `schema_step` and the names of steps v1 to v5 |
+| v7 | R2-02 | append-only `audit_event` |
 | v8 | R2-21 | settings |
 | v9 | R2-42 | package registry |
-| v10 | R2-32 | vault và FTS5 |
+| v10 | R2-32 | vault and FTS5 |
 
-8. **Giới hạn mà subagent không vượt được:** các mục sau ở BLOCKED-USER, kèm mặc định.
+8. **Limits subagents cannot pass:** the following items are BLOCKED-USER, with defaults.
 
-| Mục | Cần gì | Mặc định nếu chưa có |
+| Item | Needs | Default until provided |
 |---|---|---|
-| R2-52 CI ngoài máy (Q3) | owner chọn nơi chứa repo, public hay private, trần chi phí | chỉ gate cục bộ R2-53 |
-| R2-51 Linux headless (Q13) | cho tải image container | không tải |
-| Exit gate M3 với provider thật | owner cho chạy Claude Code hay Codex đã đăng nhập, kèm trần chi phí | adapter chỉ chạy trên fixture đã ghi của P02, P03 |
-| A-IME, VoiceOver, cửa sổ thật | người kiểm trên máy | không đổi |
+| R2-52 off-machine CI (Q3) | the owner chooses where the repo lives, public or private, a cost cap | local gate R2-53 only |
+| R2-51 Linux headless (Q13) | permission to download container images | no download |
+| M3 exit gate with a real provider | the owner allows running a logged-in Claude Code or Codex, with a cost cap | adapters only run on the recorded P02, P03 fixtures |
+| A-IME, VoiceOver, real windows | a person checking on the machine | unchanged |
 
-   Khi chưa có các mục trên, trạng thái thật ở cuối là "code xong và có test", không phải "M2 và M3 đã đóng".
+   Without these items, the real final state is "code done and tested", not "M2 and M3 closed".
 
-## Hệ quả
-- **Rủi ro:** lỗi lộ ra muộn, ở pha test; sửa khi đó tốn hơn.
-  - Giảm bằng sàn gate ở mục 2 và hai phần không được dời ở mục 3.
-  - Không lỗi đúng đắn nào được bỏ qua để giữ tiến độ.
-- **Review:** session cha duyệt diff mỗi chuỗi trước khi gộp. Review QA độc lập dồn về pha test.
-- **Mutation và harness:** chỉ chạy ở pha test.
+## Consequences
+- **Risk:** bugs surface late, in the test phase; fixing them then costs more.
+  - Mitigated by the gate floor in item 2 and the two non-deferrable parts in item 3.
+  - No correctness bug is skipped to keep the schedule.
+- **Review:** the parent session reviews each chain's diff before merging. Independent QA review is batched into the test phase.
+- **Mutation and harness:** only run in the test phase.
 
 ## Rollback
-Owner rút lại thì quay về quy trình mỗi task có test của chính nó. Code đã gộp vẫn giữ, test viết bù trước khi lên DONE.
+If the owner withdraws it, return to the process where every task has its own tests. Merged code is kept; tests are written to catch up before DONE.
