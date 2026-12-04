@@ -1,85 +1,85 @@
-# ADR-0002: Provider protocol, auth, model discovery, quota và compact (Claude Code, Codex)
+# ADR-0002: Provider protocol, auth, model discovery, quota and compact (Claude Code, Codex)
 
 - **Status:** proposed · needs-POC (P02, P03, P04, P05)
-- **Owner:** TL · POC executor đề xuất: Dev-1 (Backend tích hợp) · Liên quan: ADR-0003 (sandbox), ADR-0013 (account terms/chi phí)
-- **Nguồn:** decisions.md (open ADR #2), R06, R08, `docs/architecture/providers-context.md`
-- **Ngày:** 2026-12-01 (M0-T02)
-- **Gate:** đóng trước M3 (real provider end-to-end); quota phần M4
+- **Owner:** TL · proposed POC executor: Dev-1 (Backend integration) · Related: ADR-0003 (sandbox), ADR-0013 (account terms/cost)
+- **Sources:** decisions.md (open ADR #2), R06, R08, `docs/architecture/providers-context.md`
+- **Date:** 2026-12-01 (M0-T02)
+- **Gate:** closed before M3 (real provider end-to-end); the quota part in M4
 
 ## Context
-Provider là plugin (`packages/providers/{claude-code,codex}`) theo contract: auth, profile isolation, model discovery, start/resume/stream/interrupt/compact/fork, tool approval, usage/quota, health, normalized events; thao tác không hỗ trợ phải hiển thị rõ. Không parse TUI, không hardcode model, không fallback đắt âm thầm.
+Providers are plugins (`packages/providers/{claude-code,codex}`) following a contract: auth, profile isolation, model discovery, start/resume/stream/interrupt/compact/fork, tool approval, usage/quota, health, normalized events; unsupported operations must be shown clearly. No TUI parsing, no hardcoded models, no silent expensive fallback.
 
-Sự thật upstream (đọc tài liệu + `--help` + schema sinh local, **chưa chạy với account thật**):
+Upstream facts (from docs + `--help` + locally generated schemas, **not run with a real account**):
 
-**Claude Code** — local `claude --version` = `2.1.322`; docs code.claude.com kiểm 2026-12-01. Upstream mới nhất lúc kiểm: npm latest `2.1.333`, dist-tag `stable` `2.1.330` (theo `version-candidates.md` §6) → P02 phải pin một bản và ghi fixture theo bản đó.
-| Capability | Trạng thái | Ghi chú |
+**Claude Code** — local `claude --version` = `2.1.322`; code.claude.com docs checked 2026-12-01. Latest upstream at check time: npm latest `2.1.333`, dist-tag `stable` `2.1.330` (per `version-candidates.md` §6) → P02 must pin a version and record fixtures for it.
+| Capability | Status | Notes |
 |---|---|---|
-| Headless stream | Có | `-p --output-format stream-json`, `--input-format stream-json`, `--include-partial-messages` |
-| Session metadata | Có | event `system/init` (model, tools, MCP servers, plugins) |
-| Resume / fork | Có | `--resume <session-id>`, `--continue`, `--fork-session` |
-| Interrupt | Có, có điều kiện | SIGINT kết thúc turn; SIGTERM → exit 143, turn dang dở không có result; `CLAUDE_CODE_RESUME_INTERRUPTED_TURN=1` |
-| Retry/lỗi | Có | event `system/api_retry` với `error` gồm `rate_limit`, `billing_error`, `authentication_failed`, … |
-| Cost | Ước tính | `total_cost_usd` là client-side estimate, có thể khác hóa đơn |
-| Model discovery | **UNKNOWN** | Không thấy API máy đọc; chỉ có `--model` |
-| Quota còn lại | **UNKNOWN** | Không thấy endpoint headless đọc quota |
-| Compact headless | **UNKNOWN** | Dev-7 headless không mô tả |
-| Multi-account | Có (chưa kiểm cô lập) | `CLAUDE_CONFIG_DIR` (settings, session history, plugins); credential lưu ở đâu theo từng config dir → P04 |
-| Auth headless | Có | `CLAUDE_CODE_OAUTH_TOKEN` (từ `claude setup-token`) ưu tiên hơn keychain |
+| Headless stream | Yes | `-p --output-format stream-json`, `--input-format stream-json`, `--include-partial-messages` |
+| Session metadata | Yes | `system/init` event (model, tools, MCP servers, plugins) |
+| Resume / fork | Yes | `--resume <session-id>`, `--continue`, `--fork-session` |
+| Interrupt | Yes, conditional | SIGINT ends the turn; SIGTERM → exit 143, an unfinished turn has no result; `CLAUDE_CODE_RESUME_INTERRUPTED_TURN=1` |
+| Retry/errors | Yes | `system/api_retry` event with `error` including `rate_limit`, `billing_error`, `authentication_failed`, … |
+| Cost | Estimated | `total_cost_usd` is a client-side estimate and may differ from the bill |
+| Model discovery | **UNKNOWN** | No machine-readable API found; only `--model` |
+| Remaining quota | **UNKNOWN** | No headless endpoint for reading quota found |
+| Headless compact | **UNKNOWN** | Dev-7: the headless documentation does not describe it |
+| Multi-account | Yes (isolation not checked) | `CLAUDE_CONFIG_DIR` (settings, session history, plugins); where credentials live per config dir → P04 |
+| Headless auth | Yes | `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`) takes priority over the keychain |
 
-Rủi ro phát hiện từ docs:
-1. Ở `-p`, `ANTHROPIC_API_KEY` **luôn được dùng nếu có trong env**, thay subscription → nguy cơ chi tiền API ngoài ý muốn. Adapter phải spawn với env allowlist.
-2. `--bare` bỏ hooks/plugins/MCP/CLAUDE.md nhưng **không đọc OAuth/keychain** → chỉ dùng API key (tính tiền theo usage), mâu thuẫn chính sách subscription-only.
-3. Không `--bare`, `-p` **chạy hooks trong `.claude/settings.json` của project và kết nối server trong `.mcp.json` mà không hỏi**, kể cả folder chưa trust → repo độc hại có thể chạy lệnh trên node. Ứng viên giảm thiểu: `--setting-sources`, `--strict-mcp-config`, `--settings`; phải kiểm trong P02/P08.
+Risks found in the docs:
+1. In `-p`, `ANTHROPIC_API_KEY` **is always used if present in the env**, replacing the subscription → risk of unintended API spend. The adapter must spawn with an env allowlist.
+2. `--bare` drops hooks/plugins/MCP/CLAUDE.md but **does not read OAuth/keychain** → API key only (usage-billed), contradicting the subscription-only policy.
+3. Without `--bare`, `-p` **runs hooks in the project's `.claude/settings.json` and connects to servers in `.mcp.json` without asking**, even in untrusted folders → a malicious repo can run commands on the node. Candidate mitigations: `--setting-sources`, `--strict-mcp-config`, `--settings`; must be checked in P02/P08.
 
-**Codex** — local `codex-cli 0.167.0`. Upstream mới nhất lúc kiểm: npm `0.172.0` (theo `version-candidates.md` §6). Danh sách method bên dưới sinh từ 0.167.0; có thể khác ở 0.172.0 → P03 sinh lại schema với bản đã pin.
-| Capability | Trạng thái | Ghi chú |
+**Codex** — local `codex-cli 0.167.0`. Latest upstream at check time: npm `0.172.0` (per `version-candidates.md` §6). The method list below is generated from 0.167.0; it may differ in 0.172.0 → P03 regenerates the schema with the pinned version.
+| Capability | Status | Notes |
 |---|---|---|
-| App-server | Có, **experimental** | `codex app-server` ghi "[experimental]" trong `--help`; một số tính năng cần `initialize.capabilities.experimentalApi` |
-| Transport | Có | stdio JSON-RPC; docs có "WebSocket mode" |
-| Contract máy đọc | Có | `codex app-server generate-json-schema --out <dir>` sinh schema (thư mục `v1`, `v2`), 106 client method |
-| Initialize / model list | Có | `initialize`, `model/list`, `modelProvider/capabilities/read` |
-| Thread/turn | Có | `thread/start`, `thread/resume`, `thread/fork`, `thread/compact/start`, `turn/start`, `turn/interrupt`, `turn/steer` |
-| Account (auth) | Có | `account/read`, `account/login/start` |
-| (1) Đọc quota, không side effect | Có | `account/rateLimits/read` (rate limit + danh sách `rateLimitResetCredits`), `account/usage/read` → **cho phép** |
-| (2) Tiêu một earned reset | Có, **side effect** | `account/rateLimitResetCredit/consume`: params `idempotencyKey` (bắt buộc), `creditId` (tùy chọn); outcome `reset` / `nothingToReset` / `noCredit` / `alreadyRedeemed`. Tiêu một lượt reset rate limit đã được cấp (có `expiresAt`), không hoàn lại. Upstream không nói có tính tiền → billing **UNKNOWN**. **Deny mặc định** |
-| (3) Gửi email cho workspace owner | Có, **side effect** | `account/sendAddCreditsNudgeEmail`: params `creditType` = `credits` / `usage_limit`; status `sent` / `cooldown_active`. Nhờ ChatGPT gửi email cho workspace owner khi hết credit hoặc chạm usage limit, tức liên lạc ra ngoài thay mặt user. Upstream không nói có tính tiền → billing **UNKNOWN**. **Deny mặc định** |
-| Multi-account | Có (chưa kiểm cô lập) | `CODEX_HOME` (config.toml, profiles, log, sqlite_home) → P04 |
+| App-server | Yes, **experimental** | `codex app-server` is marked "[experimental]" in `--help`; some features need `initialize.capabilities.experimentalApi` |
+| Transport | Yes | stdio JSON-RPC; the docs mention a "WebSocket mode" |
+| Machine-readable contract | Yes | `codex app-server generate-json-schema --out <dir>` generates the schema (`v1`, `v2` directories), 106 client methods |
+| Initialize / model list | Yes | `initialize`, `model/list`, `modelProvider/capabilities/read` |
+| Thread/turn | Yes | `thread/start`, `thread/resume`, `thread/fork`, `thread/compact/start`, `turn/start`, `turn/interrupt`, `turn/steer` |
+| Account (auth) | Yes | `account/read`, `account/login/start` |
+| (1) Read quota, no side effects | Yes | `account/rateLimits/read` (rate limits + a `rateLimitResetCredits` list), `account/usage/read` → **allowed** |
+| (2) Consume an earned reset | Yes, **side effect** | `account/rateLimitResetCredit/consume`: params `idempotencyKey` (required), `creditId` (optional); outcomes `reset` / `nothingToReset` / `noCredit` / `alreadyRedeemed`. Consumes a granted rate limit reset (with `expiresAt`), non-refundable. Upstream does not say whether it is billed → billing **UNKNOWN**. **Denied by default** |
+| (3) Email the workspace owner | Yes, **side effect** | `account/sendAddCreditsNudgeEmail`: params `creditType` = `credits` / `usage_limit`; status `sent` / `cooldown_active`. Asks ChatGPT to email the workspace owner when credits run out or a usage limit is hit, i.e. external contact on the user's behalf. Upstream does not say whether it is billed → billing **UNKNOWN**. **Denied by default** |
+| Multi-account | Yes (isolation not checked) | `CODEX_HOME` (config.toml, profiles, log, sqlite_home) → P04 |
 
 ## Alternatives
-| # | Phương án | Ưu | Nhược |
+| # | Option | Pros | Cons |
 |---|---|---|---|
-| A | Claude: process `claude -p` stream-json hai chiều sống theo session; Codex: `codex app-server` stdio JSON-RPC | Dùng interface máy đọc chính thức; streaming; resume native | Codex app-server experimental; Claude thiếu model/quota API |
-| B | Gọi Anthropic/OpenAI HTTP API trực tiếp (provider API) | Ổn định, có usage chuẩn | Không dùng subscription CLI; mất tool/agent loop của CLI; trái hướng R06 |
-| C | Agent SDK (TypeScript/Python) làm bridge | API cao hơn | Thêm runtime Node/Python vào core — trái R01 (chỉ được là external CLI) |
-| D | Điều khiển TUI qua PTY | Không phụ thuộc API | Cấm (không parse TUI), dễ vỡ |
+| A | Claude: a long-lived bidirectional stream-json `claude -p` process per session; Codex: `codex app-server` stdio JSON-RPC | Uses the official machine-readable interfaces; streaming; native resume | Codex app-server is experimental; Claude lacks model/quota APIs |
+| B | Call the Anthropic/OpenAI HTTP APIs directly (API provider) | Stable, standard usage | Does not use CLI subscriptions; loses the CLI's tool/agent loop; against R06's direction |
+| C | Agent SDK (TypeScript/Python) as a bridge | Higher-level API | Adds a Node/Python runtime to the core — contradicts R01 (external CLIs only) |
+| D | Drive the TUI through a PTY | No API dependency | Forbidden (no TUI parsing), fragile |
 
 ## Trade-offs
-A giữ đúng R06 và "external CLI được phép", đổi lại phải pin version CLI theo node và có contract test theo version. B có thể là provider plugin riêng sau này (API provider) nhưng không thay A.
+A stays true to R06 and "external CLIs are allowed", at the cost of pinning CLI versions per node with per-version contract tests. B could become a separate provider plugin later (API provider) but does not replace A.
 
-## Decision dự kiến
-1. Chọn **A**. Mỗi provider plugin khai báo capability map ba trạng thái `supported | unsupported | unknown` cho từng thao tác; core xử lý `unknown` như `unsupported` với thao tác ảnh hưởng chi phí/an toàn.
-2. Pin version CLI theo node; mỗi version có fixture: Codex = schema sinh bởi `generate-json-schema` + transcript mẫu; Claude = event stream mẫu (đã redact). CLI đổi version → contract test chạy lại trước khi bật.
-3. Spawn với **env sạch + allowlist**: chỉ `CLAUDE_CONFIG_DIR`/`CODEX_HOME` theo account và biến cần thiết; loại `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` trừ khi account khai báo là API-key account và policy cho phép trả tiền.
-4. Claude: chặn nội dung repo tự chạy (hooks, `.mcp.json`) bằng setting-sources/strict MCP/settings tường minh; nếu P02 cho thấy không chặn được mà vẫn dùng subscription → chỉ chạy Claude trong sandbox ADR-0003, ghi blocker.
-5. Model: Codex dùng `model/list`; Claude dùng danh sách người dùng cấu hình với nhãn `entitlement unknown` cho tới khi có API được hỗ trợ.
-6. Usage/quota: Codex = measured (sau khi `P05.real` xác nhận ngữ nghĩa); Claude = estimated + quota unknown. Policy strict fail closed (ADR-0013 là nguồn chuẩn): nhóm (1) cho phép; nhóm (2) và (3) deny mặc định vì có side effect, không phải vì đã biết chúng tính tiền. Quota và zero spend thực tế giữ UNKNOWN cho tới khi có evidence thật.
-7. Compact: Codex `thread/compact/start`; Claude unknown → dùng portable summary/checkpoint (ADR-0006).
+## Proposed decision
+1. Choose **A**. Each provider plugin declares a three-state capability map `supported | unsupported | unknown` per operation; the core treats `unknown` as `unsupported` for operations affecting cost/safety.
+2. Pin CLI versions per node; each version has fixtures: Codex = the schema generated by `generate-json-schema` + sample transcripts; Claude = sample event streams (redacted). A CLI version change → contract tests rerun before enabling.
+3. Spawn with a **clean env + allowlist**: only the per-account `CLAUDE_CONFIG_DIR`/`CODEX_HOME` and necessary variables; `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` removed unless the account is declared an API-key account and policy allows paying.
+4. Claude: block self-running repo content (hooks, `.mcp.json`) with explicit setting-sources/strict MCP/settings; if P02 shows it cannot be blocked while still using the subscription → run Claude only inside the ADR-0003 sandbox, recording a blocker.
+5. Models: Codex uses `model/list`; Claude uses a user-configured list labelled `entitlement unknown` until a supported API exists.
+6. Usage/quota: Codex = measured (after `P05.real` confirms the semantics); Claude = estimated + quota unknown. Strict fail-closed policy (ADR-0013 is the authoritative source): group (1) allowed; groups (2) and (3) denied by default because they have side effects, not because they are known to be billed. Real quota and zero spend stay UNKNOWN until there is real evidence.
+7. Compact: Codex `thread/compact/start`; Claude unknown → use a portable summary/checkpoint (ADR-0006).
 
 ## Consequences
-Provider adapter là process-plugin (ADR-0008), chạy trong sandbox (ADR-0003). UI hiển thị rõ measured/estimated/unknown. Không cam kết resume/compact/quota cho tới khi P02–P05 có evidence.
+Provider adapters are process plugins (ADR-0008), running in the sandbox (ADR-0003). The UI clearly shows measured/estimated/unknown. No commitment on resume/compact/quota until P02–P05 have evidence.
 
-## POC để đóng
-- **P02** Claude: stream-json hai chiều, init/result event, resume/fork, SIGINT interrupt, compact (unknown), chặn hooks/MCP của repo.
-- **P03** Codex: initialize, `model/list`, thread/turn stream, resume, interrupt, compact; lưu schema version làm fixture. Sinh lại schema với bản pin và xác nhận lại contract 3 nhóm account/quota ở trên (tên method, params, outcome).
-- **P04** Hai account/provider: cô lập `CLAUDE_CONFIG_DIR`/`CODEX_HOME`, keychain, headless login.
-- **P05** Quota/billing: chứng minh env allowlist chặn API-key billing; adapter từ chối nhóm (2) và (3), có test cho từng method (chạy trên mock ở M1). `P05.real` (trước M3): đối chiếu reported vs estimated trên account thật. Quota/zero spend chỉ được ghi measured khi có evidence.
+## POC to close
+- **P02** Claude: bidirectional stream-json, init/result events, resume/fork, SIGINT interrupt, compact (unknown), blocking repo hooks/MCP.
+- **P03** Codex: initialize, `model/list`, thread/turn stream, resume, interrupt, compact; store the schema version as a fixture. Regenerate the schema with the pinned version and reconfirm the 3-group account/quota contract above (method names, params, outcomes).
+- **P04** Two accounts per provider: isolation of `CLAUDE_CONFIG_DIR`/`CODEX_HOME`, keychain, headless login.
+- **P05** Quota/billing: prove the env allowlist blocks API-key billing; the adapter refuses groups (2) and (3), with a test per method (run on the mock in M1). `P05.real` (before M3): compare reported vs estimated on a real account. Quota/zero spend may only be recorded as measured with evidence.
 
-## Evidence (kiểm 2026-12-01)
+## Evidence (checked 2026-12-01)
 - https://code.claude.com/docs/en/headless.md — bare mode, SIGTERM/SIGINT, stream-json, `system/api_retry`, `system/init`, `total_cost_usd`.
 - https://code.claude.com/docs/en/cli-reference.md, https://code.claude.com/docs/en/env-vars.md — `ANTHROPIC_API_KEY`, `CLAUDE_CODE_OAUTH_TOKEN`, `CLAUDE_CONFIG_DIR`.
-- https://code.claude.com/docs/en/permissions.md — mục "What runs before you trust a folder".
+- https://code.claude.com/docs/en/permissions.md — section "What runs before you trust a folder".
 - Local: `claude --version` → `2.1.322 (Claude Code)`; `claude --help`.
-- https://developers.openai.com/codex/app-server (kiểm 2026-12-01): danh sách method account, mục "Notify a workspace owner about a limit" (`account/sendAddCreditsNudgeEmail`) và mục consume reset credit (`account/rateLimitResetCredit/consume`); không có câu nào nói hai method này tính tiền.
-- Local schema 0.167.0: `v2/ConsumeAccountRateLimitResetCreditParams.json`, `…Response.json`, `v2/SendAddCreditsNudgeEmailParams.json`, `…Response.json` (sinh bằng lệnh ở dòng dưới).
-- Local: `codex --version` → `codex-cli 0.167.0`; `codex app-server --help`; `codex app-server generate-json-schema --out /tmp/emza-upstream/codex-schema` (exit 0, 39 file; method lấy từ `ClientRequest.json`).
+- https://developers.openai.com/codex/app-server (checked 2026-12-01): the account method list, the section "Notify a workspace owner about a limit" (`account/sendAddCreditsNudgeEmail`) and the consume reset credit section (`account/rateLimitResetCredit/consume`); no sentence says these two methods are billed.
+- Local schema 0.167.0: `v2/ConsumeAccountRateLimitResetCreditParams.json`, `…Response.json`, `v2/SendAddCreditsNudgeEmailParams.json`, `…Response.json` (generated with the command on the next line).
+- Local: `codex --version` → `codex-cli 0.167.0`; `codex app-server --help`; `codex app-server generate-json-schema --out /tmp/emza-upstream/codex-schema` (exit 0, 39 files; methods taken from `ClientRequest.json`).
 - https://github.com/openai/codex/blob/main/codex-rs/app-server/README.md, https://developers.openai.com/codex/app-server, https://developers.openai.com/codex/config-reference.

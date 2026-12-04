@@ -1,62 +1,62 @@
-# ADR-0006: Định dạng checkpoint và tính portable so với native session
+# ADR-0006: Checkpoint format and portability compared with native sessions
 
-- **Status:** proposed · needs-POC — local: `P07.real`, `P12` (1 máy), `P02.real`/`P03.real` (native resume); remote: `P11.remote`, `P12.remote`
-- **Owner:** TL · POC executor đề xuất: Dev-2 (Backend)
-- **Nguồn:** decisions.md (open ADR #6), R06, `providers-context.md`, `runtime-concurrency.md`, `cluster.md`
-- **Ngày:** 2026-12-01 (M0-T02)
-- **Gate:** tách theo `dependency-graph.md` §2.1 (rework F01, 2026-12-01):
-  - `ADR-0006` (local) đóng trước **M4** (adaptive recovery), bằng evidence trên 1 máy cộng provider thật. Provider thật đã là điều kiện cứng của M3, nên không thêm blocker mới.
-  - `ADR-0006.remote` đóng trước **M5** (node loss recovery), bằng 2 Mac Mini thật.
-  - Mock/PROVISIONAL ở M1 không đóng ADR này.
+- **Status:** proposed · needs-POC — local: `P07.real`, `P12` (1 machine), `P02.real`/`P03.real` (native resume); remote: `P11.remote`, `P12.remote`
+- **Owner:** TL · Proposed POC executor: Dev-2 (Backend)
+- **Sources:** decisions.md (open ADR #6), R06, `providers-context.md`, `runtime-concurrency.md`, `cluster.md`
+- **Date:** 2026-12-01 (M0-T02)
+- **Gate:** split according to `dependency-graph.md` §2.1 (rework F01, 2026-12-01):
+  - `ADR-0006` (local) closes before **M4** (adaptive recovery), with evidence from 1 machine and real providers. Real providers are already a hard requirement for M3, so this adds no new blocker.
+  - `ADR-0006.remote` closes before **M5** (node loss recovery), using 2 physical Mac Minis.
+  - Mock/PROVISIONAL results in M1 cannot close this ADR.
 
 ## Context
-Checkpoint phải khôi phục goal/task/version, workspace revision/patch, evidence, công việc còn lại, capability provider. Không có live process migration; không chuyển được hidden reasoning hay cache mờ của provider. Native resume chỉ dùng khi provider hỗ trợ (Claude `--resume`, Codex `thread/resume` — đọc tài liệu, chưa kiểm, xem ADR-0002) và thường gắn với node/account.
+A checkpoint must restore the goal/task/version, workspace revision/patch, evidence, remaining work, and provider capabilities. Live process migration is unavailable, and provider hidden reasoning and opaque caches cannot be transferred. Use native resume only when supported by the provider (Claude `--resume`, Codex `thread/resume` — documented but unverified, see ADR-0002). It is usually tied to a node/account.
 
 ## Alternatives
-| # | Phương án | Ưu | Nhược |
+| # | Option | Pros | Cons |
 |---|---|---|---|
-| A | Chỉ dựa native session resume | Rẻ token, giữ ngữ cảnh đầy đủ | Gắn node/account/provider; không cross-provider |
-| B | Portable checkpoint (manifest có version + blob content-addressed + git ref/patch) kèm native session ref tùy chọn | Cross-node/provider; kiểm chứng được | Tốn token khi tái tạo context; summary mất chi tiết |
-| C | Snapshot toàn bộ thư mục làm việc + transcript thô | Đầy đủ | Lớn, lộ secret, không portable giữa provider |
+| A | Rely solely on native session resume | Low token cost, preserves full context | Tied to the node/account/provider, with no cross-provider support |
+| B | Portable checkpoint (versioned manifest + content-addressed blob + Git ref/patch) with an optional native session ref | Works across nodes/providers and can be verified | Rebuilding context consumes tokens, and summaries lose detail |
+| C | Snapshot the entire working directory + raw transcript | Comprehensive | Large, exposes secrets, and lacks portability across providers |
 
 ## Trade-offs
-B là nguồn sự thật; native ref chỉ là tối ưu khi cùng provider/account/node. C vi phạm redaction và tốn dung lượng.
+B is the source of truth. The native ref is an optimization for the same provider/account/node. C violates redaction requirements and consumes more storage.
 
-## Decision dự kiến
-1. **B** với native ref tùy chọn. Manifest gồm: `schema_version`, goal/task id + version, worker lineage, lease epoch lúc tạo, workspace (repo, base commit, patch/bundle cho thay đổi chưa commit, hash), evidence refs, quyết định, việc còn lại, test result, context refs, provider capability snapshot, native session ref (opaque, có node/account affinity).
-2. Blob lưu content-addressed, ghi atomic + verify hash; checkpoint bất biến.
-3. Resume: cùng provider/account/node và capability `resume=supported` → native; ngược lại → session mới + portable handoff; cùng task/worker lineage, retry history không reset.
-4. Định dạng serialization (JSON có schema version là ứng viên) chốt trong P07.
+## Proposed decision
+1. **B** with an optional native ref. The manifest includes: `schema_version`, goal/task ID + version, worker lineage, lease epoch at creation, workspace (repo, base commit, patch/bundle for uncommitted changes, hash), evidence refs, decisions, remaining work, test results, context refs, provider capability snapshot, and native session ref (opaque, with node/account affinity).
+2. Store blobs by content address, write atomically, and verify hashes. Checkpoints are immutable.
+3. Resume natively when the provider/account/node match and capability is `resume=supported`. Otherwise, start a new session with a portable handoff. Preserve task/worker lineage and retry history.
+4. P07 will settle the serialization format (versioned JSON is a candidate).
 
 ## Consequences
-Checkpoint là dữ liệu nhạy cảm → redaction trước khi lưu, scope vault/project, tôn trọng retention/GC (ADR-0012). Code chưa đồng bộ có thể mất giữa hai checkpoint — ghi rõ cho user.
+Checkpoint data is sensitive. Redact before storing, scope by vault/project, and honor retention/GC (ADR-0012). Unsynced code can be lost between checkpoints. Make this clear to the user.
 
-## POC để đóng
-| Phần | POC (node trong graph) | Điều kiện | Gate |
+## POCs required for closure
+| Scope | POC (graph node) | Condition | Gate |
 |---|---|---|---|
-| Local | `P07` → `P07.real` | Chuyển task giữa 2 provider bằng checkpoint, giữa 2 node process trên 1 máy; goal và code revision khôi phục đúng; không claim hidden state. Lần chạy M1 với provider mock = PROVISIONAL; đóng ADR cần chạy lại với provider thật | M4 |
-| Local | `P12` (1 máy) | `kill -9` / partition giả lập → recovery từ checkpoint, verify hash manifest | M4 |
-| Local | `P02.real`, `P03.real` | Hành vi native resume thật; không hỗ trợ thì ghi capability `unsupported`, ADR vẫn đóng được vì portable checkpoint là nguồn sự thật | M4 (evidence đã bắt buộc từ M3) |
-| Remote (`ADR-0006.remote`) | `P11.remote`, `P12.remote` | Node thật mất → khôi phục checkpoint trên node khác; MacBook ngắt kết nối không làm mất run | M5 |
+| Local | `P07` → `P07.real` | Transfer a task between 2 providers using a checkpoint, across 2 node processes on 1 machine. Restore the goal and code revision correctly, with no claims about hidden state. The M1 run with a mock provider is PROVISIONAL. Closing the ADR requires rerunning with real providers | M4 |
+| Local | `P12` (1 machine) | `kill -9` / simulated partition → recover from the checkpoint and verify the manifest hash | M4 |
+| Local | `P02.real`, `P03.real` | Verify actual native resume behavior. If unavailable, record the capability as `unsupported`. The ADR can still close because the portable checkpoint is the source of truth | M4 (evidence is already required by M3) |
+| Remote (`ADR-0006.remote`) | `P11.remote`, `P12.remote` | Lose a physical node and restore the checkpoint on another node. Disconnecting the MacBook does not lose the run | M5 |
 
-M1 chỉ cần trạng thái của `P11.remote`/`P12.remote`: evidence thật, hoặc `BLOCKED-USER` kèm mitigation (cạnh mềm).
+M1 only requires a status for `P11.remote`/`P12.remote`: evidence from a real run, or `BLOCKED-USER` with a mitigation (soft dependency).
 
-## POC evidence / rủi ro (M1, 2026-12-01)
-Status giữ nguyên **proposed**. Theo bảng trên, `P07` với provider mock là PROVISIONAL; đóng ADR cần `P07.real` (BLOCKED-USER tới khi có account test) và `P12`.
+## POC evidence / risks (M1, 2026-12-01)
+Status remains **proposed**. As shown above, `P07` with a mock provider is PROVISIONAL. Closing the ADR requires `P07.real` (BLOCKED-USER until a test account is available) and `P12`.
 
-- **P07 local, PASS 3/3 checklist, PROVISIONAL-mock** ([P07.md](../poc/results/P07.md)). Code POC ở `poc/P07-handoff/`. TL chạy lại: fmt, clippy, `cargo test --offline` đều exit 0 (11 integration + 2 unit test).
-  - Checkpoint dạng B tạo và khôi phục được: manifest + blob content-addressed, ghi atomic, file 0444, verify hash mỗi lần đọc.
-  - Restore chạy ở process và node khác, goal và `head_commit`/tree khớp. Sửa manifest hay blob đều bị phát hiện, không để lại workspace dở.
-  - `not_transferable` bắt buộc khai `hidden_reasoning`, `provider_opaque_cache`, `native_session_state`.
-  - Native resume **chưa chạy thật**. Hàm quyết định native/portable chỉ là policy.
-- **Đề xuất cho Decision #4 (chưa chốt):** JSON + `schema_version` + `deny_unknown_fields` + migrate trong bộ nhớ (v1 → v2 không ghi lại file) + id = sha256 của bytes manifest. Còn mở:
-  - bytes chưa canonical, id phụ thuộc thứ tự field;
-  - chưa so với định dạng khác;
-  - chưa đo blob lớn.
-- **Yêu cầu bắt buộc trước khi checkpoint thành code sản phẩm (M4), rút từ review P07:**
-  1. **Lệnh git của checkpoint không được chạy lệnh do workspace cấu hình.** Probe TL cho thấy `core.fsmonitor`, `filter.<x>.clean`, `diff.<x>.textconv`, `diff.external` trong `.git/config` của worker đều chạy được dù đã có `core.hooksPath=/dev/null` (P07 F3).
-     - Hướng xử lý: sandbox của worker deny ghi `.git/config`, `.git/hooks/`, `.git/info/` (liên quan ADR-0003, P06); git của checkpoint tắt fsmonitor, ext-diff, textconv và không dùng filter; hoặc chạy checkpoint trong cùng sandbox profile với worker.
-  2. **Redaction phải che trọn khối bí mật và quét lại sau khi redact.** Khóa PEM hiện chỉ bị che 64 byte đầu (P07 F1). Tên secret phải khớp theo token, không theo chuỗi con (F4: `max_tokens=` bị từ chối nhầm).
-  3. **Bundle cho commit chưa push**, bắt buộc trước `P11.remote`/M5 (F5). P07 hiện clone từ repo nguồn local.
-  4. **Capability resume có 3 trạng thái kèm `source`** (mock/measured). Chỉ chọn native khi `supported` đã được đo ở `P02.real`/`P03.real` (F6).
-  5. Schema v1 sản phẩm bổ sung: `goal_id`, lineage `{worker, seq, parent, retries}`, trạng thái của acceptance, lý do của decisions, `account_ref`, kiểm path của file ref (F7, F10).
+- **P07 local, PASS 3/3 checklist, PROVISIONAL-mock** ([P07.md](../poc/results/P07.md)). POC code is in `poc/P07-handoff/`. TL reran fmt, clippy, and `cargo test --offline`, all exit 0 (11 integration + 2 unit tests).
+  - Format B checkpoints can be created and restored: manifest + content-addressed blob, atomic writes, file mode 0444, and hash verification on every read.
+  - Restore runs in a different process and on a different node, with matching goal and `head_commit`/tree. Changes to either the manifest or the blob are detected, with no partial workspace left behind.
+  - `not_transferable` must declare `hidden_reasoning`, `provider_opaque_cache`, and `native_session_state`.
+  - Native resume **has not been run with a real provider**. The native/portable selection function only implements policy.
+- **Proposal for Decision #4 (pending):** JSON + `schema_version` + `deny_unknown_fields` + in-memory migration (v1 → v2 without rewriting the file) + ID = SHA-256 of the manifest bytes. Open items:
+  - The bytes are not canonical yet, so the ID depends on field order.
+  - Other formats have not been compared.
+  - Large blobs have not been measured.
+- **Requirements before checkpoints become product code (M4), from the P07 review:**
+  1. **Checkpoint Git operations must not run commands configured by the workspace.** The TL probe found that `core.fsmonitor`, `filter.<x>.clean`, `diff.<x>.textconv`, and `diff.external` in the worker's `.git/config` could all run even with `core.hooksPath=/dev/null` (P07 F3).
+     - Mitigations: the worker sandbox denies writes to `.git/config`, `.git/hooks/`, and `.git/info/` (related to ADR-0003, P06). Checkpoint Git disables fsmonitor, ext-diff, and textconv and avoids filters. Alternatively, run checkpoint operations under the same sandbox profile as the worker.
+  2. **Redaction must cover the entire secret block and rescan after redacting.** PEM key redaction currently covers only the first 64 bytes (P07 F1). Match secret names as tokens. Substring matching incorrectly rejected `max_tokens=` (F4).
+  3. **Bundle unpushed commits**, required before `P11.remote`/M5 (F5). P07 currently clones from the local source repo.
+  4. **Resume capability has 3 states and a `source`** (mock/measured). Select native resume only when `supported` has been measured in `P02.real`/`P03.real` (F6).
+  5. Product schema v1 adds `goal_id`, lineage `{worker, seq, parent, retries}`, acceptance status, decision rationale, `account_ref`, and path checks for file refs (F7, F10).

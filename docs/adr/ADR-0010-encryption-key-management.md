@@ -1,60 +1,60 @@
-# ADR-0010: Mã hóa và quản lý khóa
+# ADR-0010: Encryption and key management
 
-- **Status:** proposed · needs-POC — trước M2-07: `P04`, `P14` (secret test của Emza, 1 máy); phần remote (`ADR-0010.remote`) trước M5: `P11.remote` (node theo `dependency-graph.md` §2.4) · một câu hỏi cần user quyết (mã hóa DB at-rest)
+- **Status:** proposed · needs-POC — before M2-07: `P04`, `P14` (Emza's own secret test, 1 machine); remote portion (`ADR-0010.remote`) before M5: `P11.remote` (node per `dependency-graph.md` §2.4) · one question for the user (database encryption at rest)
 - **Owner:** Security · Review: TL
-- **Nguồn:** decisions.md (open ADR #10), R09, `security.md`, `vault-learning.md`, `security-observability.md`, `persistence.md`; audit CG-02 (`runs/M0/audit-requirements.md`)
-- **Ngày:** 2026-12-01 (M0-T02)
-- **Gate:** phần secret/mTLS trước M2-07 (vault ACL) và M5 (node enrollment); phần backup trước M7-05; phần sync E2EE trước M11
+- **Sources:** decisions.md (open ADR #10), R09, `security.md`, `vault-learning.md`, `security-observability.md`, `persistence.md`; audit CG-02 (`runs/M0/audit-requirements.md`)
+- **Date:** 2026-12-01 (M0-T02)
+- **Gate:** secrets/mTLS before M2-07 (vault ACL) and M5 (node enrollment), backup before M7-05, and E2EE sync before M11
 
 ## Context
-Spec: secret trong OS store, không sync mặc định; không có credential plaintext trong DB/argv/log/context/fixture; node dùng mTLS, enrollment ngắn hạn, revoke; backup mã hóa tách khỏi sync; E2EE (device key, recovery, rotate, mã hóa metadata/FTS) cho sync sau này. R09 liệt kê "encrypted sync" nhưng `vault-learning.md` và milestones đặt sync ở M11 (audit CG-02).
+The spec puts secrets in the OS store with sync disabled by default. It prohibits plaintext credentials in the DB, argv, logs, context, and fixtures. Nodes use mTLS, short-lived enrollment, and revocation. Backup encryption is separate from sync. Later sync uses E2EE (device keys, recovery, rotation, metadata/FTS encryption). R09 lists "encrypted sync", but `vault-learning.md` and the milestones schedule sync for M11 (audit CG-02).
 
-Khóa được quản lý ở bốn chỗ: (1) secret provider/integration; (2) danh tính node (mTLS); (3) khóa backup; (4) khóa sync E2EE (post-MVP). Còn một câu hỏi mở: có mã hóa SQLite at-rest ở tầng ứng dụng hay không.
+Keys are managed in four areas: (1) provider/integration secrets, (2) node identity (mTLS), (3) backup keys, and (4) E2EE sync keys (post-MVP). One question is still open: whether the application should encrypt SQLite at rest.
 
-Upstream: `rune::credentials` (Keychain macOS) có trong README Rune (ADR-0001). Thư viện mã hóa SQLite (SQLCipher hoặc tương đương) và Keychain API cho daemon headless: **chưa kiểm → UNKNOWN**.
+Upstream: Rune's README lists `rune::credentials` (macOS Keychain, ADR-0001). SQLite encryption libraries (SQLCipher or equivalent) and the Keychain API for a headless daemon **have not been tested → UNKNOWN**.
 
-## Alternatives (mã hóa DB at-rest)
-| # | Phương án | Ưu | Nhược |
+## Alternatives (database encryption at rest)
+| # | Option | Pros | Cons |
 |---|---|---|---|
-| A | Dựa vào mã hóa đĩa của OS (FileVault/LUKS) + quyền file; secret không bao giờ nằm trong DB | Đơn giản, không ảnh hưởng hiệu năng/FTS5, backup dễ | Không bảo vệ khi máy đang mở khóa hoặc khi file bị copy bởi process cùng user |
-| B | Mã hóa toàn DB ở tầng ứng dụng (SQLCipher hoặc tương đương) | Bảo vệ file bị copy ra ngoài | Phụ thuộc thêm, ảnh hưởng build/FTS/backup; khóa phải lấy từ Keychain lúc daemon khởi động headless (P04/P11) |
-| C | Mã hóa theo field nhạy cảm | Chọn lọc | Phức tạp, dễ sót, khó tìm kiếm |
+| A | Rely on OS disk encryption (FileVault/LUKS) and file permissions, with secrets kept out of the DB | Simple, no impact on performance or FTS5, easy backup | No protection while the machine is unlocked or when a process running as the same user copies the file |
+| B | Encrypt the entire DB at the application layer (SQLCipher or equivalent) | Protects copies of the file | Extra dependency, affects builds/FTS/backup, and requires fetching the key from Keychain at headless daemon startup (P04/P11) |
+| C | Encrypt sensitive fields individually | Selective encryption | Complex, easy to miss fields, difficult to search |
 
 ## Trade-offs
-A đủ cho MVP nếu secret luôn ở OS store và log/transcript đã redact. B tăng an toàn khi file bị copy nhưng thêm rủi ro vận hành (mất khóa = mất dữ liệu) và phụ thuộc Keychain chạy headless, vốn chưa kiểm.
+A is sufficient for MVP if secrets always stay in the OS store and logs/transcripts are redacted. B offers greater protection when the file is copied but adds operational risk (losing the key means losing the data) and depends on unverified headless Keychain access.
 
-## Decision dự kiến
-1. **Secret:** OS store (Keychain trên macOS; Linux dùng Secret Service/file quyền 0600 sẽ có ADR riêng). DB chỉ giữ reference. Credential broker inject vào tool đã được authorize; không đưa vào argv/log/context.
-2. **Danh tính node:** mTLS với CA riêng của control plane; enrollment token ngắn hạn, dùng một lần; private key của node nằm trong OS store; có revoke list. Chi tiết transport ở ADR-0004.
-3. **DB at-rest MVP:** **A** (mặc định), chờ user xác nhận (xem dưới). Nếu user chọn B → P14 phải kiểm build + FTS5 + backup với thư viện mã hóa trước M2-03.
-4. **Backup:** mã hóa bằng khóa riêng, không phải khóa sync; restore phải được kiểm chứng (M7-05). Cách lưu khóa backup chốt ở M7.
-5. **Sync E2EE:** post-MVP (M11), theo audit CG-02; ADR riêng trước M11 (device key, recovery key, rotation, mã hóa metadata/FTS).
+## Proposed decision
+1. **Secrets:** Use the OS store (Keychain on macOS. A separate ADR will cover Secret Service/mode 0600 files on Linux). The DB stores only references. The credential broker injects secrets into authorized tools and keeps them out of argv, logs, and context.
+2. **Node identity:** Use mTLS with a private control plane CA, short-lived single-use enrollment tokens, node private keys in the OS store, and a revocation list. ADR-0004 covers transport details.
+3. **MVP database encryption at rest:** **A** by default, pending user confirmation (see below). If the user chooses B, P14 must verify the build, FTS5, and backup with the encryption library before M2-03.
+4. **Backup:** Encrypt with a separate key from sync and verify restore (M7-05). Settle backup key storage in M7.
+5. **E2EE sync:** post-MVP (M11), per audit CG-02. Write a separate ADR before M11 (device keys, recovery key, rotation, metadata/FTS encryption).
 
 ## Consequences
-MVP không hứa bảo vệ dữ liệu khi máy đã mở khóa; tài liệu onboarding phải nói rõ cần bật FileVault. Sync và public share không có trong MVP.
+The MVP makes no promise of data protection while the machine is unlocked. Onboarding documentation must clearly state that FileVault should be enabled. Sync and public sharing are outside MVP scope.
 
-## POC để đóng
-- **P04**: Keychain/OAuth tách theo profile; daemon headless đọc được secret không (LaunchAgent vs SSH session). Để đóng phần local trước M2-07 chỉ cần phần Keychain với secret test **của Emza**, chạy được trên máy dev mà không cần account provider. Login account thật (`P04.real`) phục vụ ADR-0002/0003/0013, không chặn ADR này (`dependency-graph.md` §2.1).
-- **P11**: enrollment + mTLS giữa hai node thật, revoke. *Phần này (`ADR-0010.remote`) chỉ chặn M5; phần secret/Keychain local đóng bằng P04 + P14 trước M2-07.*
-- **P14**: nếu chọn B, kiểm mã hóa SQLite cùng FTS5 và backup/restore.
+## POCs required for closure
+- **P04**: Keychain/OAuth separation by profile, and whether a headless daemon can read secrets (LaunchAgent vs SSH session). Closing the local portion before M2-07 only requires the Keychain test with **Emza's own** test secret, which can run on a dev machine without a provider account. Real account login (`P04.real`) serves ADR-0002/0003/0013 and does not gate this ADR (`dependency-graph.md` §2.1).
+- **P11**: enrollment + mTLS between two physical nodes, and revocation. *This portion (`ADR-0010.remote`) gates only M5. P04 + P14 close the local secrets/Keychain portion before M2-07.*
+- **P14**: if B is chosen, verify SQLite encryption with FTS5 and backup/restore.
 
-## POC evidence / rủi ro (M1, cập nhật 2026-12-01)
-Status giữ **proposed · needs-POC**; câu hỏi user về DB at-rest giữ nguyên.
+## POC evidence / risks (M1, updated 2026-12-01)
+Status remains **proposed · needs-POC**. The question for the user about database encryption at rest is still open.
 - **P14** (Dev-4, `docs/poc/results/P14.md`):
-  - Chạy theo mặc định **A**: không mã hóa ở tầng ứng dụng; `fdesetup status` trên máy dev là FileVault On.
-  - Secret giả chỉ nằm trong keystore giả (file 0600); không có trong `.db`, `-wal`, `-shm`, log hay backup (grep exit 1 cả 5 file, đối chứng dương exit 0).
-  - Keystore giả không phải Keychain thật; phần Keychain thật do P04 lo.
-  - Phương án B (SQLCipher) chưa thử. Backup trong POC không mã hóa (M7-05).
-- **Finding liên quan:** mã hóa at-rest, dù A hay B, **không** cách ly vault. Process nào có handle DB đã mở khóa đều chạy được `MATCH` thô ra mọi vault (đối chứng âm của P14). Cách ly vault dựa vào ba lớp:
+  - Ran with default **A**: no application-layer encryption. `fdesetup status` on the dev machine reported FileVault On.
+  - The dummy secret was present only in the mock keystore (mode 0600 file) and absent from `.db`, `-wal`, `-shm`, logs, and backup (grep exit 1 for all 5 files, positive control exit 0).
+  - The mock keystore stands in for Keychain. P04 covers actual Keychain access.
+  - Option B (SQLCipher) has not been tested. The POC backup was unencrypted (M7-05).
+- **Related finding:** at-rest encryption, with either A or B, **does not** isolate vaults. Any process with an unlocked DB handle can run raw `MATCH` across all vaults (P14 negative control). Vault isolation relies on three layers:
   - gateway (ADR-0005);
-  - không cấp handle DB cho plugin (ADR-0008 #3);
-  - sandbox chặn đọc thư mục DB (ADR-0003/0008, chưa kiểm).
+  - keeping DB handles away from plugins (ADR-0008 #3);
+  - sandbox denial of reads from the DB directory (ADR-0003/0008, unverified).
 
-  Tài liệu giới hạn của phương án A cần ghi rõ điểm này.
-- **Index FTS lưu plaintext trong file DB.** Điều này ảnh hưởng mục sync E2EE (#5, "mã hóa metadata/FTS"); để lại cho ADR M11.
+  Document this limitation of option A explicitly.
+- **The FTS index stores plaintext in the database file.** This affects E2EE sync (#5, "metadata/FTS encryption") and is deferred to the M11 ADR.
 
-## Câu hỏi cho user
-Có cần mã hóa DB ở tầng ứng dụng (B) ngay trong MVP không? **Mặc định nếu không trả lời:** A (FileVault + secret trong Keychain), ghi rõ giới hạn trong tài liệu.
+## Question for the user
+Does the MVP need application-layer database encryption (B)? **Default if there is no response:** A (FileVault + secrets in Keychain), with the limitations documented explicitly.
 
 ## Unknown
-Keychain truy cập từ daemon headless/SSH; thư viện mã hóa SQLite tương thích SQLx/FTS5; quản lý khóa trên Linux node.
+Keychain access from a headless daemon/SSH, SQLite encryption library compatibility with SQLx/FTS5, and key management on Linux nodes.

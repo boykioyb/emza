@@ -1,171 +1,171 @@
-# M2 — Platform foundation, run 1: lát cắt dọc UI trên mock provider — plan
-Owner: PO, TL: TL. Bắt đầu: 2026-12-01. Status: **IN PROGRESS**; skeleton M2-T01 đã xong.
-Cơ sở: [ADR-0016](../../../adr/ADR-0016-delivery-priority-exception-ui-slice.md) (proposed), STATUS.md mục "2026-12-01 15:50 — Quyết định của owner".
+# M2 — Platform foundation, run 1: vertical UI slice on a mock provider — plan
+Owner: PO, TL: TL. Started: 2026-12-01. Status: **IN PROGRESS**. The M2-T01 skeleton is complete.
+Basis: [ADR-0016](../../../adr/ADR-0016-delivery-priority-exception-ui-slice.md) (proposed), STATUS.md section "2026-12-01 15:50 — Owner decision".
 
-## Mục tiêu
-Có một lát cắt dọc chạy được trên máy dev, không cần provider thật hay credential:
+## Goal
+Deliver a vertical slice that runs on a development machine without a real provider or credentials:
 
 ```
 emza-desktop (Rune: S1 shell, S2 sidebar, S3 chat, S4 composer, S5 inspector, S6 banner)
-   │  emza-client (cursor/gap/reconnect)          ← chỉ protocol (F5, F6)
-   │  JSON lines qua UDS, frame 64 KiB (P10)
+   │  emza-client (cursor/gap/reconnect)          ← protocol only (F5, F6)
+   │  JSON lines over UDS, 64 KiB frames (P10)
 emza-server (daemon)
    ├─ transport ──► application ports ◄── runtime (RunState, run service)
    ├─ storage (SQLite, migration, P14)  ◄─┘
    └─ plugin-host ── stdio SDK ──► emza-providers-mock (replay fixture P02/P03)
 ```
 
-Người dùng tạo group/thread, gửi tin, thấy bot stream trả lời, bấm Dừng, đóng rồi mở lại UI vẫn thấy run đúng trạng thái. Mọi số liệu chưa có (usage, resume, steer) hiện `Unknown` hoặc ẩn đi.
+Users can create a group/thread, send a message, watch the bot stream its reply, click Stop, and see the correct run state after closing and reopening the UI. Any unavailable data (usage, resume, steer) appears as `Unknown` or is hidden.
 
-## Phạm vi
-- **Trong:**
-  - M2-01 Rust workspace, M2-01a xtask, M2-01b CI local.
-  - Phần cần cho lát cắt của M2-02 domain, M2-03 SQLite migrations, M2-04 event append/replay theo run, M2-05 daemon (không có supervisor), M2-09 mock provider.
-  - Kéo từ M3 lên theo ADR-0016: M3-01 native shell, M3-05 group/thread/chat/composer, M3-06 streaming + interrupt + inspector tối giản.
-  - Tất cả chạy trên mock.
-- **Ngoài (non-goals của run này):**
-  - Provider thật, account, onboarding (M3-02/03), resume thật.
+## Scope
+- **In scope:**
+  - M2-01 Rust workspace, M2-01a xtask, M2-01b local CI.
+  - The portions needed for the slice from M2-02 domain, M2-03 SQLite migrations, M2-04 per-run event append/replay, M2-05 daemon (without a supervisor), and M2-09 mock provider.
+  - Brought forward from M3 under ADR-0016: M3-01 native shell, M3-05 group/thread/chat/composer, M3-06 streaming + interrupt + minimal inspector.
+  - Everything runs on the mock provider.
+- **Out of scope (non-goals for this run):**
+  - Real providers, accounts, onboarding (M3-02/03), and real resume.
   - Settings schema (M2-06), vault ACL (M2-07), package registry (M2-08).
-  - Supervisor, tonic/gRPC (ADR-0004 còn mở), remote/cluster.
-  - Mã hóa DB at-rest (ADR-0010), FTS, terminal/workbench.
-  - Tab Tasks/Changes/Artifacts, team/multi-bot, docking/multi-window (`slice-1-screens.md` §0).
-  - Remote CI và push.
-  - Những phần nền M2 khác chỉ làm khi một task của lát cắt thật sự cần, và phải ghi lại trong break-task.
+  - Supervisor, tonic/gRPC (ADR-0004 remains open), remote/cluster.
+  - At-rest DB encryption (ADR-0010), FTS, terminal/workbench.
+  - Tasks/Changes/Artifacts tabs, team/multi-bot, docking/multi-window (`slice-1-screens.md` §0).
+  - Remote CI and push.
+  - Work on other M2 foundation items only if a slice task requires them, and record the work in break-task.
 
-## Nguồn
-- UI: `docs/ui/slice-1-screens.md` của Design (S1–S6, acceptance S1-1…S6-3, A-IME-1…4, §8 Unknown, §9 hợp đồng, §10 handoff). Thêm `docs/ui/workspace.md` (token) và `docs/ui/composer-workbench.md`. Design đang làm flow song song; khi spec đổi thì task UI đọc lại, không chờ.
-- Kiến trúc: `docs/engineering/*` (layout, rules, conventions), `docs/architecture/dependency-graph.md` §1.3–1.5, ADR-0014, ADR-0015.
-- POC dùng lại (chỉ đọc và chép có chọn lọc, không import crate POC theo ADR-0015 #3):
-  - P02/P03: fixture stream-json và JSONL.
-  - P10: framing và replay cursor.
-  - P14: `open`/`migrate_to` rusqlite `=0.43.0`.
-  - P01: cách dùng Rune `Runtime` headless.
+## Sources
+- UI: Design's `docs/ui/slice-1-screens.md` (S1–S6, acceptance S1-1…S6-3, A-IME-1…4, §8 Unknown, §9 contracts, §10 handoff). Also see `docs/ui/workspace.md` (tokens) and `docs/ui/composer-workbench.md`. Design is working on the flow in parallel. UI tasks should reread the spec as it changes and proceed in the meantime.
+- Architecture: `docs/engineering/*` (layout, rules, conventions), `docs/architecture/dependency-graph.md` §1.3–1.5, ADR-0014, ADR-0015.
+- Reuse from POCs (read and copy selectively, with no POC crate imports per ADR-0015 #3):
+  - P02/P03: stream-json and JSONL fixtures.
+  - P10: framing and replay cursor.
+  - P14: rusqlite `open`/`migrate_to` at `=0.43.0`.
+  - P01: how to use Rune `Runtime` in headless mode.
 
-## Gate chặn (ADR-0016 #3)
-1. `scripts/ci-local.sh` exit 0, gồm:
-   - fmt, check, `clippy -D warnings`, test, doctest;
-   - `cargo xtask check-architecture` exit 0, và self-test inject cạnh cấm phải exit 1;
-   - check-graph exit 0, và self-test phải exit 1.
-2. Task có test cho acceptance của chính nó. Test UI dùng Rune `Runtime` headless (find/press/frame).
-3. Không có finding Major bảo mật đang mở chạm tính năng (ADR-0016 #4). Task nào mở mạng, chạy CLI thật hay đụng credential đều phải qua Security trước.
-4. **A-IME (M2-T00) là gate cho composer:** fail thì dừng M2-T13 và ghi ADR theo ADR-0001. Không đổi stack.
+## Blocking gates (ADR-0016 #3)
+1. `scripts/ci-local.sh` exits 0, including:
+   - fmt, check, `clippy -D warnings`, test, and doctest.
+   - `cargo xtask check-architecture` exits 0, and the self-test that injects a forbidden edge must exit 1.
+   - check-graph exits 0, and its self-test must exit 1.
+2. Each task has tests for its own acceptance criteria. UI tests use Rune `Runtime` in headless mode (find/press/frame).
+3. No open Major security finding affects the feature (ADR-0016 #4). Security must first review any task that enables network access, runs a real CLI, or handles credentials.
+4. **A-IME (M2-T00) gates the composer:** If it fails, stop M2-T13 and write an ADR per ADR-0001. Keep the existing stack.
 
-**Không chặn:** review QA (Dev-6, Dev-5) chạy sau và ra task mới; review TL ở mức Minor/Nit.
+**Non-blocking:** QA review (Dev-6, Dev-5) follows and creates new tasks. TL review findings at Minor/Nit severity are also non-blocking.
 
-## Exit run này (khác exit gate M2, vẫn giữ nguyên)
-- Mọi task trong break-task ở trạng thái DONE kèm evidence, hoặc BLOCKED có lý do.
-- Có kịch bản E2E (M2-T16) chạy được bằng một lệnh trên máy dev, log đã redact.
-- test-checklist cập nhật đủ; review.md có review TL và review QA sau (không chặn).
-- STATUS.md ghi lệnh, exit code, file thay đổi, blocker.
+## Exit criteria for this run (separate from the unchanged M2 exit gate)
+- Every task in break-task is DONE with evidence or BLOCKED with a reason.
+- An E2E scenario (M2-T16) runs with one command on a development machine, with a redacted log.
+- test-checklist is up to date. review.md includes a TL review and a follow-up QA review (non-blocking).
+- STATUS.md records the commands, exit codes, changed files, and blockers.
 
-## Rủi ro
-| Rủi ro | Ảnh hưởng | Giảm thiểu |
+## Risks
+| Risk | Impact | Mitigation |
 |---|---|---|
-| Rune IME (Telex/VNI/Hiragana) chưa kiểm tay (P01 BLOCKED) | Composer không dùng được cho người Việt/Nhật | M2-T00 chạy đầu tiên. Nếu fail: ghi ADR, đề xuất phương án, không âm thầm đổi web stack |
-| Hợp đồng provider đổi sau P04/P05 | Làm lại plugin-host/runtime | UI chỉ biết `emza-protocol`; capability tri-state; mock đi qua SDK contract |
-| Không còn review chặn | Lỗi logic lọt | Test acceptance bắt buộc theo task; QA review sau trong vòng 1 ngày |
-| Rune là git dependency | Build hỏng khi upstream đổi | Pin rev + 9 patch (ADR-0015 #6), `Cargo.lock`, build `--offline --locked` |
-| Hai bot sửa cùng crate | Ghi đè, như sự cố P07 | Mỗi task sở hữu một crate hoặc module; `ls` trước khi tạo file; đổi crate của người khác phải báo trước |
+| Rune IME (Telex/VNI/Hiragana) has yet to be tested manually (P01 BLOCKED) | The composer is unusable for Vietnamese and Japanese users if IME fails | Run M2-T00 first. If it fails, write an ADR and propose options. Any switch to a web stack must be explicit. |
+| The provider contract changes after P04/P05 | Rework plugin-host/runtime | The UI only knows `emza-protocol`. Use tri-state capabilities and route the mock through the SDK contract. |
+| Blocking review has been removed | Logic errors may slip through | Require acceptance tests for each task and conduct a follow-up QA review within 1 day. |
+| Rune is a git dependency | Upstream changes may break the build | Pin the revision + 9 patches (ADR-0015 #6), keep `Cargo.lock`, and build with `--offline --locked`. |
+| Two bots edit the same crate | Changes get overwritten, as in P07 | Each task owns a crate or module. Run `ls` before creating a file and give advance notice before changing someone else's crate. |
 
-## T24 → kế hoạch migrate sang Rune kit (T25–T31), 2026-12-02
-Cơ sở: owner chốt 2026-12-02 "dùng toàn bộ bộ kit Rune" (PO giao T24); [ADR-0017](../../../adr/ADR-0017-rune-kit-ui-foundation.md); [catalog](../../../ui/rune-kit-catalog.md); [gap audit](../../../ui/rune-kit-gap-audit.md) (38 dòng, 11 GAP, baseline guard 26 dòng / 12 file).
+## T24 → Rune kit migration plan (T25–T31), 2026-12-02
+Basis: on 2026-12-02, the owner decided to "use the entire Rune kit" (PO assigned T24). See [ADR-0017](../../../adr/ADR-0017-rune-kit-ui-foundation.md), the [catalog](../../../ui/rune-kit-catalog.md), and the [gap audit](../../../ui/rune-kit-gap-audit.md) (38 rows, 11 GAPs, guard baseline of 26 lines across 12 files).
 
-**Nguyên tắc chung cho mọi lát:**
-- Một lát gồm một màn. Lát nào gỡ pattern thì hạ baseline `kit-baseline` của chính file đó trong cùng diff (guard `check-ui-kit` fail `STALE` nếu quên hạ, fail `NEW` nếu thêm pattern mới). Dòng gap audit của lát chuyển "Hiện tại" sang "Kit" hoặc ghi `GAP-NN`.
-- Không đổi hành vi đã có test: phím tắt (⌘K, ⌘N, ⌘,, ⌘⇧I, Esc, Enter), IME T13 (`A-IME`), đèn giao thông T20-fix (`tests_lights.rs`), `live_source`, `safe_error`, Unknown. Test cũ nào phải đổi assert thì ghi lý do trong review.md.
-- Không hex/px mới trong view; token lấy từ `Theme`/`Kit`.
-- Evidence: `docs/delivery/runs/M2/evidence/T2x-<tên>/` gồm `ci-local.log` và `dev-desktop-check.log` (exit 0), snap @2x light/dark/HC bằng cùng cờ trong `evidence/T24-rune-kit-foundation/scripts/snap.sh`, ảnh ghép [hiện tại | sau | mẫu kit] dựng bằng `AFTER=<snap sau> evidence/T24-rune-kit-foundation/scripts/compose.sh T2x`. Bản "hiện tại" và mẫu kit đã có sẵn ở `evidence/T24-rune-kit-foundation/composites/`.
+**Principles for all slices:**
+- Each slice covers one screen. If a slice removes a pattern, lower that file's `kit-baseline` in the same diff (the `check-ui-kit` guard fails with `STALE` if the baseline is not lowered and with `NEW` if a new pattern is added). In the slice's gap audit row, change "Current" to "Kit" or record `GAP-NN`.
+- Preserve tested behavior: keyboard shortcuts (⌘K, ⌘N, ⌘,, ⌘⇧I, Esc, Enter), T13 IME (`A-IME`), T20-fix traffic lights (`tests_lights.rs`), `live_source`, `safe_error`, and Unknown. Explain any changes to existing test assertions in review.md.
+- Avoid new hex/px values in views. Use tokens from `Theme`/`Kit`.
+- Evidence: `docs/delivery/runs/M2/evidence/T2x-<tên>/` contains `ci-local.log` and `dev-desktop-check.log` (exit 0), @2x light/dark/HC screenshots taken with the same flags as `evidence/T24-rune-kit-foundation/scripts/snap.sh`, and composites [current | after | kit sample] produced with `AFTER=<snap sau> evidence/T24-rune-kit-foundation/scripts/compose.sh T2x`. The "current" and kit sample images are already in `evidence/T24-rune-kit-foundation/composites/`.
 
-**Lát và thứ tự:**
+**Slices and order:**
 
 ```
-T24 (nền: ADR-0017, catalog, gap audit, guard)  ✔
- ├─ T25 shell/sidebar/header ── TL ── POC SplitView + GAP-09 trước; S2-3 chốt với Design/BA-1
- ├─ T26 chat + composer ─────── TL ── bật feature markdown; gate IME
+T24 (foundation: ADR-0017, catalog, gap audit, guard)  ✔
+ ├─ T25 shell/sidebar/header ── TL ── POC SplitView + GAP-09 first; finalize S2-3 with Design/BA-1
+ ├─ T26 chat + composer ─────── TL ── enable markdown feature; IME gate
  ├─ T27 inspector ───────────── Dev-7 ┐
- ├─ T28 ⌘K palette ──────────── Dev-8    ├ tuần tự T25 → T26 → T27…T30 → T31 (owner 2026-12-02);
- ├─ T29 settings ────────────── Dev-8    │ bảng ranh giới file chỉ để tránh đụng nhau
+ ├─ T28 ⌘K palette ──────────── Dev-8    ├ sequence T25 → T26 → T27…T30 → T31 (owner 2026-12-02);
+ ├─ T29 settings ────────────── Dev-8    │ file boundaries are only to prevent overlapping edits
  └─ T30 banner/toast/status ─── Dev-7 ┘
-T31 dọn design-system + gallery ─ Dev-7, Design duyệt hình ── sau T25–T30
+T31 clean up design-system + gallery ─ Dev-7, Design approves images ── after T25–T30
 ```
 
-| Lát | Màn | Gap audit | Effort | Owner đề xuất | Song song | Ranh giới file |
+| Slice | Screen | Gap audit | Effort | Proposed owner | Parallel work | File boundaries |
 |---|---|---|---|---|---|---|
-| T25 | Shell, sidebar, header | #1–13 | L | TL | Không (đụng khung chung, traffic lights) · **SUBMITTED 2026-12-02** (hoàn tất sau lô 2 của parent: header 48 pt, gate chạy lại) | `apps/desktop/src/shell/{view,header,layout,mod}.rs` trừ phần của T28/T30, `sidebar/view.rs`, DS `tab_bar.rs`, `breadcrumb.rs`, `thread_row.rs`, `avatar.rs` |
-| T26 | Chat, composer | #14–24 | L | TL | Không, tuần tự sau T25 · **SUBMITTED 2026-12-02** | `apps/desktop/src/chat/*`, DS `composer_frame.rs`, `stream_text.rs`, `message_bubble.rs`, `run_footer.rs`, `unknown.rs`; `Cargo.toml` (feature `markdown`) |
-| T27 | Inspector | #25–27 | M | Dev-7 | Không, tuần tự sau T26 · **SUBMITTED 2026-12-02** | `apps/desktop/src/inspector/*`, DS `inspector_tab.rs` (xoá) |
-| T28 | ⌘K palette | #28–30 | M | Dev-8 | Không, tuần tự sau T27 (tách `shell/palette.rs`) · **SUBMITTED 2026-12-02** | `apps/desktop/src/shell/palette.rs` (mới); trong `shell/view.rs` chỉ sửa 2 chỗ gọi (`body.child(palette(..))` và đẩy overlay vào `layer`), báo TL trước |
-| T29 | Settings | #31–32 | S | Dev-8 | Không, tuần tự sau T28 · **SUBMITTED 2026-12-02** | `apps/desktop/src/shell/settings.rs` |
-| T30 | Banner, status bar, toast | #33–36 | M | Dev-7 | Không, tuần tự sau T29 · **SUBMITTED 2026-12-02** | `apps/desktop/src/banner/*`, DS `connection_banner.rs`, `status_bar.rs`; mount `ToastRegion` vào `layer` trong `shell/view.rs` (một dòng, báo TL trước) |
-| T31 | Dọn DS + gallery | #37–38, rà lại #18/#23 | S | Dev-7 (code), Design (duyệt hình) | Sau T25–T30 · **SUBMITTED 2026-12-02** (chờ owner xem ảnh) | `crates/design-system/src/{components/*,gallery.rs,lib.rs}`, gap audit, baseline về 0 |
+| T25 | Shell, sidebar, header | #1–13 | L | TL | No (touches the shared frame and traffic lights) · **SUBMITTED 2026-12-02** (completed after the parent's batch 2: 48 pt header, gate rerun) | `apps/desktop/src/shell/{view,header,layout,mod}.rs` except the T28/T30 portions, `sidebar/view.rs`, DS `tab_bar.rs`, `breadcrumb.rs`, `thread_row.rs`, `avatar.rs` |
+| T26 | Chat, composer | #14–24 | L | TL | No, follows T25 · **SUBMITTED 2026-12-02** | `apps/desktop/src/chat/*`, DS `composer_frame.rs`, `stream_text.rs`, `message_bubble.rs`, `run_footer.rs`, `unknown.rs`; `Cargo.toml` (`markdown` feature) |
+| T27 | Inspector | #25–27 | M | Dev-7 | No, follows T26 · **SUBMITTED 2026-12-02** | `apps/desktop/src/inspector/*`, DS `inspector_tab.rs` (delete) |
+| T28 | ⌘K palette | #28–30 | M | Dev-8 | No, follows T27 (extract `shell/palette.rs`) · **SUBMITTED 2026-12-02** | `apps/desktop/src/shell/palette.rs` (new). In `shell/view.rs`, change only 2 call sites (`body.child(palette(..))` and pushing the overlay into `layer`), and notify TL first. |
+| T29 | Settings | #31–32 | S | Dev-8 | No, follows T28 · **SUBMITTED 2026-12-02** | `apps/desktop/src/shell/settings.rs` |
+| T30 | Banner, status bar, toast | #33–36 | M | Dev-7 | No, follows T29 · **SUBMITTED 2026-12-02** | `apps/desktop/src/banner/*`, DS `connection_banner.rs`, `status_bar.rs`. Mount `ToastRegion` in `layer` in `shell/view.rs` (one line, notify TL first). |
+| T31 | Clean up DS + gallery | #37–38, recheck #18/#23 | S | Dev-7 (code), Design (image approval) | After T25–T30 · **SUBMITTED 2026-12-02** (awaiting owner review of the images) | `crates/design-system/src/{components/*,gallery.rs,lib.rs}`, gap audit, bring the baseline to 0 |
 
-**Exit kế hoạch migrate:** khối `kit-baseline` rỗng; mọi dòng còn tự vẽ mang `// kit-gap: GAP-NN`; gap audit không còn dòng "Tự vẽ" hay "Lai" thiếu GAP; ảnh ghép đủ 6 lát; owner xem ảnh ghép và chấp nhận.
+**Migration exit criteria:** The `kit-baseline` block is empty, every remaining custom-drawn line is marked `// kit-gap: GAP-NN`, and no "Custom-drawn" or "Hybrid" gap audit row lacks a GAP. Composites cover all 6 slices, and the owner reviews and accepts them.
 
-**Rủi ro riêng của kế hoạch:**
+**Risks specific to this plan:**
 
-| Rủi ro | Lát | Giảm thiểu |
+| Risk | Slice | Mitigation |
 |---|---|---|
-| `SplitView` không có drawer bấm mở hay inspector nổi (`GAP-09`), có thể lệch traffic lights | T25 | POC 0,5 ngày trên nhánh làm việc trước khi gỡ: dựng `SplitView` + `titlebar_inset` + `sidebar_peek`, chạy `tests_lights.rs` và snap 540/900/1440. POC fail thì giữ drawer/inspector nổi tự vẽ với `// kit-gap: GAP-09`, phần còn lại vẫn chuyển kit |
-| Mô hình phím `Sidebar` của kit (một Tab stop + mũi tên) khác S2-3 hiện tại (nhiều Tab stop) | T25 | Design/BA-1 chốt lại S2-3 trước khi code; mặc định theo kit nếu không có phản hồi trong ngày, ghi vào review |
-| `TextArea::plain` chưa có test preedit/candidate | T26 | Giữ test A-IME hiện có; thêm test commit Telex/VNI qua `Runtime`; kiểm tay IME là việc của owner/Dev-6 (như T00) |
-| `rune-highlights` tăng thời gian build (chưa đo) | T26 | Đo `cargo build -p emza-desktop` trước/sau, ghi vào evidence; `markdown` của kit bắt buộc kéo `syntax` (`markdown = ["syntax", "dep:pulldown-cmark"]`), nên không tách được; build chậm quá mức chấp nhận thì ghi số đo và để PO quyết hoãn `Markdown` |
-| Nhãn a11y cố định tiếng Anh trong kit (`GAP-07`) | Mọi lát | Ghi đề xuất upstream; không vá source vendored |
-| Hai người cùng sửa `shell/view.rs` | T25, T28, T30 | Ranh giới ở bảng trên; T28/T30 chỉ đụng điểm gọi đã ghi và báo TL trước |
+| `SplitView` has no click-to-open drawer or floating inspector (`GAP-09`), and the traffic lights may be misaligned | T25 | Allow 0,5 days for the POC on the working branch before removing existing code: build `SplitView` + `titlebar_inset` + `sidebar_peek`, run `tests_lights.rs`, and capture screenshots at 540/900/1440. If the POC fails, keep the custom drawer/floating inspector with `// kit-gap: GAP-09` and migrate the rest. |
+| The kit's `Sidebar` keyboard model (one Tab stop + arrow keys) differs from current S2-3 (multiple Tab stops) | T25 | Design/BA-1 finalizes S2-3 before coding. If there is no response that day, default to the kit and record the decision in the review. |
+| `TextArea::plain` has no preedit/candidate tests yet | T26 | Keep existing A-IME tests and add a test for committing Telex/VNI through `Runtime`. The owner/Dev-6 handles manual IME checks (as in T00). |
+| `rune-highlights` increases build time (unmeasured) | T26 | Time `cargo build -p emza-desktop` before and after and record the result in the evidence. The kit's `markdown` necessarily pulls in `syntax` (`markdown = ["syntax", "dep:pulldown-cmark"]`), so they cannot be separated. If build time is unacceptable, record the measurements and let PO decide whether to defer `Markdown`. |
+| The kit has fixed English a11y labels (`GAP-07`) | All slices | File an upstream proposal and leave the vendored source alone. |
+| Two people edit `shell/view.rs` | T25, T28, T30 | Follow the boundaries in the table above. T28/T30 touch only the documented call sites and notify TL first. |
 
-**Non-goals của kế hoạch:** lên rev Rune; bật `mermaid`/`math`; màn mới (Tasks/Changes/Artifacts); đổi hợp đồng protocol; kiểm tay macOS thật/VoiceOver (vẫn cần owner).
+**Plan non-goals:** Updating the Rune revision, enabling `mermaid`/`math`, adding screens (Tasks/Changes/Artifacts), changing the protocol contract, or running manual checks on real macOS/VoiceOver (still requires the owner).
 
-## Việc còn lại của M2 (rà ngày 2026-12-02, sau T24)
-Nguồn: `break-task.md`, `test-checklist.md`, `review.md`, STATUS.md, `docs/delivery/milestones.md`, `docs/delivery/backlog.md`. Rà trên tài liệu, chỉ kiểm code ở những chỗ có ghi chú. Run 1 chưa đủ điều kiện đóng (mục "Exit run này"): phần lớn task mới ở mức SUBMITTED, chưa ai chuyển sang DONE.
+## Remaining M2 work (reviewed 2026-12-02, after T24)
+Sources: `break-task.md`, `test-checklist.md`, `review.md`, STATUS.md, `docs/delivery/milestones.md`, `docs/delivery/backlog.md`. The review covered the documentation and checked code only where noted. Run 1 does not yet meet its exit criteria (see "Exit criteria for this run"). Most tasks are still SUBMITTED and have yet to move to DONE.
 
-### 1. Migrate sang kit Rune
-Chạy tuần tự T25 → T26 → T27…T30 → T31, xem mục "T24 → kế hoạch migrate" ở trên. **T25–T31 SUBMITTED (2026-12-02)**, baseline 26 → 13 → 10 → 8 → 4 → 3 → 2 → 0 dòng; **khối `kit-baseline` rỗng** (T31); chờ owner xem ảnh ghép và chấp nhận. Exit: khối `kit-baseline` rỗng (đã đạt ở T31).
+### 1. Migrate to the Rune kit
+Run T25 → T26 → T27…T30 → T31 in sequence. See "T24 → Rune kit migration plan" above. **T25–T31 SUBMITTED (2026-12-02)**, baseline 26 → 13 → 10 → 8 → 4 → 3 → 2 → 0 lines. **The `kit-baseline` block is empty** (T31). The owner still needs to review and accept the composites. Exit criterion: empty `kit-baseline` block (met in T31).
 
-### 1b. Bố cục group feed (Lô 12, T32)
-Owner chốt 2026-12-02: bỏ sidebar dạng cây, đổi sang group feed. **T32 SUBMITTED trên `m2/feed`** (làn UI), phụ thuộc hợp đồng 10 đã vào `m2/integration`; chưa gộp. Dòng task ở `break-task.md`, thiết kế và evidence ở `evidence/group-feed-ui/`. `m2/threads` (cây thread, WIP `887b0d6`) bị thay: không gộp, mục "Đã lấy" ghi những gì dùng lại.
+### 1b. Group feed layout (Batch 12, T32)
+On 2026-12-02, the owner decided to replace the sidebar tree with a group feed. **T32 SUBMITTED on `m2/feed`** (UI workstream). It depends on contract 10, which is already in `m2/integration`. The feed branch has yet to be merged. The task is listed in `break-task.md`, with design and evidence in `evidence/group-feed-ui/`. The new approach supersedes `m2/threads` (thread tree, WIP `887b0d6`), which will stay unmerged. "Reused" lists the parts carried forward.
 
-### 2. Acceptance chưa đủ
-| Việc | Task | Owner | Ghi chú |
+### 2. Outstanding acceptance criteria
+| Work | Task | Owner | Notes |
 |---|---|---|---|
-| Đóng rồi mở lại UI phải thấy lại lịch sử và trạng thái run | T16, T16c | Dev-7 (T16c) | Luồng chính của run 1 (mục "Mục tiêu"). **Chờ parent duyệt đổi wire + migration v2** (đã gửi 2026-12-02): hiện runtime không lưu text user và không có lệnh liệt kê run của thread |
-| ~~E2E: interrupt giữa run, client phục hồi sau khi daemon khởi động lại, DB bền qua restart~~ | T16b | Dev-4 | **Xong (A2, 2026-12-02)**: `e2e-slice.sh --real` exit 0, 36 PASS |
-| S4-3, S4-4, chuẩn hoá NFC khi gửi, hộp thoại "Dừng rồi gửi" | T13 | Dev-7 | **NFC và "Dừng rồi gửi" XONG (headless); S4-4 nửa đầu PASS; S4-3 và S4-4 khởi động lại NOT DONE** (làn UI, 2026-12-02); test-checklist S4 vẫn PARTIAL |
-| S3-2, S3-7/8, S3-10/11, mốc hiệu năng | T14 | Dev-7 | **S3-7 (phần UI), S3-10 PASS headless**; S3-8 BLOCKED (T16c); mốc hiệu năng NOT RUN; test-checklist S3 vẫn PARTIAL |
-| Mốc queued, hiệu năng native, full output; S6 kiểm với VoiceOver | T15 | Dev-8 | test-checklist S5, S6 PARTIAL |
-| Kiểm uid của peer ("khác uid bị từ chối") | T08a | Dev-1 | Evidence T08a, mục "Chưa đạt" |
-| A-IME-1…4 (Telex, VNI, Hiragana) trên máy thật | T00 | Dev-6 + người gõ | BLOCKED-USER; gate để T13 lên DONE và phát hành |
-| T19–T24 trên cửa sổ macOS thật: VoiceOver, trackpad, fullscreen, double-click zoom | T19–T24 | owner | BLOCKED-USER |
+| Reopening the UI after closing it must restore history and run state | T16, T16c | Dev-7 (T16c) | Main run 1 flow (see "Goal"). **Awaiting parent approval for wire changes + migration v2** (submitted 2026-12-02). The runtime currently does not persist user text and has no command for listing a thread's runs. |
+| ~~E2E: interrupt mid-run, client recovers after daemon restart, DB persists across restarts~~ | T16b | Dev-4 | **Done (A2, 2026-12-02)**: `e2e-slice.sh --real` exit 0, 36 PASS |
+| S4-3, S4-4, NFC normalization on send, "Stop and send" dialog | T13 | Dev-7 | **NFC and "Stop and send" complete (headless). The first half of S4-4 is PASS. S4-3 and the restart portion of S4-4 are NOT DONE** (UI workstream, 2026-12-02). S4 in test-checklist remains PARTIAL. |
+| S3-2, S3-7/8, S3-10/11, performance targets | T14 | Dev-7 | **S3-7 (UI portion), S3-10 PASS headless**. S3-8 BLOCKED (T16c). Performance targets NOT RUN. S3 in test-checklist remains PARTIAL. |
+| Queued stage, native performance, full output, and S6 with VoiceOver | T15 | Dev-8 | S5 and S6 are PARTIAL in test-checklist. |
+| Check the peer uid ("reject peers with a different uid") | T08a | Dev-1 | T08a evidence, "Unmet criteria" section |
+| A-IME-1…4 (Telex, VNI, Hiragana) on a real machine | T00 | Dev-6 + tester providing keyboard input | BLOCKED-USER. Gates T13 moving to DONE and release. |
+| T19–T24 in a real macOS window: VoiceOver, trackpad, fullscreen, double-click zoom | T19–T24 | owner | BLOCKED-USER |
 
-### 3. Finding QA còn mở
-| Finding | Mức | Owner | Ghi chú |
+### 3. Open QA findings
+| Finding | Severity | Owner | Notes |
 |---|---|---|---|
-| T02-F01: `{"type":7}` được decode thành `RunCompleted` | Major (đúng đắn) | Dev-2 | **FIXED (A2)**: `strict_tag!`, test cả 5 kiểu có tag; chờ Dev-5 xác nhận |
-| T05-F01: host không kill tiến trình con của provider | Minor ở M2, Major ở M3 | Dev-2 | **BLOCKED-PARENT**: cần `nix` (feature `signal`) trong `crates/plugin-host`; đã hỏi parent. Phải sửa trước M3 |
-| T09-F01: client tạo cursor cho run chưa subscribe | Minor | Dev-4 | **FIXED (A2)** |
-| T09-F02, T09-F03: RunLost rồi resubscribe lặp mãi; kết nối không bao giờ ra `lost` | Minor | Dev-4 | F02 **FIXED (A2)**. F03 **DECIDED**: thêm đường server báo mất run; kết nối thử vô hạn theo spec §7, không thêm "lost" cho kết nối |
-| T02-F02, T03-F02, T09-F04 | Minor/Info | Dev-2, Dev-4 | T03-F02 và T09-F04 **FIXED (A2)**; T02-F02 **PARTIAL** (`validate()` gọi ở client, chưa ở transport) |
-| T07-F03: `Completed` ngay sau `Starting` vẫn ra `run.completed` | Info | PO quyết | |
-| T03-F01: file DB tạo với quyền 0644 | Minor | Dev-4 | Daemon đã chặn bằng kiểm quyền 0700/0600 (`apps/server/src/wiring/worker.rs:264`); bản thân crate storage chưa sửa |
-| T14-F02/F03/F04, T15-F03/F04, phần "0.000 ms observed" của T15-F05 | Minor | Dev-7, Dev-8 | T14-F02/F03/F04 **FIXED (T26)**; T15-F03/F04/F05 **FIXED (T27)** |
-| T20-FIX-F01, T20-FIX-F02, T21-F02 | Minor | TL; Design (UX) cho T20-FIX-F02 và T21-F02 | T20-FIX-F01 **FIXED**; T20-FIX-F02 và T21-F02 **đề xuất ở review.md, chờ Design** |
-| T23-F01: mở menu ngữ cảnh bằng bàn phím | Minor | TL | **FIXED (T25)**: Menu key / Shift+F10 của Rune core; hành động VoiceOver BLOCKED-USER |
-| T24-F01, T24-F02 | Minor | TL | Đã chấp nhận ở ADR-0017; theo dõi |
+| T02-F01: `{"type":7}` decodes to `RunCompleted` | Major (correctness) | Dev-2 | **FIXED (A2)**: `strict_tag!`, tests for all 5 tagged types. Awaiting Dev-5 confirmation. |
+| T05-F01: host does not kill the provider child process | Minor in M2, Major in M3 | Dev-2 | **BLOCKED-PARENT**: requires `nix` (`signal` feature) in `crates/plugin-host`. Asked the parent. Must be fixed before M3. |
+| T09-F01: client creates a cursor for a run it has yet to subscribe to | Minor | Dev-4 | **FIXED (A2)** |
+| T09-F02, T09-F03: RunLost followed by an endless resubscribe loop, and the connection never reaches `lost` | Minor | Dev-4 | F02 **FIXED (A2)**. F03 **DECIDED**: add a way for the server to report a lost run. The connection retries indefinitely per spec §7 and has no new "lost" state. |
+| T02-F02, T03-F02, T09-F04 | Minor/Info | Dev-2, Dev-4 | T03-F02 and T09-F04 **FIXED (A2)**. T02-F02 **PARTIAL** (`validate()` is called by the client but has yet to be called by transport). |
+| T07-F03: `Completed` immediately after `Starting` still emits `run.completed` | Info | PO to decide | |
+| T03-F01: DB file is created with 0644 permissions | Minor | Dev-4 | The daemon already blocks this with a 0700/0600 permission check (`apps/server/src/wiring/worker.rs:264`). The storage crate itself still needs a fix. |
+| T14-F02/F03/F04, T15-F03/F04, "0.000 ms observed" portion of T15-F05 | Minor | Dev-7, Dev-8 | T14-F02/F03/F04 **FIXED (T26)**. T15-F03/F04/F05 **FIXED (T27)**. |
+| T20-FIX-F01, T20-FIX-F02, T21-F02 | Minor | TL, with Design (UX) for T20-FIX-F02 and T21-F02 | T20-FIX-F01 **FIXED**. T20-FIX-F02 and T21-F02 **proposed in review.md, awaiting Design**. |
+| T23-F01: open the context menu from the keyboard | Minor | TL | **FIXED (T25)**: Menu key / Shift+F10 from Rune core. VoiceOver action BLOCKED-USER. |
+| T24-F01, T24-F02 | Minor | TL | Accepted in ADR-0017. Monitor. |
 
-Review độc lập: T18–T24 mới có tự review. Đề xuất Dev-6 (UI), DevOps (guard `check-ui-kit`), Security (feature `math`). Quy ước T17: mỗi task DONE có dòng review trong vòng 1 ngày.
+Independent review: T18–T24 have only self-reviews so far. Proposed reviewers are Dev-6 (UI), DevOps (`check-ui-kit` guard), and Security (`math` feature). T17 convention: every DONE task gets a review entry within 1 day.
 
-### 4. Phần của milestone M2 mà run 1 để ngoài
-Mục "Phạm vi" của run 1 xếp các phần này vào non-goals. Exit gate M2 (`milestones.md`) vẫn cần chúng, nên phải lập run sau và giao owner.
-| Backlog | Việc | Hiện trạng |
+### 4. M2 milestone work outside run 1
+The run 1 "Scope" lists these items as non-goals. The M2 exit gate (`milestones.md`) still requires them, so plan a later run and assign owners.
+| Backlog | Work | Current state |
 |---|---|---|
-| M2-05 | Supervisor của daemon | Daemon đã có (T08a/T08b), supervisor chưa |
-| M2-06 | Settings schema | Chưa bắt đầu |
-| M2-07 | Vault ACL | Chưa bắt đầu |
-| M2-08 | Package registry (đầy đủ) | Chưa bắt đầu; T05 chỉ làm phần spawn provider |
-| M2-01b | CI chạy macOS UI + Linux headless, gate fail chặn merge | Mới có `scripts/ci-local.sh` trên macOS; chưa có remote CI |
-| Exit gate M2 | Restart/replay/migration, runtime độc lập UI, query có scope, hàng đợi có giới hạn | Đã có test rời (T03, T07, T08b) nhưng chưa ai chấm gate |
-> Kế hoạch run 2 cho các mục trên (PROPOSED, chờ owner duyệt): [run2/plan.md](run2/plan.md).
+| M2-05 | Daemon supervisor | Daemon exists (T08a/T08b). Supervisor is still pending. |
+| M2-06 | Settings schema | Not started |
+| M2-07 | Vault ACL | Not started |
+| M2-08 | Package registry (complete) | Not started. T05 only covers spawning the provider. |
+| M2-01b | CI runs macOS UI + Linux headless, with gate failures blocking merge | Only `scripts/ci-local.sh` on macOS so far. Remote CI is still pending. |
+| M2 exit gate | Restart/replay/migration, UI-independent runtime, scoped queries, bounded queues | Individual tests exist (T03, T07, T08b), but no one has evaluated the gate. |
+> Run 2 plan for the items above (PROPOSED, awaiting owner approval): [run2/plan.md](run2/plan.md).
 
-### 5. Sổ sách còn lệch
-- ~~`test-checklist.md`: dòng T02~~: đã sửa sau khi chạy lại test (28 test, A2); dòng T03 và T09 cũng cập nhật.
-- ~~`break-task.md` chưa có dòng M2-T18~~: đã thêm (T25, theo STATUS.md).
-- Toàn bộ thay đổi từ sau commit baseline `add2035` chưa được commit. Commit do owner quyết.
-- `milestones.md` M2 đã chuyển sang IN PROGRESS trong lần rà này.
+### 5. Tracking discrepancies
+- ~~`test-checklist.md`: T02 row~~: corrected after rerunning the tests (28 tests, A2). The T03 and T09 rows were also updated.
+- ~~`break-task.md` lacks an M2-T18 row~~: added (T25, per STATUS.md).
+- All changes since baseline commit `add2035` are still uncommitted. The owner decides whether to commit.
+- M2 in `milestones.md` moved to IN PROGRESS during this review.

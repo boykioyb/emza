@@ -15,10 +15,10 @@ IDs stable; estimates and owners TBD after POC. P0 = MVP gate; P1/P2 = post-MVP.
 | M1-04 | M1 | P0 | OS isolation | Each critical POC has reproducible evidence or explicit blocker and mitigation; no unsafe capability enabled. |
 | M1-05 | M1 | P0 | IPC/remote two nodes | Each critical POC has reproducible evidence or explicit blocker and mitigation; no unsafe capability enabled. |
 | M1-06 | M1 | P0 | checkpoint/lease. | Each critical POC has reproducible evidence or explicit blocker and mitigation; no unsafe capability enabled. |
-| M1-07 | M1 | P0 | Pin Rust/Rune toolchain + POC evidence (đề xuất M0, engineering-backlog-map) | Rust toolchain + Rune git rev pinned; lệnh lint/test/platform matrix thật được ghi. Không gồm Cargo.lock workspace/cargo deny CI (M2-01b). |
+| M1-07 | M1 | P0 | Pin Rust/Rune toolchain + POC evidence (proposed in M0, engineering-backlog-map) | Rust toolchain + Rune git rev pinned; real lint/test/platform-matrix commands recorded. Does not include the workspace Cargo.lock or cargo deny CI (M2-01b). |
 | M2-01 | M2 | P0 | Rust workspace | Restart/replay/migration tests pass; UI-independent runtime; scoped queries and bounded queues. |
-| M2-01a | M2 | P0 | (con M2-01) xtask check-architecture | Dependency allowlist từ cargo metadata, chạy CI, reject forbidden edge/cycle; ngoại lệ có owner/rationale/hạn. |
-| M2-01b | M2 | P0 | (con M2-01) CI quality gate | fmt/check/clippy -D warnings/test --locked/doc/cargo deny, Cargo.lock committed, macOS UI + Linux headless; gate fail chặn merge. |
+| M2-01a | M2 | P0 | (child of M2-01) xtask check-architecture | Dependency allowlist from cargo metadata, runs in CI, rejects forbidden edges/cycles; exceptions have an owner, rationale and expiry. |
+| M2-01b | M2 | P0 | (child of M2-01) CI quality gate | fmt/check/clippy -D warnings/test --locked/doc/cargo deny, Cargo.lock committed, macOS UI + Linux headless; a failing gate blocks merge. |
 | M2-02 | M2 | P0 | domain | Restart/replay/migration tests pass; UI-independent runtime; scoped queries and bounded queues. |
 | M2-03 | M2 | P0 | SQLite migrations | Restart/replay/migration tests pass; UI-independent runtime; scoped queries and bounded queues. |
 | M2-04 | M2 | P0 | event store | Restart/replay/migration tests pass; UI-independent runtime; scoped queries and bounded queues. |
@@ -33,11 +33,11 @@ IDs stable; estimates and owners TBD after POC. P0 = MVP gate; P1/P2 = post-MVP.
 | M3-04 | M3 | P0 | solo project leader | Real supported provider end-to-end; account isolation; disconnect UI preserves run; no secret logs. |
 | M3-05 | M3 | P0 | group/thread/chat/composer | Real supported provider end-to-end; account isolation; disconnect UI preserves run; no secret logs. |
 | M3-06 | M3 | P0 | streaming/resume/inspector. | Real supported provider end-to-end; account isolation; disconnect UI preserves run; no secret logs. |
-| M3-07 | M3 | P0 | Localization VI/JA + IME trên input chính | Resource-key localization; test IME VI có dấu và JA trên composer/settings; Unicode hiển thị đúng; tên kỹ thuật không dịch. |
+| M3-07 | M3 | P0 | Localization VI/JA + IME on the main inputs | Resource-key localization; IME tests for accented Vietnamese and Japanese in the composer/settings; Unicode renders correctly; technical names are not translated. |
 | M4-01 | M4 | P0 | Reusable team/membership | Two independent tasks run concurrently; loop stops across retries; goal verified; no mandatory per-task token cap. |
 | M4-02 | M4 | P0 | goal/task DAG | Two independent tasks run concurrently; loop stops across retries; goal verified; no mandatory per-task token cap. |
 | M4-03 | M4 | P0 | leader delegation | Two independent tasks run concurrently; loop stops across retries; goal verified; no mandatory per-task token cap. |
-| M4-03a | M4 | P0 | (con M4-03) Chặn tự duyệt/tự leo quyền + audit append-only | Bot không tự duyệt/tự leo quyền; audit append-only actor/before/after cho approval/delegation; PASS trước khi bật delegation (TC-T09-01a). |
+| M4-03a | M4 | P0 | (child of M4-03) Block self-approval/self-escalation + append-only audit | Bots cannot approve their own work or escalate their own permissions; append-only actor/before/after audit for approval/delegation; PASS before delegation is enabled (TC-T09-01a). |
 | M4-04 | M4 | P0 | parallel worktrees | Two independent tasks run concurrently; loop stops across retries; goal verified; no mandatory per-task token cap. |
 | M4-05 | M4 | P0 | structured results | Two independent tasks run concurrently; loop stops across retries; goal verified; no mandatory per-task token cap. |
 | M4-06 | M4 | P0 | adaptive recovery | Two independent tasks run concurrently; loop stops across retries; goal verified; no mandatory per-task token cap. |
@@ -64,7 +64,7 @@ IDs stable; estimates and owners TBD after POC. P0 = MVP gate; P1/P2 = post-MVP.
 | M7-04 | M7 | P0 | health/cleanup/archive | Learning rollback and scope tests; safe GC dry run; no orphan processes; durable reminders and restore tested. |
 | M7-05 | M7 | P0 | backup | Learning rollback and scope tests; safe GC dry run; no orphan processes; durable reminders and restore tested. |
 | M7-06 | M7 | P0 | diagnostics. | Learning rollback and scope tests; safe GC dry run; no orphan processes; durable reminders and restore tested. |
-| M7-07 | M7 | P0 | Chạy lại TC-T09-01 khi mở rộng Leader approve project changes/learning | Anti-self-approval + audit append-only áp dụng cho phê duyệt mở rộng, cùng cơ chế M4-03a (TC-T09-01b). |
+| M7-07 | M7 | P0 | Rerun TC-T09-01 when the Leader may approve project changes/learning | Anti-self-approval + append-only audit apply to the extended approvals, with the same mechanism as M4-03a (TC-T09-01b). |
 | M8-01 | M8 | P0 | End-to-end demo | All mandatory requirements for MVP pass with evidence; critical security blockers zero; release approval. |
 | M8-02 | M8 | P0 | soak/stress | All mandatory requirements for MVP pass with evidence; critical security blockers zero; release approval. |
 | M8-03 | M8 | P0 | security regression | All mandatory requirements for MVP pass with evidence; critical security blockers zero; release approval. |

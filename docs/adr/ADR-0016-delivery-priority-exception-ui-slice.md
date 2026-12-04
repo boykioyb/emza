@@ -1,64 +1,64 @@
-# ADR-0016: Ngoại lệ thứ tự giao hàng — lát cắt dọc UI trên mock provider trước khi đóng M1
+# ADR-0016: Delivery order exception — vertical UI slice on a mock provider before M1 closes
 
-- **Status:** proposed · không cần POC · ngoại lệ có thời hạn
-- **Owner:** TL · người quyết: owner, qua PO (assignment 92b6eb48)
-- **Ngày:** 2026-12-01
-- **Nguồn:** STATUS.md "2026-12-01 15:50 — Quyết định của owner"; `docs/architecture/dependency-graph.md` §2 (gate milestone); `docs/delivery/runs/M1/plan.md` (exit gate); `docs/engineering/repository-layout.md`; `docs/engineering/review-checklist.md`; `docs/ui/slice-1-screens.md` (Design)
-- **Hết hạn / xem lại:** tại exit gate M2, hoặc sớm hơn nếu A-IME fail hoặc có finding Major bảo mật mới chạm lát cắt
+- **Status:** proposed · no POC required · time-limited exception
+- **Owner:** TL · Decision maker: owner, through the PO (assignment 92b6eb48)
+- **Date:** 2026-12-01
+- **Sources:** STATUS.md "2026-12-01 15:50 — Owner's decision"; `docs/architecture/dependency-graph.md` §2 (milestone gates); `docs/delivery/runs/M1/plan.md` (exit gate); `docs/engineering/repository-layout.md`; `docs/engineering/review-checklist.md`; `docs/ui/slice-1-screens.md` (Design)
+- **Expiry / review:** at the M2 exit gate, or earlier if A-IME fails or a new Major security finding affects the slice
 
 ## Context
-Owner thấy review đang chặn quá, nên muốn ưu tiên UI và tính năng. Ba quy tắc hiện hành làm việc này chậm lại:
+The owner considers review too restrictive and wants to prioritize the UI and features. Three current rules slow that work:
 
-1. **Gate milestone.** M2 phụ thuộc M1 (`milestones.md`; dòng `M2: M1 ADR-0004 …` trong `deps required`). M1 chưa đóng: P04 adapter, P05, P12 (đã hoãn), P15, P16-F02/F04 vẫn mở; P01 IME còn BLOCKED vì chưa kiểm tay.
-2. **Review QA chặn.** Mọi task M1 phải có QA đọc lại evidence và chạy lại ít nhất một lệnh trước khi coi là xong (`runs/M1/break-task.md`).
-3. **Layout theo milestone.** Native shell và group/thread/chat/composer/streaming thuộc M3 (M3-01, M3-05, M3-06). `repository-layout.md` cấm "crate rỗng chỉ để khớp sơ đồ", trong khi brief yêu cầu dựng skeleton để Dev-7 và Dev-8 bắt đầu được ngay.
+1. **Milestone gate.** M2 depends on M1 (`milestones.md`, row `M2: M1 ADR-0004 …` in `deps required`). M1 is still open. P04 adapter, P05, P12 (deferred), P15, and P16-F02/F04 remain open. P01 IME remains BLOCKED pending manual checks.
+2. **Blocking QA review.** Every M1 task requires QA to review the evidence and rerun at least one command before it is considered complete (`runs/M1/break-task.md`).
+3. **Layout by milestone.** The native shell and group/thread/chat/composer/streaming belong to M3 (M3-01, M3-05, M3-06). `repository-layout.md` prohibits "empty crates created solely to match the diagram", while the brief calls for a skeleton so Dev-7 and Dev-8 can start immediately.
 
-## Phương án
+## Alternatives
 
-| # | Phương án | Ưu | Nhược |
+| # | Option | Pros | Cons |
 |---|---|---|---|
-| A | Giữ nguyên: đóng M1 rồi mới làm M2 | Đúng quy trình | UI chưa bắt đầu được, trái quyết định owner |
-| B | Sửa `deps required` để M2 không cần M1 | check-graph phản ánh đúng | Đổi policy vĩnh viễn; mất cạnh bảo vệ M2 khỏi POC chưa xong |
-| **C** | **Ngoại lệ có thời hạn: được *bắt đầu* M2 và kéo lát cắt M3 lên chạy trên mock; *exit gate* M2/M3 giữ nguyên** | Không đổi policy hay graph; đảo ngược được; vẫn giữ chặn bảo mật | Có thể phải làm lại nếu POC đang mở cho kết quả xấu (nhất là P01 IME) |
+| A | Keep the current order: close M1 before starting M2 | Follows the process | UI work cannot start yet, contrary to the owner's decision |
+| B | Change `deps required` so M2 does not require M1 | check-graph reflects the new requirements | Permanent policy change that removes the dependency protecting M2 from incomplete POCs |
+| **C** | **Time-limited exception: allow M2 to *start* and bring forward an M3 slice that runs on a mock. Keep the M2/M3 *exit gates*** | Preserves policy, the graph, and the security gate, and remains reversible | Potential rework if open POCs produce unfavorable results (especially P01 IME) |
 
-## Quyết định (đề xuất): C
+## Proposed decision: C
 
-1. **M1 không chặn việc *bắt đầu* M2/M3.** Các task trong `runs/M2/break-task.md` mở ngay. P04 adapter, P05, P15, P16-F02/F04 chạy song song. P12 tạm hoãn (`docs/poc/results/P12.md`).
-   - *Exit gate* M2 vẫn cần M1 đóng và các ADR trong `deps required`.
-   - Không đổi `dependency-graph.md`, nên check-graph vẫn exit 0 như cũ.
-2. **Kéo lên M2, chỉ chạy trên mock:** native shell (M3-01), group/thread/chat/composer (M3-05), streaming + interrupt + inspector tối giản (M3-06), theo `docs/ui/slice-1-screens.md` S1–S6.
-   - `design-system` và `desktop` được tạo ngay ở M2.
-   - Provider thật, account, onboarding (M3-02/03) và resume thật vẫn ở M3.
-3. **Review QA không chặn nữa.** Gate chặn là bộ kiểm tất định trong `scripts/ci-local.sh`: fmt, check, `clippy -D warnings`, test, doctest, `xtask check-architecture` kèm self-test, check-graph kèm self-test.
-   - Gate fail thì không merge.
-   - QA (Dev-6, Dev-5) review sau. Finding của QA thành task mới, không chặn task đã đóng, **trừ** finding Major bảo mật (mục 4).
-   - Review TL theo `review-checklist.md` vẫn diễn ra nhưng không chặn với finding Minor/Nit.
-4. **Finding Major bảo mật vẫn chặn tính năng liên quan.**
-   - Một finding Major/High còn mở về secret, egress, sandbox, credential, plugin↔DB hoặc phân quyền thì tính năng chạm vào nó phải **tắt** (không bật ở build/profile nào) cho đến khi sửa xong và Security xác nhận.
-   - Hiện tại lát cắt **không** chạm finding nào đang mở, vì nó chỉ dùng mock provider, không chạy CLI thật, không có egress, không có side effect ngoài và không có credential:
-     - P16-F02/F04 (proxy) thuộc egress và browser;
-     - P07 F1/F3 thuộc checkpoint (M4);
-     - P08 sandbox thuộc CLI thật.
-   - Task nào nối provider thật, mở mạng hoặc chạy lệnh shell thì phải qua Security trước.
-5. **Skeleton crate (ngoại lệ với "không tạo crate rỗng").** Mỗi crate trong workspace phải:
-   - có nội dung thật tối thiểu kèm test khi có logic;
-   - có README ghi purpose, public API, allowed deps, invariants, tests và task sẽ lấp đầy nó.
+1. **M1 does not block *starting* M2/M3.** Open the tasks in `runs/M2/break-task.md` immediately. Run P04 adapter, P05, P15, and P16-F02/F04 in parallel. P12 is temporarily deferred (`docs/poc/results/P12.md`).
+   - The M2 *exit gate* still requires M1 closure and the ADRs in `deps required`.
+   - `dependency-graph.md` stays as it is, so check-graph still exits 0.
+2. **Bring forward to M2, on the mock only:** native shell (M3-01), group/thread/chat/composer (M3-05), and streaming + interrupt + a minimal inspector (M3-06), per `docs/ui/slice-1-screens.md` S1–S6.
+   - Create `design-system` and `desktop` in M2.
+   - The real provider, accounts, onboarding (M3-02/03), and real resume remain in M3.
+3. **QA review is no longer a gate.** The blocking gate is the deterministic suite in `scripts/ci-local.sh`: fmt, check, `clippy -D warnings`, test, doctest, `xtask check-architecture` with its self-test, and check-graph with its self-test.
+   - Merge only if the gate passes.
+   - QA (Dev-6, Dev-5) reviews afterward. QA findings become new tasks and do not block closed tasks, **except** Major security findings (item 4).
+   - TL review under `review-checklist.md` still takes place. Minor/Nit findings are non-blocking.
+4. **Major security findings still block affected features.**
+   - If a Major/High finding remains open for secrets, egress, sandboxing, credentials, plugin↔DB access, or authorization, any affected feature must be **disabled** in all builds and profiles until the fix is complete and Security confirms it.
+   - The slice currently **does not** touch any open finding because it uses only a mock provider, runs no real CLI, has no egress or external side effects, and uses no credentials:
+     - P16-F02/F04 (proxy) concern egress and the browser;
+     - P07 F1/F3 concern checkpoints (M4);
+     - P08 sandboxing concerns the real CLI.
+   - Any task that connects to a real provider, enables network access, or runs shell commands must go through Security first.
+5. **Crate skeletons (exception to "no empty crates").** Each workspace crate must:
+   - contain a minimal working implementation, with tests when it contains logic;
+   - have a README describing its purpose, public API, allowed deps, invariants, tests, and the task that will flesh it out.
 
-   `xtask check-architecture` kiểm README và `[lints] workspace = true`. Crate nào tới exit M2 vẫn chưa có task lấp đầy thì phải xóa.
-6. **Không đổi:** mọi chuẩn MUST về secret, egress, credential; rule F1–F11 của dependency graph; quy định không hardcode provider/model; plugin không truy cập DB; mock không bao giờ là fallback production (ADR-0015 #7); không tuyên bố resume, quota, usage hay sandbox khi chưa kiểm chứng, Unknown phải hiển thị rõ.
+   `xtask check-architecture` checks the README and `[lints] workspace = true`. Remove any crate that still lacks a task to flesh it out at M2 exit.
+6. **Requirements that still apply:** all MUST standards for secrets, egress, and credentials, rules F1–F11 of the dependency graph, the ban on hardcoding providers/models, the prohibition on plugin DB access, and the rule that a mock can never be a production fallback (ADR-0015 #7). Make claims about resume, quota, usage, or sandboxing only after verification, and display Unknown clearly.
 
-## Hệ quả
-- **Được:** Dev-7 và Dev-8 bắt đầu UI ngay trên workspace build được. Backend làm song song qua port. Gate tất định chạy dưới 2 phút trên máy dev và không cần người duyệt.
-- **Mất:** không còn lớp review độc lập trước khi merge (trừ bảo mật). Lỗi logic có thể lọt cho tới khi QA review sau. Bù lại bằng test và contract fixture bắt buộc cho từng task.
-- **Rủi ro lớn nhất:**
-  - P01 IME (Telex/VNI/Hiragana) chưa kiểm tay. Nếu A-IME fail, composer trên Rune bị chặn: theo CLAUDE.md phải ghi ADR và đề xuất phương án, **không** âm thầm đổi sang web stack (ADR-0001, cần user duyệt).
-  - Việc kiểm tay A-IME là task M2-T00, ưu tiên cao nhất, trước khi Dev-7 làm composer (M2-T13).
-- **Làm lại có thể xảy ra** khi P04 hoặc P05 đổi hợp đồng provider. Giảm thiểu: UI chỉ phụ thuộc `emza-protocol`, mock đi qua SDK contract, capability tri-state (`unknown`).
+## Consequences
+- **Benefit:** Dev-7 and Dev-8 can start UI work immediately in a buildable workspace. Backend work proceeds in parallel through ports. The deterministic gate runs in under 2 minutes on the dev machine and requires no reviewer.
+- **Cost:** Independent pre-merge review is removed except for security. Logic errors may go undetected until QA reviews afterward. Required tests and contract fixtures for each task help mitigate this.
+- **Biggest risk:**
+  - P01 IME (Telex/VNI/Hiragana) has not been checked manually. If A-IME fails, the Rune composer is blocked. CLAUDE.md requires recording an ADR and proposing options, with **no** silent switch to a web stack (ADR-0001, user approval required).
+  - The manual A-IME check is M2-T00, the highest-priority task, before Dev-7 works on the composer (M2-T13).
+- **Rework is possible** if P04 or P05 changes the provider contract. Mitigation: the UI depends only on `emza-protocol`, the mock uses the SDK contract, and capabilities are tri-state (`unknown`).
 
-## Đảo ngược
-- Bỏ ngoại lệ thì quay lại quy trình M1 như trước. Code M2 vẫn giữ được vì graph và rule không đổi.
-- Không có migration dữ liệu nào phải rollback: slice chỉ dùng DB local dev.
+## Reversal
+- Removing the exception restores the original M1 process. M2 code can be kept because the graph and rules are unchanged.
+- No data migration needs rollback. The slice uses only a local dev DB.
 
 ## Evidence
-- `docs/delivery/runs/M2/evidence/ci-local-20261201.txt` (skeleton: 9/9 gate đạt kỳ vọng).
+- `docs/delivery/runs/M2/evidence/ci-local-20261201.txt` (skeleton: 9/9 gates met expectations).
 - `docs/delivery/runs/M2/review.md`.
