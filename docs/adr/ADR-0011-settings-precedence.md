@@ -1,34 +1,34 @@
-# ADR-0011: Thứ tự ưu tiên settings
+# ADR-0011: Settings precedence
 
-- **Status:** proposed · không cần POC ở M1 · đóng ở review M0 (M0-T07), kiểm bằng property test ở M2-06
+- **Status:** proposed · no POC needed in M1 · closed at the M0 review (M0-T07), checked with property tests in M2-06
 - **Owner:** TL
-- **Nguồn:** decisions.md (open ADR #11), `plugins-settings.md`, `test-strategy.md` ("settings resolution", "policy intersection")
-- **Ngày:** 2026-12-01 (M0-T02)
-- **Gate:** đóng trước M2-06 (settings schema)
+- **Sources:** decisions.md (open ADR #11), `plugins-settings.md`, `test-strategy.md` ("settings resolution", "policy intersection")
+- **Date:** 2026-12-01 (M0-T02)
+- **Gate:** closed before M2-06 (settings schema)
 
 ## Context
-`plugins-settings.md`: "Defaults→User→Vault→Project→Team/Membership→Thread→Task/Run; device separate. Explicit precedence for overlapping team/member, security intersection. Effective inspector source/lock/reason/reset." Spec chưa nói rõ: (a) Team và Membership xung đột thì bên nào thắng; (b) setting bảo mật/chi tiêu xử lý thế nào khi scope thấp hơn muốn "mở rộng"; (c) lock.
+`plugins-settings.md`: "Defaults→User→Vault→Project→Team/Membership→Thread→Task/Run; device separate. Explicit precedence for overlapping team/member, security intersection. Effective inspector source/lock/reason/reset." The spec does not say: (a) which side wins when Team and Membership conflict; (b) how security/spend settings are handled when a lower scope wants to "widen" them; (c) locks.
 
 ## Alternatives
-| # | Phương án | Ưu | Nhược |
+| # | Option | Pros | Cons |
 |---|---|---|---|
-| A | Một chuỗi override cho mọi key: scope cụ thể nhất thắng | Đơn giản, dễ giải thích | Scope thấp có thể mở rộng quyền/chi tiêu → vi phạm "no privilege expansion" |
-| B | Hai lớp: **preference** override theo scope; **security/spend** lấy giao (intersection, chặt nhất thắng); có lock từ scope cao | Không cho mở rộng quyền; khớp "security intersection" | Registry phải gắn loại merge cho từng key |
-| C | Mọi thay đổi ở scope thấp phải được duyệt | An toàn | Quá nặng cho preference thường |
+| A | One override chain for every key: the most specific scope wins | Simple, easy to explain | A lower scope can widen permissions/spend → violates "no privilege expansion" |
+| B | Two layers: **preferences** override by scope; **security/spend** take the intersection (strictest wins); locks from higher scopes | No privilege expansion; matches "security intersection" | The registry must attach a merge kind to every key |
+| C | Every change at a lower scope needs approval | Safe | Too heavy for ordinary preferences |
 
 ## Trade-offs
-B thêm một thuộc tính (`merge`) cho mỗi key nhưng là cách duy nhất vừa giữ được UX override, vừa không cho mở rộng quyền.
+B adds one attribute (`merge`) per key but is the only way to keep the override UX while preventing privilege expansion.
 
-## Decision dự kiến
-1. **B.** Settings registry khai báo cho mỗi key: `merge = override | intersect | union_deny`, `lockable`, `sensitivity`, `apply_mode`.
-2. **Thứ tự override** (thấp → cao): `Defaults < User < Vault < Project < TeamInstance < Membership < Thread < Task/Run`. Membership (bot trong team cụ thể) cụ thể hơn TeamInstance nên thắng. **Device** là chiều riêng, chỉ dùng cho key có `scope = device` (font, cửa sổ, đường dẫn local), không tham gia chuỗi.
-3. **Intersect** cho quyền, capability, network/file allowlist, chi tiêu/quota, provider/account được phép: giá trị hiệu lực = giao của mọi scope đã đặt; danh sách deny thì hợp (union).
-4. **Lock:** scope cao đặt `locked` → scope thấp không override được; inspector hiện nguồn, lý do lock, cách reset.
-5. Mở rộng quyền ở bất kỳ scope nào → cần approval của người (đúng `security-observability.md`).
-6. Resolver là hàm thuần trong `crates/settings` (không I/O), property test: kết quả `intersect` không bao giờ rộng hơn scope nào đã đặt; lock luôn thắng.
+## Proposed decision
+1. **B.** The settings registry declares for each key: `merge = override | intersect | union_deny`, `lockable`, `sensitivity`, `apply_mode`.
+2. **Override order** (low → high): `Defaults < User < Vault < Project < TeamInstance < Membership < Thread < Task/Run`. Membership (a bot in a specific team) is more specific than TeamInstance, so it wins. **Device** is a separate dimension, used only for keys with `scope = device` (fonts, windows, local paths), and does not take part in the chain.
+3. **Intersect** for permissions, capabilities, network/file allowlists, spend/quota, allowed providers/accounts: the effective value = the intersection of every scope that set it; deny lists are unioned.
+4. **Lock:** a higher scope sets `locked` → lower scopes cannot override; the inspector shows the source, the lock reason and how to reset.
+5. Widening permissions at any scope → requires human approval (as in `security-observability.md`).
+6. The resolver is a pure function in `crates/settings` (no I/O), with property tests: an `intersect` result is never wider than any scope that set it; locks always win.
 
 ## Consequences
-Plugin khai báo key qua SDK phải chọn `merge`; mặc định cho key có `sensitivity = security|spend` là `intersect` và CI chặn khai báo sai. Inspector settings ở M3/M6 dùng output của resolver (source + reason).
+Plugins declaring keys through the SDK must choose `merge`; the default for keys with `sensitivity = security|spend` is `intersect` and CI blocks wrong declarations. The settings inspector in M3/M6 uses the resolver output (source + reason).
 
-## POC để đóng
-Không cần POC ở M1. Đóng ở review M0 (T07); bằng chứng ở M2-06 (property test + unit test cho các xung đột Team/Membership, lock, intersect).
+## POC to close
+No POC needed in M1. Closed at the M0 review (T07); evidence in M2-06 (property tests + unit tests for Team/Membership conflicts, locks, intersect).
