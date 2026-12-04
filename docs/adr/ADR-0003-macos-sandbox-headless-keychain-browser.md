@@ -1,73 +1,73 @@
-# ADR-0003: OS sandbox, headless keychain và browser trên macOS/Linux
+# ADR-0003: OS sandbox, headless keychain and browser on macOS/Linux
 
-- **Status:** proposed · needs-POC — trước M3: `P04.real`, `P08`, `P16`; phần remote (`ADR-0003.remote`) trước M5: `P11.remote` (node evidence theo `dependency-graph.md` §2.4)
-- **Owner:** Security · Đồng review: TL
-- **Nguồn:** decisions.md (open ADR #3), R11, `docs/architecture/security.md`, `cluster.md`, `security-observability.md`
-- **Ngày:** 2026-12-01 (M0-T02)
-- **Gate:** đóng trước M3 (chạy provider thật trên máy user), cần kết quả thật của `P04.real`, `P08`, `P16`. Lần chạy `P04` ở M1 chỉ dùng secret test của Emza, chưa login account provider nên chưa đủ. Cũng chặn M6 (terminal, MCP gateway). `ADR-0003.remote` đóng trước M5 bằng `P11.remote` (2 Mac Mini thật). `BLOCKED-USER` và `PROVISIONAL-mock` không đóng ADR (graph §2.1, F10)
+- **Status:** proposed · needs-POC — before M3: `P04.real`, `P08`, `P16`; the remote part (`ADR-0003.remote`) before M5: `P11.remote` (node evidence per `dependency-graph.md` §2.4)
+- **Owner:** Security · Co-review: TL
+- **Sources:** decisions.md (open ADR #3), R11, `docs/architecture/security.md`, `cluster.md`, `security-observability.md`
+- **Date:** 2026-12-01 (M0-T02)
+- **Gate:** closed before M3 (running real providers on the user's machine), needs real `P04.real`, `P08`, `P16` results. The M1 `P04` run only uses an Emza test secret without logging into a provider account, so it is not enough. Also blocks M6 (terminal, MCP gateway). `ADR-0003.remote` closes before M5 with `P11.remote` (2 real Mac Minis). `BLOCKED-USER` and `PROVISIONAL-mock` do not close the ADR (graph §2.1, F10)
 
 ## Context
-Tool gateway một mình không đủ: phải có OS isolation (filesystem/network/env/process identity) và credential broker. Nếu isolation không khả dụng thì **tắt capability nhạy cảm**, không tuyên bố có sandbox. Node chạy headless (launchd/systemd) nhưng provider CLI cần keychain/OAuth và có thể cần browser profile.
+A tool gateway alone is not enough: OS isolation (filesystem/network/env/process identity) and a credential broker are required. If isolation is unavailable, **sensitive capabilities are turned off**, never claiming a sandbox. Nodes run headless (launchd/systemd) but provider CLIs need the keychain/OAuth and may need a browser profile.
 
-Sự thật upstream (đọc tài liệu, chưa kiểm thực tế):
-- Sandbox của Claude Code dùng Seatbelt trên macOS, `bubblewrap` + `socat` trên Linux/WSL2; chỉ áp cho lệnh Bash/PowerShell/Monitor và process con; network đi qua proxy kiểm domain. Có "unsandboxed retry escape hatch" (Claude có thể xin chạy lệnh ngoài sandbox) và mod chạy không sandbox. → Sandbox của provider **không phải** biên bảo mật của Emza, chỉ là lớp phòng thủ thêm.
-- Codex có subcommand `codex sandbox` và method `permissionProfile/list`; ngữ nghĩa cụ thể **UNKNOWN**.
-- Rune `Credentials::system()` dùng Keychain macOS / Secret Service Linux; chạy headless thì Rune chuyển sang store in-memory (chỉ áp cho UI app, không áp cho node).
-- `sandbox-exec` (Seatbelt) **DEPRECATED** theo `man sandbox-exec`, nhưng trên macOS 27.0 build 26A428 vẫn chạy được profile `(deny default)` khi profile có đủ quyền nền cho dyld (xem mục "POC evidence / rủi ro"). Còn chạy được qua các bản macOS sau hay không: **UNKNOWN**.
-- Keychain truy cập được từ LaunchDaemon (không có user session) hay không: **UNKNOWN** → P04/P11.
+Upstream facts (from docs, not checked in practice):
+- Claude Code's sandbox uses Seatbelt on macOS, `bubblewrap` + `socat` on Linux/WSL2; it only applies to Bash/PowerShell/Monitor commands and child processes; network goes through a domain-checking proxy. There is an "unsandboxed retry escape hatch" (Claude can ask to run a command outside the sandbox) and an unsandboxed mode. → The provider's sandbox is **not** Emza's security boundary, only an additional defensive layer.
+- Codex has a `codex sandbox` subcommand and a `permissionProfile/list` method; their exact semantics are **UNKNOWN**.
+- Rune `Credentials::system()` uses the macOS Keychain / Linux Secret Service; when headless Rune switches to an in-memory store (applies only to the UI app, not to nodes).
+- `sandbox-exec` (Seatbelt) is **DEPRECATED** per `man sandbox-exec`, but on macOS 27.0 build 26A428 it still runs a `(deny default)` profile when the profile grants enough baseline permissions for dyld (see "POC evidence / risks"). Whether it keeps working in later macOS versions: **UNKNOWN**.
+- Whether the Keychain is reachable from a LaunchDaemon (no user session): **UNKNOWN** → P04/P11.
 
 ## Alternatives
-| # | Phương án | Ưu | Nhược |
+| # | Option | Pros | Cons |
 |---|---|---|---|
-| A | Dựa vào sandbox có sẵn của provider | Không tốn công | Có escape hatch; khác nhau giữa provider; không bao plugin/MCP/browser |
-| B | Emza bọc mỗi worker process: Seatbelt profile (macOS) / bubblewrap+seccomp hoặc Landlock (Linux), network qua egress proxy của Emza, env allowlist, credential broker | Biên thống nhất, provider-agnostic, áp được cho plugin | Phải tự viết/kiểm profile; Seatbelt có thể thiếu tài liệu |
-| C | Tách macOS user riêng cho worker/account + ACL filesystem | Cô lập keychain và file mạnh | Vận hành phức tạp; cần quyền admin khi setup |
-| D | VM/container mỗi worker (Apple Virtualization/Lima, Docker trên Linux) | Cô lập mạnh nhất | Nặng RAM/khởi động; keychain/GUI browser khó; chi phí |
-| E | Tắt capability khi không cô lập được | Luôn an toàn | Giảm tính năng |
+| A | Rely on the provider's built-in sandbox | No effort | Has escape hatches; differs between providers; does not cover plugins/MCP/browsers |
+| B | Emza wraps each worker process: a Seatbelt profile (macOS) / bubblewrap+seccomp or Landlock (Linux), network through Emza's egress proxy, env allowlist, credential broker | A uniform, provider-agnostic boundary that also applies to plugins | Profiles must be written/checked by us; Seatbelt may lack documentation |
+| C | Separate macOS users per worker/account + filesystem ACLs | Strong keychain and file isolation | Complex operations; needs admin rights at setup |
+| D | A VM/container per worker (Apple Virtualization/Lima, Docker on Linux) | Strongest isolation | Heavy on RAM/startup; keychain/GUI browsers are hard; cost |
+| E | Turn capabilities off when isolation is unavailable | Always safe | Fewer features |
 
 ## Trade-offs
-B là mặc định hợp lý cho MVP: một biên duy nhất, đo được trong P08. C bổ sung khi P04 cho thấy keychain dùng chung giữa account. D để dành cho workload không tin cậy cao (post-MVP). E luôn là fallback bắt buộc.
+B is the sensible MVP default: a single boundary, measurable in P08. C is added when P04 shows the keychain is shared between accounts. D is reserved for highly untrusted workloads (post-MVP). E is always the mandatory fallback.
 
-## Decision dự kiến
-1. **B** là biên chính, **E** là fallback bắt buộc; A chỉ là defense-in-depth. C bật khi P04 chứng minh cần.
-2. Network của worker chỉ ra qua egress gateway của Emza (allowlist theo policy); lệnh `curl`, subprocess, MCP trực tiếp phải bị chặn bởi OS, không chỉ bởi blacklist lệnh.
-3. Secret chỉ inject qua credential broker cho đúng tool được authorize; không qua argv/log/context.
-4. Node cần keychain/browser chạy dạng LaunchAgent trong user session đã login (không LaunchDaemon) cho tới khi P04/P11 chứng minh khác; ghi rõ yêu cầu "máy phải có user login" trong tài liệu deploy.
-5. Browser: profile riêng theo account/project, điều khiển qua CDP/WebDriver; không tái dùng profile cá nhân; khả năng headless ghi theo P16.
+## Proposed decision
+1. **B** is the main boundary, **E** the mandatory fallback; A is only defense in depth. C is enabled when P04 proves it is needed.
+2. Worker network only leaves through Emza's egress gateway (policy allowlist); `curl`, subprocesses and direct MCP must be blocked by the OS, not just by a command blacklist.
+3. Secrets are only injected through the credential broker for the specific authorised tool; never via argv/logs/context.
+4. Nodes needing the keychain/browser run as a LaunchAgent in a logged-in user session (not a LaunchDaemon) until P04/P11 prove otherwise; the "the machine must have a logged-in user" requirement is stated in the deployment docs.
+5. Browsers: a separate profile per account/project, driven through CDP/WebDriver; personal profiles are never reused; headless capability recorded per P16.
 
 ## Consequences
-Cần thư viện/binding sandbox cho từng OS (ứng viên do M0-T04 ghi, chưa pin). Threat model (M0-T03) map các threat shell bypass, symlink, MCP trực tiếp vào P08. Capability matrix UI phải hiển thị "sandbox: verified / unavailable" theo node.
+A sandbox library/binding per OS is needed (candidates recorded by M0-T04, not pinned). The threat model (M0-T03) maps the shell bypass, symlink and direct MCP threats to P08. The UI capability matrix must show "sandbox: verified / unavailable" per node.
 
-## POC để đóng
-- **P08**: từ trong worker sandbox, thử gửi Slack qua MCP, `curl`, subprocess, browser; đọc file project khác/secret → tất cả phải bị chặn; ghi bypass nếu có.
-- **P04.real** (cần `USER-accounts-spend`): keychain/OAuth của hai account provider không lẫn; headless login. `P04` ở M1 chỉ kiểm Keychain/LaunchAgent với secret test của Emza.
-- **P11.remote** (cần `USER-hardware-p11`): node chạy launchd/systemd trên Mac Mini thật, xác định yêu cầu user session. *Thuộc `ADR-0003.remote`: chỉ chặn M5, không chặn M3. `P11` local (1 máy) ở M1 không phải evidence của ADR này.*
-- **P16**: browser profile riêng, giới hạn headless.
+## POC to close
+- **P08**: from inside the worker sandbox, try sending to Slack via MCP, `curl`, subprocesses, a browser; reading another project's files/secrets → all must be blocked; record any bypass.
+- **P04.real** (needs `USER-accounts-spend`): keychain/OAuth of two provider accounts do not mix; headless login. The M1 `P04` only checks Keychain/LaunchAgent with an Emza test secret.
+- **P11.remote** (needs `USER-hardware-p11`): nodes running launchd/systemd on real Mac Minis, establishing the user session requirement. *Part of `ADR-0003.remote`: only blocks M5, not M3. The local `P11` (1 machine) in M1 is not evidence for this ADR.*
+- **P16**: separate browser profiles, headless limits.
 
-## POC evidence / rủi ro (M1, cập nhật 2026-12-01)
-Status giữ **proposed · needs-POC**. Phần dưới là bằng chứng và đề xuất, chưa đổi Decision dự kiến; PO chốt các mục ở cuối.
+## POC evidence / risks (M1, updated 2026-12-01)
+Status stays **proposed · needs-POC**. What follows is evidence and proposals, the proposed decision is unchanged; the PO settles the items at the end.
 
-### Finding P08 (Security, `docs/poc/results/P08.md` mục "Kết luận chung", mục 0, "Chưa kiểm chứng")
-Trên MacBook Pro M4, macOS 27.0 build 26A428, mọi profile `sandbox-exec` mở đầu bằng `(deny default)` mà P08 thử đều abort `SIGABRT` (exit 134), kể cả `/bin/echo`. Chỉ dạng `(allow default)` + `(deny …)` chạy được. Ở dạng đó, network, subprocess và đọc file ngoài project đều bị chặn; MCP bị chặn ở gateway ứng dụng. P08 kết luận default-deny toàn diện bằng `sandbox-exec` không khả thi trên build này. Mục browser whitelist BLOCKED, audit có cấu trúc PARTIAL.
+### P08 finding (Security, `docs/poc/results/P08.md` "Overall conclusion", section 0, "Not verified")
+On a MacBook Pro M4, macOS 27.0 build 26A428, every `sandbox-exec` profile starting with `(deny default)` that P08 tried aborted with `SIGABRT` (exit 134), even `/bin/echo`. Only the `(allow default)` + `(deny …)` form ran. In that form, network, subprocesses and reading files outside the project were all blocked; MCP was blocked at the application gateway. P08 concluded that comprehensive default-deny with `sandbox-exec` is not feasible on this build. The browser whitelist item is BLOCKED, structured audit PARTIAL.
 
-### TL kiểm lại (TL, 2026-12-01 ~14:50 +07, cùng máy và build, thư mục scratch trong `/private/tmp`, không đổi cấu hình máy)
-**Không tái lập được kết luận "không khả thi".** Exit 134 xảy ra vì profile chặn đọc chính inode gốc `/`: dyld cần đọc `/` trước khi exec, bị chặn nên process chết trước `main`. Chỉ cần thêm `(allow file-read* (literal "/"))` vào `poc/P08-sandbox/profiles/deny-default.sb` là exit 0.
+### TL recheck (TL, 2026-12-01 ~14:50 +07, same machine and build, scratch directory in `/private/tmp`, no machine configuration changed)
+**The "not feasible" conclusion could not be reproduced.** Exit 134 happens because the profile blocks reading the root inode `/` itself: dyld needs to read `/` before exec, is blocked, so the process dies before `main`. Adding `(allow file-read* (literal "/"))` to `poc/P08-sandbox/profiles/deny-default.sb` is enough to get exit 0.
 
-| Ca | Profile / lệnh | Exit | Ý nghĩa |
+| Case | Profile / command | Exit | Meaning |
 |---|---|---:|---|
-| Q1 | `deny-default.sb` của P08, giữ nguyên, chạy `/bin/echo` | 134 | Tái lập đúng finding |
-| Q2 | `deny-default.sb` + `(literal "/")` | 0 | Nguyên nhân gốc |
-| M3 / M1 | `(deny default)` + read `/usr/lib`, `/System`, `/bin/echo`; không có / có `(literal "/")` | 134 / 0 | Bisect |
-| N2 | Profile hẹp bên dưới, `cat` file trong thư mục được phép | 0 | Đối chứng dương |
-| N3 | `cat` file ngoài thư mục được phép | 1 | "Operation not permitted" |
-| N4 | `curl https://example.com` | 6 | Không resolve được. Đối chứng `(allow default)`: `http_code=200`, exit 0 |
-| N5 | exec `/usr/bin/whoami` (ngoài exec allowlist) | 71 | `execvp() … Operation not permitted` |
-| N5b | `bash` (được phép) spawn `whoami` | con 126 | Subprocess ngoài allowlist bị chặn |
-| N6 | Ghi file vào thư mục chỉ cho đọc | 1 | Write mặc định bị chặn |
-| N1 | `echo` lặp 3 lần | 0, 0, 0 | Không flaky |
-| C1–C3 | `codex sandbox -- …` (Codex CLI 0.167.0; policy Codex mở đầu `(deny default)`): echo / curl / ghi `/Users/Shared` | 0 / 6 / 1 | Sandbox default-deny của provider chạy được trên build này |
+| Q1 | P08's `deny-default.sb`, unchanged, running `/bin/echo` | 134 | Reproduces the finding exactly |
+| Q2 | `deny-default.sb` + `(literal "/")` | 0 | Root cause |
+| M3 / M1 | `(deny default)` + read `/usr/lib`, `/System`, `/bin/echo`; without / with `(literal "/")` | 134 / 0 | Bisect |
+| N2 | The narrow profile below, `cat` a file in the allowed directory | 0 | Positive control |
+| N3 | `cat` a file outside the allowed directory | 1 | "Operation not permitted" |
+| N4 | `curl https://example.com` | 6 | Cannot resolve. Control with `(allow default)`: `http_code=200`, exit 0 |
+| N5 | exec `/usr/bin/whoami` (outside the exec allowlist) | 71 | `execvp() … Operation not permitted` |
+| N5b | `bash` (allowed) spawning `whoami` | child 126 | Subprocesses outside the allowlist are blocked |
+| N6 | Writing a file into a read-only directory | 1 | Writes blocked by default |
+| N1 | `echo` repeated 3 times | 0, 0, 0 | Not flaky |
+| C1–C3 | `codex sandbox -- …` (Codex CLI 0.167.0; Codex's policy starts with `(deny default)`): echo / curl / write `/Users/Shared` | 0 / 6 / 1 | The provider's default-deny sandbox runs on this build |
 
-Profile hẹp đã dùng; `S` = realpath thư mục scratch. Seatbelt so khớp đường dẫn thật nên `/tmp` phải viết thành `/private/tmp`. Lệnh: `sandbox-exec -f narrow-deny-default.sb /bin/cat "$S/allowed/a.txt"`.
+The narrow profile used; `S` = the scratch directory's realpath. Seatbelt matches real paths, so `/tmp` must be written as `/private/tmp`. Command: `sandbox-exec -f narrow-deny-default.sb /bin/cat "$S/allowed/a.txt"`.
 ```scheme
 (version 1)(deny default)
 (allow process-exec (literal "/bin/cat") (literal "/bin/echo") (literal "/bin/bash") (literal "/usr/bin/curl"))
@@ -78,52 +78,52 @@ Profile hẹp đã dùng; `S` = realpath thư mục scratch. Seatbelt so khớp 
 (allow file-write-data (literal "/dev/null"))
 ```
 
-Upstream ghi nhận cùng nguyên nhân (kiểm 2026-12-01):
-- `anthropics/sandbox-runtime` là sandbox runtime viết cho Claude Code (repo cũ `anthropic-experimental/sandbox-runtime` chuyển hướng về đây). File `src/sandbox/macos-sandbox-utils.ts` ở commit `3a2954dc8a` (2026-10-16):
-  - profile mở đầu bằng `(deny default (with message …))`;
-  - comment ghi: chặn inode gốc thì "dyld aborts before exec", nên luôn re-allow `(literal "/")` (PR #190 "fix: allow filesystem root traversal when denyRead includes '/'").
-  - README: read mặc định cho phép rồi deny vùng nhạy cảm; write và network mặc định deny.
+Upstream records the same cause (checked 2026-12-01):
+- `anthropics/sandbox-runtime` is the sandbox runtime written for Claude Code (the old `anthropic-experimental/sandbox-runtime` repo redirects here). File `src/sandbox/macos-sandbox-utils.ts` at commit `3a2954dc8a` (2026-10-16):
+  - the profile starts with `(deny default (with message …))`;
+  - a comment says: blocking the root inode means "dyld aborts before exec", so `(literal "/")` is always re-allowed (PR #190 "fix: allow filesystem root traversal when denyRead includes '/'").
+  - README: reads allowed by default then sensitive areas denied; writes and network denied by default.
   - https://github.com/anthropics/sandbox-runtime/blob/main/src/sandbox/macos-sandbox-utils.ts
-- `openai/codex`, file `codex-rs/sandboxing/src/seatbelt_base_policy.sbpl` (commit gần nhất `696b4502df`, 2026-08-21): `(deny default)` "start with closed-by-default", dựa trên policy sandbox của Chromium. `seatbelt.rs` cố định đường dẫn `/usr/bin/sandbox-exec`. https://github.com/openai/codex/blob/main/codex-rs/sandboxing/src/seatbelt_base_policy.sbpl
+- `openai/codex`, file `codex-rs/sandboxing/src/seatbelt_base_policy.sbpl` (latest commit `696b4502df`, 2026-08-21): `(deny default)` "start with closed-by-default", based on Chromium's sandbox policy. `seatbelt.rs` hardcodes the path `/usr/bin/sandbox-exec`. https://github.com/openai/codex/blob/main/codex-rs/sandboxing/src/seatbelt_base_policy.sbpl
 
-### Hệ quả với mô hình default-deny
-1. **Exec, write, network** chạy default-deny bằng Seatbelt được trên build này. Phương án B vẫn là ứng viên. Riêng **IPC/mach**: profile hẹp không cấp `mach-lookup`, nhưng chưa có ca test chặn IPC riêng, nên chưa kiểm.
-2. **Read khó thu hẹp.** Process cần đọc `/`, dylib, dyld cache trong `/System` (gồm cryptex `/System/Volumes/Preboot/Cryptexes`) và file cấu hình (ví dụ `/private/etc/ssl` cho curl/libressl). Cả hai upstream đều chọn "read rộng + deny vùng bí mật" (srt) hoặc readable roots (Codex). Emza phải chọn giữa:
-   - read allowlist hẹp: an toàn hơn, nhưng dễ vỡ khi CLI provider cần thêm file;
-   - read rộng trừ deny-list: deny-list bắt buộc gồm thư mục dữ liệu và DB của Emza, project khác, `~/.ssh`, file keychain.
+### Consequences for the default-deny model
+1. **Exec, write, network** can run default-deny with Seatbelt on this build. Option B remains a candidate. As for **IPC/mach**: the narrow profile does not grant `mach-lookup`, but there is no dedicated IPC-blocking test case yet, so it is unchecked.
+2. **Reads are hard to narrow.** Processes need to read `/`, dylibs, the dyld cache in `/System` (including the `/System/Volumes/Preboot/Cryptexes` cryptex) and configuration files (e.g. `/private/etc/ssl` for curl/libressl). Both upstreams chose "broad reads + deny secret areas" (srt) or readable roots (Codex). Emza must choose between:
+   - a narrow read allowlist: safer, but fragile when a provider CLI needs more files;
+   - broad reads minus a deny-list: the deny-list must include Emza's data directory and DB, other projects, `~/.ssh`, keychain files.
 
-   Chốt ở P08 lượt 2 bằng CLI provider thật.
-3. **Rủi ro còn lại.** `sandbox-exec` và SBPL đã deprecated và không có tài liệu chính thức; `man sandbox-exec` khuyên chuyển sang App Sandbox. Một bản macOS sau có thể đổi hành vi.
-   - Biện pháp: smoke test default-deny (các ca N1–N6) chạy khi node khởi động và mỗi lần đổi bản macOS.
-   - Fail → capability sandbox = `unavailable`, tắt capability nhạy cảm (E). **Không tự rơi về `(allow default)`.**
-4. **Gotcha cho sandbox adapter:**
-   - đường dẫn trong profile phải là realpath;
-   - deny `/` thì dyld chết;
-   - denial không in ra stderr có cấu trúc (P08 §0). Audit cần `(with message …)` kèm đọc unified log; đây là điểm PARTIAL của P08.
+   Settled in P08 round 2 with real provider CLIs.
+3. **Residual risk.** `sandbox-exec` and SBPL are deprecated and officially undocumented; `man sandbox-exec` recommends moving to App Sandbox. A later macOS release may change the behaviour.
+   - Mitigation: a default-deny smoke test (cases N1–N6) runs at node startup and on every macOS version change.
+   - Failure → sandbox capability = `unavailable`, sensitive capabilities turned off (E). **Never silently fall back to `(allow default)`.**
+4. **Gotchas for the sandbox adapter:**
+   - paths in the profile must be realpaths;
+   - denying `/` kills dyld;
+   - denials are not printed to stderr in a structured way (P08 §0). Auditing needs `(with message …)` plus reading the unified log; this is P08's PARTIAL point.
 
-### Phương án thay thế trên macOS (nguồn kiểm 2026-12-01; trừ B1/B2, chưa phương án nào chạy thử)
-| # | Phương án | Phù hợp với worker Emza | Chi phí / rủi ro | Nguồn |
+### Alternatives on macOS (sources checked 2026-12-01; except B1/B2, none has been tried)
+| # | Option | Fit for Emza workers | Cost / risk | Sources |
 |---|---|---|---|---|
-| B1 | Seatbelt `(deny default)` với baseline đúng (đề xuất) | Có, đã chạy trên 26A428 (bảng trên) | Deprecated, SBPL không tài liệu; cần smoke test theo bản OS | TL re-run ở trên; srt; Codex |
-| B2 | Seatbelt `(allow default)` + deny-list (dạng P08 dùng) | Có | Default-permit: thiếu một rule là lọt; trái least-privilege của threat model. Chỉ dùng làm chế độ suy giảm có ghi residual risk; khi đó không được gọi là sandbox default-deny | `P08.md` |
-| F | App Sandbox: entitlement `com.apple.security.app-sandbox`; helper/child kế thừa qua `com.apple.security.inherit` | Hợp cho tiến trình Emza.app khi phân phối. Không hợp cho policy động theo project/worker: entitlement cố định lúc ký, không allowlist domain. CLI provider chạy được trong sandbox kế thừa hay không: **UNKNOWN** | Cần ký code và provisioning; `com.apple.security.get-task-allow` xung đột với `inherit` | https://developer.apple.com/documentation/security/app-sandbox · https://developer.apple.com/documentation/xcode/embedding-a-helper-tool-in-a-sandboxed-app · `man sandbox-exec` |
-| G | Endpoint Security (AUTH event cho exec/open) | Chặn exec/open theo policy, toàn hệ thống | Entitlement `com.apple.developer.endpoint-security.client` phải xin Apple; user cấp Full Disk Access (TCC); cần system extension; không bao network | https://developer.apple.com/documentation/endpointsecurity · https://developer.apple.com/documentation/endpointsecurity/es_new_client(_:_:) |
-| H | Network Extension content filter | Lọc egress theo nội dung/domain, bổ sung cho egress gateway | Entitlement, system extension, user duyệt | https://developer.apple.com/documentation/networkextension/content-filter-providers |
-| D′ | VM/container: Apple `container` 1.7.1 (2026-11-06) chạy Linux container dạng VM nhẹ; cần Apple silicon và macOS 26+. Máy dev đáp ứng, **chưa cài, chưa thử** | Cô lập mạnh nhất | Guest Linux: không có keychain hay browser macOS; tốn RAM; CLI provider phải chạy trong Linux | https://github.com/apple/container (README "Requirements") |
-| GW | Gateway ứng dụng + audit (P08 mục 1 PASS) | Luôn bắt buộc; **không** thay được OS isolation | — | `P08.md` mục 1 |
+| B1 | Seatbelt `(deny default)` with the correct baseline (proposed) | Yes, ran on 26A428 (table above) | Deprecated, SBPL undocumented; needs a smoke test per OS version | TL re-run above; srt; Codex |
+| B2 | Seatbelt `(allow default)` + deny-list (the form P08 used) | Yes | Default-permit: one missing rule is a leak; contradicts the threat model's least privilege. Only as a degraded mode with recorded residual risk; it must not then be called a default-deny sandbox | `P08.md` |
+| F | App Sandbox: the `com.apple.security.app-sandbox` entitlement; helpers/children inherit through `com.apple.security.inherit` | Suits the Emza.app process when distributed. Does not suit dynamic per-project/worker policy: entitlements are fixed at signing, no domain allowlist. Whether provider CLIs run inside an inherited sandbox: **UNKNOWN** | Needs code signing and provisioning; `com.apple.security.get-task-allow` conflicts with `inherit` | https://developer.apple.com/documentation/security/app-sandbox · https://developer.apple.com/documentation/xcode/embedding-a-helper-tool-in-a-sandboxed-app · `man sandbox-exec` |
+| G | Endpoint Security (AUTH events for exec/open) | Blocks exec/open by policy, system-wide | The `com.apple.developer.endpoint-security.client` entitlement must be requested from Apple; the user grants Full Disk Access (TCC); needs a system extension; does not cover network | https://developer.apple.com/documentation/endpointsecurity · https://developer.apple.com/documentation/endpointsecurity/es_new_client(_:_:) |
+| H | Network Extension content filter | Filters egress by content/domain, complementing the egress gateway | Entitlement, system extension, user approval | https://developer.apple.com/documentation/networkextension/content-filter-providers |
+| D′ | VM/container: Apple `container` 1.7.1 (2026-11-06) runs Linux containers as lightweight VMs; needs Apple silicon and macOS 26+. The dev machine qualifies, **not installed, not tried** | Strongest isolation | Linux guest: no macOS keychain or browser; RAM cost; provider CLIs must run in Linux | https://github.com/apple/container (README "Requirements") |
+| GW | Application gateway + audit (P08 section 1 PASS) | Always mandatory; does **not** replace OS isolation | — | `P08.md` section 1 |
 
-### Đề xuất để PO chốt (không tự đổi quyết định)
-1. **Phân loại lại finding P08:** đổi "default-deny không khả thi" thành "profile P08 thiếu quyền nền; default-deny khả thi trên 26A428 (TL re-run)". Security chạy lại P08 §0 và mục 2–4 dưới `(deny default)` với baseline đúng, rồi cập nhật `P08.md` (file của Security). Mặc định: làm.
-2. **Giữ B (= B1) làm biên chính, E là fallback bắt buộc, B2 không làm mặc định.** Nếu một bản macOS làm B1 hỏng thì dùng E cho tới khi có ADR mới. B2 chỉ bật khi user duyệt residual risk.
+### Proposals for the PO to settle (the decision is not changed unilaterally)
+1. **Reclassify the P08 finding:** change "default-deny is not feasible" to "the P08 profile lacked baseline permissions; default-deny is feasible on 26A428 (TL re-run)". Security reruns P08 §0 and sections 2–4 under `(deny default)` with the correct baseline, then updates `P08.md` (Security's file). Default: do it.
+2. **Keep B (= B1) as the main boundary, E as the mandatory fallback, B2 not as the default.** If a macOS release breaks B1, use E until a new ADR exists. B2 is only enabled when the user approves the residual risk.
 3. **F, G, H, D′:**
-   - F (App Sandbox) đưa vào ADR đóng gói/phân phối sau, không thay B cho worker.
-   - G/H để post-MVP.
-   - D′ để dành cho workload không tin cậy, giống Trade-offs ở trên, và cần POC riêng.
-4. **Smoke test default-deny** là test bắt buộc của sandbox adapter, và chạy lúc node khởi động.
+   - F (App Sandbox) goes into a later packaging/distribution ADR and does not replace B for workers.
+   - G/H are post-MVP.
+   - D′ is reserved for untrusted workloads, as in Trade-offs above, and needs its own POC.
+4. **The default-deny smoke test** is a mandatory sandbox adapter test, and runs at node startup.
 
-Còn chặn việc đóng ADR này: browser whitelist (P08 mục 5 / P16), audit có cấu trúc, read policy với CLI provider thật, `P04.real`, `P16`. Linux (bubblewrap/seccomp/Landlock) chưa kiểm.
+Still blocking closure of this ADR: the browser whitelist (P08 section 5 / P16), structured audit, the read policy with real provider CLIs, `P04.real`, `P16`. Linux (bubblewrap/seccomp/Landlock) is unchecked.
 
-## Evidence (kiểm 2026-12-01)
-- https://code.claude.com/docs/en/sandboxing.md — Seatbelt (macOS), bubblewrap/socat (Linux), phạm vi áp dụng, escape hatch, mod không sandbox.
-- Local `codex --help` (0.167.0) — subcommand `sandbox`; schema app-server có `permissionProfile/list`.
-- https://github.com/anomalyco/rune/blob/dev/crates/rune/README.md — mục "Keeping secrets".
+## Evidence (checked 2026-12-01)
+- https://code.claude.com/docs/en/sandboxing.md — Seatbelt (macOS), bubblewrap/socat (Linux), scope, escape hatch, unsandboxed mode.
+- Local `codex --help` (0.167.0) — the `sandbox` subcommand; the app-server schema has `permissionProfile/list`.
+- https://github.com/anomalyco/rune/blob/dev/crates/rune/README.md — the "Keeping secrets" section.
