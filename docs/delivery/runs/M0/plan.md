@@ -1,23 +1,23 @@
 # M0 — Architecture review: plan
-Owner: PO · Bắt đầu: 2026-12-01 · Status: IN PROGRESS
+Owner: PO · Started: 2026-12-01 · Status: IN PROGRESS
 
-## Mục tiêu
-Audit toàn bộ tài liệu, chốt các quyết định kiến trúc nền cần trước POC, để M1 chạy được theo thứ tự mà không có quyết định critical bị ẩn.
+## Goal
+Audit all documentation and settle the foundational architecture decisions needed before the POCs, so M1 can run in order with no hidden critical decision.
 
-## Phạm vi
-- Trong: audit requirements/architecture/engineering docs; ADR (open → proposed); dependency graph (module + milestone); threat model; version candidates (chưa pin); test hardware & POC fixtures; architecture skeleton đề xuất (tài liệu, không scaffold code); engineering checklist map vào backlog.
-- Ngoài: viết code Rust, tạo crate/workspace (M2), pin toolchain (M1), chạy POC (M1), mọi external write, dùng credential thật.
+## Scope
+- In: audit of requirements/architecture/engineering docs; ADRs (open → proposed); dependency graph (modules + milestones); threat model; version candidates (not pinned); test hardware & POC fixtures; a proposed architecture skeleton (documentation, no code scaffolding); engineering checklist mapped into the backlog.
+- Out: writing Rust code, creating crates/the workspace (M2), pinning the toolchain (M1), running POCs (M1), any external write, using real credentials.
 
-## Nguồn (DoR — đã có)
+## Sources (DoR — available)
 README, AGENTS, CLAUDE.md, docs/product/*, docs/architecture/*, docs/engineering/*, docs/delivery/*, docs/poc/plan.md, docs/adr/decisions.md, docs/ui/*.
 
-## Exit gate (từ milestones.md)
-1. Không còn quyết định critical bị ẩn: mọi open ADR có trạng thái + owner + cần POC nào để đóng.
-2. POC plan P01–P16 có acceptance đo được, fixture, hardware, thứ tự chạy, được review.
-3. Engineering gate M0: target tree, dependency allowlist, naming, data/protocol conventions đã review; ADR cho xung đột; checklist map vào backlog.
+## Exit gate (from milestones.md)
+1. No hidden critical decisions remain: every open ADR has a status + owner + which POC closes it.
+2. The P01–P16 POC plan has measurable acceptance, fixtures, hardware and run order, and is reviewed.
+3. M0 engineering gate: target tree, dependency allowlist, naming, data/protocol conventions reviewed; ADRs for conflicts; checklist mapped into the backlog.
 
 ## DoD
-- Đủ deliverable trong break-task.md, mỗi task có evidence (đường dẫn file).
-- review.md có review độc lập (không phải người viết) cho ADR, threat model, POC acceptance.
-- Version/API chỉ ghi khi đã kiểm upstream (link + ngày kiểm); chưa kiểm ghi UNKNOWN.
-- STATUS.md cập nhật M0 với evidence và blocker.
+- Every deliverable in break-task.md exists, each task with evidence (file paths).
+- review.md has an independent review (not by the author) of the ADRs, threat model and POC acceptance.
+- Versions/APIs are only recorded once checked upstream (link + check date); unchecked ones are recorded as UNKNOWN.
+- STATUS.md updated for M0 with evidence and blockers.
