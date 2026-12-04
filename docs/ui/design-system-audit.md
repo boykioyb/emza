@@ -96,68 +96,68 @@ T20 addendum (TL, 2026-12-02, smoothing the UI after the opencode demo; minimal,
 - `components/tab_bar.rs` (new) `TabBar`: flat text tabs, accent underline on the selected tab, disabled tabs dimmed to 0.5 + reason tooltip, role `tablist`/`tab`, `segment{i}` keys kept as in T19. Replaces `kit::SegmentedControl::as_tabs` in the thread header (Settings still uses `SegmentedControl`).
 - `components/breadcrumb.rs`: adds `crumb(&theme)` (only avatar + project / title, no note) to place in the panel header with tabs and buttons.
 - `components/icon.rs`: `IconButtonStyle::Primary` fills with `theme.accent` (emerald), text `accent_fg`; closes the Primary colour question in section 5.
-- `components/thread_row.rs`: meta (ghim, số trả lời, dấu xong, giờ) ẩn khi nghỉ, hiện khi hover hoặc dòng đang chọn (`hover_group` + `group_opacity`); bỏ `Badge` số đếm; giữ spinner, dấu lỗi, chấm chưa đọc.
+- `components/thread_row.rs`: meta (pin, reply count, done mark, time) hidden at rest, shown on hover or on the selected row (`hover_group` + `group_opacity`); the count `Badge` dropped; spinner, error mark and unread dot kept.
 - `components/message_bubble.rs`: bubble user `max_w(USER_BUBBLE)`. `components/composer_frame.rs`: padding MD/SM thay LG.
-- App không còn dùng `kit::titlebar`: T20 bỏ dải titlebar, nút cửa sổ macOS nằm trên sidebar (`Titlebar::new(TITLEBAR_H).traffic_lights(..)`), header panel tự chừa `cx.chrome_insets()`.
+- The app no longer uses `kit::titlebar`: T20 drops the titlebar strip, the macOS window buttons sit over the sidebar (`Titlebar::new(TITLEBAR_H).traffic_lights(..)`), the panel header leaves `cx.chrome_insets()` itself.
 
-Bổ sung T21 (TL, 2026-12-02, control polish lần 3 theo ảnh owner và demo Rune `opencode/session-bottom.png`, `settings-light.png`; tối thiểu, không đổi chữ ký cũ):
+T21 addendum (TL, 2026-12-02, third control polish after the owner's screenshots and the Rune demo `opencode/session-bottom.png`, `settings-light.png`; minimal, old signatures unchanged):
 
-- `theme.rs`: `Theme::field()` (fill ô nhập = `layer_01`, phẳng như panel), `Theme::hairline()` (viền 1 pt `border_base`; HC giữ viền `border` dày `border_width()`), `Theme::muted_control()` (fill neutral `layer_02` + ink `text_secondary` cho control chưa dùng được; **bỏ ở Lô 13**, xem cuối tệp).
+- `theme.rs`: `Theme::field()` (input fill = `layer_01`, flat like the panel), `Theme::hairline()` (1 pt `border_base` border; HC keeps the `border` border with thickness `border_width()`), `Theme::muted_control()` (neutral `layer_02` fill + `text_secondary` ink for controls that cannot be used yet; **removed in Lô 13**, see the end of the file).
 - `kit.rs`:
   - re-export `rune_kit::popover`.
-  - `popover_surface(theme, content)` = `popover::raised(.., radius::LG)`, có thêm viền HC. Dùng cho Cài đặt và ⌘K.
-  - `segmented(theme)`: cao 28, padding_x 12, radius `MD`, inset 2. Track/pill tương phản theo theme.
-  - `switch(theme)`: phẳng (không sheen, không knob depth). Track tắt có viền `border_strong`. Knob trắng ở cả 2 theme, vì palette kit để knob = màu chữ nên light ra knob đen.
-- `lib.rs` mod `size`: `POPOVER` 320 (bề rộng popover kiểu Cài đặt, neo dưới nút).
-- `components/composer_frame.rs`: fill `field()`, viền `hairline()` (focus đổi màu focus), radius `XXL` 16, không shadow.
-- `components/unknown.rs`: `UnknownValue::caption_chip(theme, name)`. Chip 1 dòng cỡ caption màu secondary ("Context: Unknown"), lý do ở tooltip, bỏ glyph ⓘ lệch baseline. (**Lô 15:** dòng chữ mờ không nền "Ngữ cảnh: chưa rõ", xem cuối tệp.)
-- `components/status_bar.rs`: glyph `FOLDER` (key `status-folder`) trước caption, cách mép bằng padding panel.
+  - `popover_surface(theme, content)` = `popover::raised(.., radius::LG)`, with an extra HC border. Used for Settings and ⌘K.
+  - `segmented(theme)`: height 28, padding_x 12, radius `MD`, inset 2. Track/pill contrast follows the theme.
+  - `switch(theme)`: flat (no sheen, no knob depth). The off track has a `border_strong` border. The knob is white in both themes, because the kit palette makes knob = text colour, which gives a black knob in light.
+- `lib.rs` mod `size`: `POPOVER` 320 (width of a Settings-style popover anchored under a button).
+- `components/composer_frame.rs`: `field()` fill, `hairline()` border (focus switches to the focus colour), radius `XXL` 16, no shadow.
+- `components/unknown.rs`: `UnknownValue::caption_chip(theme, name)`. A one-line caption-size chip in the secondary colour ("Context: Unknown"), reason in a tooltip, the off-baseline ⓘ glyph dropped. (**Lô 15:** a dim text line with no background, "Context: unknown", see the end of the file.)
+- `components/status_bar.rs`: `FOLDER` glyph (key `status-folder`) before the caption, offset from the edge by the panel padding.
 - `components/icon.rs`:
-  - `IconButtonStyle::Primary` khi disabled dùng `muted_control()`: không sheen, không shadow, không dim. Emerald chỉ khi bật. (**Đảo ở Lô 13**: nay là accent nhạt.)
-  - Glyph Ghost = `text_secondary` thay `icon_muted` của kit.
-  - Ghost disabled không bị kit dim 50%, bỏ overlay hover/press. Vẫn `El::disabled`, không focus, tooltip lý do.
-  - Đổi so với ghi chú T19 "kit dim control disabled 0.5": giờ chỉ còn áp cho Neutral.
-- `icons.rs` sinh lại: stroke 1.5 (`scripts/gen-lucide-icons.py` `STROKE`), thêm `FOLDER` (`assets/lucide/folder.svg`).
+  - `IconButtonStyle::Primary` when disabled uses `muted_control()`: no sheen, no shadow, no dimming. Emerald only when enabled. (**Reversed in Lô 13**: now a light accent.)
+  - Ghost glyph = `text_secondary` instead of the kit's `icon_muted`.
+  - Disabled Ghost is not dimmed 50% by the kit, hover/press overlays dropped. Still `El::disabled`, not focusable, reason tooltip.
+  - Change from the T19 note "the kit dims disabled controls to 0.5": that now applies only to Neutral.
+- `icons.rs` regenerated: stroke 1.5 (`scripts/gen-lucide-icons.py` `STROKE`), adds `FOLDER` (`assets/lucide/folder.svg`).
 
-Bổ sung T22 (TL, 2026-12-02, Cài đặt thành màn riêng theo demo Rune `examples/settings`, `settings-light.png`; tối thiểu, không đổi chữ ký cũ):
+T22 addendum (TL, 2026-12-02, Settings becomes its own screen after the Rune demo `examples/settings`, `settings-light.png`; minimal, old signatures unchanged):
 
-- `lib.rs` mod `size`: `SETTINGS_COLUMN` 640 (cột nội dung tối đa của màn Cài đặt, căn giữa), `SETTING_ROW` 44 / `SETTING_ROW_COMPACT` 36 (chiều cao một dòng setting theo density). `POPOVER` giữ lại cho popover neo khác, Cài đặt không dùng nữa.
-- `theme.rs`: `Theme::grouped()` trả `(page, card)`. Light: trang `sidebar` (xám) + thẻ `window` (trắng), như demo. Dark và HC: trang `window` + thẻ `surface`. `Theme::setting_row_height()` theo density.
-- `kit.rs`: `settings_card(theme, rows)` = thẻ radius `XL` 12, padding `XS`, fill thẻ của `grouped()`, viền `hairline()` (HC: viền `border` 2 pt). Light thêm bóng 1 pt rất nhẹ (`CARD_SHADOW_ALPHA` 0.06, alpha của `black` trong kit). Giữa các dòng có hairline thụt `MD` hai bên, key `sep{i}`, ẩn khỏi a11y.
-- `icons.rs` sinh lại, thêm `CHEVRON_LEFT` (`assets/lucide/chevron-left.svg`, path `m15 18-6-6 6-6` của Lucide) cho nút Quay lại.
-- App: không có hex/px mới trong view. `apps/desktop/src/shell/settings.rs` chỉ dùng `space`, `radius`, `size`, `Theme` và `kit`.
+- `lib.rs` mod `size`: `SETTINGS_COLUMN` 640 (max content column of the Settings screen, centred), `SETTING_ROW` 44 / `SETTING_ROW_COMPACT` 36 (height of one setting row by density). `POPOVER` is kept for other anchored popovers; Settings no longer uses it.
+- `theme.rs`: `Theme::grouped()` returns `(page, card)`. Light: `sidebar` page (grey) + `window` card (white), as in the demo. Dark and HC: `window` page + `surface` card. `Theme::setting_row_height()` follows density.
+- `kit.rs`: `settings_card(theme, rows)` = card with radius `XL` 12, padding `XS`, the card fill from `grouped()`, `hairline()` border (HC: 2 pt `border` border). Light adds a very light 1 pt shadow (`CARD_SHADOW_ALPHA` 0.06, alpha of the kit's `black`). Rows are separated by hairlines inset by `MD` on both sides, key `sep{i}`, hidden from a11y.
+- `icons.rs` regenerated, adds `CHEVRON_LEFT` (`assets/lucide/chevron-left.svg`, Lucide path `m15 18-6-6 6-6`) for the Back button.
+- App: no new hex/px in views. `apps/desktop/src/shell/settings.rs` uses only `space`, `radius`, `size`, `Theme` and `kit`.
 
-Bổ sung T23 (TL, 2026-12-02, dialog sidebar theo preset kit Rune `Dialog`/`Menu`; tối thiểu, không đổi chữ ký cũ):
+T23 addendum (TL, 2026-12-02, sidebar dialogs after the Rune kit `Dialog`/`Menu` presets; minimal, old signatures unchanged):
 
 - `lib.rs` mod `size`:
-  - `DIALOG` 400: độ rộng tối đa của dialog form hoặc xác nhận, theo `dialog_fit` trong gallery kit.
-  - `PALETTE` 420: độ rộng palette ⌘K, thay số px trong `overlay_box` (đóng T21-F01).
+  - `DIALOG` 400: max width of a form or confirmation dialog, following `dialog_fit` in the kit gallery.
+  - `PALETTE` 420: width of the ⌘K palette, replacing the px number in `overlay_box` (closes T21-F01).
 - `kit.rs`:
-  - Re-export `root`: mount layer overlay ở gốc cửa sổ.
-  - `overlay(theme)`: kit cho dialog và menu. `text_muted` = `text_secondary` của Emza. Ở HC, thêm vòng `border` 2 pt inset vào `elevation.overlay` và `elevation.floating`, vì kit chỉ vẽ bóng nên panel mất mép trên nền đã làm tối.
+  - Re-exports `root`: mounts the overlay layer at the window root.
+  - `overlay(theme)`: kit for dialogs and menus. `text_muted` = Emza's `text_secondary`. In HC, adds a 2 pt inset `border` ring to `elevation.overlay` and `elevation.floating`, because the kit only draws a shadow, so the panel loses its edge on the darkened background.
   - `dialog(key, title)`: `Dialog::new(..).width(size::DIALOG).fit()`.
   - `dialog_body(children)`: key `fields`, `px(LG)`, `gap(SM)`.
   - `dialog_actions(children)`: key `actions`, `padding(LG)`, `gap(SM)`, `justify_end`.
-  - `primary(theme, enabled)`: kit Submit màu accent khi bật; khi tắt là nền `muted_control` phẳng, không sheen, bóng, hover hay press (**Lô 13**: accent nhạt `PRIMARY_DISABLED_ALPHA`, `muted_control` đã xoá).
-  - `primary_button(theme, label, enabled)`: `Button` Submit `Large` + focus ring. Khi bật có `press_on_return`; khi tắt là `disabled(true)`, ra khỏi thứ tự Tab.
-  - `dialog_button(theme, label, variant)`: Ghost cho Hủy, Danger cho xác nhận xoá, cùng cỡ.
-- `components/icon.rs`: `IconButton` Primary dùng `kit::primary`, chung nguồn với nút primary của dialog. Nút Gửi trông như cũ, test T20/T21 xanh.
-- App: không có hex/px mới trong view. `apps/desktop/src/sidebar/view.rs` chỉ dùng `space`, `size`, `Theme` và các preset trên.
-  - Điểm (120, 444) chỉ có trong hook debug `EMZA_DEV_DIALOG=menu` (`slice_playback.rs`).
-- Lệch có chủ đích so với spec T23 (review T23-F02, F03):
-  - Mô tả dialog dùng style mô tả của kit (UI 13/20), không phải caption, vì kit không cho đổi font mô tả.
-  - Title theo mặc định của kit.
+  - `primary(theme, enabled)`: kit Submit in the accent colour when enabled; when disabled a flat `muted_control` background with no sheen, shadow, hover or press (**Lô 13**: light accent `PRIMARY_DISABLED_ALPHA`, `muted_control` removed).
+  - `primary_button(theme, label, enabled)`: `Button` Submit `Large` + focus ring. When enabled it has `press_on_return`; when disabled it is `disabled(true)` and leaves the Tab order.
+  - `dialog_button(theme, label, variant)`: Ghost for Cancel, Danger for delete confirmation, same size.
+- `components/icon.rs`: the Primary `IconButton` uses `kit::primary`, the same source as the dialog primary button. The Send button looks as before, T20/T21 tests green.
+- App: no new hex/px in views. `apps/desktop/src/sidebar/view.rs` uses only `space`, `size`, `Theme` and the presets above.
+  - The point (120, 444) exists only in the debug hook `EMZA_DEV_DIALOG=menu` (`slice_playback.rs`).
+- Deliberate deviations from the T23 spec (review T23-F02, F03):
+  - The dialog description uses the kit's description style (UI 13/20), not caption, because the kit does not allow changing the description font.
+  - The title follows the kit default.
 
-Yêu cầu mở cho Design (chưa chặn slice 1): icon `AT_SIGN` nếu cần nút mention `@` trong composer; `SplitPane` kích thước px (ý 3); quyết định màu Primary của `IconButton` (mục 5).
+Open requests for Design (not blocking slice 1): an `AT_SIGN` icon if an `@` mention button is needed in the composer; px sizing for `SplitPane` (item 3); a decision on the `IconButton` Primary colour (section 5).
 
-## 5. Chưa làm / chưa kiểm chứng
+## 5. Not done / not verified
 
-- Chưa bundle Inter/JetBrains Mono (dòng 3).
-- ~~`IconButtonStyle::Primary` không emerald~~: T20 đổi Primary sang nền `accent` (emerald) theo yêu cầu PO.
-- ⌘P chưa làm; palette ⌘K chưa có ô tìm/lọc, chỉ liệt kê tối đa 6 thread.
-- ~~Chưa vẽ project switcher~~: **Lô 14.2** đã vẽ khi daemon có project (hợp đồng 11), xem cuối tệp; daemon cũ vẫn hiện project dạng heading, không có dropdown giả.
-- Chưa có nút `@` mention trong composer (thiếu icon, ngoài phạm vi slice 1). Nút Đính kèm có nhưng disabled.
-- Inspector chưa dùng `kit::split_pane`, sidebar chưa dùng `kit::sidebar` container (mục 4 ý 3).
+- Inter/JetBrains Mono not bundled yet (row 3).
+- ~~`IconButtonStyle::Primary` is not emerald~~: T20 switched Primary to an `accent` (emerald) background at the PO's request.
+- ⌘P not done; the ⌘K palette has no search/filter box yet and lists at most 6 threads.
+- ~~Project switcher not drawn~~: **Lô 14.2** draws it when the daemon has projects (contract 11), see the end of the file; an old daemon still shows the project as a heading, with no fake dropdown.
+- No `@` mention button in the composer yet (missing icon, outside slice 1). The Attach button exists but is disabled.
+- The inspector does not use `kit::split_pane`, the sidebar does not use the `kit::sidebar` container (section 4, item 3).
 - Reduced motion: kiểm headless qua `set_system_reduced_motion`; chưa bật/tắt cài đặt macOS trên cửa sổ thật.
 - Chưa kiểm bằng screen reader (VoiceOver) và IME thật; chỉ kiểm cây a11y headless (role, label, focusable, thứ tự Tab).
 - Ảnh app và gallery chụp qua `--snap` (render offscreen của Rune), không phải capture cửa sổ thật (máy dev chưa cấp Screen Recording).
