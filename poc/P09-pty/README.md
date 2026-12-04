@@ -1,16 +1,16 @@
 # Emza P09 — Native PTY
 
-POC M1-T05 kiểm tra PTY trên macOS. Daemon giữ tiến trình con, trạng thái màn hình VT và lease theo tab. Client headless trong `tests/p09.rs` mở socket riêng, gửi input/resize và đọc snapshot qua Unix domain socket. Xem tiêu chí và kết quả ở [P09.md](../../docs/poc/results/P09.md).
+POC M1-T05 tests PTYs on macOS. The daemon owns the child process, VT screen state, and per-tab lease. The headless client in `tests/p09.rs` opens a separate socket, sends input and resize requests, and reads snapshots over a Unix domain socket. See [P09.md](../../docs/poc/results/P09.md) for the criteria and results.
 
-## Chạy
+## Run
 
-Yêu cầu Rust 1.99.1, locale `en_US.UTF-8` và Vim/less của hệ thống trong `/usr/bin`. Test tự tạo thư mục fixture riêng trong `/tmp`, chạy daemon riêng và dọn sau mỗi ca.
+Requires Rust 1.99.1, the `en_US.UTF-8` locale, and the system Vim and less binaries in `/usr/bin`. The tests create a separate fixture directory in `/tmp`, start a dedicated daemon, and clean up after each case.
 
 ```sh
 cd poc/P09-pty
 cargo test --locked -- --nocapture
 ```
 
-`src/lib.rs` định nghĩa request/response cho POC. Mỗi frame là độ dài 4 byte big-endian rồi đến JSON. `Open` chọn một fixture cố định. Client có thể quan sát bằng `Snapshot`. `Input`, `Resize` và `Release` yêu cầu token của chính kết nối đang giữ lease trên tab. Nếu `Written.bytes` thấp hơn độ dài yêu cầu, client có thể gửi tiếp phần còn lại. Release hoặc ngắt socket thu hồi lease ngay khi daemon xử lý sự kiện đó.
+`src/lib.rs` defines the POC's requests and responses. Each frame contains a 4-byte big-endian length followed by JSON. `Open` selects a fixed fixture. The client can observe the state with `Snapshot`. `Input`, `Resize`, and `Release` require the token of the connection that holds the tab's lease. If `Written.bytes` is less than the requested length, the client can send the remainder. A release or socket disconnection revokes the lease as soon as the daemon handles that event.
 
-Daemon có tối đa 4 tab và 4 kết nối đang xử lý, 100 hàng scrollback mỗi tab, và giới hạn lưới 60×160, input 256 byte, request 4 KiB, response 512 KiB. Deadline đọc hoặc ghi frame là 5 giây. Khi nhận SIGTERM hoặc sau 20 giây, daemon đóng socket và PTY, rồi thu hồi tiến trình con trực tiếp. Giao thức phục vụ fixture local, dùng thư mục 0700, socket 0600 và kiểm tra UID của peer. Các giới hạn này dùng cho POC.
+The daemon allows up to 4 tabs and 4 connections being handled, with 100 scrollback rows per tab, a grid limit of 60×160, and limits of 256 bytes for input, 4 KiB for requests, and 512 KiB for responses. The deadline for reading or writing a frame is 5 seconds. On SIGTERM or after 20 seconds, the daemon closes the socket and PTY, then reaps the direct child process. The protocol serves local fixtures, uses a directory with mode 0700 and a socket with mode 0600, and verifies the peer UID. These limits apply to the POC.
