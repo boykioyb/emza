@@ -1,13 +1,13 @@
-# Dependency graph — crate/module và milestone/POC
+# Dependency graph — crates/modules and milestones/POCs
 
-- **Owner:** TL · M0-T02 · Ngày: 2026-12-01
-- **Trạng thái:** proposed. Rework F01 sau review M0-T07 (2026-12-01): cạnh cứng/mềm, node `.real`/`.remote`, kiểm policy gate USER (§2.1, §3). Đây là graph **mục tiêu**; chưa có crate nào được tạo (M2 mới tạo workspace, xem `docs/delivery/runs/M0/architecture-skeleton.md`).
-- **Nguồn:** `docs/engineering/repository-layout.md`, `architecture-rules.md`, `plugin-conventions.md`, `protocol-events.md`, `docs/poc/plan.md`, `docs/delivery/milestones.md`, ADR-0001…0015, `runs/M0/test-checklist.md` (thứ tự chạy của QA).
-- **Kiểm cycle:** các khối ` ```deps … ``` ` bên dưới là nguồn máy đọc được. Script ở cuối file đọc chính file này, kiểm cycle, cạnh bị cấm, tên chưa khai báo. M2 thay script bằng xtask chạy trên `cargo metadata --format-version 1` (ADR-0014) và so với file này.
+- **Owner:** TL · M0-T02 · Date: 2026-12-01
+- **Status:** proposed. F01 rework after the M0-T07 review (2026-12-01): hard/soft edges, `.real`/`.remote` nodes, USER gate policy check (§2.1, §3). This is the **target** graph; no crate existed yet at the time (M2 creates the workspace, see `docs/delivery/runs/M0/architecture-skeleton.md`).
+- **Sources:** `docs/engineering/repository-layout.md`, `architecture-rules.md`, `plugin-conventions.md`, `protocol-events.md`, `docs/poc/plan.md`, `docs/delivery/milestones.md`, ADR-0001…0015, `runs/M0/test-checklist.md` (QA's run order).
+- **Cycle check:** the ` ```deps … ``` ` blocks below are the machine-readable source. The script at the end of this file reads this file and checks for cycles, forbidden edges and undeclared names. M2 replaces the script with an xtask that runs on `cargo metadata --format-version 1` (ADR-0014) and compares against this file.
 
 ## 1. Graph crate/module
 
-### 1.1 Sơ đồ tầng (rút gọn)
+### 1.1 Layer diagram (simplified)
 ```mermaid
 flowchart TB
   subgraph apps["apps/* — composition roots (binary)"]
@@ -17,12 +17,12 @@ flowchart TB
     cli["emza (CLI)"]
     supervisor["emza-supervisor"]
   end
-  subgraph adapters["Capability / adapter crates (không gọi nhau)"]
+  subgraph adapters["Capability / adapter crates (do not call each other)"]
     transport; storage; runtime; scheduler; cluster; governance; vault; security; settings; pluginhost["plugin-host"]; learning; maintenance; workbench
   end
   client["client (typed RPC client)"]
   ds["design-system (Rune)"]
-  telemetry["telemetry (chỉ apps dùng)"]
+  telemetry["telemetry (apps only)"]
   application["application (use cases + ports)"]
   domain["domain (pure)"]
   protocol["protocol (emza.v1 DTO/proto)"]
@@ -40,25 +40,25 @@ flowchart TB
   pluginhost --> sdk
   packages --> sdk
 ```
-Đọc sơ đồ: mũi tên = "phụ thuộc vào" (Cargo dependency). Cạnh chi tiết là khối `deps crate` ở 1.3; sơ đồ chỉ là hình minh họa.
+Reading the diagram: arrow = "depends on" (Cargo dependency). The detailed edges are the `deps crate` block in 1.3; the diagram is only an illustration.
 
-### 1.2 Danh mục crate
-| Node | Đường dẫn | Package | Vai trò | Tạo ở |
+### 1.2 Crate catalog
+| Node | Path | Package | Role | Created in |
 |---|---|---|---|---|
-| domain | `crates/domain` | `emza-domain` | Entity, value object, invariant thuần; không I/O | M2 |
+| domain | `crates/domain` | `emza-domain` | Pure entities, value objects, invariants; no I/O | M2 |
 | application | `crates/application` | `emza-application` | Use case, port (trait), orchestration authorization | M2 |
 | protocol | `crates/protocol` | `emza-protocol` | Wire DTO/proto `emza.v1`, handshake, error code | M2 |
 | client | `crates/client` | `emza-client` | Client typed cho desktop/cli/supervisor (ADR-0015 #4) | M2 |
 | transport | `crates/transport` | `emza-transport` | Server-side IPC (UDS) / RPC (mTLS) adapter, node↔control-plane link | M2 |
 | storage | `crates/storage` | `emza-storage` | Repository SQLite, outbox, blob, migration | M2 |
-| settings | `crates/settings` | `emza-settings` | Registry + resolver thuần (ADR-0011) | M2 |
+| settings | `crates/settings` | `emza-settings` | Pure registry + resolver (ADR-0011) | M2 |
 | security | `crates/security` | `emza-security` | Policy, credential broker, sandbox adapter | M2 |
 | vault | `crates/vault` | `emza-vault` | Scoped knowledge/memory/artifact, ACL (M2 run 2: evaluation + gateway, pure; vocabulary and ports in `application::vault`, `Principal` in `domain`, ADR-0020) | M2 |
 | plugin-host | `crates/plugin-host` | `emza-plugin-host` | Package lifecycle, capability, process isolation (ADR-0008) | M2 |
 | runtime | `crates/runtime` | `emza-runtime` | Provider session, worker, process supervisor | M2 (mock) → M3 |
 | telemetry | `crates/telemetry` | `emza-telemetry` | Subscriber tracing, metrics, redaction adapter | M2 |
-| sdk | `sdk/` | `emza-sdk` | Contract công khai cho plugin (ADR-0015 #13) | M2 |
-| providers-mock | `packages/providers/mock` | `emza-provider-mock` | Mock provider qua SDK, chỉ dev/test (ADR-0015 #7) | M2 |
+| sdk | `sdk/` | `emza-sdk` | Public contract for plugins (ADR-0015 #13) | M2 |
+| providers-mock | `packages/providers/mock` | `emza-provider-mock` | Mock provider through the SDK, dev/test only (ADR-0015 #7) | M2 |
 | design-system | `crates/design-system` | `emza-design-system` | Token + component Rune | M3 |
 | providers-claude-code | `packages/providers/claude-code` | `emza-provider-claude-code` | Adapter Claude Code (ADR-0002) | M3 |
 | providers-codex | `packages/providers/codex` | `emza-providers-codex` | Adapter Codex app-server (ADR-0002); depends on `sdk` only, std process APIs, no `nix` | M3 |
@@ -71,16 +71,16 @@ flowchart TB
 | desktop | `apps/desktop` | `emza-desktop` | Composition root Rune | M3 |
 | server | `apps/server` | `emza-server` | Composition root control plane (+ local node role, ADR-0004 #5) | M2 |
 | node | `apps/node` | `emza-node` | Composition root execution node | M5 |
-| cli | `apps/cli` | `emza-cli` (binary `emza`) | Lệnh admin | M2 |
+| cli | `apps/cli` | `emza-cli` (binary `emza`) | Admin commands | M2 |
 | supervisor | `apps/supervisor` | `emza-supervisor` | Lifecycle/update/rollback | M2 |
-| xtask | `xtask/` | `xtask` | Kiểm kiến trúc, đóng gói | M2 |
+| xtask | `xtask/` | `xtask` | Architecture checks, packaging | M2 |
 | tests-harness | `tests/` | `emza-tests` | Contract/E2E/security/recovery cross-crate | M2 |
 
-Composition root nhận thêm cạnh khi crate tương ứng được tạo (ví dụ `server → scheduler` từ M4). Khối dưới là trạng thái mục tiêu sau M7.
+Composition roots gain edges as the matching crates are created (for example `server → scheduler` from M4). The block below is the target state after M7.
 
 ### 1.3 Cạnh (nguồn máy đọc)
 ```deps crate
-# node: phụ thuộc (cách nhau bởi dấu cách). Chỉ crate nội bộ.
+# node: dependencies (space-separated). Internal crates only.
 domain:
 protocol:
 sdk:
