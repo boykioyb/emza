@@ -8,6 +8,7 @@ use emza_application::ports::{
     PortError, SessionCapabilities, StoredAttachment, StoredEvent, Support, ThreadRepository,
 };
 use emza_application::provider::{ProviderSession, SessionEvent, UsageSource};
+use emza_application::session::NewRunSnapshot;
 use emza_domain::ids::{AttachmentId, RunId, ThreadId};
 use emza_domain::run::{RunEvent, RunState};
 
@@ -241,6 +242,21 @@ impl<R: ThreadRepository, P: ProviderSession, C: RunClock, E: RunEventEncoder>
         attachments: &[AttachmentId],
         max_age_ms: i64,
     ) -> Result<Vec<StoredAttachment>, PortError> {
+        self.start_with_attachments_and_snapshot(thread, run, text, attachments, max_age_ms, None)
+    }
+
+    /// [`RunService::start_with_attachments`] that also writes the immutable Leader snapshot in
+    /// the same storage transaction (M3-T15). The snapshot is input to persistence only; the
+    /// provider session pool of M3-T07 is what will execute it per account.
+    pub fn start_with_attachments_and_snapshot(
+        &mut self,
+        thread: ThreadId,
+        run: RunId,
+        text: String,
+        attachments: &[AttachmentId],
+        max_age_ms: i64,
+        snapshot: Option<&NewRunSnapshot>,
+    ) -> Result<Vec<StoredAttachment>, PortError> {
         if text.trim().is_empty() {
             return Err(error("invalid_request", "message is empty", false));
         }
@@ -270,13 +286,23 @@ impl<R: ThreadRepository, P: ProviderSession, C: RunClock, E: RunEventEncoder>
                 ));
             }
         }
-        let stored = self.repository.create_run_with_attachments(
-            &thread,
-            &run,
-            &text,
-            attachments,
-            max_age_ms,
-        )?;
+        let stored = match snapshot {
+            Some(snapshot) => self.repository.create_run_with_snapshot(
+                &thread,
+                &run,
+                &text,
+                attachments,
+                max_age_ms,
+                snapshot,
+            )?,
+            None => self.repository.create_run_with_attachments(
+                &thread,
+                &run,
+                &text,
+                attachments,
+                max_age_ms,
+            )?,
+        };
         let refs = stored
             .iter()
             .map(|attachment| AttachmentRef {

@@ -348,7 +348,7 @@ pub(super) fn resolve_provider(
     db: &mut SqliteStore,
     packages: &Packages,
     selection: &Selection,
-) -> Result<(PathBuf, String, bool), ErrorBody> {
+) -> Result<(PathBuf, String, bool, String, Option<String>), ErrorBody> {
     let store = packages.store().map_err(|_| unusable(AREA))?;
     if let Ok(report) = store.cleanup_staging()
         && report.removed > 0
@@ -380,6 +380,8 @@ pub(super) fn resolve_provider(
         launch.entrypoint,
         launch.provider_name,
         launch.needs_account,
+        launch.package_id,
+        Some(launch.version),
     ))
 }
 

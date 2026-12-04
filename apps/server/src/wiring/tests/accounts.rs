@@ -2,6 +2,8 @@
 //! profile directories and the real mock provider process.
 
 use super::*;
+use emza_application::ports::ThreadRepository;
+use emza_application::session::SessionRepository;
 use emza_protocol::{
     AccountCommand, AccountMode, AccountResult, AccountStatus, LeaderCommand, LeaderResult,
     account_error, leader_error,
@@ -56,11 +58,25 @@ fn set_leader(
     account_id: Option<String>,
     expected: Option<u64>,
 ) -> Result<LeaderResult, emza_protocol::ErrorBody> {
+    set_leader_in(
+        wiring,
+        emza_storage::DEFAULT_PROJECT_ID,
+        account_id,
+        expected,
+    )
+}
+
+fn set_leader_in(
+    wiring: &mut Wiring,
+    project_id: &str,
+    account_id: Option<String>,
+    expected: Option<u64>,
+) -> Result<LeaderResult, emza_protocol::ErrorBody> {
     wiring.leader(
         "uid:1",
         &LeaderCommand::Set {
             request_id: "l-test".to_owned(),
-            project_id: emza_storage::DEFAULT_PROJECT_ID.to_owned(),
+            project_id: project_id.to_owned(),
             name: "Test Leader".to_owned(),
             provider: "mock".to_owned(),
             account_id,
@@ -156,7 +172,7 @@ fn account_remove_is_compare_and_swap_and_in_use_is_typed() {
     assert_eq!(stale.code, account_error::CONFLICT);
     assert!(stale.retryable);
 
-    set_leader(&mut wiring, Some(created.id.clone()), None).expect("leader with account");
+    set_leader(&mut wiring, Some(created.id.clone()), Some(1)).expect("leader with account");
     let used = wiring
         .account(
             "uid:1",
@@ -214,8 +230,25 @@ fn unsupported_model_discovery_is_an_error_and_does_not_invent_models() {
 fn leader_get_and_set_are_explicit_atomic_and_versioned() {
     let db = TestDb::new();
     let mut wiring = db.open("usage");
-    let empty = get_leader(&mut wiring);
-    assert_eq!(empty.project_id, emza_storage::DEFAULT_PROJECT_ID);
+    let project_id = "p-leadertest";
+    let project = emza_domain::ids::ProjectId::parse(project_id).expect("project id");
+    wiring
+        .service
+        .repository_mut()
+        .create_project(&project, "Leader Test")
+        .expect("project");
+    let empty = leader_state(
+        wiring
+            .leader(
+                "uid:1",
+                &LeaderCommand::Get {
+                    request_id: "l-test".to_owned(),
+                    project_id: project_id.to_owned(),
+                },
+            )
+            .expect("leader get"),
+    );
+    assert_eq!(empty.project_id, project_id);
     assert!(empty.leader.is_none(), "explicit empty leader");
 
     let missing_project = wiring
@@ -229,21 +262,21 @@ fn leader_get_and_set_are_explicit_atomic_and_versioned() {
         .expect_err("missing project");
     assert_eq!(missing_project.code, leader_error::NOT_FOUND);
 
-    let created = leader_state(set_leader(&mut wiring, None, None).expect("create leader"));
+    let created =
+        leader_state(set_leader_in(&mut wiring, project_id, None, None).expect("create leader"));
     let leader = created.leader.expect("leader");
     assert_eq!(leader.bot.name, "Test Leader");
     assert_eq!(leader.bot.version, 1);
     assert_eq!(leader.role, "leader");
 
-    let stale = set_leader(&mut wiring, None, Some(99)).expect_err("stale edit");
+    let stale = set_leader_in(&mut wiring, project_id, None, Some(99)).expect_err("stale edit");
     assert_eq!(stale.code, leader_error::CONFLICT);
-    let edited = leader_state(set_leader(&mut wiring, None, Some(1)).expect("edit"));
+    let edited = leader_state(set_leader_in(&mut wiring, project_id, None, Some(1)).expect("edit"));
     let edited = edited.leader.expect("leader");
     assert_eq!(edited.membership_id, leader.membership_id);
     assert_eq!(edited.bot.id, leader.bot.id);
     assert_eq!(edited.bot.version, 2);
 }
-
 #[test]
 fn a_provider_that_needs_an_account_refuses_a_leader_without_one() {
     let db = TestDb::new();
@@ -253,5 +286,89 @@ fn a_provider_that_needs_an_account_refuses_a_leader_without_one() {
     wiring.provider_needs_account = true;
     let refused = set_leader(&mut wiring, None, None).expect_err("account is required");
     assert_eq!(refused.code, leader_error::ACCOUNT_REQUIRED);
-    assert!(get_leader(&mut wiring).leader.is_none());
+    let leader = get_leader(&mut wiring).leader.expect("seed remains");
+    assert_eq!(leader.bot.version, 1);
+    assert_eq!(leader.bot.avatar_key.as_deref(), Some("seed"));
+}
+
+#[test]
+fn the_dev_seed_leader_is_snapshotted_and_edits_do_not_rewrite_history() {
+    let db = TestDb::new();
+    let mut wiring = db.open("usage");
+    let seeded = get_leader(&mut wiring).leader.expect("dev seed leader");
+    assert_eq!(seeded.bot.provider, "mock");
+    assert_eq!(seeded.bot.avatar_key.as_deref(), Some("seed"));
+
+    let first_handle = start(&mut wiring);
+    let first_run = first_handle.split_once(':').expect("handle").1;
+    let first = wiring
+        .service
+        .repository()
+        .run_snapshot(&emza_domain::ids::RunId::parse(first_run).expect("run id"))
+        .expect("snapshot read")
+        .expect("snapshot");
+    assert_eq!(first.values.bot_name, "mock");
+    assert_eq!(
+        first.values.membership_id.as_deref(),
+        Some(seeded.membership_id.as_str())
+    );
+    assert!(!first.values.package_id.is_empty());
+
+    let mut events = Vec::new();
+    drive_until(&mut wiring, &first_handle, &mut events, terminal);
+    set_leader(&mut wiring, None, Some(1)).expect("rename through solo leader edit");
+    let second_handle = wiring.start(THREAD, "after rename").expect("second run");
+    let second_run = second_handle.split_once(':').expect("handle").1;
+    let second = wiring
+        .service
+        .repository()
+        .run_snapshot(&emza_domain::ids::RunId::parse(second_run).expect("run id"))
+        .expect("snapshot read")
+        .expect("snapshot");
+    assert_eq!(second.values.bot_name, "Test Leader");
+    let first_again = wiring
+        .service
+        .repository()
+        .run_snapshot(&emza_domain::ids::RunId::parse(first_run).expect("run id"))
+        .expect("snapshot read")
+        .expect("snapshot");
+    assert_eq!(first_again.values.bot_name, "mock", "history is immutable");
+}
+
+#[test]
+fn run_start_without_a_leader_or_account_writes_nothing() {
+    let db = TestDb::new();
+    let mut wiring = db.open("usage");
+    let project = emza_domain::ids::ProjectId::parse("p-noleader").expect("project id");
+    let group = emza_domain::ids::GroupId::parse("g-noleader").expect("group id");
+    let thread = emza_domain::ids::ThreadId::parse("t-noleader").expect("thread id");
+    wiring
+        .service
+        .repository_mut()
+        .create_project(&project, "No Leader")
+        .expect("project");
+    wiring
+        .service
+        .repository_mut()
+        .create_group_in(&project, &group, "No Leader")
+        .expect("group");
+    wiring
+        .service
+        .repository_mut()
+        .create_thread(&group, &thread, "No Leader")
+        .expect("thread");
+    let refused = wiring
+        .start(thread.as_str(), "hello")
+        .expect_err("no leader");
+    assert_eq!(refused.code, leader_error::NO_LEADER);
+    assert_eq!(wiring.service.queue_depth(), 0, "nothing queued or written");
+
+    wiring.create_group(GROUP, "Group").expect("default group");
+    wiring
+        .create_thread(GROUP, THREAD, "Thread")
+        .expect("default thread");
+    wiring.provider_needs_account = true;
+    let refused = wiring.start(THREAD, "hello").expect_err("account required");
+    assert_eq!(refused.code, leader_error::ACCOUNT_REQUIRED);
+    assert_eq!(wiring.service.queue_depth(), 0, "nothing spawned or queued");
 }

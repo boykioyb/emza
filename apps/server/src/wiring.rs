@@ -179,17 +179,25 @@ impl ProviderConfig {
         &self,
         db: &mut SqliteStore,
         packages: &packages::Packages,
-    ) -> Result<(SpawnSpec, String, bool), ErrorBody> {
+    ) -> Result<(SpawnSpec, String, bool, String, Option<String>), ErrorBody> {
         match &self.selection {
-            Selection::Direct { spec, provider } => Ok((spec.clone(), provider.clone(), true)),
+            Selection::Direct { spec, provider } => Ok((
+                spec.clone(),
+                provider.clone(),
+                // `from_lookup` never creates a direct selection on dev/test; only tests do. Treat
+                // that test shape like the no-account fixture package it starts.
+                !matches!(self.channel.as_str(), "dev" | "test"),
+                provider.clone(),
+                None,
+            )),
             Selection::Package(selection) => {
-                let (program, provider, needs_account) =
+                let (program, provider, needs_account, package_id, package_version) =
                     packages::resolve_provider(db, packages, selection)?;
                 let mut spec = SpawnSpec::new(program);
                 spec.env = self.env.clone();
                 // Same rule as a direct provider (M3-T09): stderr only through the shared redactor.
                 spec.stderr_redactor = Some(emza_telemetry::redact_text);
-                Ok((spec, provider, needs_account))
+                Ok((spec, provider, needs_account, package_id, package_version))
             }
         }
     }
@@ -282,6 +290,11 @@ pub struct Wiring {
     provider_name: String,
     /// Whether the configured provider may run only with an account profile.
     provider_needs_account: bool,
+    /// Package identity snapshot values of the configured provider.
+    provider_package_id: String,
+    provider_package_version: Option<String>,
+    /// Whether this daemon runs on a dev/test channel, where a no-account provider gets a seed Leader.
+    dev_test_channel: bool,
     admission_error: Option<ErrorBody>,
     /// Last field: dropped after the store has closed, so the database is never free while open.
     _lock: DbLock,
@@ -353,7 +366,8 @@ impl Wiring {
         let abandoned = attachments.blobs.swept_on_open();
         // R2-44: on dev and test the provider is a package of the registry; the launch spec is asked once, here.
         let packages = packages::Packages::open(config.channel_kind(), &packages::root_of(db_path));
-        let (spec, expected, provider_needs_account) = config.resolve(&mut store, &packages)?;
+        let (spec, expected, provider_needs_account, provider_package_id, provider_package_version) =
+            config.resolve(&mut store, &packages)?;
         let provider = spawn_provider(&spec, &expected)?;
         let mut service = RunService::new(store, provider, UtcClock, WireEncoder, capacity);
         service.set_attachment_source(Arc::new(attachments.blobs.reader()));
@@ -371,6 +385,9 @@ impl Wiring {
             provider_spec: spec,
             provider_name: expected,
             provider_needs_account,
+            provider_package_id,
+            provider_package_version,
+            dev_test_channel: matches!(config.channel.as_str(), "dev" | "test"),
             admission_error: None,
             _lock: lock,
         };
@@ -381,6 +398,7 @@ impl Wiring {
             wiring.service.repository(),
             &wiring.packages,
         );
+        wiring.seed_dev_leader()?;
         Ok(wiring)
     }
 
@@ -446,8 +464,16 @@ impl Wiring {
         let run =
             new_run_id().map_err(|_| failure("internal", "could not allocate run id", true))?;
         let handle = run_handle(&thread, &run);
+        let snapshot = self.run_snapshot_for_thread(&thread)?;
         self.service
-            .start(thread, run, text.to_owned())
+            .start_with_attachments_and_snapshot(
+                thread,
+                run,
+                text.to_owned(),
+                &[],
+                0,
+                snapshot.as_ref(),
+            )
             .map_err(wire_error)?;
         Ok(handle)
     }

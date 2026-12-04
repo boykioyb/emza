@@ -380,9 +380,17 @@ impl Wiring {
             new_run_id().map_err(|_| failure("internal", "could not allocate run id", true))?;
         let handle = run_handle(&thread, &run);
         let max_age = self.attachments.config.max_age_ms();
+        let snapshot = self.run_snapshot_for_thread(&thread)?;
         let attached = self
             .service
-            .start_with_attachments(thread, run, text.to_owned(), &ids, max_age)
+            .start_with_attachments_and_snapshot(
+                thread,
+                run,
+                text.to_owned(),
+                &ids,
+                max_age,
+                snapshot.as_ref(),
+            )
             .map_err(|error| match error.code {
                 "E_INVALID_ATTACHMENT" => refused(INVALID_ATTACHMENT),
                 "attachments_unsupported" => refused(ATTACHMENTS_UNSUPPORTED),

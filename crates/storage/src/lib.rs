@@ -1282,6 +1282,23 @@ impl SqliteStore {
         self.has_project(project.as_str())
     }
 
+    /// The project a thread belongs to, or `None` when the thread does not exist.
+    pub fn project_of_thread(&self, thread: &ThreadId) -> Result<Option<ProjectId>, PortError> {
+        self.conn
+            .query_row(
+                "SELECT g.project_id FROM thread t JOIN grp g ON g.id = t.group_id WHERE t.id = ?1",
+                [thread.as_str()],
+                |r| r.get::<_, String>(0),
+            )
+            .optional()
+            .map_err(sql)?
+            .map(|id| {
+                ProjectId::parse(&id)
+                    .map_err(|_| err("E_STORAGE", "stored project id is invalid", false))
+            })
+            .transpose()
+    }
+
     /// Creates a group in `project` (contract 11) and moves the project's activity to its
     /// creation, in one transaction. A project that does not exist is `E_INVALID_PROJECT`.
     pub fn create_group_in(

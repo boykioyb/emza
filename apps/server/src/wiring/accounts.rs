@@ -12,6 +12,7 @@ use emza_application::account::{
 use emza_application::leader::{BotFields, LeaderRepository, PrimaryLeader, SoloLeaderUpsert};
 use emza_application::ports::Support;
 use emza_application::provider::{Login, ProviderSession};
+use emza_application::session::NewRunSnapshot;
 use emza_domain::ids::ProjectId;
 use emza_plugin_host::PluginHost;
 use emza_protocol::{
@@ -155,6 +156,104 @@ fn create_profile_dirs(data_root: &std::path::Path, id: &str) -> Result<(), Erro
 }
 
 impl Wiring {
+    /// Seeds the development/test solo Leader of the default project. Only a provider whose
+    /// manifest explicitly needs no account may be seeded; production accounts are never invented.
+    pub(super) fn seed_dev_leader(&mut self) -> Result<(), ErrorBody> {
+        if !self.dev_test_channel || self.provider_needs_account {
+            return Ok(());
+        }
+        let project =
+            ProjectId::parse(emza_storage::DEFAULT_PROJECT_ID).map_err(|_| invalid_leader())?;
+        if self
+            .service
+            .repository()
+            .primary_leader(&project)
+            .map_err(leader_port_error)?
+            .is_some()
+        {
+            return Ok(());
+        }
+        let random = || {
+            random_id().map_err(|_| {
+                refusal(
+                    leader_error::UNAVAILABLE,
+                    "leader service is unavailable",
+                    true,
+                )
+            })
+        };
+        let upsert = SoloLeaderUpsert {
+            project,
+            bot_definition_id: format!("bot-{}", random()?),
+            membership_id: format!("mem-{}", random()?),
+            fields: BotFields {
+                name: self.provider_name.clone(),
+                provider: self.provider_name.clone(),
+                default_model: None,
+                avatar_key: Some("seed".to_owned()),
+            },
+            account_id: None,
+            expected_bot_version: None,
+        };
+        self.service
+            .repository_mut()
+            .put_solo_leader(&upsert)
+            .map_err(leader_port_error)?;
+        Ok(())
+    }
+
+    /// Resolves the Leader a run of `thread` would use and turns it into the immutable snapshot
+    /// written with the run. No provider process is spawned here; until M3-T07's pool exists, a
+    /// provider that needs an account is fail-closed rather than run in the wrong environment.
+    pub(super) fn run_snapshot_for_thread(
+        &self,
+        thread: &emza_domain::ids::ThreadId,
+    ) -> Result<Option<NewRunSnapshot>, ErrorBody> {
+        let Some(project) = self
+            .service
+            .repository()
+            .project_of_thread(thread)
+            .map_err(leader_port_error)?
+        else {
+            return Ok(None);
+        };
+        let primary = self
+            .service
+            .repository()
+            .primary_leader(&project)
+            .map_err(leader_port_error)?
+            .ok_or_else(|| refusal(leader_error::NO_LEADER, "choose a Leader first", false))?;
+        if primary.bot.fields.provider != self.provider_name {
+            return Err(refusal(
+                leader_error::UNAVAILABLE,
+                "leader provider is unavailable",
+                true,
+            ));
+        }
+        if self.provider_needs_account {
+            if primary.membership.account_id.is_none() {
+                return Err(refusal(
+                    leader_error::ACCOUNT_REQUIRED,
+                    "choose an account first",
+                    false,
+                ));
+            }
+            return Err(refusal(
+                account_error::UNAVAILABLE,
+                "provider account runtime is unavailable",
+                true,
+            ));
+        }
+        Ok(Some(NewRunSnapshot {
+            package_id: self.provider_package_id.clone(),
+            package_version: self.provider_package_version.clone(),
+            account_id: primary.membership.account_id.clone(),
+            model_id: primary.bot.fields.default_model.clone(),
+            bot_name: primary.bot.fields.name.clone(),
+            membership_id: Some(primary.membership.id.clone()),
+        }))
+    }
+
     fn probe_account(&self, account: &Account) -> Result<PluginHost, ErrorBody> {
         if account.provider != self.provider_name {
             return Err(refusal(
