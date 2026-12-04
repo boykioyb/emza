@@ -118,8 +118,21 @@ mod tests {
     use super::*;
 
     #[test]
-    fn english_is_the_source_of_every_app_key() {
+    fn app_catalogs_cover_every_required_english_key() {
         assert_eq!(APP.catalog_gaps(), Vec::new());
+    }
+
+    #[test]
+    fn japanese_uses_the_same_reply_count_template_for_one_and_many() {
+        set_current(Locale::Ja);
+        assert_eq!(
+            t_args("workspace.card.reply_count", &[("count", "1")]),
+            "返信1件"
+        );
+        assert_eq!(
+            t_args("workspace.card.reply_count", &[("count", "2")]),
+            "返信2件"
+        );
     }
 
     #[test]
