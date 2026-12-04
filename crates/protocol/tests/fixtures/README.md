@@ -1,147 +1,147 @@
-# Fixtures `emza.v1` (M2-T02)
+# `emza.v1` fixtures (M2-T02)
 
-Mỗi file là một JSON array các event (đúng thứ tự gửi), mỗi phần tử là một frame trên wire.
-Dùng cho T04 (mock provider), T10a (nguồn event giả của desktop), T03/T09 (storage/client).
-Fixture **ổn định**: chỉ thêm file mới, không sửa file cũ (đổi = đổi hợp đồng, báo owner T02).
+Each file is a JSON array of events in send order. Each element is one wire frame.
+Used by T04 (mock provider), T10a (desktop mock event source), and T03/T09 (storage/client).
+Fixtures are **stable**. Add new files only. Changing an existing file changes the contract and requires notifying the T02 owner.
 
-| File | Ca | Điểm cần kiểm |
+| File | Case | What to check |
 |---|---|---|
-| `normal-run.json` | Chạy thường, có tool + usage từ provider | Chuỗi đầy đủ, `duration_ms` có |
-| `missing-usage.json` | Usage không có số | `input`/`output` = `None`, hiển thị Unknown, không phải 0 |
-| `failed-run.json` | Tool lỗi rồi `run.failed` | `ErrorBody{code,message,retryable}`; `tool.finished` thiếu `duration_ms` = `None` |
-| `interrupted-run.json` | Dừng giữa stream | `run.interrupted` là terminal |
-| `no-interrupt-support.json` | `interrupt:false` | UI ẩn Stop |
-| `duplicate-events.json` | Trùng `(run_id, seq)` (at-least-once) | Consumer bỏ bản trùng; kết quả = seq 1..5 |
-| `unknown-event.json` | Event lạ + field thừa | `Event::Unknown`, vẫn giữ `seq`, không crash |
+| `normal-run.json` | Normal run with a tool and usage from the provider | Complete sequence, with `duration_ms` present |
+| `missing-usage.json` | Usage has no numeric values | `input`/`output` = `None`, display Unknown instead of 0 |
+| `failed-run.json` | Tool fails, then `run.failed` | `ErrorBody{code,message,retryable}`; missing `duration_ms` on `tool.finished` = `None` |
+| `interrupted-run.json` | Stop midstream | `run.interrupted` is terminal |
+| `no-interrupt-support.json` | `interrupt:false` | UI hides Stop |
+| `duplicate-events.json` | Duplicate `(run_id, seq)` (at-least-once delivery) | Consumer drops duplicates, resulting in seq 1..5 |
+| `unknown-event.json` | Unrecognized event with an extra field | `Event::Unknown`, preserves `seq` without crashing |
 
-Event chạy chậm = cùng chuỗi, chỉ khác `occurred_at`/timer phát lại (việc của mock, không cần file riêng).
+Slow events use the same sequence with different `occurred_at` values or replay timing (handled by the mock, no separate file needed).
 
-## Hợp đồng 7: `thread.history` (T16c)
-Các file dưới đây **không** là array event: mỗi file là một frame (hoặc array frame) của request/reply. Test: `crates/protocol/tests/fixtures.rs` (`thread_history_*`).
+## Contract 7: `thread.history` (T16c)
+The files below **do not** contain event arrays. Each file contains a request/reply frame or an array of such frames. Test: `crates/protocol/tests/fixtures.rs` (`thread_history_*`).
 
-| File | Ca |
+| File | Case |
 |---|---|
-| `thread-history-request.json` | Trang đầu (không `before`/`limit`) và trang sau (`before`, `limit`) |
-| `thread-history-ack.json` | Ba run mới nhất trước: có `duration_ms`; `lost` không `duration_ms`; run trước migration v2 không `user_text`; `next_before` |
-| `thread-history-last-page.json` | Hết run: `runs` rỗng, không `next_before` |
-| `thread-history-unknown-state.json` | `state` lạ → `RunStatus::Unknown`; trường thừa bị bỏ qua (client cũ gặp server mới) |
-| `thread-history-old-server-error.json` | Client mới gặp server cũ: `error` `invalid_request`, không phải ack |
+| `thread-history-request.json` | First page (no `before`/`limit`) and subsequent page (`before`, `limit`) |
+| `thread-history-ack.json` | Three runs, newest first: a run with `duration_ms`, a `lost` run without `duration_ms`, and a run predating migration v2 without `user_text`, plus `next_before` |
+| `thread-history-last-page.json` | No more runs: empty `runs` and no `next_before` |
+| `thread-history-unknown-state.json` | Unrecognized `state` → `RunStatus::Unknown`, extra fields ignored (older client with a newer server) |
+| `thread-history-old-server-error.json` | Newer client with an older server: `error` `invalid_request` instead of an ack |
 
-## Hợp đồng 8: thread 2 cấp (ADR-0022)
-Cộng thêm, không đổi frame cũ: `parent_id` tùy chọn, vắng thì không được serialize (`skip_serializing_if`), nên mọi fixture và frame trước đó vẫn decode và re-encode y nguyên. Test: `fixtures.rs` (`two_level_threads::*`).
+## Contract 8: 2-level threads (ADR-0022)
+Adds optional `parent_id` without changing existing frames. When absent, it must be omitted from serialization (`skip_serializing_if`), so all previous fixtures and frames still decode and re-encode unchanged. Test: `fixtures.rs` (`two_level_threads::*`).
 
-| File | Ca |
+| File | Case |
 |---|---|
-| `thread-create-child.json` | `thread.create` không `parent_id` (thread gốc) và có `parent_id` (thread con) |
-| `thread-list-with-parent.json` | `thread.list` phẳng: thread gốc không `parent_id`, thread con có `parent_id` |
-| `thread-create-ack-old-daemon.json` | Ack của daemon cũ cho `thread.create` có `parent_id`: **không** có `parent_id` trong thread trả về. Client phải coi là daemon chưa hỗ trợ |
+| `thread-create-child.json` | `thread.create` without `parent_id` (root thread) and with `parent_id` (child thread) |
+| `thread-list-with-parent.json` | Flat `thread.list`: root thread without `parent_id` and child thread with `parent_id` |
+| `thread-create-ack-old-daemon.json` | Older daemon's ack to `thread.create` with `parent_id`: returned thread has **no** `parent_id`. The client must treat this as unsupported |
 
-## Hợp đồng 9: phân trang `thread.list`
-Cộng thêm: `before?`/`limit?` ở request và `next_before?` ở `result` đều `skip_serializing_if = none`, nên frame và fixture trước đó vẫn decode và re-encode y nguyên. Test: `fixtures.rs` (`paged_thread_list::*`). Fixture cũ `thread-list-with-parent.json` là "daemon cũ trả cả danh sách, không `next_before`".
+## Contract 9: `thread.list` pagination
+Adds `before?`/`limit?` to requests and `next_before?` to `result`, all with `skip_serializing_if = none`, so previous frames and fixtures still decode and re-encode unchanged. Test: `fixtures.rs` (`paged_thread_list::*`). The existing fixture `thread-list-with-parent.json` represents an older daemon returning the full list without `next_before`.
 
-| File | Ca |
+| File | Case |
 |---|---|
-| `thread-list-request.json` | Trang đầu (không `before`/`limit`, đúng frame client cũ gửi) và trang sau (`group_id`, `before`, `limit`) |
-| `thread-list-page-ack.json` | Một trang còn tiếp: `threads` phẳng (cha trước con) + `result.next_before` |
-| `thread-list-last-page-ack.json` | Trang cuối: không `next_before` |
-| `thread-list-old-daemon-too-many.json` | Daemon cũ khi quá 256 thread: `invalid_request` "select a group with fewer threads" (client mới không được lặp lại) |
-| `thread-list-invalid-cursor.json` | Daemon mới khi `before` lạ hoặc sai định dạng: `invalid_request` "invalid cursor", cùng một câu cho mọi trường hợp |
+| `thread-list-request.json` | First page (no `before`/`limit`, the exact frame an older client sends) and subsequent page (`group_id`, `before`, `limit`) |
+| `thread-list-page-ack.json` | Page with more results: flat `threads` (parent before child) + `result.next_before` |
+| `thread-list-last-page-ack.json` | Last page: no `next_before` |
+| `thread-list-old-daemon-too-many.json` | Older daemon with more than 256 threads: `invalid_request` "select a group with fewer threads" (the newer client must not retry) |
+| `thread-list-invalid-cursor.json` | Newer daemon with an unrecognized or malformed `before`: `invalid_request` "invalid cursor", with the same message in every case |
 
-## Hợp đồng 10: group feed (`group.list`, `group.create`, `thread.list` theo `kind`)
-Cộng thêm: `kind?`/`parent_id?` ở `thread.list`, các trường thẻ tùy chọn ở `ThreadSummary`, `groups`/`group`/`list_kind` ở `result` đều `skip_serializing_if = none`; frame và fixture trước đó vẫn decode và re-encode y nguyên. Test: `fixtures.rs` (`group_feed::*`).
+## Contract 10: group feed (`group.list`, `group.create`, `thread.list` by `kind`)
+Adds `kind?`/`parent_id?` to `thread.list`, optional card fields to `ThreadSummary`, and `groups`/`group`/`list_kind` to `result`, all with `skip_serializing_if = none`. Previous frames and fixtures still decode and re-encode unchanged. Test: `fixtures.rs` (`group_feed::*`).
 
-| File | Ca |
+| File | Case |
 |---|---|
-| `group-list-request.json` | `group.list` trang đầu, trang sau (`before`, `limit`), và `group.create` |
-| `group-list-ack.json` | Hai group: có `latest_thread_title`, và group chưa có thread (không có trường đó); `next_before` |
-| `group-create-ack.json` | `group.create` trả `result.group` |
-| `group-old-daemon-unknown-type.json` | Daemon cũ trả lời `group.*`: `invalid_request` "unknown command type" (client biến thành `unsupported`) |
-| `group-create-invalid-title.json` | Daemon mới từ chối tiêu đề: `invalid_request` "invalid group title" (client **không** biến thành `unsupported`) |
-| `thread-list-feed-request.json` | `thread.list` `kind` `roots` (có `group_id`, `limit`) và `children` (có `parent_id`, `before`) |
-| `thread-list-roots-ack.json` | Thẻ có `created_at`, `last_activity_at`, `run_count`, `child_count`, `last_run_state`; `list_kind` `roots`; `next_before` |
-| `thread-list-roots-old-daemon-ack.json` | Daemon cũ bỏ qua `kind` và trả danh sách phẳng cũ, **không có** `list_kind`: client phải coi là chưa hỗ trợ, không coi là danh sách thread gốc |
-| `thread-create-ack-card.json` | Ack `thread.create` có các trường thẻ (0 run, 0 con) |
+| `group-list-request.json` | First and subsequent pages of `group.list` (`before`, `limit`), and `group.create` |
+| `group-list-ack.json` | Two groups, one with `latest_thread_title` and one with no threads or title field, plus `next_before` |
+| `group-create-ack.json` | `group.create` returns `result.group` |
+| `group-old-daemon-unknown-type.json` | Older daemon replies to `group.*` with `invalid_request` "unknown command type" (client maps it to `unsupported`) |
+| `group-create-invalid-title.json` | Newer daemon rejects the title: `invalid_request` "invalid group title" (client does **not** map it to `unsupported`) |
+| `thread-list-feed-request.json` | `thread.list` with `kind` `roots` (with `group_id`, `limit`) and `children` (with `parent_id`, `before`) |
+| `thread-list-roots-ack.json` | Card with `created_at`, `last_activity_at`, `run_count`, `child_count`, `last_run_state`; `list_kind` `roots`; `next_before` |
+| `thread-list-roots-old-daemon-ack.json` | Older daemon ignores `kind` and returns the legacy flat list with **no** `list_kind`. The client must treat root listing as unsupported and must not interpret the result as a list of root threads |
+| `thread-create-ack-card.json` | `thread.create` ack with card fields (0 runs, 0 children) |
 
-## Hợp đồng 11: project (`project.list`, `project.create`, `project.rename`, `project_id` ở `group.*`)
-Cộng thêm: `project_id?` ở `group.list`/`group.create`, `projects`/`project`/`project_id` ở `result`, và ba lệnh mới; vắng thì không được serialize, nên frame và fixture trước đó vẫn decode và re-encode y nguyên. Test: `fixtures.rs` (`project_wire::*`). Fixture cũ `group-list-ack.json` (không có `project_id`) là "daemon hợp đồng 10 trả lời `group.list` có `project_id`": client phải coi là chưa hỗ trợ project.
+## Contract 11: projects (`project.list`, `project.create`, `project.rename`, `project_id` on `group.*`)
+Adds `project_id?` to `group.list`/`group.create`, `projects`/`project`/`project_id` to `result`, and three new commands. Absent fields must be omitted from serialization, so previous frames and fixtures still decode and re-encode unchanged. Test: `fixtures.rs` (`project_wire::*`). The existing fixture `group-list-ack.json` (without `project_id`) represents a contract 10 daemon replying to `group.list` with `project_id` in the request. The client must treat projects as unsupported.
 
-| File | Ca |
+| File | Case |
 |---|---|
-| `project-list-request.json` | `project.list` trang đầu, trang sau (`before`, `limit`) và `project.create` |
-| `project-list-ack.json` | Hai project (một có group, một chưa) và `next_before` |
-| `project-create-ack.json` | `project.create` trả `result.project` |
+| `project-list-request.json` | First and subsequent pages of `project.list` (`before`, `limit`), and `project.create` |
+| `project-list-ack.json` | Two projects (one with a group, one without) and `next_before` |
+| `project-create-ack.json` | `project.create` returns `result.project` |
 | `project-rename-request.json` | `project.rename` (`project_id`, `title`) |
-| `project-rename-ack.json` | `project.rename` trả `result.project` như đã lưu; `last_activity_at` không đổi vì đổi tên không phải hoạt động |
-| `project-rename-invalid-project.json` / `project-rename-invalid-title.json` | `project.rename` bị từ chối: đúng hai câu của `project.create`/`group.create`, không có câu thứ ba |
-| `project-old-daemon-unknown-type.json` | Daemon cũ trả lời `project.*`: `invalid_request` "unknown command type" (client biến thành `unsupported`) |
-| `project-create-invalid-title.json` | Daemon mới từ chối tiêu đề: `invalid_request` "invalid project title" (client **không** biến thành `unsupported`) |
-| `group-project-request.json` | `group.list` và `group.create` có `project_id` |
-| `group-list-project-ack.json` | `group.list` có echo `result.project_id` |
-| `group-create-project-ack.json` | `group.create` có echo `result.project_id` |
-| `group-create-invalid-project.json` | `group.create` với project lạ: `invalid_request` "invalid project" (không phải câu của tiêu đề) |
+| `project-rename-ack.json` | `project.rename` returns the persisted `result.project`. `last_activity_at` stays the same because renaming does not count as activity |
+| `project-rename-invalid-project.json` / `project-rename-invalid-title.json` | `project.rename` is rejected with exactly the two messages from `project.create`/`group.create`, with no third message |
+| `project-old-daemon-unknown-type.json` | Older daemon replies to `project.*` with `invalid_request` "unknown command type" (client maps it to `unsupported`) |
+| `project-create-invalid-title.json` | Newer daemon rejects the title: `invalid_request` "invalid project title" (client does **not** map it to `unsupported`) |
+| `group-project-request.json` | `group.list` and `group.create` with `project_id` |
+| `group-list-project-ack.json` | `group.list` echoes `result.project_id` |
+| `group-create-project-ack.json` | `group.create` echoes `result.project_id` |
+| `group-create-invalid-project.json` | `group.create` with an unrecognized project: `invalid_request` "invalid project" (distinct from the invalid-title message) |
 
-## Hợp đồng 12: đính kèm (`attachment.*`, `attachment_ids` ở `run.start`)
-Cộng thêm: năm lệnh `attachment.limits|begin|chunk|finish|cancel`, `attachment_ids?` ở `run.start`, `attachment_limits`/`upload`/`received`/`attachment`/`attachments` ở `result`, `attachments` ở `RunSummary` (rỗng thì không có khóa), `attachments?` ở `provider.capabilities` (vắng là "chưa rõ", không phải "không"); frame và fixture trước đó vẫn decode và re-encode y nguyên. Test: `fixtures.rs` (`attachments_wire::*`) và `src/attachment.rs` (codec, sha256). ADR-0025.
+## Contract 12: attachments (`attachment.*`, `attachment_ids` on `run.start`)
+Adds five commands `attachment.limits|begin|chunk|finish|cancel`, `attachment_ids?` to `run.start`, `attachment_limits`/`upload`/`received`/`attachment`/`attachments` to `result`, `attachments` to `RunSummary` (key omitted when empty), and `attachments?` to `provider.capabilities` (absence means "unknown" rather than "no"). Previous frames and fixtures still decode and re-encode unchanged. Tests: `fixtures.rs` (`attachments_wire::*`) and `src/attachment.rs` (codec, sha256). ADR-0025.
 
-| File | Ca |
+| File | Case |
 |---|---|
-| `attachment-requests.json` | Sáu khung: `limits`, hai `begin` (có và không `media_type`), `chunk` ("hello" base64 ở offset 0), `finish` (sha256 của "hello"), `cancel` |
-| `attachment-limits-ack.json` | `attachment_limits` mặc định: 20 MiB, 10 file, khúc 32 KiB |
+| `attachment-requests.json` | Six frames: `limits`, two `begin` (with and without `media_type`), `chunk` ("hello" in base64 at offset 0), `finish` (sha256 of "hello"), `cancel` |
+| `attachment-limits-ack.json` | Default `attachment_limits`: 20 MiB, 10 files, 32 KiB chunks |
 | `attachment-begin-ack.json` | `upload {upload_id, chunk_bytes}` |
 | `attachment-chunk-ack.json` | `received` |
-| `attachment-finish-ack.json` | `attachment` đã lưu (tên đã sạch, hash khớp "hello") |
-| `attachment-cancel-ack.json` | ack rỗng |
-| `run-start-attachments-request.json` | `run.start` có hai `attachment_ids`, và một không có (khung y như trước hợp đồng 12) |
-| `run-start-attachments-ack.json` | ack có `run_id` và `attachments` (echo, đúng thứ tự); thiếu echo là dấu hiệu daemon cũ |
-| `thread-history-attachments-ack.json` | Trang lịch sử: một run có đính kèm, một run không có khóa `attachments` |
-| `provider-capabilities-attachments.json` | Ba sự kiện: `attachments` true, false, và vắng (chưa rõ) |
-| `attachment-old-daemon-unknown-type.json` | Daemon cũ trả lời `attachment.*`: "unknown command type" (client biến thành `unsupported`) |
-| `attachment-errors.json` | Mười ba câu lỗi cố định, theo thứ tự trong ADR-0025 mục 6 |
+| `attachment-finish-ack.json` | Persisted `attachment` (sanitized name, hash matches "hello") |
+| `attachment-cancel-ack.json` | Empty ack |
+| `run-start-attachments-request.json` | A `run.start` with two `attachment_ids` and one without (same frame as before contract 12) |
+| `run-start-attachments-ack.json` | Ack with `run_id` and `attachments` (echoed in the correct order). A missing echo indicates an older daemon |
+| `thread-history-attachments-ack.json` | History page: one run with an attachment, one run without the `attachments` key |
+| `provider-capabilities-attachments.json` | Three events: `attachments` true, false, and absent (unknown) |
+| `attachment-old-daemon-unknown-type.json` | Older daemon replies to `attachment.*` with "unknown command type" (client maps it to `unsupported`) |
+| `attachment-errors.json` | Thirteen fixed error messages in the order specified in ADR-0025 section 6 |
 
-## Hợp đồng 13: `system.health` (R2-10, ADR-0019)
-Cộng thêm: lệnh `system.health` và trường tùy chọn `health` ở `result`; frame và fixture trước đó vẫn decode và re-encode y nguyên. Trường chưa biết thì **vắng** (không bao giờ là `0`); `provider` có giá trị `unknown` tường minh. Reply ≤ 1 KiB (`HEALTH_MAX_BYTES`), không đường dẫn, env, tên provider hay text run. Test: `system_health.rs`.
+## Contract 13: `system.health` (R2-10, ADR-0019)
+Adds the `system.health` command and optional `health` field in `result`. Previous frames and fixtures still decode and re-encode unchanged. Fields with unknown values are **omitted** (never `0`). `provider` has an explicit `unknown` value. Reply ≤ 1 KiB (`HEALTH_MAX_BYTES`), with no paths, environment variables, provider names, or run text. Test: `system_health.rs`.
 
-| File | Ca |
+| File | Case |
 |---|---|
-| `system-health-request.json` | Lệnh `system.health` (chỉ có `request_id`) |
-| `system-health-ack.json` | Daemon sẵn sàng: `phase` `ready`, `provider` `up`, đủ số |
-| `system-health-starting-ack.json` | Đang khởi động: `phase` `starting`, `provider` `unknown`, **không có** `schema_version`, `queue_*`, `last_tick_age_ms` |
-| `system-health-draining-ack.json` | Đang dừng, `provider` `down`, `admitting` false |
-| `system-health-future-ack.json` | Daemon mới hơn: `phase`/`provider` lạ decode thành `Unknown`, trường thừa bị bỏ qua |
-| `system-health-old-daemon-unknown-type.json` | Daemon cũ: `invalid_request` "unknown command type" (client biến thành `Unsupported`) |
+| `system-health-request.json` | `system.health` command (only `request_id`) |
+| `system-health-ack.json` | Daemon ready: `phase` `ready`, `provider` `up`, all numeric values present |
+| `system-health-starting-ack.json` | Starting: `phase` `starting`, `provider` `unknown`, **no** `schema_version`, `queue_*`, or `last_tick_age_ms` |
+| `system-health-draining-ack.json` | Draining, `provider` `down`, `admitting` false |
+| `system-health-future-ack.json` | Newer daemon: unknown `phase`/`provider` values decode as `Unknown` and extra fields are ignored |
+| `system-health-old-daemon-unknown-type.json` | Older daemon: `invalid_request` "unknown command type" (client maps it to `Unsupported`) |
 
 
-## Hợp đồng 14: `settings.*` (R2-22, ADR-0011)
-Cộng thêm: nhóm lệnh `settings.get_effective`, `settings.set`, `settings.reset` (một enum riêng `SettingsCommand`, không đụng `Command` / `ThreadCommand`) và trường tùy chọn `setting` ở `result`; frame và fixture trước đó vẫn decode và re-encode y nguyên. **Actor không nằm trên wire**: daemon lấy từ peer uid của kết nối, trường `actor` trong request bị bỏ qua. Key `secret` không trả giá trị (`redacted: true`, không có `value`). `apply` = `not_applied` khi apply mode chưa được thực thi. `chain` tối đa 16 scope, giá trị tối đa 16 KiB JSON. Test: `settings.rs`.
+## Contract 14: `settings.*` (R2-22, ADR-0011)
+Adds `settings.get_effective`, `settings.set`, and `settings.reset` (a separate `SettingsCommand` enum that leaves `Command` / `ThreadCommand` unchanged) and optional `setting` in `result`. Previous frames and fixtures still decode and re-encode unchanged. **The actor is absent from the wire contract.** The daemon derives it from the connection's peer UID and ignores the request's `actor` field. A `secret` key omits the value (`redacted: true`, no `value`). `apply` = `not_applied` when the apply mode has yet to be executed. `chain` allows up to 16 scopes and values allow up to 16 KiB of JSON. Test: `settings.rs`.
 
-| File | Ca |
+| File | Case |
 |---|---|
-| `settings-get-effective-request.json` | `settings.get_effective` với `chain` một scope |
-| `settings-set-request.json` | `settings.set`, có thêm trường `actor` lạ: decode bỏ qua, không bao giờ được re-encode |
-| `settings-reset-request.json` | `settings.reset` không có `chain` (mặc định rỗng) |
-| `settings-get-effective-ack.json` | Chưa scope nào đặt: `source` `default`, `reason` `default` |
-| `settings-set-ack.json` | Sau `set`: `version`, `changed`, `apply` `applied`, một layer `used` |
-| `settings-reset-ack.json` | Sau `reset`: quay về mặc định, không có `version` |
-| `settings-secret-ack.json` | Key `secret`: `redacted` true, không có `value`; `apply` `not_applied` |
-| `settings-future-ack.json` | Daemon mới hơn: `source.kind`, `reason`, `outcome`, `apply` lạ decode thành `Unknown`, trường thừa bị bỏ qua |
-| `settings-errors.json` | Tám câu lỗi cố định, theo thứ tự `setting_error::*` |
-| `settings-old-daemon-unknown-type.json` | Daemon cũ: `invalid_request` "unknown command type" (client biến thành `unsupported`) |
+| `settings-get-effective-request.json` | `settings.get_effective` with a single-scope `chain` |
+| `settings-set-request.json` | `settings.set` with an extra `actor` field, ignored during decoding and never re-encoded |
+| `settings-reset-request.json` | `settings.reset` without `chain` (empty by default) |
+| `settings-get-effective-ack.json` | No scope has set a value: `source` `default`, `reason` `default` |
+| `settings-set-ack.json` | After `set`: `version`, `changed`, `apply` `applied`, one layer `used` |
+| `settings-reset-ack.json` | After `reset`: back to default, no `version` |
+| `settings-secret-ack.json` | `secret` key: `redacted` true, no `value`, and `apply` `not_applied` |
+| `settings-future-ack.json` | Newer daemon: unrecognized `source.kind`, `reason`, `outcome`, `apply` values decode as `Unknown`, and extra fields are ignored |
+| `settings-errors.json` | Eight fixed error messages in `setting_error::*` order |
+| `settings-old-daemon-unknown-type.json` | Older daemon: `invalid_request` "unknown command type" (client maps it to `unsupported`) |
 
-## Hợp đồng 15: `package.*` (R2-44, ADR-0021)
-Cộng thêm: nhóm lệnh `package.list`, `package.install`, `package.enable`, `package.disable`, `package.uninstall` (một enum riêng `PackageCommand`, không đụng `Command` / `ThreadCommand`) và ba trường tùy chọn ở `result`: `packages` (một trang), `package` (một gói), `package_removed` (id đã gỡ). Frame và fixture trước đó vẫn decode và re-encode y nguyên. **Actor không nằm trên wire**: daemon lấy từ peer uid, trường `actor` trong request bị bỏ qua. `package.install` chỉ nhận ở kênh `dev`/`test` (Q6), chỉ từ một thư mục local (`path` tuyệt đối, tối đa 1024 byte), và không bao giờ cho publisher `emza`. Không reply nào chứa đường dẫn; mỗi mã lỗi một câu cố định. `list` tối đa 50 gói (`PACKAGE_LIST_MAX_LIMIT`, mặc định 20) và bị cắt cho vừa một frame 64 KiB, `next_after` là id của gói cuối còn giữ. `state` là tập mở: giá trị lạ decode thành `Unknown`. Test: `package.rs`.
+## Contract 15: `package.*` (R2-44, ADR-0021)
+Adds `package.list`, `package.install`, `package.enable`, `package.disable`, and `package.uninstall` (a separate `PackageCommand` enum that leaves `Command` / `ThreadCommand` unchanged) and three optional fields in `result`: `packages` (a page), `package` (a package), `package_removed` (removed ID). Previous frames and fixtures still decode and re-encode unchanged. **The actor is absent from the wire contract.** The daemon derives it from the peer UID and ignores the request's `actor` field. `package.install` is accepted only in the `dev`/`test` channels (Q6) and only from a local directory (absolute `path`, at most 1024 bytes). It is never accepted for publisher `emza`. Replies contain no paths, and each error code has a fixed message. `list` returns at most 50 packages (`PACKAGE_LIST_MAX_LIMIT`, default 20) and is truncated to fit one 64 KiB frame. `next_after` is the ID of the last retained package. `state` is an open set and unrecognized values decode as `Unknown`. Test: `package.rs`.
 
-| File | Ca |
+| File | Case |
 |---|---|
-| `package-list-request.json` | `package.list` với `after` và `limit` |
-| `package-install-request.json` | `package.install`, có thêm trường `actor` lạ: decode bỏ qua, không bao giờ được re-encode |
-| `package-enable-request.json` | `package.enable` với `grant` |
+| `package-list-request.json` | `package.list` with `after` and `limit` |
+| `package-install-request.json` | `package.install` with an extra `actor` field, ignored during decoding and never re-encoded |
+| `package-enable-request.json` | `package.enable` with `grant` |
 | `package-disable-request.json` | `package.disable` |
 | `package-uninstall-request.json` | `package.uninstall` |
-| `package-list-ack.json` | Trang có `next_after`; một gói `enabled`, một gói `pending_approval` có `pending_version` |
-| `package-list-last-ack.json` | Trang cuối: không có `next_after` |
-| `package-install-ack.json` | Sau `install`: `installed`, `granted` rỗng |
-| `package-enable-ack.json` | Sau `enable`: `enabled`, `granted` đủ |
-| `package-uninstall-ack.json` | `package_removed`, không có `package` |
-| `package-future-ack.json` | Daemon mới hơn: `state` lạ decode thành `Unknown`, trường thừa bị bỏ qua |
-| `package-errors.json` | Mười bốn câu lỗi cố định, theo thứ tự `package_error::*` |
-| `package-old-daemon-unknown-type.json` | Daemon cũ: `invalid_request` "unknown command type" (client biến thành `Unsupported`) |
+| `package-list-ack.json` | Page with `next_after`, one `enabled` package, and one `pending_approval` package with `pending_version` |
+| `package-list-last-ack.json` | Last page: no `next_after` |
+| `package-install-ack.json` | After `install`: `installed`, empty `granted` |
+| `package-enable-ack.json` | After `enable`: `enabled`, complete `granted` |
+| `package-uninstall-ack.json` | `package_removed`, no `package` |
+| `package-future-ack.json` | Newer daemon: unrecognized `state` decodes as `Unknown`, and extra fields are ignored |
+| `package-errors.json` | Fourteen fixed error messages in `package_error::*` order |
+| `package-old-daemon-unknown-type.json` | Older daemon: `invalid_request` "unknown command type" (client maps it to `Unsupported`) |
