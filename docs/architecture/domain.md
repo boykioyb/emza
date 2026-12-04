@@ -2,12 +2,12 @@
 | Entity | Identity / relation |
 |---|---|
 | Vault | tenant/data boundary |
-| Project | vault_id, primary_leader_membership_id; **M2 chỉ có bản tối giản** (id, tên, giờ tạo, hoạt động cuối, ADR-0024); vault, leader, membership ở M3 |
+| Project | vault_id, primary_leader_membership_id; **M2 has only a minimal version** (id, name, created at, last activity, ADR-0024); vault, leader and membership come in M3 |
 | BotDefinition | resource id/version |
 | TeamDefinition | resource refs |
 | TeamInstance | project_id, definition/version, overrides |
 | Membership | project_id, bot definition, role, optional team association |
-| Group / Thread | project_id (NOT NULL từ M2, ADR-0024), parent group, fork origin; parent thread (≤ 2 cấp, ADR-0022; giao diện M2 không tạo thread con, ADR-0027) |
+| Group / Thread | project_id (NOT NULL since M2, ADR-0024), parent group, fork origin; parent thread (≤ 2 levels, ADR-0022; the M2 UI does not create child threads, ADR-0027) |
 | BotInstance | thread_id + membership_id unique |
 | Goal | project/thread, original request, versioned contract |
 | Task | goal_id, DAG dependencies, assignee membership |
