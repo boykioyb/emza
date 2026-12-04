@@ -248,55 +248,55 @@ Thin banner (32 tall) under the titlebar, never covering the composer:
 
 | Type | Text | Colour/icon | Action |
 |---|---|---|---|
-| reconnecting | "Mất kết nối runtime. Đang thử lại (lần 3)…" | warning + spinner | [Thử ngay] |
-| disconnected | "Không kết nối được runtime. Run đang chạy có thể vẫn tiếp tục." | danger | [Thử lại] [Chi tiết] |
-| runtime-down (local) | "Runtime cục bộ chưa chạy." | danger | [Khởi động] |
-| restored | "Đã kết nối lại." (tự ẩn sau 3 s) | emerald | — |
-| provider-error (toàn cục) | "Provider <tên> gặp lỗi xác thực/ quota" | danger | [Mở Settings] (placeholder) |
-| quota-unknown | (không banner) — chỉ hiển thị `Unknown` ở S4/S5 | — | — |
+| reconnecting | "Lost connection to the runtime. Retrying (attempt 3)…" | warning + spinner | [Retry now] |
+| disconnected | "Cannot connect to the runtime. Running runs may still continue." | danger | [Retry] [Details] |
+| runtime-down (local) | "The local runtime is not running." | danger | [Start] |
+| restored | "Reconnected." (hides itself after 3 s) | emerald | — |
+| provider-error (global) | "Provider <name> has an authentication/ quota error" | danger | [Open Settings] (placeholder) |
+| quota-unknown | (no banner) — only shows `Unknown` in S4/S5 | — | — |
 
-Backoff: 1, 2, 4, 8, 15 s (cap 15 s), vô hạn lần nhưng hiển thị lần thử; nút "Thử ngay" reset backoff. Lỗi không bao giờ là modal chặn trừ xác nhận phá huỷ.
+Backoff: 1, 2, 4, 8, 15 s (capped at 15 s), unlimited attempts but the attempt number is shown; the "Retry now" button resets the backoff. Errors are never blocking modals, except destructive confirmations.
 
-**Acceptance S6**
-- S6-1 Kill runtime → banner ≤ 2 s; nút Gửi khoá; chat/draft vẫn dùng được.
-- S6-2 Bật lại runtime → banner restored; trạng thái run đồng bộ (không trùng message); S2 làm mới.
-- S6-3 Banner đọc được bằng screen reader (role=status); màu luôn đi kèm chữ/icon.
+**S6 acceptance**
+- S6-1 Kill the runtime → banner within ≤ 2 s; Send locked; chat/draft still usable.
+- S6-2 Restart the runtime → restored banner; run state resynchronised (no duplicate messages); S2 refreshes.
+- S6-3 The banner is readable by a screen reader (role=status); colour always comes with text/an icon.
 
-## 8. Quy ước hiển thị “Unknown”
+## 8. “Unknown” display convention
 
-1. `Unknown` = chữ nguyên văn, màu secondary, có ⓘ tooltip nêu lý do ("provider không báo", "chưa đo").
-2. Không dùng 0, "—", "N/A", ước lượng hay thanh phần trăm thay cho Unknown.
-3. Số `estimated` luôn có `~` và nhãn; số `observed` có nhãn nguồn.
-4. Áp dụng cho: token (input/output/context), cost, quota, khả năng provider (steer, resume), kết quả run Lost.
-5. Dùng chung 1 component `UnknownValue` (Rune) để test snapshot một chỗ.
+1. `Unknown` = the literal word, secondary colour, with an ⓘ tooltip stating the reason ("not reported by the provider", "not measured yet").
+2. Never use 0, "—", "N/A", an estimate or a percentage bar in place of Unknown.
+3. `estimated` numbers always carry `~` and a label; `observed` numbers carry a source label.
+4. Applies to: tokens (input/output/context), cost, quota, provider capabilities (steer, resume), Lost run results.
+5. A single shared `UnknownValue` component (Rune) so snapshot tests live in one place.
 
-## 9. Dữ liệu cần từ runtime/provider (hợp đồng UI ↔ core, để TL/Dev-2 xác nhận)
+## 9. Data needed from the runtime/provider (UI ↔ core contract, for TL/Dev-2 to confirm)
 
-| UI cần | Event/field tối thiểu | Nếu thiếu |
+| UI needs | Minimum event/field | If missing |
 |---|---|---|
-| Streaming | `run.started`, `message.delta{seq,text}`, `run.completed`, `run.failed{code,message}` | Không dựng được slice → blocker |
-| Interrupt | `run.interrupt` + ack `run.interrupted` | Ẩn Stop, ghi blocker |
-| Tool activity | `tool.started/finished{name,duration,io}` | Không hiện hoạt động |
+| Streaming | `run.started`, `message.delta{seq,text}`, `run.completed`, `run.failed{code,message}` | The slice cannot be built → blocker |
+| Interrupt | `run.interrupt` + ack `run.interrupted` | Hide Stop, record a blocker |
+| Tool activity | `tool.started/finished{name,duration,io}` | No activity shown |
 | Usage | `usage{input,output,source}` | `Unknown` |
-| Timing | timestamp mỗi event | Timeline thiếu → "Unknown" |
-| Reconnect | `since_seq` replay cho thread/run | Lost + Retry |
-| Capabilities | `provider.capabilities{steer,queue,resume}` | coi là không hỗ trợ, ẩn |
+| Timing | a timestamp on every event | Timeline missing → "Unknown" |
+| Reconnect | `since_seq` replay for thread/run | Lost + Retry |
+| Capabilities | `provider.capabilities{steer,queue,resume}` | treated as unsupported, hidden |
 
-## 10. Checklist bàn giao cho Dev-7/Dev-8
+## 10. Handover checklist for Dev-7/Dev-8
 
-- [ ] Component dùng chung: `ThreadRow`, `MessageBubble`, `RunFooter`, `StreamText`, `ComposerInput`, `AttachmentChip`, `ConnectionBanner`, `UnknownValue`, `InspectorTab`.
-- [ ] Tokens màu/khoảng cách lấy từ design system (không hardcode hex trong view).
-- [ ] Mỗi màn có đủ: empty / loading / streaming / error / disconnected (bảng ở từng mục).
-- [ ] Fixture provider giả: có-usage, không-usage, lỗi, chậm, ngắt giữa stream, không hỗ trợ interrupt — để chạy acceptance mà không cần provider thật/credential thật.
-- [ ] A-IME chạy trên máy thật với bộ gõ macOS Telex, VNI, Nhật (Hiragana) và ghi kết quả vào `STATUS.md`.
-- [ ] Không hardcode provider/model/bot trong UI; dữ liệu từ runtime.
+- [ ] Shared components: `ThreadRow`, `MessageBubble`, `RunFooter`, `StreamText`, `ComposerInput`, `AttachmentChip`, `ConnectionBanner`, `UnknownValue`, `InspectorTab`.
+- [ ] Colour/spacing tokens come from the design system (no hardcoded hex in views).
+- [ ] Every screen has: empty / loading / streaming / error / disconnected (tables in each section).
+- [ ] Fake provider fixtures: with usage, without usage, error, slow, mid-stream disconnect, no interrupt support — so acceptance runs without a real provider/real credentials.
+- [ ] A-IME runs on a real machine with the macOS Telex, VNI and Japanese (Hiragana) input methods and records the results in `STATUS.md`.
+- [ ] No hardcoded provider/model/bot in the UI; data comes from the runtime.
 
-## 11. Câu hỏi mở (chưa chốt, mặc định đã chọn)
+## 11. Open questions (not settled, defaults chosen)
 
-| # | Câu hỏi | Mặc định dùng |
+| # | Question | Default used |
 |---|---|---|
-| Q1 | Provider có hỗ trợ steer/queue khi đang chạy? | Không; chỉ “Dừng rồi gửi” |
-| Q2 | Giới hạn đính kèm 10 file / 20 MB | Dùng, cấu hình được |
-| Q3 | Rune có IME đủ cho Telex/VNI/Nhật? | Chưa biết → A-IME là gate, fail = blocker |
-| Q4 | Run còn sống sau khi đóng client có khả thi ở slice 1? | Hiển thị đúng nếu runtime có; không thì Lost/Unknown |
-| Q5 | Markdown render trong chat: phạm vi | Cơ bản (đoạn, list, code, link, bảng) |
+| Q1 | Do providers support steer/queue while running? | No; only “Stop and send” |
+| Q2 | Attachment limit 10 files / 20 MB | Used, configurable |
+| Q3 | Does Rune have adequate IME for Telex/VNI/Japanese? | Unknown → A-IME is a gate, fail = blocker |
+| Q4 | Is a run surviving client close feasible in slice 1? | Shown correctly if the runtime supports it; otherwise Lost/Unknown |
+| Q5 | Markdown rendering in chat: scope | Basic (paragraphs, lists, code, links, tables) |

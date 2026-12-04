@@ -1,28 +1,28 @@
 # ADR-0014: Engineering baseline v1.1 — modular monolith + ports/adapters
 
-- **Status:** proposed · không cần POC · đóng ở review M0 (M0-T07); thực thi bằng xtask/CI ở M2-01
+- **Status:** proposed · no POC needed · closed at the M0 review (M0-T07); enforced by xtask/CI in M2-01
 - **Owner:** TL
-- **Nguồn:** decisions.md ("v1.1 proposed engineering baseline"), `docs/engineering/README.md`, `architecture-rules.md`, `repository-layout.md`, `rust-conventions.md`
-- **Ngày:** 2026-12-01 (M0-T02)
-- **Gate:** đóng trước M2-01 (Rust workspace)
+- **Sources:** decisions.md ("v1.1 proposed engineering baseline"), `docs/engineering/README.md`, `architecture-rules.md`, `repository-layout.md`, `rust-conventions.md`
+- **Date:** 2026-12-01 (M0-T02)
+- **Gate:** closed before M2-01 (Rust workspace)
 
 ## Context
-Baseline v1.1: modular monolith + ports/adapters, module theo feature, domain có kiểu, wire DTO tách riêng, lint/CI cho workspace, tạo crate dần dần. Runtime phải chạy độc lập với UI, ở chế độ local/remote/cluster. "Không tạo crate rỗng chỉ để khớp sơ đồ."
+Baseline v1.1: modular monolith + ports/adapters, feature-based modules, a typed domain, separate wire DTOs, workspace lint/CI, crates created incrementally. The runtime must run independently of the UI, in local/remote/cluster mode. "Do not create empty crates just to match the diagram."
 
 ## Alternatives
-| # | Phương án | Ưu | Nhược |
+| # | Option | Pros | Cons |
 |---|---|---|---|
-| A | Modular monolith, nhiều crate theo capability, ports ở application, adapters ở crate riêng, composition root ở `apps/*` | Ranh giới kiểm được bằng `cargo metadata`; compile song song; một binary cho mỗi vai trò | Nhiều crate → cần xtask kiểm graph |
-| B | Một crate lớn chia module | Đơn giản lúc đầu | Không ép được ranh giới; compile chậm dần |
-| C | Microservice | Scale độc lập | Trái "no speculative microservices"; vận hành nặng cho local-first |
+| A | Modular monolith, many crates by capability, ports in application, adapters in their own crates, composition root in `apps/*` | Boundaries checkable with `cargo metadata`; parallel compilation; one binary per role | Many crates → an xtask is needed to check the graph |
+| B | One large crate split into modules | Simple at first | Boundaries cannot be enforced; compilation gets slower over time |
+| C | Microservices | Independent scaling | Contradicts "no speculative microservices"; heavy operations for local-first |
 
-## Decision dự kiến
-1. **A**, đúng `architecture-rules.md`. Graph phụ thuộc và rule cấm nằm ở `docs/architecture/dependency-graph.md` (dạng máy đọc được) và sẽ được xtask ở M2 kiểm bằng `cargo metadata --format-version 1`.
-2. Crate tạo theo milestone khi có nội dung thật (kế hoạch ở `docs/delivery/runs/M0/architecture-skeleton.md`), không scaffold hàng loạt.
-3. Ngoại lệ ranh giới phải có owner, lý do, ngày review; ghi ở ADR-0015 hoặc ADR mới.
+## Proposed decision
+1. **A**, exactly as in `architecture-rules.md`. The dependency graph and forbidden rules live in `docs/architecture/dependency-graph.md` (machine-readable) and will be checked by an xtask in M2 using `cargo metadata --format-version 1`.
+2. Crates are created per milestone once they have real content (plan in `docs/delivery/runs/M0/architecture-skeleton.md`), no bulk scaffolding.
+3. Boundary exceptions must have an owner, a reason and a review date; recorded in ADR-0015 or a new ADR.
 
 ## Consequences
-M2-01 phải có xtask `check-architecture` trước khi thêm crate thứ ba. Graph trong docs và graph thực tế phải khớp (xtask so sánh; lệch → CI fail hoặc cập nhật docs trong cùng PR).
+M2-01 must have the `check-architecture` xtask before adding a third crate. The graph in the docs and the actual graph must match (the xtask compares them; a mismatch → CI fails or the docs are updated in the same PR).
 
-## POC để đóng
-Không cần POC. Bằng chứng: review M0-T07 chấp nhận graph; M2 xtask chạy trên workspace thật, exit 0.
+## POC to close
+No POC needed. Evidence: the M0-T07 review accepts the graph; the M2 xtask runs on the real workspace, exit 0.
