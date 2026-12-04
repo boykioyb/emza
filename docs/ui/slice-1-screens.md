@@ -58,74 +58,74 @@ Closing the client does not stop the runtime (R02): reopening must show running/
 - S1-4 Dark/light switch instantly, main text contrast ≥ 4.5:1 (also check secondary `#A1A4AE` on `#202226`).
 - S1-5 Tab order: sidebar → header → message list → composer → inspector; visible focus ring.
 - S1-5 Thứ tự Tab: sidebar → header → message list → composer → inspector; focus ring nhìn thấy được.
-- S1-6 Reduced motion: tắt animation streaming/skeleton shimmer.
+- S1-6 Reduced motion: disables streaming animation/skeleton shimmer.
 
 ## 3. S2 — Sidebar (group / thread)
 
 ```
 ┌─ SIDEBAR ───────────────┐
 │ [▾ Project: emza     ]  │ project switcher
-│ [🔍 Tìm thread…   ⌘K ]  │
-│ ─ Cá nhân ───────────── │
-│  ✉ Inbox        (soon)  │  disabled + tooltip "Chưa có trong bản này"
+│ [🔍 Find thread…  ⌘K ]  │
+│ ─ Personal ──────────── │
+│  ✉ Inbox        (soon)  │  disabled + tooltip "Not in this version yet"
 │  ☑ My Work      (soon)  │
 │  📅 Calendar    (soon)  │
 │ ─ Groups ──────[+ new]─ │
 │ ▾ # general             │
-│   📌 Thiết kế shell   ● │  pin, ● = unread
-│   Sửa lỗi login  2 ◐    │  ◐ = đang chạy, 2 = reply
-│   Báo cáo tuần    ✓     │  ✓ = xong
-│   Lỗi build       ⚠     │  ⚠ = lỗi
+│   📌 Shell design     ● │  pin, ● = unread
+│   Fix login bug  2 ◐    │  ◐ = running, 2 = replies
+│   Weekly report   ✓     │  ✓ = done
+│   Build error     ⚠     │  ⚠ = error
 │ ▸ # research            │
 │ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ │
 │ ⚙ Settings              │
 └─────────────────────────┘
 ```
-Thread row (cao 32, 2 dòng ở density rộng): tiêu đề (1 dòng, ellipsis) · thời gian tương đối · trạng thái (idle / running / done / error) · unread dot · số reply · mention badge (`@` – slice 1 chỉ hiển thị nếu dữ liệu có). Pin lên đầu group. Sắp xếp: pin, rồi hoạt động mới nhất.
+Thread row (32 tall, 2 lines in the comfortable density): title (1 line, ellipsis) · relative time · status (idle / running / done / error) · unread dot · reply count · mention badge (`@` – slice 1 shows it only if the data has it). Pinned threads go to the top of the group. Sorting: pinned, then most recent activity.
 
-**Hành vi:** click chọn thread (mở S3, giữ draft thread cũ); chuột phải: Pin/Unpin, Đổi tên, Archive (xác nhận). Group collapse nhớ trạng thái. Tìm kiếm lọc theo tiêu đề (client-side, slice 1); gõ tiếng Việt có dấu/Nhật tìm đúng, không phân biệt hoa thường; khớp không dấu là nice-to-have.
+**Behaviour:** click selects a thread (opens S3, keeps the previous thread's draft); right click: Pin/Unpin, Rename, Archive (with confirmation). Group collapse remembers its state. Search filters by title (client-side, slice 1); typing Vietnamese with diacritics or Japanese matches correctly, case-insensitive; matching without diacritics is a nice-to-have.
 
-**Trạng thái:** Loading = 5 skeleton row · Empty group = "Chưa có thread. ⌘N để bắt đầu" · Empty search = "Không thấy thread khớp “{q}”" · Error load = "Không tải được danh sách" + Thử lại · Runtime mất kết nối = giữ danh sách cache, mờ nhẹ, badge cache "Dữ liệu cũ".
+**States:** Loading = 5 skeleton rows · Empty group = "No threads yet. ⌘N to start" · Empty search = "No threads match “{q}”" · Load error = "Could not load the list" + Retry · Runtime disconnected = keep the cached list, slightly dimmed, cache badge "Stale data".
 
-**Acceptance S2**
-- S2-1 Chọn thread → S3 hiển thị đúng tiêu đề/lịch sử; thread đang chạy hiện ◐ cập nhật không cần reload.
-- S2-2 Unread dot mất khi thread được mở và cuộn tới cuối; reply count đúng.
-- S2-3 Điều hướng bằng phím: ↑/↓ chọn, Enter mở, → / ← mở/gập group; mỗi row có aria-label đủ "tên, trạng thái, chưa đọc".
-- S2-4 Tiêu đề dài 200 ký tự (Việt/Nhật) ellipsis, không đẩy layout.
-- S2-5 1.000 thread cuộn mượt (virtualized); chuyển thread không tạo LLM call.
-- S2-6 Mục Inbox/My Work/Calendar không click được, không báo lỗi.
+**S2 acceptance**
+- S2-1 Selecting a thread → S3 shows the right title/history; a running thread shows ◐ updating without a reload.
+- S2-2 The unread dot disappears when the thread is opened and scrolled to the end; the reply count is correct.
+- S2-3 Keyboard navigation: ↑/↓ select, Enter opens, → / ← expand/collapse a group; each row has a complete aria-label "name, status, unread".
+- S2-4 A 200-character title (Vietnamese/Japanese) is ellipsised and does not push the layout.
+- S2-5 1,000 threads scroll smoothly (virtualised); switching threads makes no LLM call.
+- S2-6 The Inbox/My Work/Calendar entries cannot be clicked and report no error.
 
-## 4. S3 — Chat với 1 bot
+## 4. S3 — Chat with 1 bot
 
 ```
 ┌ Thread header ─────────────────────────────────────────────────────┐
-│ Thiết kế shell        Bot: Leader-A (claude)  ● Running   [ⓘ] [⋯] │
+│ Shell design          Bot: Leader-A (claude)  ● Running   [ⓘ] [⋯] │
 │ [Chat] [Tasks·] [Changes·] [Artifacts·] [Members·]   (· = disabled)│
 ├────────────────────────────────────────────────────────────────────┤
 │                                    ┌───────────────────────────┐   │
-│                                    │ Hãy dựng sidebar…       U │   │ user, phải
+│                                    │ Build the sidebar…      U │   │ user, right
 │                                    └───────────────────────────┘   │
 │ ┌──────────────────────────────────────────────────────────┐       │
-│ │ ◆ Leader-A                                       10:42   │       │ bot, trái
-│ │ Đã đọc workspace.md. Kế hoạch: …▍                        │       │ ▍ = đang stream
-│ │ ▸ Tool: read_file docs/ui/workspace.md  ✓ 0.3s           │       │ activity thu gọn
-│ │ ─ 12.4s · tokens: Unknown · 3 bước ──────────────────    │       │ footer, click → S5
+│ │ ◆ Leader-A                                       10:42   │       │ bot, left
+│ │ Read workspace.md. Plan: …▍                              │       │ ▍ = streaming
+│ │ ▸ Tool: read_file docs/ui/workspace.md  ✓ 0.3s           │       │ collapsed activity
+│ │ ─ 12.4s · tokens: Unknown · 3 steps ─────────────────    │       │ footer, click → S5
 │ └──────────────────────────────────────────────────────────┘       │
-│                              [↓ Tin mới]                           │
+│                              [↓ New messages]                      │
 ├────────────────────────────────────────────────────────────────────┤
 │ COMPOSER (S4)                                                      │
 └────────────────────────────────────────────────────────────────────┘
-```
+Content rules (per workspace.md): by default only the Leader/bot answer is shown; internal activity (tool calls, provider-supplied thinking summaries) is collapsed under `▸` and can be expanded. **Do not show or promise “hidden reasoning”**; show only what the provider actively emits.
 Quy tắc nội dung (theo workspace.md): mặc định chỉ hiện câu trả lời của Leader/bot; hoạt động nội bộ (tool call, thinking-summary do provider cung cấp) thu gọn dưới `▸`, mở rộng được. **Không hiển thị hay hứa “hidden reasoning”**; chỉ hiện nội dung provider chủ động phát ra.
-
+**A message has:** avatar/name, time, content (basic markdown: paragraphs, lists, code blocks with copy, links, tables scrolling horizontally inside their block), attachments (chips), a footer `duration · tokens · steps` (click opens S5). Hover actions (slice 1): Copy, Quote, Retry (only for failed/interrupted bot messages), Inspect. Forward/Fork/Reminder/Pin/Export/Delete: outside the slice (not rendered).
 **Message gồm:** avatar/tên, giờ, nội dung (markdown cơ bản: đoạn, danh sách, code block có copy, link, bảng cuộn ngang trong khối), file đính kèm (chip), footer `thời lượng · token · số bước` (click mở S5). Hành động hover (slice 1): Copy, Quote, Retry (chỉ message bot lỗi/interrupted), Inspect. Forward/Fork/Reminder/Pin/Export/Delete: ngoài slice (không render).
-
+### State machine of a run (bot message)
 ### Máy trạng thái của một run (bot message)
 ```
 queued → starting → streaming ⇄ tool-running → completed
                       │  └→ interrupting → interrupted
                       └→ failed(error)           ; disconnected → (reconnecting → resumed | lost)
-```
+| State | Display | Controls |
 | Trạng thái | Hiển thị | Điều khiển |
 |---|---|---|
 | Empty thread | "Bắt đầu với Leader-A" + 3 gợi ý prompt (tĩnh) + hint ⌘N | Composer enabled |
