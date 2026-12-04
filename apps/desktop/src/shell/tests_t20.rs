@@ -59,7 +59,7 @@ fn lo17_the_header_says_the_threads_tokens_only_when_they_were_measured() {
     let mut r = ready_thread((1440.0, 900.0));
     play(&mut r);
     let tokens = info(&r, "header-tokens");
-    assert_eq!(tokens.text.as_deref(), Some("165 token"));
+    assert_eq!(tokens.text.as_deref(), Some("165 tokens"));
     assert_eq!(
         tokens.text_color,
         Some(r.state.theme(true, false).text_secondary)
@@ -68,7 +68,7 @@ fn lo17_the_header_says_the_threads_tokens_only_when_they_were_measured() {
         tokens
             .label
             .as_deref()
-            .is_some_and(|l| l.contains("165") && l.contains("đo được")),
+            .is_some_and(|l| l.contains("165") && l.contains("observed")),
         "named: {:?}",
         tokens.label
     );
@@ -194,8 +194,8 @@ fn lo21_the_frame_has_the_mockups_sidebar_label_and_status_line() {
         r.elements()
             .iter()
             .any(|e| e.path.starts_with(&format!("{}/", label.path))
-                && e.text.as_deref() == Some("GROUP")),
-        "the label says GROUP"
+                && e.text.as_deref() == Some("GROUPS")),
+        "the label says GROUPS"
     );
     let first_group = info(&r, "group-g-shell").rect;
     assert!(
@@ -223,7 +223,7 @@ fn lo21_the_last_step_of_the_path_and_cmd_bracket_are_the_way_back() {
     let step = info(&r, "crumb-0");
     assert_eq!(step.role, "button");
     assert!(step.focusable, "reachable by keyboard");
-    assert_eq!(step.label.as_deref(), Some("Đi tới Thiết kế shell"));
+    assert_eq!(step.label.as_deref(), Some("Go to Thiết kế shell"));
     assert!(!has(&r, "thread-new-child"), "no Thread con on the bar");
     assert!(
         !r.elements()
@@ -462,7 +462,7 @@ fn t20_sidebar_has_no_section_labels_or_soon_tags() {
             assert!(!t.contains(banned), "sidebar shows {banned:?} in {t:?}");
         }
     }
-    // Lô 12: the sidebar's one action is "Group mới"; "Thread mới" is the feed's button.
+    // Lô 12: the sidebar's one action is "New group"; "New thread" is the feed's button.
     {
         let key = "new-group";
         let e = info(&r, key);
@@ -470,7 +470,7 @@ fn t20_sidebar_has_no_section_labels_or_soon_tags() {
         assert_eq!(e.role, "listitem");
         assert!(e.focusable);
     }
-    // Lô 15: no search field; "Tìm" is a kit row with a search glyph that opens the palette.
+    // Lô 15: no search field; "Find" is a kit row with a search glyph that opens the palette.
     assert!(!has(&r, "group-search"));
     assert!(has(&r, "sidebar-find"));
     assert!(r.find("sidebar-find/icon").is_some(), "with its glyph");

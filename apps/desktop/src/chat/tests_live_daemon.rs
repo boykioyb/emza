@@ -162,7 +162,7 @@ impl Real {
         self.rt.frame(FRAME);
     }
 
-    /// Lists the projects again, the way "Thử lại" does, and waits for the daemon's answer: the
+    /// Lists the projects again, the way "Retry" does, and waits for the daemon's answer: the
     /// rows are marked first, so the answer is told by the marks being gone (a daemon that says
     /// nothing times out in `until`).
     fn relist_projects(&mut self) {
@@ -179,7 +179,7 @@ impl Real {
         });
     }
 
-    /// Bootstraps (`group.list`), makes the first group of an empty daemon through the empty pane's "Tạo group" and
+    /// Bootstraps (`group.list`), makes the first group of an empty daemon through the empty pane's "Create group" and
     /// waits for its feed (`thread.list` kind `roots`).
     fn boot(&mut self) {
         self.until("bootstrap (group.list)", |s| {
@@ -388,7 +388,7 @@ fn t16c_real_daemon_round_trip_through_the_composer() {
         assert!(kept >= 1, "the default project has the group boot made");
         app.click(TRIGGER);
         app.click(NEW);
-        app.type_text("Dự án hai (T34)");
+        app.type_text("Project hai (T34)");
         app.enter();
         app.until("project.create (the new project opens)", |s| {
             s.ws.project.as_deref() != Some(default.as_str()) && s.ws.dialog.is_none()
@@ -406,7 +406,7 @@ fn t16c_real_daemon_round_trip_through_the_composer() {
         app.until("group.create in the new project", |s| {
             s.ws.groups.len() == 1 && s.ws.open_group_id().is_some()
         });
-        // "Đổi tên dự án" against the real daemon, which serves `project.rename`: it must succeed
+        // "Rename project" against the real daemon, which serves `project.rename`: it must succeed
         // (a refusal here is a bug; the refusal path is tested over the mock), the new name shows
         // everywhere the project's name shows, the daemon kept it, and a rename is not activity.
         {
@@ -444,7 +444,7 @@ fn t16c_real_daemon_round_trip_through_the_composer() {
                 !before.is_empty(),
                 "the daemon says when the project was last active"
             );
-            let new_name = "Dự án hai đã đổi tên";
+            let new_name = "Project hai đã đổi tên";
             app.click(TRIGGER);
             app.click(RENAME);
             app.type_text(new_name);
@@ -468,7 +468,7 @@ fn t16c_real_daemon_round_trip_through_the_composer() {
                 .and_then(|e| e.label);
             assert_eq!(
                 button.as_deref(),
-                Some(format!("Dự án {new_name}").as_str()),
+                Some(format!("Project {new_name}").as_str()),
                 "the button"
             );
             let crumb = app
@@ -576,7 +576,7 @@ fn t16c_real_daemon_round_trip_through_the_composer() {
         assert_eq!(app.runs(), 1, "send locked while the run is busy");
         assert_eq!(app.draft(), "tiếp", "typing kept while locked");
         // Lô 12: the run was started a moment earlier from the feed, so by now the daemon has told
-        // it can be stopped and Enter asks "Dừng rồi gửi"; Esc cancels the question (T13: nothing
+        // it can be stopped and Enter asks "Stop and send"; Esc cancels the question (T13: nothing
         // stops, the draft stays) and the test goes on to press Dừng itself.
         if app.has_key("stop-send-dialog") {
             app.rt.key(KeyEvent {
@@ -622,8 +622,8 @@ fn t16c_real_daemon_round_trip_through_the_composer() {
     app.tick();
     assert!(app.has_key("bot-bubble-0"), "assistant bubble rendered");
     assert!(
-        // Lô 15: the context is one dim line, "Ngữ cảnh: chưa rõ" (it was a `Badge` "Context: Unknown").
-        app.texts().iter().any(|t| t == "Ngữ cảnh: chưa rõ"),
+        // Lô 15: the context is one dim line, "Context: unknown" (it was a `Badge` "Context: Unknown").
+        app.texts().iter().any(|t| t == "Context: unknown"),
         "context usage shows Unknown (never 0 or a guess)"
     );
 

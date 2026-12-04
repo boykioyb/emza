@@ -1,6 +1,6 @@
 //! T22 Settings screen: a route of the content panel (not a popover), laid out as the Rune
 //! settings demo (`examples/settings`, `demo/settings-light.png`). The panel header turns into a
-//! back button and a centred "Cài đặt" title ([`header`]); the body is a scrolling grouped page
+//! back button and a centred "Settings" title ([`header`]); the body is a scrolling grouped page
 //! ([`Theme::grouped`]) with one centred column (`size::SETTINGS_COLUMN`) of sections: a secondary
 //! caption over a rounded card (`kit::settings_card`) whose rows put the label left and the
 //! control or value right, with inset hairlines between them.

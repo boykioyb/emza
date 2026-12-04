@@ -191,9 +191,9 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     // dialog is open or not.
     crate::workspace::dialogs::overlays(s, p, &mut layer);
     super::palette::overlays(s, p, &mut layer);
-    // T13: the "Dừng rồi gửi" dialog of the composer.
+    // T13: the "Stop and send" dialog of the composer.
     crate::chat::composer_overlays(s, p, &mut layer);
-    // T30: the toast stack ("Đã sao chép"), bottom right.
+    // T30: the toast stack ("Copied"), bottom right.
     super::toast::overlay(s, p, &mut layer);
     // Full screen: the menu bar and titlebar macOS reveals at the top cover `insets.top`
     // (0 otherwise), so the shell moves below them instead of under them.
@@ -251,7 +251,7 @@ fn panel_main(s: &State, p: &Theme, cx: &mut Cx<State>, lay: &layout::Layout, pa
 
 /// Design's footer (`docs/ui/workspace.md`), as the panel's last line since T20: context left (empty
 /// since Lô 13: the desktop has no workspace path yet, and the project name is in the sidebar),
-/// "Dữ liệu mô phỏng" when the chat shows fixtures, link health right. No link state yet is `Unknown`, its own word, never connected.
+/// "Simulated data" when the chat shows fixtures, link health right. No link state yet is `Unknown`, its own word, never connected.
 fn status_bar(s: &State, p: &Theme) -> El {
     let health = match s.connection {
         Some(Connection::Connected) => Health::Connected,

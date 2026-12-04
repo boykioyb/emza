@@ -62,7 +62,7 @@ impl Workspace {
                 },
                 ProjectSummary {
                     project_id: OTHER_PROJECT.into(),
-                    title: "Dự án thứ hai".into(),
+                    title: "Project thứ hai".into(),
                     created_at: "2026-11-20T08:00:00Z".into(),
                     last_activity_at: "2026-11-20T08:00:00Z".into(),
                     group_count: 0,

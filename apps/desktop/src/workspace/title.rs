@@ -131,7 +131,7 @@ pub fn clamp(edit: &mut TextEdit) -> bool {
 }
 
 /// A title from the daemon as a row shows it: control and format characters become spaces, it is
-/// cut at the limits, an empty one reads "(không tên)".
+/// cut at the limits, an empty one reads "(untitled)".
 pub fn display(title: &str) -> String {
     let cleaned: String = title
         .chars()
@@ -228,7 +228,7 @@ mod tests {
     #[test]
     fn a_daemon_title_cannot_spoof_a_row() {
         assert_eq!(display("ab\u{202E}cd\u{200B}e\nf"), "ab cd e f");
-        assert_eq!(display("\u{202E}"), "(không tên)");
+        assert_eq!(display("\u{202E}"), "(untitled)");
         assert_eq!(display("  gọn  "), "gọn");
     }
 }

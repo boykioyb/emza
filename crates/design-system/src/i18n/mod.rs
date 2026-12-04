@@ -6,11 +6,11 @@
 //! key of the components (`ds.*`) is found here, a key of the app is found in the app's [`Translator`].
 //!
 //! - **Keys** are `<area>.<screen>.<what>`; a key is in a catalog once.
-//! - **A [`Translator`]** answers in the chosen language, then in English, then in Vietnamese (the source:
-//!   the one language every key has), and only then is the key itself shown: a key nobody wrote is
+//! - **A [`Translator`]** answers in the chosen language, then in English (the source: the one
+//!   language every key has), and only then is the key itself shown: a key nobody wrote is
 //!   visible on screen and never a panic.
 //! - **[`t_args`]** puts values into a template written with `{name}` holes, so a language may put them
-//!   in any order (`"Xoá {name}"`); a hole with no value is left as it is.
+//!   in any order (`"Remove {name}"`); a hole with no value is left as it is.
 //!
 //! Technical names (provider, model, ids, `Runtime`) are not translated.
 
@@ -23,7 +23,7 @@ mod ja;
 mod vi;
 
 /// A language of the interface.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Locale {
     Vi,
     Ja,
@@ -61,10 +61,10 @@ impl Locale {
 }
 
 thread_local! {
-    static CURRENT: Cell<Locale> = const { Cell::new(Locale::Vi) };
+    static CURRENT: Cell<Locale> = const { Cell::new(Locale::En) };
 }
 
-/// The language [`t`] answers in on this thread (Vietnamese until the shell says otherwise).
+/// The language [`t`] answers in on this thread (English until the shell says otherwise).
 pub fn current() -> Locale {
     CURRENT.with(Cell::get)
 }
@@ -103,11 +103,50 @@ impl Translator {
         }
     }
 
-    /// The text of `key` in `locale`, else in English, else in Vietnamese; `None` when no catalog has it.
+    /// The text of `key` in `locale`, else in English; `None` when no catalog has it.
     pub fn lookup(&self, locale: Locale, key: &str) -> Option<&'static str> {
-        [locale, Locale::En, Locale::Vi]
+        [locale, Locale::En]
             .into_iter()
             .find_map(|l| self.table(l).get(key).copied())
+    }
+
+    /// The singular text of `key` (`<key>.one`) when `args` has a `count` of 1 and `locale` itself has
+    /// that key: English says "1 reply", not "1 replies". No fallback, so a language without plural forms
+    /// keeps its one form.
+    pub fn singular(
+        &self,
+        locale: Locale,
+        key: &str,
+        args: &[(&str, &str)],
+    ) -> Option<&'static str> {
+        if !args
+            .iter()
+            .any(|&(name, value)| name == "count" && value == "1")
+        {
+            return None;
+        }
+        self.table(locale)
+            .get(format!("{key}.one").as_str())
+            .copied()
+    }
+
+    /// Keys that break "English is the source": a `vi` or `ja` key that `en` lacks, and an `en` key
+    /// (other than a `.one` plural form) that `vi` lacks. Empty when the catalogs are whole.
+    pub fn catalog_gaps(&self) -> Vec<(Locale, &'static str)> {
+        let en = self.table(Locale::En);
+        let vi = self.table(Locale::Vi);
+        let mut gaps: Vec<(Locale, &'static str)> = [Locale::Vi, Locale::Ja]
+            .into_iter()
+            .flat_map(|l| self.table(l).keys().map(move |k| (l, *k)))
+            .filter(|(_, k)| !en.contains_key(k))
+            .chain(
+                en.keys()
+                    .filter(|k| !k.ends_with(".one") && !vi.contains_key(*k))
+                    .map(|k| (Locale::En, *k)),
+            )
+            .collect();
+        gaps.sort();
+        gaps
     }
 
     /// A key written twice in one language is a mistake of whoever wrote it: debug builds say which,
@@ -169,13 +208,43 @@ pub fn t(key: &'static str) -> &'static str {
     COMPONENTS.lookup(current(), key).unwrap_or(key)
 }
 
-/// [`t`] with `{name}` holes filled.
+/// [`t`] with `{name}` holes filled, in the singular when `count` is 1 ([`Translator::singular`]).
 pub fn t_args(key: &'static str, args: &[(&str, &str)]) -> String {
-    fill(t(key), args)
+    let text = COMPONENTS
+        .singular(current(), key, args)
+        .unwrap_or_else(|| t(key));
+    fill(text, args)
 }
 
 /// The string of a key of the components, or `None` when this crate does not have it (the app's
 /// lookup asks here after its own catalogs).
 pub fn lookup_components(key: &str) -> Option<&'static str> {
     COMPONENTS.lookup(current(), key)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn english_is_the_source_of_every_component_key() {
+        assert_eq!(COMPONENTS.catalog_gaps(), Vec::new());
+    }
+
+    #[test]
+    fn a_count_of_one_takes_the_singular_only_where_the_language_has_it() {
+        let args = [("count", "1")];
+        assert_eq!(
+            COMPONENTS.singular(Locale::En, "ds.run_footer.steps", &args),
+            Some("{count} step")
+        );
+        assert_eq!(
+            COMPONENTS.singular(Locale::Vi, "ds.run_footer.steps", &args),
+            None
+        );
+        assert_eq!(
+            COMPONENTS.singular(Locale::En, "ds.run_footer.steps", &[("count", "2")]),
+            None
+        );
+    }
 }

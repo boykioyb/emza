@@ -4,8 +4,8 @@
 //! the groups. The popup list takes no focus, so ↑/↓, Home/End and Enter are read from the field
 //! (as the kit's `Combobox` does); the shortcut of a command is a kit `Keybind` on its row.
 //!
-//! Only what the app really has: "Thread mới" (⌘N, in the open group), "Mở cài đặt" (⌘,),
-//! and the groups of the sidebar (the sidebar's "Tìm" row opens this palette). The filter is
+//! Only what the app really has: "New thread" (⌘N, in the open group), "Open settings" (⌘,),
+//! and the groups of the sidebar (the sidebar's "Find" row opens this palette). The filter is
 //! client-side, over the command names and the group titles (NFC, case-insensitive, every word must occur); full-text search
 //! is not here. An IME composition in the field is left alone: no key reaches the list until it
 //! is committed.

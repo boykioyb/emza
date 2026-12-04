@@ -12,7 +12,7 @@
 //! wrapped line of chips), keyed by the row they follow, not by a card, so a card coming in at either
 //! end of the line, or a page of them, leaves the key where it was.
 //!
-//! Lô 22 (ADR-0027): the row that says who took the thread, "Leader nhận thread này", comes right after
+//! Lô 22 (ADR-0027): the row that says who took the thread, "Leader took this thread", comes right after
 //! the opening event, in every thread, and the cards (child threads that already exist: the UI makes
 //! no more) come after it.
 
@@ -29,9 +29,9 @@ pub(crate) struct Stamp {
 /// One row of the transcript.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub(crate) enum Row {
-    /// The thread's opening event, "Bạn tạo thread này …": first, once nothing older can come.
+    /// The thread's opening event, "You created this thread …": first, once nothing older can come.
     Opening,
-    /// "Leader nhận thread này": right after the opening event, in every thread, empty or not. A
+    /// "Leader took this thread": right after the opening event, in every thread, empty or not. A
     /// convention of the display (M2 has one bot that answers every thread), not a stored event.
     Leader,
     /// The run at this index of `Chat::runs`.

@@ -89,7 +89,7 @@ fn s1_1_loading_shows_frame_skeleton_and_status_text() {
     let t = info(&r, "loading-text")
         .and_then(|e| e.text)
         .unwrap_or_default();
-    assert_eq!(t, "Đang kết nối runtime…");
+    assert_eq!(t, "Connecting to runtime…");
 }
 
 // S1-2: at 560 and below nothing is clipped horizontally and the composer stays visible.
@@ -307,7 +307,7 @@ fn unknown_connection_says_unknown_never_connected() {
     let r = rt(Phase::Ready, (1100.0, 720.0));
     assert!(info(&r, "connection-badge").is_none());
     let b = info(&r, "status-bar").expect("status bar");
-    assert_eq!(b.label.as_deref(), Some("Chưa rõ"));
+    assert_eq!(b.label.as_deref(), Some("Unknown"));
 }
 
 #[test]
@@ -367,9 +367,9 @@ fn drawer_mode_opens_sidebar_over_main_at_single_pane() {
 fn connection_status_lives_only_in_the_status_bar() {
     use super::state::Connection::{Connected, Disconnected, Reconnecting};
     for (c, want) in [
-        (Connected, "Đã kết nối"),
-        (Reconnecting, "Đang kết nối lại"),
-        (Disconnected, "Mất kết nối"),
+        (Connected, "Connected"),
+        (Reconnecting, "Reconnecting"),
+        (Disconnected, "Disconnected"),
     ] {
         let mut r = rt(Phase::Ready, (1100.0, 720.0));
         r.update(|s, _| s.connection = Some(c));

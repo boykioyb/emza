@@ -13,10 +13,10 @@ use super::layout::{
     INSPECTOR_DEFAULT, INSPECTOR_MAX, INSPECTOR_MIN, SIDEBAR_DEFAULT, SIDEBAR_MAX, SIDEBAR_MIN,
 };
 
-/// What the shell shows (S1 "Trạng thái").
+/// What the shell shows (S1 "Status").
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Phase {
-    /// Startup: shell frame + skeleton, "Đang kết nối runtime…".
+    /// Startup: shell frame + skeleton, "Connecting to runtime…".
     Loading,
     /// 0 projects.
     #[cfg_attr(
@@ -32,7 +32,7 @@ pub enum Phase {
     Ready,
 }
 
-/// Connection badge. `None` in state means unknown, shown as "Chưa rõ", never as connected.
+/// Connection badge. `None` in state means unknown, shown as "Unknown", never as connected.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Connection {
     Connected,
@@ -72,7 +72,7 @@ pub struct State {
     pub palette: super::palette::Palette,
     /// The toast on screen (T30), if any.
     pub toast: Option<super::toast::Shown>,
-    /// The wall-clock minute the times on screen ("3 giờ trước") were last read at.
+    /// The wall-clock minute the times on screen ("3 hours ago") were last read at.
     pub times_minute: i64,
     /// T22: the Settings screen is the current route of the content panel (instead of the
     /// thread). The thread selection, the chat and its composer draft stay as they were, so

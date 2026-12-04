@@ -108,14 +108,14 @@ fn t25_frame_is_the_kit_split_view_with_vietnamese_names() {
         assert!(has(&r, k), "{k}");
     }
     let toggle = info(&r, "sidebar-toggle");
-    assert_eq!(toggle.label.as_deref(), Some("Thu gọn thanh bên"));
+    assert_eq!(toggle.label.as_deref(), Some("Collapse sidebar"));
     assert!(
         !toggle.help.as_deref().unwrap_or("").contains('⌘'),
         "no unwired shortcut shown: {:?}",
         toggle.help
     );
     let grip = info(&r, "sidebar-grip");
-    assert_eq!(grip.label.as_deref(), Some("Chỉnh độ rộng thanh bên"));
+    assert_eq!(grip.label.as_deref(), Some("Resize sidebar"));
     assert_eq!(grip.role, "separator");
     assert!(grip.focusable);
     // The band is the kit's 48 pt: the header is 4 pt taller than T20's 44.
@@ -131,7 +131,7 @@ fn t25_frame_is_the_kit_split_view_with_vietnamese_names() {
         WIDE,
     );
     let grip = info(&r, "inspector-grip");
-    assert_eq!(grip.label.as_deref(), Some("Chỉnh độ rộng inspector"));
+    assert_eq!(grip.label.as_deref(), Some("Resize inspector"));
     // ⌘⇧I closes it through the same PaneState.
     r.key(KeyEvent {
         key: Key::Command('i'),

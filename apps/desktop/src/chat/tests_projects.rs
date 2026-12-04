@@ -115,7 +115,7 @@ fn the_sidebar_lists_the_groups_of_the_project_on_screen_and_names_it() {
     assert_eq!(h.rt.state.ws.project.as_deref(), Some("p-alpha"));
     let switcher = h.element(TRIGGER).expect("the switcher");
     assert_eq!(switcher.role, "button");
-    assert_eq!(switcher.label.as_deref(), Some("Dự án Alpha"));
+    assert_eq!(switcher.label.as_deref(), Some("Project Alpha"));
     assert!(h.element("group-g-a1").is_some(), "its group is listed");
     // The breadcrumb starts with it.
     let header = h.element("thread-header").expect("the breadcrumb");
@@ -148,7 +148,7 @@ fn the_menu_lists_the_projects_with_a_tick_on_the_one_on_screen_and_a_way_to_mak
     assert!(tick(&h, "p-alpha"), "✓ on the project on screen");
     assert!(!tick(&h, "p-beta"));
     assert!(
-        h.texts().contains("Dự án mới"),
+        h.texts().contains("New project"),
         "the way to make a project: {}",
         h.texts()
     );
@@ -186,9 +186,9 @@ fn picking_another_project_swaps_the_groups_and_an_answer_for_the_one_left_is_ig
     let list = h.thread_request();
     h.mock.ack(&list, groups_ack("p-beta", Vec::new()));
     h.tick();
-    assert!(h.texts().contains("Chưa có group"), "{}", h.texts());
+    assert!(h.texts().contains("No groups yet"), "{}", h.texts());
     assert!(h.element("empty-new-group").is_some());
-    // "Group mới" makes it in beta.
+    // "New group" makes it in beta.
     h.click("new-group");
     h.type_text("Gamma");
     h.key(Key::Enter, false);
@@ -244,17 +244,17 @@ fn a_new_project_needs_a_name_opens_empty_and_is_the_one_remembered() {
     );
     assert!(h.rt.state.ws.title_error, "the field says so");
     // A name: project.create, and the answer opens the project, empty.
-    h.type_text("Dự án của tôi");
+    h.type_text("Project của tôi");
     h.key(Key::Enter, false);
     let create = h.thread_request();
     assert!(matches!(
         h.mock.lock().threads.last(),
-        Some(ThreadCommand::ProjectCreate { title, .. }) if title == "Dự án của tôi"
+        Some(ThreadCommand::ProjectCreate { title, .. }) if title == "Project của tôi"
     ));
     h.mock.ack(
         &create,
         AckResult {
-            project: Some(project("p-new", "Dự án của tôi", 0)),
+            project: Some(project("p-new", "Project của tôi", 0)),
             ..AckResult::default()
         },
     );
@@ -264,13 +264,13 @@ fn a_new_project_needs_a_name_opens_empty_and_is_the_one_remembered() {
     assert!(h.rt.state.ws.groups.is_empty(), "the new project is empty");
     assert_eq!(
         h.element(TRIGGER).and_then(|e| e.label).as_deref(),
-        Some("Dự án Dự án của tôi")
+        Some("Project Project của tôi")
     );
     assert_eq!(last_group_list(&h).as_deref(), Some("p-new"));
     let list = h.thread_request();
     h.mock.ack(&list, groups_ack("p-new", Vec::new()));
     h.tick();
-    assert!(h.texts().contains("Chưa có group"), "{}", h.texts());
+    assert!(h.texts().contains("No groups yet"), "{}", h.texts());
     // It is what the next start opens.
     assert_eq!(
         h.rt.state.current_prefs().last_project.as_deref(),
@@ -300,7 +300,7 @@ fn a_refused_project_name_is_said_in_the_dialog_and_keeps_what_was_typed() {
     h.tick();
     assert_eq!(h.rt.state.ws.dialog, Some(Dialog::NewProject), "still open");
     assert!(
-        h.texts().contains("Tên dự án không hợp lệ"),
+        h.texts().contains("Invalid project name"),
         "its own sentence: {}",
         h.texts()
     );
@@ -415,7 +415,7 @@ fn a_project_is_picked_from_the_keyboard_with_the_arrows_and_enter() {
     assert!(!h.rt.state.project_menu_open, "the pick closes the menu");
     assert_eq!(h.rt.state.ws.project.as_deref(), Some("p-beta"));
     assert_eq!(last_group_list(&h).as_deref(), Some("p-beta"));
-    // The menu opens on the project on screen (now beta); "Dự án mới" is one ↓ away, and Enter
+    // The menu opens on the project on screen (now beta); "New project" is one ↓ away, and Enter
     // opens its dialog.
     h.rt.update(|_, tx| tx.focus(TRIGGER, true));
     h.rt.frame(super::tests_composer::FRAME);
@@ -550,7 +550,7 @@ fn a_late_project_answer_adds_the_project_without_moving_the_user() {
     let mut h = on_alpha();
     open_menu(&mut h);
     h.click(NEW);
-    h.type_text("Dự án muộn");
+    h.type_text("Project muộn");
     h.key(Key::Enter, false);
     let create = h.thread_request();
     // The dialog is closed while the daemon has not answered.
@@ -559,7 +559,7 @@ fn a_late_project_answer_adds_the_project_without_moving_the_user() {
     h.mock.ack(
         &create,
         AckResult {
-            project: Some(project("p-late", "Dự án muộn", 0)),
+            project: Some(project("p-late", "Project muộn", 0)),
             ..AckResult::default()
         },
     );
@@ -648,7 +648,7 @@ fn a_project_that_is_never_answered_times_out_like_a_group() {
     h.advance(11.0);
     assert!(!h.rt.state.ws.creating(), "the wait is over");
     assert!(
-        h.texts().contains("Runtime chưa trả lời"),
+        h.texts().contains("The runtime has not answered"),
         "the dialog says so: {}",
         h.texts()
     );
@@ -719,7 +719,7 @@ fn escape_belongs_to_the_open_menu_not_to_the_screens_behind_it() {
 fn a_daemon_downgraded_under_the_user_loses_the_switcher_and_the_in_calls() {
     let mut h = on_alpha();
     assert!(h.rt.state.ws.has_projects());
-    // "Thử lại": the projects are listed again.
+    // "Retry": the projects are listed again.
     h.rt.update(|s, _| s.outbox.push(crate::shell::state::Command::RetryConnection));
     h.tick();
     h.tick();
@@ -851,7 +851,7 @@ fn renaming_the_project_on_screen_asks_the_daemon_and_shows_the_new_name_everywh
         h.rt.state.ws.title_edit.text, "Alpha",
         "the current name is there"
     );
-    assert!(h.texts().contains("Đổi tên dự án"), "{}", h.texts());
+    assert!(h.texts().contains("Rename project"), "{}", h.texts());
     h.type_text("Alpha mới");
     h.key(Key::Enter, false);
     let rid = h.thread_request();
@@ -871,7 +871,7 @@ fn renaming_the_project_on_screen_asks_the_daemon_and_shows_the_new_name_everywh
     assert_eq!(h.rt.state.ws.dialog, None, "the dialog closes");
     assert_eq!(
         h.element(TRIGGER).and_then(|e| e.label).as_deref(),
-        Some("Dự án Alpha mới")
+        Some("Project Alpha mới")
     );
     let crumb = h.element("thread-header").and_then(|e| e.label);
     assert!(
@@ -905,7 +905,8 @@ fn a_daemon_that_cannot_rename_says_so_and_nothing_changes() {
         .error(&rid, "invalid_request", emza_protocol::UNKNOWN_COMMAND_TYPE);
     h.tick();
     assert!(
-        h.texts().contains("Runtime chưa hỗ trợ đổi tên dự án"),
+        h.texts()
+            .contains("The runtime does not support renaming projects"),
         "{}",
         h.texts()
     );
@@ -940,11 +941,7 @@ fn a_refused_new_name_and_a_project_that_is_gone_each_get_their_own_sentence() {
         emza_protocol::INVALID_PROJECT_TITLE,
     );
     h.tick();
-    assert!(
-        h.texts().contains("Tên dự án không hợp lệ"),
-        "{}",
-        h.texts()
-    );
+    assert!(h.texts().contains("Invalid project name"), "{}", h.texts());
     // A project that is not one any more: its own sentence, and the projects are listed again.
     let mut h = on_alpha();
     open_menu(&mut h);
@@ -957,7 +954,7 @@ fn a_refused_new_name_and_a_project_that_is_gone_each_get_their_own_sentence() {
     h.tick();
     h.tick();
     assert!(
-        h.texts().contains("Dự án này không còn nữa"),
+        h.texts().contains("This project no longer exists"),
         "{}",
         h.texts()
     );
@@ -1004,5 +1001,9 @@ fn a_rename_that_is_never_answered_times_out() {
     assert!(h.rt.state.ws.creating());
     h.advance(11.0);
     assert!(!h.rt.state.ws.creating());
-    assert!(h.texts().contains("Runtime chưa trả lời"), "{}", h.texts());
+    assert!(
+        h.texts().contains("The runtime has not answered"),
+        "{}",
+        h.texts()
+    );
 }

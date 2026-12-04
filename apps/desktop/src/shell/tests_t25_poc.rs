@@ -112,11 +112,11 @@ fn view(s: &Poc, cx: &mut Cx<Poc>) -> El {
                     SidebarToggle::new()
                         .in_header()
                         .shortcut("")
-                        .labels("Mở thanh bên", "Thu gọn thanh bên"),
+                        .labels("Open sidebar", "Collapse sidebar"),
                 )
                 .grip_tab_stop(true)
                 .grip_step(16.0, 64.0)
-                .grip_labels("Chỉnh độ rộng thanh bên", "Chỉnh độ rộng inspector");
+                .grip_labels("Resize sidebar", "Resize inspector");
             if s.peek {
                 split = split.sidebar_peek(SidebarPeek::new());
             }
@@ -356,7 +356,7 @@ fn poc_pane_state_maps_the_prefs_ranges_and_collapses_on_a_deep_drag() {
     let mut r = poc(Mode::Docked, (1440.0, 900.0), false);
     let grip = info(&r, "sidebar-grip");
     assert_eq!(grip.role, "separator");
-    assert_eq!(grip.label.as_deref(), Some("Chỉnh độ rộng thanh bên"));
+    assert_eq!(grip.label.as_deref(), Some("Resize sidebar"));
     let (x, y) = r.find("sidebar-grip").expect("grip hit point");
     // Drag 40 pt wider: 300.
     r.pointer_move(x, y);

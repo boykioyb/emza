@@ -1,7 +1,7 @@
-//! T23 (dialog polish), moved to the group feed in Lô 12: the creation dialogs ("Group mới",
-//! "Thread mới", "Thread con mới", `workspace::dialogs`) are the Rune kit's `Dialog` (scrim over
-//! the window, centred, fitted, ✕ named "Đóng"). Headless checks per dialog: open and every way out
-//! (Esc, ✕, a press outside, "Hủy"), the primary disabled while the title is empty, focus into the
+//! T23 (dialog polish), moved to the group feed in Lô 12: the creation dialogs ("New group",
+//! "New thread", "New child thread", `workspace::dialogs`) are the Rune kit's `Dialog` (scrim over
+//! the window, centred, fitted, ✕ named "Close"). Headless checks per dialog: open and every way out
+//! (Esc, ✕, a press outside, "Cancel"), the primary disabled while the title is empty, focus into the
 //! field and back to what opened it, scrim, accessible name; then IME / paste and the limits, the
 //! high-contrast edge, the ⌘K palette's token geometry (T21-F01) and focus after Settings from ⌘K
 //! (T22-F01). The rename, pin, archive and context-menu tests went with the thread rows of the
@@ -142,7 +142,7 @@ fn theme(r: &Runtime<State>) -> Theme {
     r.state.theme(true, false)
 }
 
-/// Opens "Group mới" from the sidebar row by keyboard (Tab focus, Return).
+/// Opens "New group" from the sidebar row by keyboard (Tab focus, Return).
 fn open_group(r: &mut Runtime<State>) {
     r.update(|_, tx| tx.focus("new-group", true));
     r.frame(FRAME);
@@ -151,7 +151,7 @@ fn open_group(r: &mut Runtime<State>) {
     assert!(has(r, "create-dialog"), "Group mới opens");
 }
 
-/// Opens "Thread mới" from the feed's button by keyboard.
+/// Opens "New thread" from the feed's button by keyboard.
 fn open_thread(r: &mut Runtime<State>) {
     r.update(|_, tx| tx.focus("feed-new-thread", true));
     r.frame(FRAME);
@@ -161,7 +161,7 @@ fn open_thread(r: &mut Runtime<State>) {
 }
 
 /// Kit dialog: role "dialog" named by its title, centred over a scrim that covers the window,
-/// at most `size::DIALOG` wide, the ✕ named "Đóng".
+/// at most `size::DIALOG` wide, the ✕ named "Close".
 fn assert_kit_dialog(r: &Runtime<State>, key: &str, title: &str) {
     let panel = info(r, &format!("{key}-dialog"));
     assert_eq!(panel.role, "dialog");
@@ -179,24 +179,24 @@ fn assert_kit_dialog(r: &Runtime<State>, key: &str, title: &str) {
     assert_eq!(scrim.rect, [0.0, 0.0, w, h], "scrim covers the window");
     assert_eq!(scrim.fill, kit::overlay(&theme(r)).c.scrim);
     let close = within(r, &format!("{key}-dialog"), "close");
-    assert_eq!(close.label.as_deref(), Some("Đóng"));
+    assert_eq!(close.label.as_deref(), Some("Close"));
 }
 
-/// "Group mới" is the kit dialog: scrim, centred, fitted, title + description, the kit field
-/// focused with today's date selected (a group per day, ADR-0027), "Hủy" then "Tạo group"
+/// "New group" is the kit dialog: scrim, centred, fitted, title + description, the kit field
+/// focused with today's date selected (a group per day, ADR-0027), "Cancel" then "Create group"
 /// right-aligned, primary disabled while the name is empty.
 #[test]
 fn t23_group_dialog_is_the_kit_dialog_with_a_disabled_primary() {
     let mut r = ready();
     open_group(&mut r);
-    assert_kit_dialog(&r, "create", "Group mới");
+    assert_kit_dialog(&r, "create", "New group");
     let t = theme(&r);
     let description = live(&r)
         .into_iter()
         .find(|e| {
             e.text
                 .as_deref()
-                .is_some_and(|t| t.starts_with("Gom các thread cùng chủ đề"))
+                .is_some_and(|t| t.starts_with("Gather threads on one topic"))
         })
         .expect("the description");
     assert_eq!(description.text_color, Some(t.text_secondary));
@@ -221,7 +221,7 @@ fn t23_group_dialog_is_the_kit_dialog_with_a_disabled_primary() {
     let save = within(&r, "create-dialog", "create-save");
     assert!(!save.focusable, "empty name: primary disabled");
     // T23 said "muted, not a dimmed accent"; Lô 13 reversed it: the primary stays the accent, faded,
-    // so it is never weaker than "Hủy" beside it.
+    // so it is never weaker than "Cancel" beside it.
     assert_eq!(
         save.fill,
         t.kit().alpha(t.accent, kit::PRIMARY_DISABLED_ALPHA),
@@ -239,7 +239,7 @@ fn t23_group_dialog_is_the_kit_dialog_with_a_disabled_primary() {
     assert!(!info(&r, "create-save").focusable);
 }
 
-/// Typing a name (IME commit, Vietnamese + Japanese) enables "Tạo group"; Enter creates the group
+/// Typing a name (IME commit, Vietnamese + Japanese) enables "Create group"; Enter creates the group
 /// (here, with no daemon), opens its feed, closes the dialog and returns focus to the row that
 /// opened it.
 #[test]
@@ -277,7 +277,7 @@ fn t23_group_dialog_submits_with_enter_and_opens_the_new_group() {
     );
 }
 
-/// Every way out of "Group mới" closes it, creates nothing and hands focus back to the "Group
+/// Every way out of "New group" closes it, creates nothing and hands focus back to the "Group
 /// mới" row: Esc, the ✕, a press outside (which does not reach the row under it), "Hủy".
 #[test]
 fn t23_every_way_out_closes_the_group_dialog_and_returns_focus() {
@@ -319,14 +319,14 @@ fn t23_every_way_out_closes_the_group_dialog_and_returns_focus() {
     }
 }
 
-/// "Thread mới" opens with an empty title (the date is the group's now, ADR-0027) and its primary
+/// "New thread" opens with an empty title (the date is the group's now, ADR-0027) and its primary
 /// disabled; typing a title and Enter make the thread, which is the newest card at the end of the
 /// feed, and nothing is opened.
 #[test]
 fn t23_thread_dialog_starts_with_today_selected_and_adds_a_card_at_the_end() {
     let mut r = ready();
     open_thread(&mut r);
-    assert_kit_dialog(&r, "create", "Thread mới");
+    assert_kit_dialog(&r, "create", "New thread");
     assert_eq!(r.state.ws.title_edit.text, "", "no default title");
     assert!(
         !info(&r, "create-save").focusable,

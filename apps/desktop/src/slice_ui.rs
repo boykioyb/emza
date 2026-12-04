@@ -51,7 +51,7 @@ pub fn button_enabled(key: &str, name: &str, enabled: bool, theme: &Theme) -> El
     kit_button(key, name, None, enabled, theme)
 }
 
-/// Text button with a leading icon ("Tin mới" with a chevron).
+/// Text button with a leading icon ("New messages" with a chevron).
 pub fn icon_text_button(key: &str, name: &str, glyph: &'static RuneIcon, theme: &Theme) -> El {
     kit_button(key, name, Some(glyph), true, theme)
 }

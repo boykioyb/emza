@@ -1,5 +1,4 @@
-//! The Vietnamese catalog of the components: the source. The words are the ones the components had
-//! before the keys, unchanged: a key's text is the old literal, character for character. Keys are
+//! The Vietnamese catalog of the components: a translation of `en.rs`. Keys are
 //! `ds.<component>.<what>`; a `{name}` is a hole the component fills ([`super::t_args`]).
 
 use super::Entries;

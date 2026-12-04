@@ -110,7 +110,7 @@ mod tests {
 
     #[test]
     fn unknown_is_a_word_not_connected() {
-        assert_eq!(Health::Unknown.word(), "Chưa rõ");
+        assert_eq!(Health::Unknown.word(), "Unknown");
         assert_ne!(Health::Unknown.word(), Health::Connected.word());
     }
 }

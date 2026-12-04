@@ -1,7 +1,7 @@
-//! "Dự án mới", "Đổi tên dự án", "Group mới" and "Thread mới": the kit dialog with one title field.
+//! "New project", "Rename project", "New group" and "New thread": the kit dialog with one title field.
 //! A group starts with today's date selected (typing replaces it: a group per day stands in for a
-//! thread per day, ADR-0027), a thread with an empty title. The UI makes no child threads. Enter makes it; with a daemon the dialog stays until the daemon answers ("Đang tạo…") and
-//! a refusal is a line under the field; Esc, ✕ and "Hủy" close it. Without a daemon (fixture mode)
+//! thread per day, ADR-0027), a thread with an empty title. The UI makes no child threads. Enter makes it; with a daemon the dialog stays until the daemon answers ("Creating…") and
+//! a refusal is a line under the field; Esc, ✕ and "Cancel" close it. Without a daemon (fixture mode)
 //! it is made here at once.
 
 use emza_design_system::Theme;
@@ -14,7 +14,7 @@ use crate::shell::state::State;
 
 /// Key of the title field.
 pub const TITLE_INPUT: &str = "create-title";
-/// The catalog key of "Đóng", the dialog's ✕.
+/// The catalog key of "Close", the dialog's ✕.
 const CLOSE: &str = "workspace.dialog.close";
 /// The catalog key of the line for a title that is empty or too long.
 const BAD_TITLE: &str = "workspace.dialog.bad_title";

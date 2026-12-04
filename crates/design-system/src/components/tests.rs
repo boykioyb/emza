@@ -58,7 +58,7 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
                 name: "shot.png".into(),
                 size: "30 MB".into(),
                 state: AttachmentState::TooLarge {
-                    detail: "30 MB, quá 20 MB".into(),
+                    detail: "30 MB, over 20 MB".into(),
                 },
             }
             .view(&t),
@@ -87,7 +87,7 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
                         name: "big.zip".into(),
                         size: "25 MB".into(),
                         state: AttachmentState::TooLarge {
-                            detail: "25 MB, quá 20 MB".into(),
+                            detail: "25 MB, over 20 MB".into(),
                         },
                     }
                     .view(&t),
@@ -97,7 +97,7 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
                         name: "c.pdf".into(),
                         size: String::new(),
                         state: AttachmentState::Error {
-                            reason: "Không tìm thấy tệp".into(),
+                            reason: "File not found".into(),
                         },
                     }
                     .view(&t),
@@ -135,7 +135,7 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
                         name: "x.pdf".into(),
                         size: String::new(),
                         state: AttachmentState::Error {
-                            reason: "Đang tải quá nhiều tệp cùng lúc".into(),
+                            reason: "Too many files uploading at once".into(),
                         },
                     }
                     .view(&t),
@@ -171,7 +171,7 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
         )),
         Case::ContextChip => root.child(
             UnknownValue::new(Reported::unknown("provider không báo"))
-                .caption_chip(&t, "Ngữ cảnh")
+                .caption_chip(&t, "Context")
                 .key("chip"),
         ),
         Case::StatusBar => root.child(
@@ -187,25 +187,25 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
             root.child(ComposerToolbar::view(
                 &t,
                 context,
-                ComposerToolbar::send(&t, "Gửi", Some("Nhập nội dung để gửi")),
+                ComposerToolbar::send(&t, "Send", Some("Type something to send")),
             ))
         }
         Case::SendDisabled => root.child(
-            IconButton::new(&crate::icons::ARROW_UP, "Gửi")
+            IconButton::new(&crate::icons::ARROW_UP, "Send")
                 .style(IconButtonStyle::Primary)
-                .disabled("Nhập nội dung để gửi")
+                .disabled("Type something to send")
                 .view(&t)
                 .key("send"),
         ),
         Case::SendEnabled => root.child(
-            IconButton::new(&crate::icons::ARROW_UP, "Gửi")
+            IconButton::new(&crate::icons::ARROW_UP, "Send")
                 .style(IconButtonStyle::Primary)
                 .view(&t)
                 .key("send"),
         ),
         Case::Attach => root.child(
-            IconButton::new(&crate::icons::PAPERCLIP, "Đính kèm")
-                .disabled("Chưa có trong bản này")
+            IconButton::new(&crate::icons::PAPERCLIP, "Attach")
+                .disabled("Not in this version yet")
                 .view(&t)
                 .key("attach"),
         ),
@@ -256,7 +256,7 @@ fn footer_without_usage_says_tokens_unknown() {
     let rt = runtime(Case::Footer, true);
     let f = by_key(&rt, "footer");
     assert_eq!(f.role, "button");
-    assert!(texts(&rt).iter().any(|t| t.contains("token: Unknown")));
+    assert!(texts(&rt).iter().any(|t| t.contains("tokens: Unknown")));
 }
 
 // T31: `thread_row_has_a11y_label_and_long_title_does_not_overflow` went with the DS `ThreadRow` view:
@@ -285,7 +285,7 @@ fn banner_is_status_role_with_text_and_action() {
     assert!(
         texts(&rt)
             .iter()
-            .any(|t| t.contains("Không kết nối được runtime"))
+            .any(|t| t.contains("Cannot connect to the runtime"))
     );
     assert!(by_key(&rt, "banner-action").focusable);
 }
@@ -330,12 +330,12 @@ fn a_long_unbroken_provider_name_stays_inside_the_banner() {
 #[test]
 fn too_large_chip_states_reason_in_text() {
     let rt = runtime(Case::Chip, true);
-    assert!(texts(&rt).iter().any(|t| t == "30 MB, quá 20 MB"));
+    assert!(texts(&rt).iter().any(|t| t == "30 MB, over 20 MB"));
     // T31: the ✕ is the design system's `IconButton` (kit): a named button, still a Tab stop.
     let remove = by_key(&rt, "chip-remove");
     assert!(remove.focusable);
     assert_eq!(remove.role, "button");
-    assert_eq!(remove.label.as_deref(), Some("Xoá shot.png"));
+    assert_eq!(remove.label.as_deref(), Some("Remove shot.png"));
 }
 
 // T31: `stream_text_shows_cursor_and_is_live_region` and `stream_text::cursor_only_while_streaming` went
@@ -385,12 +385,12 @@ fn t21_context_chip_is_one_dim_caption_line_saying_chua_ro() {
     let t = Theme::new(false);
     let rt = runtime(Case::ContextChip, false);
     let chip = by_key(&rt, "chip");
-    assert_eq!(chip.label.as_deref(), Some("Ngữ cảnh: chưa rõ"));
+    assert_eq!(chip.label.as_deref(), Some("Context: unknown"));
     assert!(chip.help.is_some(), "the reason is the tooltip");
     let run = rt
         .elements()
         .into_iter()
-        .find(|e| e.text.as_deref() == Some("Ngữ cảnh: chưa rõ") && e.text_style.is_some())
+        .find(|e| e.text.as_deref() == Some("Context: unknown") && e.text_style.is_some())
         .expect("the line's text");
     let style = run.text_style.as_ref().expect("style");
     assert!(style.size <= 12.0, "caption size, got {}", style.size);
@@ -572,7 +572,7 @@ fn t21_disabled_attach_is_secondary_ink_and_inert() {
     }
 }
 
-/// Lô 16: one toolbar for both composers: its keys are fixed, "Đính kèm" is disabled with its reason
+/// Lô 16: one toolbar for both composers: its keys are fixed, "Attach" is disabled with its reason
 /// and out of the Tab order, a context line goes between attach and the action when given, and the
 /// action ends the row. No picker of mode, model or effort is in it.
 #[test]
@@ -586,7 +586,7 @@ fn lo16_the_composer_toolbar_has_attach_an_optional_context_and_the_action_last(
         let toolbar = by_key(&rt, ComposerToolbar::KEY);
         let attach = by_key(&rt, ComposerToolbar::ATTACH);
         let send = by_key(&rt, ComposerToolbar::SEND);
-        assert_eq!(attach.label.as_deref(), Some("Đính kèm"));
+        assert_eq!(attach.label.as_deref(), Some("Attach"));
         assert!(!attach.focusable);
         assert!(
             attach
@@ -594,7 +594,7 @@ fn lo16_the_composer_toolbar_has_attach_an_optional_context_and_the_action_last(
                 .as_deref()
                 .is_some_and(|h| h.contains(attach_soon()))
         );
-        assert_eq!(send.label.as_deref(), Some("Gửi"));
+        assert_eq!(send.label.as_deref(), Some("Send"));
         assert!(attach.rect[0] < send.rect[0]);
         assert!(
             (toolbar.rect[0] + toolbar.rect[2] - (send.rect[0] + send.rect[2])).abs() < 1.0,
@@ -752,9 +752,9 @@ fn chip_status_words_are_readable_text_in_every_state() {
         for (needle, want) in [
             ("ready.pdf", c.text_strong),
             ("1,2 MB", c.std_text),
-            ("Đang tải 37%", c.std_text),
-            ("25 MB, quá 20 MB", t.danger),
-            ("Không tìm thấy tệp", t.danger),
+            ("Uploading 37%", c.std_text),
+            ("25 MB, over 20 MB", t.danger),
+            ("File not found", t.danger),
         ] {
             let word = all
                 .iter()
@@ -780,7 +780,7 @@ fn chip_status_words_are_readable_text_in_every_state() {
         assert_eq!((name.size, name.weight), (13.0, 600.0), "dark {dark}");
         let second = all
             .iter()
-            .find(|e| e.text.as_deref() == Some("Đang tải 37%"))
+            .find(|e| e.text.as_deref() == Some("Uploading 37%"))
             .and_then(|e| e.text_style.clone())
             .expect("style");
         assert_eq!(
@@ -808,39 +808,43 @@ fn the_second_line_and_the_accessible_name_say_the_state() {
     );
     assert_eq!(ready.status_text(), None);
     let up = chip(AttachmentState::Uploading { percent: 37 }, "1,2 MB");
-    assert_eq!(up.detail(), "Đang tải 37%");
-    assert_eq!(up.aria_label(), "a.pdf, 1,2 MB, Đang tải 37%");
+    assert_eq!(up.detail(), "Uploading 37%");
+    assert_eq!(up.aria_label(), "a.pdf, 1,2 MB, Uploading 37%");
     let big = chip(
         AttachmentState::TooLarge {
-            detail: "25 MB, quá 20 MB".into(),
+            detail: "25 MB, over 20 MB".into(),
         },
         "25 MB",
     );
-    assert_eq!(big.detail(), "25 MB, quá 20 MB");
-    assert_eq!(big.aria_label(), "a.pdf, 25 MB, quá 20 MB", "the size once");
+    assert_eq!(big.detail(), "25 MB, over 20 MB");
+    assert_eq!(
+        big.aria_label(),
+        "a.pdf, 25 MB, over 20 MB",
+        "the size once"
+    );
     let count = chip(
         AttachmentState::TooLarge {
-            detail: "Quá số tệp tối đa của một tin".into(),
+            detail: "Over the maximum number of files per message".into(),
         },
         "2 MB",
     );
     assert_eq!(
         count.aria_label(),
-        "a.pdf, 2 MB, Quá số tệp tối đa của một tin"
+        "a.pdf, 2 MB, Over the maximum number of files per message"
     );
     let gone = chip(
         AttachmentState::Error {
-            reason: "Không tìm thấy tệp".into(),
+            reason: "File not found".into(),
         },
         "",
     );
-    assert_eq!(gone.detail(), "Không tìm thấy tệp");
+    assert_eq!(gone.detail(), "File not found");
     assert_eq!(
         gone.aria_label(),
-        "a.pdf, Không tìm thấy tệp",
+        "a.pdf, File not found",
         "no size: no stray comma, and no \"Lỗi:\""
     );
-    assert_eq!(gone.tooltip(), "a.pdf\nKhông tìm thấy tệp");
+    assert_eq!(gone.tooltip(), "a.pdf\nFile not found");
     assert_eq!(chip(AttachmentState::Ready, "").tooltip(), "a.pdf");
 }
 
@@ -870,11 +874,11 @@ fn a_long_name_or_reason_is_cut_and_the_tooltip_says_it_whole() {
     assert_eq!((card.rect[2], card.rect[3]), (196.0, 44.0));
     assert_eq!(
         card.help.as_deref(),
-        Some("x.pdf\nĐang tải quá nhiều tệp cùng lúc")
+        Some("x.pdf\nToo many files uploading at once")
     );
     let reason = all
         .iter()
-        .find(|e| e.text.as_deref() == Some("Đang tải quá nhiều tệp cùng lúc"))
+        .find(|e| e.text.as_deref() == Some("Too many files uploading at once"))
         .expect("the reason");
     assert!(reason.truncate && reason.text_cut, "the reason is cut too");
 }
@@ -897,7 +901,7 @@ fn the_remove_button_is_24_points_always_shown_and_named() {
     }
     assert_eq!(
         by_key(&rt, "chip-remove").label.as_deref(),
-        Some("Xoá ready.pdf")
+        Some("Remove ready.pdf")
     );
 }
 

@@ -12,7 +12,7 @@
 //!
 //! What this keeps is protocol state; what is shown lives in `workspace::state::Workspace`. A
 //! daemon that predates contract 10 answers `unsupported`, and the screens say so: nothing is
-//! made up. Non-goal: starting the daemon from the UI ("Khởi động" only retries the link).
+//! made up. Non-goal: starting the daemon from the UI ("Start" only retries the link).
 
 use std::collections::{BTreeMap, VecDeque};
 use std::fmt;
@@ -35,7 +35,7 @@ use crate::workspace::state::{Load, Page, Request};
 use crate::workspace::title;
 
 /// The name the sidebar shows over the groups when the daemon has no projects (one that predates
-/// them) and until it has listed them. It was "Runtime cục bộ", the
+/// them) and until it has listed them. It was "Local runtime", the
 /// name of the daemon connection, which is not a project (Lô 13).
 pub(crate) const PROJECT: &str = "Emza";
 /// Envelopes whose `run.start` ack has not been read yet (safety net; normally empty).
@@ -205,7 +205,7 @@ pub(crate) struct Live {
     project_pages: usize,
     /// `project.list` was asked for (answered or refused: a refusal means no projects).
     projects_asked: bool,
-    /// List the projects again: the link came back, or "Thử lại" was pressed.
+    /// List the projects again: the link came back, or "Retry" was pressed.
     relist_projects: bool,
     /// A stale cursor made the daemon refuse a later page of the projects or the groups, and the
     /// listing started again from the first page (once: a daemon that always refuses must not loop).
@@ -215,7 +215,7 @@ pub(crate) struct Live {
     group_pages: usize,
     /// `group.list` was asked for (and not failed).
     groups_asked: bool,
-    /// List again: the link came back, or "Thử lại" was pressed.
+    /// List again: the link came back, or "Retry" was pressed.
     relist: bool,
     /// The feed on screen asks for its newest page again (the link came back).
     refresh_feed: bool,
@@ -438,7 +438,7 @@ impl Live {
     /// Puts the chat of the thread the route names in `State::chat`, parking the one that was
     /// there (a feed has no chat). A chat is made the first time a thread is opened. What belongs
     /// to one chat does not go with it: the inspector (its run ids are the chat's own) is pointed
-    /// at the new chat's latest run or shows nothing, and a "Dừng rồi gửi" question or send waiting
+    /// at the new chat's latest run or shows nothing, and a "Stop and send" question or send waiting
     /// on a run does not outlive the visit.
     fn sync_shown(&mut self, s: &mut State) -> bool {
         let open = s.ws.open_thread_id().map(str::to_owned);
@@ -624,7 +624,7 @@ impl Live {
             || s.ws.attach_busy()
     }
 
-    /// Banner "Thử ngay" / "Thử lại" / "Khởi động": retry the link and the bootstrap now.
+    /// Banner "Retry now" / "Retry" / "Start": retry the link and the bootstrap now.
     fn banner_commands(&mut self, s: &mut State, now_ms: u64) -> bool {
         let retry = |command: &Command| {
             matches!(command, Command::RetryConnection | Command::RestartRuntime)
@@ -634,7 +634,7 @@ impl Live {
         }
         s.outbox.retain(|command| !retry(command));
         s.notice.details_open = false;
-        // "Thử lại" also lists again what failed: the projects, the groups and the feed on screen.
+        // "Retry" also lists again what failed: the projects, the groups and the feed on screen.
         self.relist = true;
         self.relist_projects = true;
         self.refresh_feed = true;
@@ -677,7 +677,7 @@ impl Live {
                                 run,
                                 error(
                                     "disconnected",
-                                    "Mất kết nối trước khi runtime xác nhận; không rõ run đã bắt đầu hay chưa.",
+                                    "Lost the connection before the runtime confirmed; it is unknown whether the run started.",
                                     true,
                                 ),
                             );
@@ -751,7 +751,7 @@ impl Live {
                     id,
                     error(
                         "run_lost",
-                        "Mất đồng bộ sự kiện của run; trạng thái cuối chưa rõ.",
+                        "Lost sync with the run's events; its final state is unknown.",
                         true,
                     ),
                 );
@@ -780,7 +780,7 @@ impl Live {
             Reply::Error { request_id, error } => {
                 match request_id.and_then(|rid| self.pending.remove(&rid)) {
                     Some(pending) => self.refused(s, pending, &error),
-                    // A refused interrupt is shown by the stop timeout ("Dừng chưa xác nhận").
+                    // A refused interrupt is shown by the stop timeout ("Stop not confirmed").
                     None => emza_telemetry::emit(
                         "WARN",
                         "daemon request failed",
@@ -986,7 +986,7 @@ impl Live {
                     s.ws.projects_load = Load::Failed(OLD_DAEMON_PROJECTS);
                 } else if s.ws.projects.is_empty() {
                     // Refused for another reason before any listing: no switcher for now, the
-                    // groups as before. The next resume or "Thử lại" lists the projects again.
+                    // groups as before. The next resume or "Retry" lists the projects again.
                     s.ws.projects_load = Load::Failed(crate::safe_error::safe_error(&error.code).1);
                 }
                 // A listing refused for another reason after one succeeded keeps the switcher.
@@ -1488,7 +1488,7 @@ impl Live {
                             run,
                             error(
                                 "unsupported",
-                                "Chưa gửi được: runtime chưa xác nhận hỗ trợ đính kèm. Nội dung và tệp vẫn ở ô soạn tin.",
+                                "Not sent: the runtime has not confirmed it supports attachments. The text and files are still in the composer.",
                                 false,
                             ),
                         );
@@ -1517,7 +1517,7 @@ impl Live {
                                 run,
                                 error(
                                     "disconnected",
-                                    "Chưa gửi được: runtime chưa kết nối. Nội dung vẫn ở ô soạn tin.",
+                                    "Not sent: the runtime is not connected. The text is still in the composer.",
                                     true,
                                 ),
                             );
@@ -1718,7 +1718,7 @@ impl Live {
         }
     }
 
-    /// "Tải nội dung" (Lô 7): replays exactly the runs the user asked for, ahead of the scroll
+    /// "Load content" (Lô 7): replays exactly the runs the user asked for, ahead of the scroll
     /// batches and whether or not a page request is in flight. While the link is down the request
     /// waits on the run (its row says it is loading).
     fn replay_requested(&mut self, s: &mut State, clock: f64) -> bool {

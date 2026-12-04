@@ -56,13 +56,13 @@ pub(super) fn submit(s: &mut State, tx: &mut Tx) {
     }
 }
 
-/// Keys of the "Dừng rồi gửi" dialog (T13).
+/// Keys of the "Stop and send" dialog (T13).
 const STOP_SEND: &str = "stop-send";
 const STOP_SEND_CANCEL: &str = "stop-send-cancel";
 const STOP_SEND_CONFIRM: &str = "stop-send-confirm";
 
 /// The "Dừng rồi gửi / Hủy" dialog (S4 "Running"), pushed into the window's overlay layer by the
-/// shell. Focus starts on "Hủy"; Esc, ✕ and a press outside cancel; the composer gets focus back.
+/// shell. Focus starts on "Cancel"; Esc, ✕ and a press outside cancel; the composer gets focus back.
 pub(crate) fn overlays(s: &State, theme: &Theme, layer: &mut Vec<El>) {
     let Some(chat) = &s.chat else {
         return;
@@ -96,7 +96,7 @@ pub(crate) fn overlays(s: &State, theme: &Theme, layer: &mut Vec<El>) {
         .build(&kit::overlay(theme), layer);
 }
 
-/// Poll hook (`shell::poll`): closes a "Dừng rồi gửi" question that went moot (the run ended on its
+/// Poll hook (`shell::poll`): closes a "Stop and send" question that went moot (the run ended on its
 /// own, or the chat is not the one shown), and after the user confirmed, sends the confirmed text
 /// once its run has ended and sending is safe (see `Chat::take_send_after_stop`).
 pub(crate) fn drive_send_after_stop(s: &mut State, tx: &mut Tx) -> bool {
@@ -148,8 +148,8 @@ fn stop(s: &mut State, tx: &mut Tx, retry: bool) {
     tx.focus(INPUT, tx.focus_visible());
 }
 
-/// `placeholder`: what the empty field says (Lô 21: "Gửi tin đầu tiên vào <thread>…" in a thread with
-/// no message, "Trả lời trong thread…" once it has some).
+/// `placeholder`: what the empty field says (Lô 21: "Send the first message to <thread>…" in a thread with
+/// no message, "Reply in thread…" once it has some).
 pub(super) fn view(chat: &Chat, theme: &Theme, connected: bool, placeholder: &str) -> El {
     // T26: the kit's `TextArea::plain` (it wraps the same core `text_input` and `auto_grow`), inside
     // the composer frame. Short placeholder (T20); the key help is the field's tooltip. The outer

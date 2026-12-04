@@ -5,7 +5,7 @@
 //! kit region's accessible name is fixed English ("Notifications", `GAP-07`), so it is renamed here. The kit puts the stack bottom right, which is where the composer's Send button
 //! is: it is pinned top right, under the toolbar.
 //!
-//! A copy says "Đã sao chép" only once the clipboard accepted it (`Tx::copy_then`); when the system
+//! A copy says "Copied" only once the clipboard accepted it (`Tx::copy_then`); when the system
 //! refuses, the toast says so.
 //!
 //! Motion is the kit's (a presence transition with a spring); Rune turns it into a fade under the
@@ -22,11 +22,11 @@ use super::state::State;
 use super::view::TITLEBAR_H;
 use crate::i18n::t;
 
-/// Key of what copying says ("Đã sao chép").
+/// Key of what copying says ("Copied").
 pub(crate) const COPIED: &str = "shell.toast.copied";
-/// Key of what a refused copy says ("Không sao chép được").
+/// Key of what a refused copy says ("Could not copy").
 pub(crate) const COPY_FAILED: &str = "shell.toast.copy_failed";
-/// Key of the name of the region for screen readers ("Thông báo"; the kit's is "Notifications", `GAP-07`).
+/// Key of the name of the region for screen readers ("Notifications"; the kit's is "Notifications", `GAP-07`).
 const REGION: &str = "shell.toast.region";
 /// Seconds a toast stays.
 pub(crate) const LIFETIME: f64 = 2.5;

@@ -132,7 +132,7 @@ fn t30_the_banner_is_a_card_with_the_state_colour_and_its_buttons_on_its_line() 
         "restored is the success colour"
     );
     assert!(!has(&r, "banner-action"), "nothing to press once restored");
-    // A lost connection has "Chi tiết" beside "Thử lại", on the same line and inside the banner.
+    // A lost connection has "Details" beside "Retry", on the same line and inside the banner.
     let r = runtime_at(Some(Connection::Disconnected), Phase::Ready, WIDE);
     let banner = info(&r, "banner").rect;
     let retry = info(&r, "banner-action").rect;
@@ -166,7 +166,7 @@ fn t30_the_banner_wraps_at_the_minimum_width_without_leaving_the_panel() {
         .find(|e| {
             e.text
                 .as_deref()
-                .is_some_and(|t| t.starts_with("Không kết nối được runtime"))
+                .is_some_and(|t| t.starts_with("Cannot connect to the runtime"))
         })
         .expect("the message is drawn");
     assert!(
@@ -187,12 +187,12 @@ fn t30_the_status_bar_says_the_connection_as_a_dot_and_a_word_without_a_chip() {
     let bar = info(&r, "status-bar");
     assert_eq!(bar.role, "status");
     // Lô 13: the footer no longer names the project (it is in the sidebar), and the word has no chip.
-    assert_eq!(bar.label.as_deref(), Some("Đã kết nối"));
+    assert_eq!(bar.label.as_deref(), Some("Connected"));
     let health = within(&r, "status-bar", "status-health");
     let word = live(&r)
         .into_iter()
         .find(|e| {
-            e.text.as_deref() == Some("Đã kết nối")
+            e.text.as_deref() == Some("Connected")
                 && e.path.starts_with(&format!("{}/", health.path))
         })
         .expect("the word is drawn inside the health group");
@@ -206,11 +206,11 @@ fn t30_the_status_bar_says_the_connection_as_a_dot_and_a_word_without_a_chip() {
         .filter_map(|e| e.text)
         .collect();
     assert!(
-        words.iter().any(|w| w == "Chưa rõ"),
+        words.iter().any(|w| w == "Unknown"),
         "no link state is its own word: {words:?}"
     );
     assert!(
-        !words.iter().any(|w| w == "Đã kết nối"),
+        !words.iter().any(|w| w == "Connected"),
         "and never the word for connected: {words:?}"
     );
 }
@@ -224,12 +224,12 @@ fn t30_a_copy_shows_a_toast_that_names_itself_and_goes_away() {
     let region = info(&r, "toast-region");
     assert_eq!(
         region.label.as_deref(),
-        Some("Thông báo"),
+        Some("Notifications"),
         "named in Vietnamese"
     );
     let shown = info(&r, "toast");
     assert_eq!(shown.role, "status");
-    assert_eq!(shown.label.as_deref(), Some("Đã sao chép"));
+    assert_eq!(shown.label.as_deref(), Some("Copied"));
     // It goes away by itself, a little after `LIFETIME` (the clock starts at the first poll).
     for _ in 0..((toast::LIFETIME * 60.0) as usize / 2) {
         r.frame(FRAME);
@@ -334,7 +334,7 @@ fn t30_a_toast_takes_no_focus_and_traps_no_key() {
     );
 }
 
-/// A copy says "Đã sao chép" once the clipboard has taken the text, and says it could not when the
+/// A copy says "Copied" once the clipboard has taken the text, and says it could not when the
 /// system refused: it never reports a success it does not know.
 #[test]
 fn t30_a_copy_reports_what_the_clipboard_said() {
@@ -347,13 +347,13 @@ fn t30_a_copy_reports_what_the_clipboard_said() {
         board.text().as_deref().map(String::as_str),
         Some("xin chào")
     );
-    assert_eq!(info(&r, "toast").label.as_deref(), Some("Đã sao chép"));
+    assert_eq!(info(&r, "toast").label.as_deref(), Some("Copied"));
     board.fail_writes(Some("denied"));
     r.update(|_, tx| toast::copy(tx, "lần hai".into()));
     settle(&mut r);
     assert_eq!(
         info(&r, "toast").label.as_deref(),
-        Some("Không sao chép được"),
+        Some("Could not copy"),
         "a refused copy does not say copied"
     );
     assert_eq!(
@@ -379,7 +379,7 @@ fn t30_the_toast_sits_top_right_clear_of_the_composer() {
     assert!(t[1] + t[3] < WIDE.1 / 2.0, "in the top half: {t:?}");
 }
 
-/// The toast says "Đã sao chép" and nothing else: what was copied (a reply, an event's JSON) can be
+/// The toast says "Copied" and nothing else: what was copied (a reply, an event's JSON) can be
 /// private and never appears in it.
 #[test]
 fn t30_the_toast_never_shows_what_was_copied() {
@@ -394,7 +394,7 @@ fn t30_the_toast_never_shows_what_was_copied() {
         .filter(|e| e.path.starts_with(&region))
         .flat_map(|e| e.text.into_iter().chain(e.label))
         .collect();
-    assert!(texts.iter().any(|t| t == "Đã sao chép"), "{texts:?}");
+    assert!(texts.iter().any(|t| t == "Copied"), "{texts:?}");
     assert!(
         !texts
             .iter()

@@ -50,7 +50,7 @@ fn ws() -> Workspace {
 fn project(id: &str, groups: u64) -> ProjectSummary {
     ProjectSummary {
         project_id: id.to_owned(),
-        title: format!("Dự án {id}"),
+        title: format!("Project {id}"),
         created_at: "2026-11-01T08:00:00Z".to_owned(),
         last_activity_at: "2026-12-01T08:00:00Z".to_owned(),
         group_count: groups,
@@ -68,7 +68,7 @@ fn the_project_on_screen_is_the_saved_one_while_listed_else_the_first_and_a_reli
         "the groups of the chosen project are to be listed"
     );
     assert!(ws.has_projects());
-    assert_eq!(ws.project_title(), Some("Dự án b"));
+    assert_eq!(ws.project_title(), Some("Project b"));
 
     let mut ws = Workspace::default();
     ws.set_projects(&list, Some("gone"));
@@ -141,7 +141,7 @@ fn a_rename_dialog_needs_a_project_on_screen_and_a_rename_changes_the_title_only
         })
     );
     assert_eq!(
-        ws.title_edit.text, "Dự án a",
+        ws.title_edit.text, "Project a",
         "the current name, to be replaced"
     );
     let before = ws.projects[0].clone();
@@ -836,14 +836,14 @@ fn a_message_with_nothing_visible_is_not_sent() {
 fn fixture_mode_makes_what_a_dialog_asked_for_here() {
     let mut ws = ws();
     assert!(ws.begin_group());
-    let ticket = submit(&mut ws, "Cục bộ");
+    let ticket = submit(&mut ws, "Local");
     let request = Request::Group {
-        title: "Cục bộ".into(),
+        title: "Local".into(),
         ticket,
     };
     ws.make_locally(&request);
     assert!(ws.dialog_answered(ticket));
-    assert_eq!(ws.groups.first().map(|g| g.title.as_str()), Some("Cục bộ"));
+    assert_eq!(ws.groups.first().map(|g| g.title.as_str()), Some("Local"));
     assert_eq!(ws.open_group_id(), ws.groups.first().map(|g| g.id.as_str()));
 }
 

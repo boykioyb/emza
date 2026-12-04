@@ -22,7 +22,7 @@ pub fn view(s: &State, theme: &Theme) -> Option<El> {
         (_, Some(Connection::Connected)) if s.notice.restored_at.is_some() => BannerKind::Restored,
         _ => return None,
     };
-    // "Chi tiết" is a second, ghost button on the same line as the main action (T30: it was
+    // "Details" is a second, ghost button on the same line as the main action (T30: it was
     // appended to the bar after the card, outside the line).
     let mut more = Vec::new();
     if s.connection == Some(Connection::Disconnected) {

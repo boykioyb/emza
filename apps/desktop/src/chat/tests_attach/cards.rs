@@ -143,12 +143,12 @@ fn a_card_that_cannot_go_is_red_in_words_and_icon_and_keeps_the_same_neutral_edg
             .unwrap_or_else(|| panic!("no {key} in {card}"))
             .clone()
     };
-    // The second line: the size of the stored one in the body grey, "300 B, quá 100 B" in danger.
+    // The second line: the size of the stored one in the body grey, "300 B, over 100 B" in danger.
     let stored = in_card("attach-chip-0", "chip-detail");
     assert_eq!(stored.text.as_deref(), Some("2 B"));
     assert_eq!(stored.text_color, Some(theme.kit().c.std_text));
     let red = in_card("attach-chip-1", "chip-detail");
-    assert_eq!(red.text.as_deref(), Some("300 B, quá 100 B"));
+    assert_eq!(red.text.as_deref(), Some("300 B, over 100 B"));
     assert_eq!(red.text_color, Some(theme.danger));
     // The icon: the file, then the warning.
     in_card("attach-chip-0", "chip-glyph-file");

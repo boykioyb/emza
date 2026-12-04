@@ -1,5 +1,5 @@
 //! Attachments of the composers (Lô 18, contract 12, ADR-0025): the files a message goes with, from
-//! "Đính kèm", a drop or a pasted image, down to the ids `Client::start_run_with` takes.
+//! "Attach", a drop or a pasted image, down to the ids `Client::start_run_with` takes.
 //!
 //! One [`Attach`] is the list of one composer (a thread's, or a group feed's). It is plain state:
 //! `chat::live` owns the client, so it is `Live` that, every poll, reads the files that finished
@@ -37,7 +37,7 @@ use crate::i18n::{t, t_args};
 // The reasons below are catalog keys, not text: they are kept in state (an error line, a red card) and
 // said in the language the screen has when it draws them (`t`), so a change of language shows in them.
 
-/// "Đính kèm" and its tooltip while the daemon said it takes no attachments (the key of the sentence).
+/// "Attach" and its tooltip while the daemon said it takes no attachments (the key of the sentence).
 pub(crate) const UNSUPPORTED: &str = "attach.reason.unsupported";
 /// While nobody knows yet (not connected, or `attachment.limits` is not answered): not "no".
 pub(crate) const UNKNOWN: &str = "attach.reason.unknown";
@@ -85,7 +85,7 @@ impl Support {
         }
     }
 
-    /// The reason "Đính kèm" is off (a catalog key), or `None` when it works.
+    /// The reason "Attach" is off (a catalog key), or `None` when it works.
     pub(crate) fn reason_off(self) -> Option<&'static str> {
         match self {
             Self::Limits(_) => None,
@@ -136,9 +136,9 @@ enum Stage {
 /// drawn, in the language it has then.
 #[derive(Debug, Clone, Copy)]
 enum Over {
-    /// The size is known: "25 MB, quá 20 MB".
+    /// The size is known: "25 MB, over 20 MB".
     By { size: u64, max: u64 },
-    /// It grew since `metadata` and only the limit is known: "Quá 20 MB".
+    /// It grew since `metadata` and only the limit is known: "Over 20 MB".
     Past { max: u64 },
 }
 
@@ -191,7 +191,7 @@ pub(crate) struct Attach {
     orphans: Vec<Orphan>,
     /// What the daemon said on this connection: `Live` copies it here every poll.
     pub(crate) support: Support,
-    /// A drag with files is over the composer (the frame says "Thả tệp để đính kèm").
+    /// A drag with files is over the composer (the frame says "Drop files to attach").
     pub(crate) dropping: bool,
 }
 
@@ -552,7 +552,7 @@ impl Attach {
 }
 
 impl Attach {
-    /// Whether the composer owes the line "Provider có thể không đọc được tệp đính kèm" (Lô 18.1): once,
+    /// Whether the composer owes the line "The provider may not be able to read attachments" (Lô 18.1): once,
     /// under the cards, and only while a file is stored and the provider never said whether it reads
     /// attachments (`capabilities.attachments` absent). A provider that said no turns the cards red
     /// instead; one that said yes needs no line.
@@ -696,7 +696,7 @@ fn why_failed(failure: &UploadFailure) -> &'static str {
     }
 }
 
-/// "25 MB, quá 20 MB": the second line of a card too large. The size rounds up so a file of one byte
+/// "25 MB, over 20 MB": the second line of a card too large. The size rounds up so a file of one byte
 /// over still reads as over.
 fn too_large(size: u64, max: u64) -> String {
     t_args(
@@ -810,7 +810,7 @@ impl Attach {
                     max: limits.max_bytes,
                 }),
             ),
-            ("ghi-chu.txt", 0, Stage::Failed("Không tìm thấy tệp")),
+            ("ghi-chu.txt", 0, Stage::Failed("File not found")),
         ];
         for (name, size, stage) in rows {
             let key = list.next_key;

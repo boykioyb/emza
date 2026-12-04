@@ -1,7 +1,7 @@
 //! Times as a card or a row shows them (jiff, the system time zone): the same local day reads
 //! `HH:MM`, another day of the same year `dd-mm`, another year `dd-mm-yyyy`. The feed reads them as
-//! "3 giờ", "1 ngày" ([`ago`], Lô 17: one short style) and groups its rows under "Cũ hơn", "Hôm qua"
-//! and "Hôm nay" ([`bucket`]); a row's accessible name says the day with its date ([`day_label`]). The daemon speaks RFC 3339 UTC; a stamp that does not parse reads
+//! "3 hours", "1 day" ([`ago`], Lô 17: one short style) and groups its rows under "Older", "Yesterday"
+//! and "Today" ([`bucket`]); a row's accessible name says the day with its date ([`day_label`]). The daemon speaks RFC 3339 UTC; a stamp that does not parse reads
 //! as nothing, never as a wrong time.
 
 use std::str::FromStr;
@@ -54,7 +54,7 @@ pub enum Ago {
 }
 
 impl Ago {
-    /// The short style a row shows (Lô 17): "vừa xong", "N phút", "N giờ", "N ngày", else the date.
+    /// The short style a row shows (Lô 17): "just now", "N minutes", "N hours", "N days", else the date.
     pub fn short(&self) -> String {
         match self {
             Self::Now => t("workspace.time.ago.now").to_owned(),
@@ -65,7 +65,7 @@ impl Ago {
         }
     }
 
-    /// The same as it is said aloud ("N giờ trước"): "vừa xong" and a date are said as they are.
+    /// The same as it is said aloud ("N hours ago"): "just now" and a date are said as they are.
     pub fn said(&self) -> String {
         match self {
             Self::Minutes(n) => t_args(
@@ -100,10 +100,10 @@ pub fn elapsed(stamp: &str, now: Timestamp) -> Option<Ago> {
     elapsed_in(stamp, now, &TimeZone::system())
 }
 
-/// How long ago `stamp` was, for a reader in `zone`, in one short style (Lô 17): "vừa xong" under a
-/// minute (and for a stamp ahead of `now`, a clock that is slightly off), "N phút", "N giờ" under a
-/// day, "N ngày" from one day to six, then the date as [`when_in`] writes it (a week and more:
-/// `dd-mm`, `dd-mm-yyyy` in another year). Counted from the moments, not the calendar: "hôm qua" is
+/// How long ago `stamp` was, for a reader in `zone`, in one short style (Lô 17): "just now" under a
+/// minute (and for a stamp ahead of `now`, a clock that is slightly off), "N minutes", "N hours" under a
+/// day, "N days" from one day to six, then the date as [`when_in`] writes it (a week and more:
+/// `dd-mm`, `dd-mm-yyyy` in another year). Counted from the moments, not the calendar: "yesterday" is
 /// the heading's word ([`Bucket`]), the time at the right of a row is how long ago.
 pub fn ago_in(stamp: &str, now: Timestamp, zone: &TimeZone) -> Option<String> {
     elapsed_in(stamp, now, zone).map(|ago| ago.short())
@@ -114,7 +114,7 @@ pub fn ago(stamp: &str, now: Timestamp) -> Option<String> {
     ago_in(stamp, now, &TimeZone::system())
 }
 
-/// The heading of the day `stamp` falls on for a reader in `zone`: "Hôm nay", "Hôm qua", else
+/// The heading of the day `stamp` falls on for a reader in `zone`: "Today", "Yesterday", else
 /// `dd-mm-yyyy`.
 pub fn day_label_in(stamp: &str, now: Timestamp, zone: &TimeZone) -> Option<String> {
     let at = parse(stamp)?.to_zoned_datetime(zone.clone()).date();
@@ -128,8 +128,8 @@ pub fn day_label_in(stamp: &str, now: Timestamp, zone: &TimeZone) -> Option<Stri
     })
 }
 
-/// When something was made, as a sentence's end (Lô 21, the thread's opening line): "hôm nay lúc
-/// 14:02", "hôm qua lúc 09:30", else "ngày 20-11-2026 lúc 08:30"; `None` when the stamp does not parse.
+/// When something was made, as a sentence's end (Lô 21, the thread's opening line): "today at
+/// 14:02", "yesterday at 09:30", else "on 20-11-2026 at 08:30"; `None` when the stamp does not parse.
 pub fn made_in(stamp: &str, now: Timestamp, zone: &TimeZone) -> Option<String> {
     let at = parse(stamp)?.to_zoned_datetime(zone.clone());
     let clock = format!("{:02}:{:02}", at.hour(), at.minute());
@@ -246,19 +246,19 @@ mod tests {
         let now = parse("2026-12-02T10:00:00Z").expect("now");
         let utc = TimeZone::UTC;
         let ago = |stamp: &str| ago_in(stamp, now, &utc);
-        assert_eq!(ago("2026-12-02T09:59:30Z").as_deref(), Some("vừa xong"));
-        assert_eq!(ago("2026-12-02T10:00:30Z").as_deref(), Some("vừa xong"));
-        assert_eq!(ago("2026-12-02T09:59:00Z").as_deref(), Some("1 phút"));
-        assert_eq!(ago("2026-12-02T09:58:00Z").as_deref(), Some("2 phút"));
-        assert_eq!(ago("2026-12-02T09:00:00Z").as_deref(), Some("1 giờ"));
-        assert_eq!(ago("2026-12-02T00:10:00Z").as_deref(), Some("9 giờ"));
+        assert_eq!(ago("2026-12-02T09:59:30Z").as_deref(), Some("just now"));
+        assert_eq!(ago("2026-12-02T10:00:30Z").as_deref(), Some("just now"));
+        assert_eq!(ago("2026-12-02T09:59:00Z").as_deref(), Some("1 minute"));
+        assert_eq!(ago("2026-12-02T09:58:00Z").as_deref(), Some("2 minutes"));
+        assert_eq!(ago("2026-12-02T09:00:00Z").as_deref(), Some("1 hour"));
+        assert_eq!(ago("2026-12-02T00:10:00Z").as_deref(), Some("9 hours"));
         // Counted from the moments: across midnight but under a day is still hours, and a day is 24 h.
-        assert_eq!(ago("2026-12-01T23:30:00Z").as_deref(), Some("10 giờ"));
-        assert_eq!(ago("2026-12-01T10:30:00Z").as_deref(), Some("23 giờ"));
-        assert_eq!(ago("2026-12-01T10:00:00Z").as_deref(), Some("1 ngày"));
-        assert_eq!(ago("2026-11-30T20:00:00Z").as_deref(), Some("1 ngày"));
-        assert_eq!(ago("2026-11-26T11:00:00Z").as_deref(), Some("5 ngày"));
-        assert_eq!(ago("2026-11-26T10:00:00Z").as_deref(), Some("6 ngày"));
+        assert_eq!(ago("2026-12-01T23:30:00Z").as_deref(), Some("10 hours"));
+        assert_eq!(ago("2026-12-01T10:30:00Z").as_deref(), Some("23 hours"));
+        assert_eq!(ago("2026-12-01T10:00:00Z").as_deref(), Some("1 day"));
+        assert_eq!(ago("2026-11-30T20:00:00Z").as_deref(), Some("1 day"));
+        assert_eq!(ago("2026-11-26T11:00:00Z").as_deref(), Some("5 days"));
+        assert_eq!(ago("2026-11-26T10:00:00Z").as_deref(), Some("6 days"));
         // A week and more: the date.
         assert_eq!(ago("2026-11-25T10:00:00Z").as_deref(), Some("25-11"));
         assert_eq!(ago("2026-11-20T08:00:00Z").as_deref(), Some("20-11"));
@@ -273,21 +273,21 @@ mod tests {
         let utc = TimeZone::UTC;
         assert_eq!(
             made_in("2026-12-03T07:02:00Z", now, &utc).as_deref(),
-            Some("hôm nay lúc 07:02")
+            Some("today at 07:02")
         );
         assert_eq!(
             made_in("2026-12-02T23:59:00Z", now, &utc).as_deref(),
-            Some("hôm qua lúc 23:59")
+            Some("yesterday at 23:59")
         );
         assert_eq!(
             made_in("2026-11-20T08:30:00Z", now, &utc).as_deref(),
-            Some("ngày 20-11-2026 lúc 08:30")
+            Some("on 20-11-2026 at 08:30")
         );
         if hcm != TimeZone::UTC {
-            // 07:02 UTC is 14:02 in Ho Chi Minh City, the owner's "hôm nay lúc 14:02".
+            // 07:02 UTC is 14:02 in Ho Chi Minh City, the owner's "today at 14:02".
             assert_eq!(
                 made_in("2026-12-03T07:02:00Z", now, &hcm).as_deref(),
-                Some("hôm nay lúc 14:02")
+                Some("today at 14:02")
             );
         }
         assert_eq!(made_in("không phải giờ", now, &utc), None);
@@ -311,7 +311,7 @@ mod tests {
         assert_eq!(of("không phải giờ"), None);
         assert_eq!(
             [Bucket::Older, Bucket::Yesterday, Bucket::Today].map(Bucket::label),
-            ["Cũ hơn", "Hôm qua", "Hôm nay"]
+            ["Older", "Yesterday", "Today"]
         );
         // The day is the reader's, not UTC: 17:30 UTC on the 1st is the 2nd in Ho Chi Minh City.
         let early = parse("2026-12-02T03:00:00Z").expect("now");
@@ -333,8 +333,8 @@ mod tests {
         let now = parse("2026-12-02T10:00:00Z").expect("now");
         let utc = TimeZone::UTC;
         let label = |stamp: &str| day_label_in(stamp, now, &utc);
-        assert_eq!(label("2026-12-02T00:00:00Z").as_deref(), Some("Hôm nay"));
-        assert_eq!(label("2026-12-01T23:59:59Z").as_deref(), Some("Hôm qua"));
+        assert_eq!(label("2026-12-02T00:00:00Z").as_deref(), Some("Today"));
+        assert_eq!(label("2026-12-01T23:59:59Z").as_deref(), Some("Yesterday"));
         assert_eq!(label("2026-11-30T12:00:00Z").as_deref(), Some("30-11-2026"));
         assert_eq!(label("2025-01-05T12:00:00Z").as_deref(), Some("05-01-2025"));
         assert_eq!(label("x"), None);
@@ -342,18 +342,18 @@ mod tests {
 
     #[test]
     fn the_day_of_a_label_is_the_readers_not_utc() {
-        // 17:30 UTC on the 1st is the 2nd in Ho Chi Minh City: "Hôm nay" there, "Hôm qua" in UTC.
+        // 17:30 UTC on the 1st is the 2nd in Ho Chi Minh City: "Today" there, "Yesterday" in UTC.
         let now = parse("2026-12-02T03:00:00Z").expect("now");
         let hcm = zone("Asia/Ho_Chi_Minh");
         if hcm != TimeZone::UTC {
             assert_eq!(
                 day_label_in("2026-12-01T17:30:00Z", now, &hcm).as_deref(),
-                Some("Hôm nay")
+                Some("Today")
             );
         }
         assert_eq!(
             day_label_in("2026-12-01T17:30:00Z", now, &TimeZone::UTC).as_deref(),
-            Some("Hôm qua")
+            Some("Yesterday")
         );
     }
 

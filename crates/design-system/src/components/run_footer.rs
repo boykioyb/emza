@@ -5,8 +5,8 @@ use crate::Theme;
 use crate::i18n::{t, t_args};
 use crate::kit::{Button, ButtonVariant, ControlSize};
 
-/// Message footer `0,9 s · 165 token (đo được) · 2 bước` (click opens S5; the caller attaches it).
-/// Lô 21 wrote it as the owner-approved mockup does (it was `0.9s · tokens: 165 (đo được) · 2 bước`);
+/// Message footer `0.9 s · 165 tokens (observed) · 2 steps` (click opens S5; the caller attaches it).
+/// Lô 21 wrote it as the owner-approved mockup does (it was `0.9s · tokens: 165 (observed) · 2 steps`);
 /// what the provider did not report is the literal `token: Unknown`, never a number.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RunFooter {
@@ -17,7 +17,7 @@ pub struct RunFooter {
 }
 
 impl RunFooter {
-    /// The tokens as the footer says them: "165 token (đo được)", "~165 token (ước lượng)", or
+    /// The tokens as the footer says them: "165 tokens (observed)", "~165 tokens (estimated)", or
     /// "token: Unknown".
     pub fn tokens_text(&self) -> String {
         match &self.tokens {
@@ -43,7 +43,7 @@ impl RunFooter {
         format!("{dur} · {} · {steps}", self.tokens_text())
     }
 
-    /// T26: the kit's muted ghost `Button` (T25 gap audit #22), named "Chi tiết run: …" for
+    /// T26: the kit's muted ghost `Button` (T25 gap audit #22), named "Run details: …" for
     /// screen readers; the caller attaches the press that opens the inspector.
     pub fn view(&self, theme: &Theme) -> El {
         theme.focus_ring(
@@ -71,19 +71,22 @@ mod tests {
             tokens: Reported::unknown("provider không báo"),
             steps: Some(3),
         };
-        assert_eq!(f.summary(), "12,4 s · token: Unknown · 3 bước");
+        assert_eq!(f.summary(), "12,4 s · tokens: Unknown · 3 steps");
         let measured = RunFooter {
             tokens: Reported::Observed("165".into()),
             ..f.clone()
         };
-        assert_eq!(measured.summary(), "12,4 s · 165 token (đo được) · 3 bước");
+        assert_eq!(
+            measured.summary(),
+            "12,4 s · 165 tokens (observed) · 3 steps"
+        );
         let estimated = RunFooter {
             tokens: Reported::Estimated("165".into()),
             ..f
         };
         assert_eq!(
             estimated.summary(),
-            "12,4 s · ~165 token (ước lượng) · 3 bước"
+            "12,4 s · ~165 tokens (estimated) · 3 steps"
         );
     }
 }

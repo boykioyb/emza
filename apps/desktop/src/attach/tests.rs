@@ -89,9 +89,9 @@ fn sizes_are_said_in_binary_units_and_the_size_over_a_limit_rounds_up() {
     assert_eq!(size_text(MIB + MIB / 5), "1,2 MB");
     assert_eq!(size_text(20 * MIB), "20 MB");
     // One byte over the limit must not read as the limit.
-    assert_eq!(too_large(20 * MIB + 1, 20 * MIB), "20,1 MB, quá 20 MB");
-    assert_eq!(too_large(25 * MIB, 20 * MIB), "25 MB, quá 20 MB");
-    assert_eq!(too_large(1025, 1000), "2 KB, quá 1000 B");
+    assert_eq!(too_large(20 * MIB + 1, 20 * MIB), "20,1 MB, over 20 MB");
+    assert_eq!(too_large(25 * MIB, 20 * MIB), "25 MB, over 20 MB");
+    assert_eq!(too_large(1025, 1000), "2 KB, over 1000 B");
 }
 
 #[test]
@@ -129,7 +129,7 @@ fn a_file_over_the_limit_is_red_at_once_and_is_never_read() {
     let [AttachmentState::TooLarge { detail }] = &states(&list)[..] else {
         panic!("one red chip: {:?}", states(&list));
     };
-    assert_eq!(detail, "200 B, quá 100 B");
+    assert_eq!(detail, "200 B, over 100 B");
     assert!(!list.send_ready());
     assert_eq!(list.reason_waiting(), Some(FIX_CHIPS));
     assert!(list.ids().is_empty());
@@ -152,10 +152,7 @@ fn an_empty_file_and_a_file_that_is_not_there_are_red_with_their_reason() {
             other => panic!("red, not {other:?}"),
         })
         .collect();
-    assert_eq!(
-        reasons,
-        ["Tệp rỗng", "Không tìm thấy tệp", "Không phải tệp"]
-    );
+    assert_eq!(reasons, ["Empty file", "File not found", "Not a file"]);
     assert!(!list.busy());
 }
 
@@ -213,12 +210,12 @@ fn a_good_file_is_read_on_a_thread_and_then_goes_up() {
 fn a_pasted_image_goes_up_at_once_under_its_own_name() {
     let mut list = attach(limits(1000, 10));
     list.add_image(
-        "Ảnh dán 14.02.31.png".to_owned(),
+        "Pasted image 14.02.31.png".to_owned(),
         Arc::from(&b"\x89PNG"[..]),
     )
     .unwrap();
     assert!(matches!(list.items[0].stage, Stage::Uploading(_)));
-    assert_eq!(list.chips(None)[0].1.name, "Ảnh dán 14.02.31.png");
+    assert_eq!(list.chips(None)[0].1.name, "Pasted image 14.02.31.png");
     // Over the limit: red, nothing was made of it.
     let mut small = attach(limits(2, 10));
     small
@@ -389,7 +386,7 @@ fn a_chip_names_what_it_is_and_how_far_it_has_gone() {
     assert_eq!(chip.size, "4 B");
     assert_eq!(chip.state, AttachmentState::Uploading { percent: 0 });
     assert!(chip.blocks_send());
-    assert_eq!(chip.aria_label(), "report.pdf, 4 B, Đang tải 0%");
+    assert_eq!(chip.aria_label(), "report.pdf, 4 B, Uploading 0%");
 }
 
 #[test]

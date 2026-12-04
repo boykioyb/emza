@@ -26,7 +26,7 @@ pub const LOCALE_KEY: &str = "emza.core.locale";
 ///
 /// It lives here, in one place, because the composition root is the only code that may declare on behalf of
 /// `emza/core`; packages declare their own keys through their manifest. A choice of `vi | ja | en`, kept per user,
-/// `vi` until the user picks another, applied at once, an ordinary preference: nothing to approve, nothing to
+/// `en` until the user picks another, applied at once, an ordinary preference: nothing to approve, nothing to
 /// lock.
 pub fn core_registry() -> Registry {
     let mut registry = Registry::new();
@@ -44,7 +44,7 @@ fn locale_decl() -> Option<SettingDecl> {
         ty: SettingType::Choice {
             variants: ["vi", "ja", "en"].map(str::to_owned).to_vec(),
         },
-        default: Some(SettingValue::Choice("vi".to_owned())),
+        default: Some(SettingValue::Choice("en".to_owned())),
         scopes: vec![Scope::User],
         owner: PackageId::parse("emza/core").ok()?,
         apply_mode: ApplyMode::Instant,

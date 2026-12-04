@@ -75,7 +75,7 @@ impl ConnectionBanner {
     }
 
     /// [`Self::view_with_action`] with more buttons after the main one on the same line (the
-    /// "Chi tiết" of a lost connection).
+    /// "Details" of a lost connection).
     pub fn view_with_actions<S: 'static>(
         &self,
         theme: &Theme,
@@ -143,8 +143,8 @@ mod tests {
         let b = ConnectionBanner {
             kind: BannerKind::Reconnecting { attempt: 3 },
         };
-        assert_eq!(b.message(), "Mất kết nối runtime. Đang thử lại…");
-        assert_eq!(b.action(), Some("Thử ngay"));
+        assert_eq!(b.message(), "Lost the runtime connection. Retrying…");
+        assert_eq!(b.action(), Some("Retry now"));
     }
 
     /// T30: many consecutive retries are one announcement: the banner's text (its live region) is the

@@ -246,8 +246,8 @@ fn padding(rows: &[Row], index: usize) -> (f32, f32) {
     }
 }
 
-/// What the empty composer field says: a thread with no message waits for its first one ("Gửi tin đầu
-/// tiên vào <tên thread>…"), a thread with messages is replied to ("Trả lời trong thread…").
+/// What the empty composer field says: a thread with no message waits for its first one ("Send the first
+/// message to <thread>…"), a thread with messages is replied to ("Reply in thread…").
 pub(crate) fn composer_placeholder(chat: &Chat, title: Option<&str>) -> String {
     match (chat.runs.is_empty(), title) {
         (true, Some(title)) => t_args("chat.composer.placeholder.first_in", &[("title", title)]),
@@ -330,8 +330,8 @@ fn sent_files(run: &Run, theme: &Theme) -> El {
     files
 }
 
-/// Lô 7: a finished history run whose reply was not replayed says so and offers "Tải nội dung"
-/// instead of an empty bubble; while its reply is on the way it says "Đang tải nội dung…".
+/// Lô 7: a finished history run whose reply was not replayed says so and offers "Load content"
+/// instead of an empty bubble; while its reply is on the way it says "Loading content…".
 fn reply_note(run: &Run, theme: &Theme) -> Option<El> {
     let caption = theme.fonts().caption;
     if run.loading_reply() {
@@ -410,7 +410,7 @@ fn copy_corner(card: El, index: usize, source: &str, run_id: usize, theme: &Them
 fn bot(run: &Run, theme: &Theme, content_width: f32, can_retry: bool) -> El {
     let status = run.state.status();
     let caption = theme.fonts().caption;
-    // T20: a finished reply carries no visible "Hoàn tất" over its text (the footer already
+    // T20: a finished reply carries no visible "Completed" over its text (the footer already
     // says it ended). The status element stays, zero-size, so screen readers still hear it.
     let status_el = text(status)
         .key(format!("run-status-{}", run.id))
@@ -577,14 +577,14 @@ fn footer_outdent(theme: &Theme) -> f32 {
         .padding_x
 }
 
-/// T20: tool use folds into one secondary line, "Đã dùng N công cụ ›", that expands to the
+/// T20: tool use folds into one secondary line, "Used N tools ›", that expands to the
 /// last tool and its outcome. While a tool runs the line names it instead.
 fn tools(run: &Run, theme: &Theme) -> Option<El> {
     let (name, outcome) = run.last_tool.as_ref()?;
     let id = run.id;
     let caption = theme.fonts().caption;
-    // T14-F04: "đang chạy" only while the run says a tool runs; a tool that never reported its end
-    // (the run moved on) reads "không rõ kết quả", not running for ever.
+    // T14-F04: "running" only while the run says a tool runs; a tool that never reported its end
+    // (the run moved on) reads "unknown result", not running for ever.
     let running = outcome.is_none() && run.state == RunState::ToolRunning;
     let outcome = t(match outcome {
         Some(true) => "chat.tools.outcome.ok",
@@ -605,7 +605,7 @@ fn tools(run: &Run, theme: &Theme) -> Option<El> {
     // last tool and its outcome).
     let mut tools = Collapsible::new(summary.clone(), open)
         .ghost()
-        // Lô 15: a dim line with a chevron that always shows, "Đã dùng 1 công cụ ›", as in the
+        // Lô 15: a dim line with a chevron that always shows, "Used 1 tool ›", as in the
         // demo (the kit's own is dark text and an arrow only on hover).
         .arrow_always()
         .on_toggle(move |s: &mut State| {

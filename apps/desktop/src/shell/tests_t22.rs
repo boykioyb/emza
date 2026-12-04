@@ -187,7 +187,7 @@ fn group_row(r: &Runtime<State>, id: &str) -> ElementInfo {
 }
 
 /// (1) Settings replaces the main pane inside the content panel: a `main` landmark named
-/// "Cài đặt", no dialog, no inspector even when it is open, the sidebar where it was; the header
+/// "Settings", no dialog, no inspector even when it is open, the sidebar where it was; the header
 /// turns into back + centred title. Leaving brings the inspector back as it was.
 #[test]
 fn t22_settings_is_a_screen_in_the_content_panel_not_a_dialog() {
@@ -201,7 +201,7 @@ fn t22_settings_is_a_screen_in_the_content_panel_not_a_dialog() {
     settle(&mut r);
     let screen = info(&r, "settings");
     assert_eq!(screen.role, "main");
-    assert_eq!(screen.label.as_deref(), Some("Cài đặt"));
+    assert_eq!(screen.label.as_deref(), Some("Settings"));
     let panel = info(&r, "main-pane");
     assert!(
         screen.path.starts_with(&format!("{}/", panel.path)),
@@ -226,8 +226,8 @@ fn t22_settings_is_a_screen_in_the_content_panel_not_a_dialog() {
     // band is named by it.
     let header = info(&r, "toolbar");
     let title = within(&r, "toolbar", "title");
-    assert_eq!(title.text.as_deref(), Some("Cài đặt"));
-    assert_eq!(header.label.as_deref(), Some("Cài đặt"));
+    assert_eq!(title.text.as_deref(), Some("Settings"));
+    assert_eq!(header.label.as_deref(), Some("Settings"));
     assert!(
         (center_x(&title) - center_x(&header)).abs() < 1.0,
         "title centred: {} vs {}",
@@ -235,7 +235,7 @@ fn t22_settings_is_a_screen_in_the_content_panel_not_a_dialog() {
         center_x(&header)
     );
     let back = info(&r, "settings-back");
-    assert_eq!(back.label.as_deref(), Some("Quay lại"));
+    assert_eq!(back.label.as_deref(), Some("Back"));
     assert!(back.rect[0] < title.rect[0], "back button leads");
     escape(&mut r);
     settle(&mut r);
@@ -362,7 +362,7 @@ fn t22_group_new_thread_and_inspector_leave_settings() {
     );
 }
 
-/// (1) On the Settings screen the sidebar's "Cài đặt" row is the selected one; the open group
+/// (1) On the Settings screen the sidebar's "Settings" row is the selected one; the open group
 /// loses its selection pill and gets it back on return.
 #[test]
 fn t22_sidebar_marks_settings_as_the_current_place() {
@@ -428,13 +428,13 @@ fn t22_only_real_settings_and_unknown_is_shown() {
     assert_eq!(
         labels,
         [
-            "Chủ đề",
-            "Mật độ",
-            "Tương phản cao",
-            "Ngôn ngữ",
-            "Giảm chuyển động",
+            "Theme",
+            "Density",
+            "High contrast",
+            "Language",
+            "Reduce motion",
             "Runtime",
-            "Trạng thái"
+            "Status"
         ]
     );
     let captions: Vec<String> = inside(&r, "settings")
@@ -442,10 +442,7 @@ fn t22_only_real_settings_and_unknown_is_shown() {
         .filter(|e| e.key.as_deref() == Some("title"))
         .filter_map(|e| e.text)
         .collect();
-    assert_eq!(
-        captions,
-        ["Giao diện", "Ngôn ngữ", "Chuyển động", "Kết nối"]
-    );
+    assert_eq!(captions, ["Appearance", "Language", "Motion", "Connection"]);
     let texts: Vec<String> = inside(&r, "settings")
         .into_iter()
         .filter_map(|e| e.text.or(e.label))
@@ -453,7 +450,7 @@ fn t22_only_real_settings_and_unknown_is_shown() {
     for banned in [
         "Launch",
         "login",
-        "Khởi động",
+        "Start",
         "Accent",
         "Màu nhấn",
         "/",
@@ -473,14 +470,14 @@ fn t22_only_real_settings_and_unknown_is_shown() {
     );
     assert_eq!(
         within(&r, "settings-runtime", "value").text.as_deref(),
-        Some("Dữ liệu mô phỏng"),
+        Some("Simulated data"),
         "debug build without a daemon shows the fixtures"
     );
     r.update(|s, _| s.connection = Some(Connection::Reconnecting));
     settle(&mut r);
     assert_eq!(
         within(&r, "settings-link", "value").text.as_deref(),
-        Some("Đang kết nối lại")
+        Some("Reconnecting")
     );
     for key in ["settings-runtime", "settings-link", "settings-motion-row"] {
         assert!(!info(&r, key).focusable, "{key} is read-only");
@@ -499,7 +496,7 @@ fn t22_theme_is_saved_and_read_back_after_a_restart() {
     let mut r = runtime(base(Prefs::default(), Some(path.clone())), WIDE);
     assert_eq!(r.state.prefs.appearance, Appearance::System);
     open_with_shortcut(&mut r);
-    let dark = segment(&r, "settings-scheme", "Tối");
+    let dark = segment(&r, "settings-scheme", "Dark");
     click_rect(&mut r, &dark);
     settle(&mut r);
     assert_eq!(r.state.prefs.appearance, Appearance::Dark);
@@ -519,14 +516,14 @@ fn t22_theme_is_saved_and_read_back_after_a_restart() {
         r.state.theme(false, false).grouped().0,
         "drawn dark"
     );
-    assert!(selected_segment(&r, "settings-scheme").contains("Tối"));
+    assert!(selected_segment(&r, "settings-scheme").contains("Dark"));
 
-    let light = segment(&r, "settings-scheme", "Sáng");
+    let light = segment(&r, "settings-scheme", "Light");
     click_rect(&mut r, &light);
     settle(&mut r);
     let saved = wait_for(&path, |p| p.appearance == Appearance::Light);
     assert_eq!(saved.appearance, Appearance::Light);
-    let auto = segment(&r, "settings-scheme", "Tự động");
+    let auto = segment(&r, "settings-scheme", "Auto");
     click_rect(&mut r, &auto);
     settle(&mut r);
     let saved = wait_for(&path, |p| p.appearance == Appearance::System);
@@ -840,17 +837,17 @@ fn t22_controls_segmented_switch_and_motion() {
         let pill = within(&r, key, "indicator");
         assert_ne!(pill.fill, seg.fill, "{key} pill differs from the track");
     }
-    assert!(selected_segment(&r, "settings-scheme").contains("Tự động"));
-    assert!(selected_segment(&r, "settings-density").contains("Thoải mái"));
+    assert!(selected_segment(&r, "settings-scheme").contains("Auto"));
+    assert!(selected_segment(&r, "settings-density").contains("Comfortable"));
     let theme_help = info(&r, "settings-scheme");
     assert!(
-        theme_help.label.as_deref() == Some("Chủ đề"),
+        theme_help.label.as_deref() == Some("Theme"),
         "theme control named"
     );
 
     let row = info(&r, "settings-contrast");
     assert_eq!(row.role, "switch");
-    assert_eq!(row.label.as_deref(), Some("Tương phản cao"));
+    assert_eq!(row.label.as_deref(), Some("High contrast"));
     assert!(row.focusable);
     // T29: the row is the kit's `Switch` (it was a hand-built row around a knob keyed
     // `settings-contrast-switch`): the drawn track is its `control` and is not a Tab stop itself.
@@ -881,13 +878,13 @@ fn t22_controls_segmented_switch_and_motion() {
     assert!(r.state.prefs.high_contrast, "Space toggles");
 
     let value = info(&r, "settings-motion");
-    assert_eq!(value.text.as_deref(), Some("Theo hệ thống"));
+    assert_eq!(value.text.as_deref(), Some("Follows the system"));
     assert!(!info(&r, "settings-motion-row").focusable, "read-only");
     r.set_system_reduced_motion(true);
     settle(&mut r);
     assert_eq!(
         info(&r, "settings-motion").text.as_deref(),
-        Some("Theo hệ thống · đang bật"),
+        Some("Follows the system · on"),
         "follows the OS flag"
     );
 }

@@ -1,7 +1,7 @@
-//! The Japanese catalog: a translation of `vi/` (ADR-0033, decision 2). **Machine translation, not
+//! The Japanese catalog: a translation of `en/` (ADR-0033, decision 2). **Machine translation, not
 //! reviewed by a native speaker** (decision 8, Q8): it must not be called reviewed. It holds the Settings
-//! screen only until M3-T23; a key missing here is drawn in English, or in Vietnamese when English lacks
-//! it too.
+//! screen only until M3-T23; a key missing here is drawn in English
+//! (the source).
 
 use emza_design_system::i18n::Entries;
 

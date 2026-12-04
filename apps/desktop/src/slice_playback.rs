@@ -70,7 +70,7 @@ pub fn configure(s: &mut State) {
     if std::env::var_os("EMZA_DEV_INSPECTOR").is_some() {
         s.set_inspector_open(true);
         // The run the chat shows, so the tabs have data to draw (it was the sidebar fixture's
-        // "Run không còn dữ liệu" when the chat fixture is on).
+        // "Run data is no longer available" when the chat fixture is on).
         if let Some(id) = s.chat.as_ref().and_then(crate::chat::Chat::latest_attempt) {
             s.inspector.target = crate::inspector::state::Target::Chat(id);
         }

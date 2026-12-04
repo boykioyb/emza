@@ -9,7 +9,7 @@ use crate::{Theme, space};
 pub struct Breadcrumb {
     pub project: String,
     pub title: String,
-    /// Optional dim note after the title ("Dữ liệu mô phỏng").
+    /// Optional dim note after the title ("Simulated data").
     pub note: Option<String>,
 }
 
@@ -83,10 +83,10 @@ mod tests {
     #[test]
     fn label_names_project_and_thread() {
         let b = Breadcrumb {
-            project: "Dự án mẫu".into(),
+            project: "Project mẫu".into(),
             title: "Thiết kế shell".into(),
             note: None,
         };
-        assert_eq!(b.aria_label(), "Dự án mẫu / Thiết kế shell");
+        assert_eq!(b.aria_label(), "Project mẫu / Thiết kế shell");
     }
 }

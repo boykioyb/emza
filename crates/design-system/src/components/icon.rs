@@ -105,7 +105,7 @@ impl IconButton {
         self.pressed = Some(on);
         self
     }
-    /// Disabled with the reason shown in the tooltip ("Chưa có trong bản này").
+    /// Disabled with the reason shown in the tooltip ("Not in this version yet").
     pub fn disabled(mut self, reason: impl Into<String>) -> Self {
         self.disabled = Some(reason.into());
         self
@@ -158,7 +158,7 @@ impl IconButton {
         // Primary is the one accent-filled button per surface (Send, T20): the kit's Submit skin
         // reads its fill from the contrast slot, so that slot takes the Emza accent here. T21:
         // fully while it works; disabled it is the same accent faded (Lô 13; T21 had a flat grey
-        // step, which the owner found weaker than "Hủy"), no sheen, no shadow.
+        // step, which the owner found weaker than "Cancel"), no sheen, no shadow.
         // T23: the same accent / faded Submit kit as a dialog's primary text button.
         // Lô 16: the icon-only Send off is a faint tile and a faint arrow (the demo's), not the
         // accent faded; on, it is the accent.
