@@ -158,74 +158,74 @@ Open requests for Design (not blocking slice 1): an `AT_SIGN` icon if an `@` men
 - ~~Project switcher not drawn~~: **Lô 14.2** draws it when the daemon has projects (contract 11), see the end of the file; an old daemon still shows the project as a heading, with no fake dropdown.
 - No `@` mention button in the composer yet (missing icon, outside slice 1). The Attach button exists but is disabled.
 - The inspector does not use `kit::split_pane`, the sidebar does not use the `kit::sidebar` container (section 4, item 3).
-- Reduced motion: kiểm headless qua `set_system_reduced_motion`; chưa bật/tắt cài đặt macOS trên cửa sổ thật.
-- Chưa kiểm bằng screen reader (VoiceOver) và IME thật; chỉ kiểm cây a11y headless (role, label, focusable, thứ tự Tab).
-- Ảnh app và gallery chụp qua `--snap` (render offscreen của Rune), không phải capture cửa sổ thật (máy dev chưa cấp Screen Recording).
-- Màn fixture (không live, không có chat) vẫn hiện placeholder "Soạn tin sẽ có ở bước tiếp theo" ở khe composer; chế độ chat/live hiện composer thật.
-- Vùng titlebar native (`TITLEBAR_H` = `PANEL_INSET` + `HEADER`) giữ cố định ở cả hai density vì titlebar native đặt lúc khởi động.
-- T20: vị trí đèn giao thông trên cửa sổ thật chưa kiểm (headless inset = 0); ở chế độ rail (< 800) đèn đè lên góc trên trái viền panel.
-- T21: popover dark (`surface_raised`) chỉ sáng hơn nền cửa sổ một chút, tách nền chủ yếu nhờ viền mảnh + shadow; chưa xem trên compositor thật.
-- T21: `overlay_box` (palette ⌘K) còn số px có từ trước (`420`, `32`, `200`, `64` ở `apps/desktop/src/shell/view.rs`), chưa thành token.
-- T22: màn Cài đặt (route, focus, lưu theme, layout) chỉ kiểm headless và ảnh `--snap` offscreen. Chưa mở trên cửa sổ macOS thật, chưa dùng bàn phím thật và VoiceOver.
-- T22: chữ "Theo hệ thống" của lựa chọn chủ đề rút thành "Tự động" (tooltip "Theo giao diện của hệ thống") để control vừa ở bề rộng tối thiểu 420.
-- T21: Ghost disabled nhìn giống Ghost đang bật (chỉ khác: không hover, không focus, tooltip lý do); cần Design xác nhận.
+- Reduced motion: checked headless through `set_system_reduced_motion`; toggling the macOS setting on a real window not done yet.
+- Not checked with a screen reader (VoiceOver) or a real IME; only the headless a11y tree is checked (role, label, focusable, Tab order).
+- App and gallery screenshots are taken through `--snap` (Rune's offscreen render), not a real window capture (the dev machine has not granted Screen Recording).
+- The fixture screen (not live, no chat) still shows the placeholder "Composing arrives in the next step" in the composer slot; chat/live mode shows the real composer.
+- The native titlebar area (`TITLEBAR_H` = `PANEL_INSET` + `HEADER`) stays fixed in both densities because the native titlebar is set at startup.
+- T20: traffic-light placement on a real window not checked (headless inset = 0); in rail mode (< 800) the lights overlap the top-left corner of the panel border.
+- T21: the dark popover (`surface_raised`) is only slightly lighter than the window background; it separates mainly through the thin border + shadow; not yet viewed on a real compositor.
+- T21: `overlay_box` (⌘K palette) still has pre-existing px numbers (`420`, `32`, `200`, `64` in `apps/desktop/src/shell/view.rs`), not yet tokens.
+- T22: the Settings screen (route, focus, saving the theme, layout) is checked only headless and with offscreen `--snap` screenshots. Not yet opened on a real macOS window, not yet used with a real keyboard and VoiceOver.
+- T22: the theme choice label "Follow system" was shortened to "Auto" (tooltip "Follow the system appearance") so the control fits the minimum width of 420.
+- T21: disabled Ghost looks like enabled Ghost (the only differences: no hover, no focus, reason tooltip); needs Design confirmation.
 
-## Bổ sung T25 (TL, 2026-12-02): shell, sidebar, header trên kit
-- `kit::frame(&Theme) -> Kit`: preset dùng để dựng `SplitView`. `bg_deep` = nền sidebar của Emza, `bg_base` = nền cửa sổ, `border_muted` = màu viền Emza, `radius.lg` = `radius::XL`. Viền thẻ vẫn 1 pt (kit vẽ cứng); HC giữ màu, mất độ dày 2 pt (T25-F04).
-- Xoá `components::TabBar` và `size::TAB_INDICATOR`: tab header thread là `SegmentedControl::as_tabs` (khoá `segment{i}` giữ). Dòng 11 ở trên (T19/T20) phản ánh trạng thái trước T25; app nay dùng cả `kit::Sidebar` lẫn `SplitView` (ADR-0017 đảo quyết định "không dùng `kit::sidebar`" của T19: mô hình phím một Tab stop được chấp nhận, xem `review.md` mục T25).
-- Dải toolbar của kit 48 pt (T20 là 44, `workspace.md` ghi "Header 44"): đã chốt 48 ở cuối T25 (quyết tạm 2026-12-02, chờ Design duyệt hình); `workspace.md` và `size::HEADER` đã sửa.
+## T25 addendum (TL, 2026-12-02): shell, sidebar, header on the kit
+- `kit::frame(&Theme) -> Kit`: preset used to build `SplitView`. `bg_deep` = Emza's sidebar background, `bg_base` = window background, `border_muted` = Emza's border colour, `radius.lg` = `radius::XL`. The card border is still 1 pt (hardcoded by the kit); HC keeps the colour but loses the 2 pt thickness (T25-F04).
+- Removed `components::TabBar` and `size::TAB_INDICATOR`: the thread header tabs are `SegmentedControl::as_tabs` (`segment{i}` keys kept). Row 11 above (T19/T20) reflects the state before T25; the app now uses both `kit::Sidebar` and `SplitView` (ADR-0017 reverses T19's "do not use `kit::sidebar`" decision: the single-Tab-stop keyboard model is accepted, see `review.md` section T25).
+- The kit toolbar strip is 48 pt (T20 used 44, `workspace.md` said "Header 44"): 48 was settled at the end of T25 (interim decision 2026-12-02, awaiting Design's visual approval); `workspace.md` and `size::HEADER` updated.
 
-## Lô 13: chỉnh giao diện sau khi owner xem ở màn hình 1x (2026-12-03, TL, nhánh `m2/polish`)
+## Lô 13: UI adjustments after the owner viewed the app on a 1x screen (2026-12-03, TL, branch `m2/polish`)
 
-Owner mở app ở theme sáng, màn 1920×1080 1x, thấy chữ và style "nhựa, thô". Chẩn đoán và việc ở file quyết định Lô 13; ảnh trước/sau ở `docs/delivery/runs/M2/evidence/ui-polish/`.
+The owner opened the app in the light theme on a 1920×1080 1x screen and found the text and styling "plasticky, rough". Diagnosis and work are in the Lô 13 decision file; before/after screenshots in `docs/delivery/runs/M2/evidence/ui-polish/`.
 
-**Đảo quyết định cũ (owner duyệt):**
-- **Nút chính khi tắt là accent nhạt, không còn là ô xám.** T21 (Send) và T23 (nút chính của dialog) đặt "muted, not a dimmed accent": ô xám `Theme::muted_control()` với chữ secondary. Cạnh "Hủy" chữ đen đậm, nút chính tắt trông yếu hơn nút phụ. Nay `kit::primary(theme, false)` dùng accent ở `kit::PRIMARY_DISABLED_ALPHA` (0,38), cùng chữ `accent_fg`, vẫn không sheen/bóng/hover/press, vẫn bị `disabled`. `Theme::muted_control()` bị xoá (không còn ai dùng). Áp cho mọi dialog và nút Gửi của composer (cùng `kit::primary`).
-- **"Hủy" là nút phụ của kit (`ButtonVariant::Neutral`: nền và viền), không còn `Ghost` (chữ trơn).** `kit::dialog_button`.
-- **Caption 11 → 12 pt, dòng 16** (`Fonts.caption`, `caption_medium`, `theme::CAPTION_SIZE`). Chỉ chữ của Emza; chữ nhỏ bên trong control kit vẫn theo kit.
+**Earlier decisions reversed (approved by the owner):**
+- **A disabled primary button is a light accent, no longer a grey box.** T21 (Send) and T23 (dialog primary button) set "muted, not a dimmed accent": a grey `Theme::muted_control()` box with secondary text. Next to "Cancel" in bold black text, the disabled primary button looked weaker than the secondary one. Now `kit::primary(theme, false)` uses the accent at `kit::PRIMARY_DISABLED_ALPHA` (0.38), with the same `accent_fg` text, still no sheen/shadow/hover/press, still `disabled`. `Theme::muted_control()` is removed (no users left). Applies to every dialog and the composer Send button (same `kit::primary`).
+- **"Cancel" is the kit's secondary button (`ButtonVariant::Neutral`: background and border), no longer `Ghost` (plain text).** `kit::dialog_button`.
+- **Caption 11 → 12 pt, line 16** (`Fonts.caption`, `caption_medium`, `theme::CAPTION_SIZE`). Emza's text only; small text inside kit controls still follows the kit.
 
-**Mới:**
-- **Scrim nhẹ:** kit đặt 30 % đen cho mọi theme, cả cửa sổ thành một tấm xám. `kit::overlay` đặt `c.scrim`: 12 % ở sáng, 30 % ở tối, 45 % ở tương phản cao (`kit::scrim_alpha`). Áp cho dialog, palette ⌘K, câu hỏi "Dừng rồi gửi", toast (cùng `kit::overlay`).
-- **Dialog sáng là màu trắng của cửa sổ** (`layer_01` của kit là xám xanh) và có viền mảnh 1 pt `border` (HC giữ vòng 2 pt); dialog tối giữ lớp của kit.
-- **Footer (`StatusBar`):** `left` rỗng thì không vẽ thư mục và tên; trạng thái kết nối là chấm + chữ, không còn `Badge` nền xám.
-- **Bỏ Inbox, My Work, Calendar** khỏi sidebar (mục giả bằng tiếng Anh, không có tính năng sau chúng).
+**New:**
+- **Light scrim:** the kit uses 30 % black for every theme, turning the whole window into a grey sheet. `kit::overlay` sets `c.scrim`: 12 % in light, 30 % in dark, 45 % in high contrast (`kit::scrim_alpha`). Applies to dialogs, the ⌘K palette, the "Stop and send" question and toasts (same `kit::overlay`).
+- **Light dialogs use the window's white** (the kit's `layer_01` is a blue-grey) and have a thin 1 pt `border` border (HC keeps the 2 pt ring); dark dialogs keep the kit's layer.
+- **Footer (`StatusBar`):** when `left` is empty, the folder and name are not drawn; the connection status is a dot + text, no longer a grey-background `Badge`.
+- **Inbox, My Work, Calendar removed** from the sidebar (placeholder entries in English with no feature behind them).
 
-**Chưa làm / ghi nhận:** chữ 1x vẫn mềm hơn 2x vì Rune vẽ như CoreText (không đổi font, không vá bộ vẽ chữ). Nền khung soạn thảo ở theme sáng (`layer_01` của kit) còn hơi xanh; chỉ nền dialog được chỉnh.
-- **Viền của dialog thật sự được vẽ:** `Kit::ring` (kit) tô lại mọi bóng không mờ bằng `border_base` ở 10 %, nên vòng 2 pt của HC (T23) và viền 1 pt mới đều ra `#0000001a`. `kit::overlay` đặt `ring = None` (kit vẫn có bóng mờ riêng); cây phần tử `dialog-*` trong `ui-polish/after/` cho thấy màu thật. Alpha của scrim và nút chính tắt đi qua `Kit::alpha` (cửa sổ pha trộn trong ánh sáng tuyến tính giải lại màu trên nền).
+**Not done / noted:** 1x text is still softer than 2x because Rune renders like CoreText (no font change, no patch to the text renderer). The composer frame background in the light theme (the kit's `layer_01`) is still slightly blue; only the dialog background was adjusted.
+- **The dialog border is really drawn:** `Kit::ring` (kit) repaints every non-blurred shadow with `border_base` at 10 %, so both the HC 2 pt ring (T23) and the new 1 pt border came out as `#0000001a`. `kit::overlay` sets `ring = None` (the kit still has its own blurred shadow); the `dialog-*` element tree in `ui-polish/after/` shows the real colour. The scrim alpha and the disabled primary button go through `Kit::alpha` (the window blends in linear light, re-solving the colour on the background).
 
 
-## Lô 15: giao diện "native" như demo opencode của Rune (2026-12-03, TL, nhánh `m2/shell-native`)
+## Lô 15: a "native" UI like Rune's opencode demo (2026-12-03, TL, branch `m2/shell-native`)
 
-Owner so app với `demo/opencode` của Rune (`home.png`, `session-top.png`, `session-light.png`, `sidebar-status.png`) và thấy chưa "native". Việc và lý do ở file quyết định Lô 15; ảnh trước | sau | demo ở `docs/delivery/runs/M2/evidence/shell-native/compare/`.
+The owner compared the app with Rune's `demo/opencode` (`home.png`, `session-top.png`, `session-light.png`, `sidebar-status.png`) and found it not yet "native". Work and reasons are in the Lô 15 decision file; before | after | demo screenshots in `docs/delivery/runs/M2/evidence/shell-native/compare/`.
 
 **Sidebar**
-- Không còn ô tìm có viền (`Workspace::search`, `visible_indices`, `focus_search`, lệnh palette "Tìm group…" bị xoá). Hai hàng điều hướng kit có icon: **Tìm** (`sidebar-find`, ⌘K, mở palette ⌘K, vốn đã liệt kê và lọc group, đóng drawer ở cửa sổ hẹp) và **Group mới**.
-- Một group là **một dòng**: huy hiệu chữ cái (`Avatar::keyed(id)`), tên, chấm chưa đọc bên phải. Bỏ icon thư mục, bỏ dòng thứ hai (thread mới nhất), bỏ giờ. Thread mới nhất, số thread và hoạt động nằm ở tooltip (`help`) và tên truy cập của hàng.
-- **Màu huy hiệu:** `Avatar` có `key` (id của group, đổi tên không đổi màu) và 5 màu: `accent_text`, `info`, `ai`, `warning` và một màu trung tính (`text_secondary`); **không dùng `danger`** (huy hiệu đỏ giống lỗi) và **không dùng `success`** (trong theme này nó chính là accent, nên lặp màu đầu). Ô nền là màu đó ở `TILE_ALPHA` (30 %), **chữ cái là màu chữ của theme** (`theme.text`), không phải màu của ô: chữ cùng sắc với ô (bản đầu) chỉ đạt 4,1–4,4:1. Test: mỗi màu ≥ 4,5:1 trên window/sidebar/surface/elevated; chữ ≥ 4,5:1 trên ô của từng màu trên cả bốn nền, sáng, tối và tương phản cao (độ chói WCAG, pha màu sRGB như kit); năm màu khác nhau thật; màu theo key chứ không theo tên.
+- The bordered search box is gone (`Workspace::search`, `visible_indices`, `focus_search` and the palette command "Find group…" removed). Two kit navigation rows with icons: **Find** (`sidebar-find`, ⌘K, opens the ⌘K palette, which already lists and filters groups, closes the drawer in narrow windows) and **New group**.
+- A group is **one row**: letter badge (`Avatar::keyed(id)`), name, unread dot on the right. The folder icon, the second line (latest thread) and the time are dropped. The latest thread, thread count and activity are in the tooltip (`help`) and the row's accessible name.
+- **Badge colours:** `Avatar` has a `key` (the group id, so renaming does not change the colour) and 5 colours: `accent_text`, `info`, `ai`, `warning` and a neutral (`text_secondary`); **no `danger`** (a red badge looks like an error) and **no `success`** (in this theme it is the accent itself, repeating the first colour). The tile background is that colour at `TILE_ALPHA` (30 %), **the letter uses the theme's text colour** (`theme.text`), not the tile colour: a letter in the same hue as the tile (first version) only reached 4.1–4.4:1. Tests: each colour ≥ 4.5:1 on window/sidebar/surface/elevated; the letter ≥ 4.5:1 on each colour's tile on all four backgrounds, light, dark and high contrast (WCAG luminance, sRGB blending as in the kit); the five colours really differ; colour follows the key, not the name.
 
 **Header**
-- Một breadcrumb: `[huy hiệu] Dự án / Group / Thread [/ Thread con]`, dấu "/" mờ, bước cuối đậm (`ui_medium`), các bước trước là nút ghost muted. Tên truy cập vẫn đọc cả đường đi, dự án đầu tiên ("Emza › Group › Thread"). Mọi bước co được và bị cắt bằng "…" (nhãn nút dùng `label_with`), không đẩy ⌘K / Inspector / Cài đặt ra khỏi header ở cửa sổ 420 pt.
-- **Bỏ thanh tab** Chat / Tasks / Changes / Artifacts / Members và hàng riêng của nó ở panel hẹp (`header::TABS`, `tabs()`, `TABS_INLINE_MIN`, `on_thread`). Chat là tab duy nhất chạy; bốn tab kia là mục giả. Chúng quay lại cùng màn của chúng. Quay lại vẫn là Esc, ⌘[ và nút icon `nav-back`.
+- One breadcrumb: `[badge] Project / Group / Thread [/ Child thread]`, a dim "/", the last step bold (`ui_medium`), earlier steps are muted ghost buttons. The accessible name still reads the whole path, project first ("Emza › Group › Thread"). Every step can shrink and is truncated with "…" (button labels use `label_with`), so ⌘K / Inspector / Settings are never pushed out of the header in a 420 pt window.
+- **Tab bar removed**: Chat / Tasks / Changes / Artifacts / Members and its own row in a narrow panel (`header::TABS`, `tabs()`, `TABS_INLINE_MIN`, `on_thread`). Chat was the only working tab; the other four were placeholders. They come back with their own screens. Going back is still Esc, ⌘[ and the `nav-back` icon button.
 
-**Feed và thread**
-- Thread trong feed là một dòng không viền: tiêu đề đậm vừa, số liệu mờ ngay sau ("2 reply · 1 thread con", ẩn số 0), "đang trả lời" khi có, giờ tương đối bên phải ("3 giờ trước", "hôm qua"; `workspace::time::ago`). Nhãn ngày ("Hôm nay", "Hôm qua", `dd-mm-yyyy`; `day_label`) là **một hàng ảo riêng** (`row-day-{id}`, padding cố định) trên thread đầu tiên của mỗi ngày tạo, để hàng thread không đổi cao khi một trang cũ chèn lên đầu; thứ tự giữ nguyên (cũ ở trên, dính đáy). Giờ ở bên phải là hoạt động cuối (không có thì giờ tạo). `shell::tick_times` dựng lại view khi phút của đồng hồ đổi (chỉ khi một màn có giờ đang hiện), và xin poll thức dậy ngay sau phút kế (không timer thread), để giờ tương đối không đứng yên.
-- Thread con xen trong chat là dòng liên kết: nền `surface` + viền mảnh, "↳" (Lucide `corner-down-right`, mới), tiêu đề, số liệu mờ, chevron "›" bên phải; vẫn là một điểm Tab, Enter/Space/bấm mở.
-- Tin của bot: một dòng mờ "Leader · 09:00" (caption, secondary), không còn khối avatar; tên truy cập của nhóm vẫn "Leader, 09:00". "Đã dùng N công cụ" mờ, có chevron luôn hiện (kit chỉ hiện mũi tên khi rê chuột). Dòng meta của run thẳng lề với chữ (`FOOTER_OUTDENT`, bù padding của nút kit) và mờ.
-- **Câu chữ:** "(observed)" → "(đo được)" (`UnknownValue::display`, cả inspector); chip "Context: Unknown" → dòng mờ "Ngữ cảnh: chưa rõ" (`UnknownValue::caption_chip` / `display_vi`, lý do ở tooltip, không nền, không số). **Luật Unknown vẫn giữ:** giá trị chưa có là chữ, không bao giờ 0, "—" hay phần trăm. Ngoài chip composer, footer và inspector vẫn viết "Unknown" (từ `UNKNOWN_TEXT`, xem rủi ro trong review).
+**Feed and thread**
+- A thread in the feed is one borderless row: medium-bold title, dim counts right after ("2 replies · 1 child thread", zeros hidden), "replying" when applicable, relative time on the right ("3 hours ago", "yesterday"; `workspace::time::ago`). The day label ("Today", "Yesterday", `dd-mm-yyyy`; `day_label`) is **its own virtual row** (`row-day-{id}`, fixed padding) above the first thread of each creation day, so thread rows keep their height when an older page is inserted at the top; order is unchanged (oldest on top, pinned to the bottom). The time on the right is the last activity (or the creation time if there is none). `shell::tick_times` rebuilds the view when the clock's minute changes (only while a screen with times is shown), and asks the poll to wake right after the next minute (no timer thread), so relative times do not freeze.
+- A child thread inside the chat is a link row: `surface` background + thin border, "↳" (Lucide `corner-down-right`, new), title, dim counts, "›" chevron on the right; still one Tab stop, Enter/Space/click opens it.
+- Bot messages: one dim line "Leader · 09:00" (caption, secondary), no avatar block any more; the group's accessible name is still "Leader, 09:00". "Used N tools" is dim, with an always-visible chevron (the kit only shows the arrow on hover). The run meta line aligns with the text (`FOOTER_OUTDENT`, compensating for the kit button padding) and is dim.
+- **Wording:** "(observed)" was rendered in Vietnamese (`UnknownValue::display`, including the inspector); the "Context: Unknown" chip became a dim line "Context: unknown" (`UnknownValue::caption_chip` / `display_vi`, reason in a tooltip, no background, no number). **The Unknown rule still holds:** a missing value is text, never 0, "—" or a percentage. Outside the composer chip, the footer and inspector still say "Unknown" (from `UNKNOWN_TEXT`, see the risk in the review).
 
-**Không làm:** màn Home, bộ chọn model/mode, đổi font, vá rune-kit, đổi luật theme. (Non-goal "không đổi font" được sửa ở Lô 19: theme OpenCode của Rune mang InterVariable và IBM Plex Mono, ADR-0026.)
+**Not done:** Home screen, model/mode picker, font change, patching rune-kit, changing theme rules. (The "no font change" non-goal was revised in Lô 19: Rune's OpenCode theme ships InterVariable and IBM Plex Mono, ADR-0026.)
 
-## Lô 14.2: bộ chuyển dự án (2026-12-03, TL, nhánh `m2/shell-native`)
+## Lô 14.2: project switcher (2026-12-03, TL, branch `m2/shell-native`)
 
-Hợp đồng 11 (ADR-0024): cây dự án → group → thread → thread con. Hàng đầu của sidebar thành **bộ chuyển dự án**; ảnh trước | sau | demo ở `docs/delivery/runs/M2/evidence/project-ui/compare/` (demo opencode không có bộ chuyển dự án: so với hàng sidebar xung quanh).
+Contract 11 (ADR-0024): project → group → thread → child thread tree. The sidebar's first row becomes the **project switcher**; before | after | demo screenshots in `docs/delivery/runs/M2/evidence/project-ui/compare/` (the opencode demo has no project switcher: compared with the surrounding sidebar rows).
 
-- **Nút + menu** (`workspace/projects.rs`): `[huy hiệu] Dự án ▾` là một `Button` ghost (`label_with`: huy hiệu theo id, tên cắt "…", chevron), mở `kit::Menu` ở lớp phủ gốc của cửa sổ: mỗi dự án một hàng (huy hiệu, tên, "N group", ✓ ở dự án đang mở), vạch ngăn, "Dự án mới" (icon +). Menu mở bằng Enter trên nút và dừng focus ở dự án đang mở; ↓/↑ đi, Enter chọn, Esc đóng và trả focus về nút (kit lo). Khoá: `sidebar-project`, `project-menu`, `project-{id}`, `project-new`.
-- **"Dự án mới"** là `kit::Dialog` một ô tên bắt buộc (cùng khung với Group mới/Thread mới: `Dialog::NewProject`, `Request::Project`, vé `ticket`); tạo xong tự chuyển sang dự án mới, trống ("Chưa có group"); từ chối tên là một câu riêng ("Tên dự án không hợp lệ…") và giữ chữ đã gõ.
-- **Sidebar chỉ liệt kê group của dự án đang mở** (`list_groups_in`); "Group mới" tạo trong đó (`create_group_in`); breadcrumb bắt đầu bằng dự án. Group của dự án vừa rời được giữ (`group_cache`) và hiện ngay khi quay lại trong lúc daemon liệt kê lại; câu trả lời cho dự án đã rời bị bỏ.
-- **Nhớ dự án:** `Prefs::last_project` (một dòng `last_project=<id>` chỉ khi id là ASCII in được, không dấu cách, ≤ 128 byte), kiểm với danh sách khi khởi động (id không còn: dự án hoạt động gần nhất).
-- **Daemon cũ** (không biết `project.*`): `project.list` bị từ chối, **không có bộ chuyển**, sidebar liệt kê và tạo group như trước, không gọi `*_in` (ADR mục 11: `create_group_in` trên daemon cũ thật sự tạo group không dự án).
-- **Con trỏ cũ** ("invalid cursor") ở trang sau của dự án hay group: liệt kê lại từ trang đầu, một lần.
-- Cửa sổ hẹp: bộ chuyển nằm trong drawer, menu mở trên drawer, chọn dự án giữ drawer mở (việc tiếp theo là chọn group), Esc đóng menu trước drawer. Sidebar thu về rail không có bộ chuyển (mở rộng sidebar để đổi dự án).
+- **Button + menu** (`workspace/projects.rs`): `[badge] Project ▾` is a ghost `Button` (`label_with`: badge by id, name truncated with "…", chevron) that opens a `kit::Menu` in the window's root overlay layer: one row per project (badge, name, "N groups", ✓ on the open project), a divider, "New project" (+ icon). Enter on the button opens the menu with focus on the open project; ↓/↑ move, Enter selects, Esc closes and returns focus to the button (handled by the kit). Keys: `sidebar-project`, `project-menu`, `project-{id}`, `project-new`.
+- **"New project"** is a `kit::Dialog` with one required name field (same frame as New group/New thread: `Dialog::NewProject`, `Request::Project`, `ticket`); once created it switches to the new, empty project ("No groups yet"); a rejected name gets its own sentence ("Invalid project name…") and keeps the typed text.
+- **The sidebar lists only the open project's groups** (`list_groups_in`); "New group" creates in it (`create_group_in`); the breadcrumb starts with the project. The groups of the project just left are kept (`group_cache`) and shown immediately on return while the daemon lists them again; answers for a project already left are dropped.
+- **Remembering the project:** `Prefs::last_project` (a `last_project=<id>` line only when the id is printable ASCII, no spaces, ≤ 128 bytes), checked against the list at startup (id gone: the most recently active project).
+- **Old daemon** (does not know `project.*`): `project.list` is rejected, **no switcher**, the sidebar lists and creates groups as before, no `*_in` calls (ADR section 11: `create_group_in` on an old daemon really creates a group without a project).
+- **Stale cursor** ("invalid cursor") on a later page of projects or groups: list again from the first page, once.
+- Narrow window: the switcher is in the drawer, the menu opens over the drawer, choosing a project keeps the drawer open (the next step is choosing a group), Esc closes the menu before the drawer. The sidebar collapsed to a rail has no switcher (expand the sidebar to change projects).
 - Không thêm phím tắt toàn cục cho menu: kit không có mẫu phím tắt cho trigger của `Menu` (chỉ Enter/Space trên nút).
 - Dev (`EMZA_DEV_PROJECT_MENU`, `EMZA_DEV_PROJECT=second`, `EMZA_DEV_DIALOG=project`): chỉ để chụp ảnh.
 
