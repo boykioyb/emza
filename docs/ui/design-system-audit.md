@@ -32,7 +32,7 @@ The original values in `workspace.md:20` (light) measured on white `#FFFFFF`: ac
 Rev 2 keeps the Graphite/Emerald direction, meets AA 4.5:1 for all text on all 4 layers, and separates the layers more clearly. The original colours can still be used for **backgrounds/dots/large icons** (not text). This is a value adjustment, not a change of design direction; recorded here instead of a separate ADR. **If the owner wants the exact original hex values, an ADR accepting a WCAG AA exception is needed.**
 Note: HC-light accent changed `#005A3C` → `#004D33` because `#005A3C` only reaches 6.66:1 on elevated (7:1 needed).
 
-## 3. API cho app
+## 3. API for the app
 
 Import only from `emza_design_system`. `apps/*` do not add `rune-kit` to Cargo.toml.
 
@@ -226,29 +226,29 @@ Contract 11 (ADR-0024): project → group → thread → child thread tree. The 
 - **Old daemon** (does not know `project.*`): `project.list` is rejected, **no switcher**, the sidebar lists and creates groups as before, no `*_in` calls (ADR section 11: `create_group_in` on an old daemon really creates a group without a project).
 - **Stale cursor** ("invalid cursor") on a later page of projects or groups: list again from the first page, once.
 - Narrow window: the switcher is in the drawer, the menu opens over the drawer, choosing a project keeps the drawer open (the next step is choosing a group), Esc closes the menu before the drawer. The sidebar collapsed to a rail has no switcher (expand the sidebar to change projects).
-- Không thêm phím tắt toàn cục cho menu: kit không có mẫu phím tắt cho trigger của `Menu` (chỉ Enter/Space trên nút).
-- Dev (`EMZA_DEV_PROJECT_MENU`, `EMZA_DEV_PROJECT=second`, `EMZA_DEV_DIALOG=project`): chỉ để chụp ảnh.
+- No global shortcut for the menu: the kit has no shortcut pattern for a `Menu` trigger (only Enter/Space on the button).
+- Dev (`EMZA_DEV_PROJECT_MENU`, `EMZA_DEV_PROJECT=second`, `EMZA_DEV_DIALOG=project`): for screenshots only.
 
-**Lô 14.3 (UI): "Đổi tên dự án"** (T36, cùng ngày, theo yêu cầu của session cha khi `project.rename` có kiểu). Mục cuối của menu dự án (icon `square-pen`, khoá `project-rename`) mở cùng `kit::Dialog` với tên dự án đang mở được chọn sẵn (gõ để thay); Enter gọi `Client::rename_project`; câu trả lời đổi tên ở nút, menu và breadcrumb (`last_activity_at` giữ nguyên: đổi tên không phải hoạt động). Tên trống không gửi; tên giữ nguyên thì đóng dialog, không gửi. Từ chối có câu riêng: tên không hợp lệ, dự án không còn nữa ("Dự án này không còn nữa", danh sách dự án được liệt kê lại), daemon chưa đổi tên được ("Runtime chưa hỗ trợ đổi tên dự án. Hãy cập nhật runtime."); dialog giữ chữ đã gõ. Hết hạn như các lần tạo khác. Chế độ fixture đổi tên tại chỗ. Hook chụp ảnh: `EMZA_DEV_DIALOG=rename-project`.
+**Lô 14.3 (UI): "Rename project"** (T36, same day, at the parent session's request once `project.rename` was typed). The last item of the project menu (icon `square-pen`, key `project-rename`) opens the same `kit::Dialog` with the open project's name preselected (type to replace); Enter calls `Client::rename_project`; the reply renames it in the button, menu and breadcrumb (`last_activity_at` unchanged: renaming is not activity). An empty name is not sent; an unchanged name closes the dialog without sending. Rejections have their own sentences: invalid name, the project no longer exists ("This project no longer exists", the project list is listed again), the daemon cannot rename yet ("The runtime does not support renaming projects yet. Update the runtime."); the dialog keeps the typed text. Expiry works like the other creates. Fixture mode renames in place. Screenshot hook: `EMZA_DEV_DIALOG=rename-project`.
 
-## Lô 16: nút "Thread mới" và composer (2026-12-03, TL, nhánh `m2/composer-polish`)
+## Lô 16: the "New thread" button and the composer (2026-12-03, TL, branch `m2/composer-polish`)
 
-Owner mở app (bản tích hợp `96b091e`, feed của một group trống, nền sáng, màn 1x): "nút thread mới hơi thô, composer khá là trống thiếu các attachment". Ảnh trước | sau | demo (`home.png`, `session-bottom.png`, `session-light.png`) ở `docs/delivery/runs/M2/evidence/composer-polish/compare/`.
+The owner opened the app (integration build `96b091e`, the feed of an empty group, light background, 1x screen): "the new thread button is a bit rough, the composer is rather empty, missing attachments". Before | after | demo screenshots (`home.png`, `session-bottom.png`, `session-light.png`) in `docs/delivery/runs/M2/evidence/composer-polish/compare/`.
 
-- **"Thread mới" là hành động nhẹ** như "New session" của demo (`slice_ui::action_button`, kit `Button` `GhostMuted` cỡ Large): icon `SQUARE_PEN` + nhãn, mực muted, không nền, không viền, không bóng; nền chỉ hiện khi hover/nhấn; cao 28 pt như `IconButton`; tên truy cập "Thread mới", tooltip "Thread mới  ⌘N", vòng focus của Emza; vẫn ở chỗ cũ trên thanh feed. "Thread con" của thanh thread dùng cùng kiểu (icon +). Trước đây là kit `Button` `Neutral` mặc định (nền và viền), nên nặng.
-- **Một toolbar cho hai composer** (`components/composer_toolbar.rs`, `ComposerToolbar`): "Đính kèm" (disabled, "Chưa có trong bản này", ra khỏi thứ tự Tab), dòng ngữ cảnh **chỉ ở nơi có run** (composer của thread), khoảng trống, hành động (Gửi, hoặc Dừng khi có run chạy). Khoá cố định: `composer-toolbar`, `composer-attach`, `composer-send`. Composer của feed trước đây chỉ có nút gửi (khoá `feed-composer-toolbar`/`feed-composer-send`, đã bỏ). **Không** có bộ chọn mode, model hay mức suy nghĩ (M3, không hardcode provider/model); test kiểm không có chữ nào như thế.
-- **Fill composer ở nền sáng là trắng của panel** (`Theme::field`: sáng thường → `window`; tối và tương phản cao giữ `layer_01`): `layer_01` ở theme sáng là xám xanh. Viền mảnh `hairline` giữ nguyên.
-- **Nút Gửi (icon) lúc disabled là một ô trung tính mờ với mũi tên mờ** như `session-bottom.png` (`kit::quiet_primary`: ô 8 % và mũi tên 60 % của mực secondary, không sheen/bóng/hover/press), không còn là accent nhạt. **Đảo một phần quyết định Lô 13** ("nút chính luôn accent, nhạt khi tắt"): chỉ cho nút Gửi dạng icon; nút chính dạng chữ của dialog vẫn là accent nhạt (`kit::primary_button`) vì nó đứng cạnh "Hủy". Bật lên vẫn là accent.
-- Padding và khoảng cách: đo lại theo demo (placeholder cách mép trên ~22 pt, toolbar cách mép dưới ~17 pt tính tâm), đã khớp, không đổi.
+- **"New thread" is a light action** like the demo's "New session" (`slice_ui::action_button`, kit `Button` `GhostMuted` size Large): `SQUARE_PEN` icon + label, muted ink, no background, no border, no shadow; the background appears only on hover/press; 28 pt tall like `IconButton`; accessible name "New thread", tooltip "New thread  ⌘N", Emza's focus ring; still in its old place on the feed bar. "Child thread" on the thread bar uses the same style (+ icon). Previously it was a default kit `Button` `Neutral` (background and border), so it looked heavy.
+- **One toolbar for both composers** (`components/composer_toolbar.rs`, `ComposerToolbar`): "Attach" (disabled, "Not in this version yet", out of the Tab order), the context line **only where there is a run** (the thread composer), a spacer, the action (Send, or Stop while a run is active). Fixed keys: `composer-toolbar`, `composer-attach`, `composer-send`. The feed composer used to have only a send button (keys `feed-composer-toolbar`/`feed-composer-send`, removed). There is **no** mode, model or thinking-level picker (M3, no hardcoded provider/model); a test checks that no such text exists.
+- **The composer fill on a light background is the panel's white** (`Theme::field`: regular light → `window`; dark and high contrast keep `layer_01`): `layer_01` in the light theme is a blue-grey. The thin `hairline` border is unchanged.
+- **The disabled Send (icon) button is a dim neutral tile with a dim arrow** as in `session-bottom.png` (`kit::quiet_primary`: an 8 % tile and an arrow at 60 % of the secondary ink, no sheen/shadow/hover/press), no longer a light accent. **Partly reverses the Lô 13 decision** ("the primary button is always accent, light when disabled"): only for the icon Send button; the dialog's text primary button stays a light accent (`kit::primary_button`) because it sits next to "Cancel". When enabled it is still accent.
+- Padding and spacing: re-measured against the demo (placeholder ~22 pt from the top edge, toolbar ~17 pt from the bottom edge measured at the centre); they already match, unchanged.
 
-## Lô 19: theme OpenCode của Rune làm nền (spike, 2026-12-03, TL, nhánh `m2/composer-polish`)
+## Lô 19: Rune's OpenCode theme as the base (spike, 2026-12-03, TL, branch `m2/composer-polish`)
 
-Owner: "nhìn nó thô thật mà? đã sử dụng rune chưa?". Gốc không nằm ở chi tiết mà ở token: kit của Emza dựng từ ba màu hạt giống, còn demo dùng crate theme `rune-theme-opencode`. [ADR-0026](../adr/ADR-0026-opencode-theme-as-ui-base.md), ảnh trước | sau | demo ở `docs/delivery/runs/M2/evidence/opencode-theme/compare/`.
+Owner: "it really looks rough, doesn't it? have we used rune yet?". The root cause is not in the details but in the tokens: Emza's kit was built from three seed colours, while the demo uses the `rune-theme-opencode` theme crate. [ADR-0026](../adr/ADR-0026-opencode-theme-as-ui-base.md), before | after | demo screenshots in `docs/delivery/runs/M2/evidence/opencode-theme/compare/`.
 
-- `Theme::kit()` chuẩn là `rune_theme_opencode::kit(dark)` (kèm màu vòng focus của Emza); high contrast vẫn dựng từ hạt giống.
-- `Palette` chuẩn tính từ theme (`opencode.rs`): `window`=`bg_base`, `sidebar`=`bg_deep`, `surface`=`layer_01`, `elevated`=`layer_02`, chữ và trạng thái từ token; chữ không đạt 4.5:1 trên một lớp thì dùng màu Emza cũ (`SEED_DARK`, `SEED_LIGHT`): cảnh báo và thành công ở nền sáng.
-- `success` là token riêng (chấm "Đã kết nối" xanh lá), vì accent của theme là xanh dương.
-- Font: InterVariable và IBM Plex Mono qua `AppSpec` (`emza_design_system::{FONTS, FAMILIES}`).
-- Huy hiệu chữ từ token `avatar-*` của theme (6 tint). High contrast giữ bảng dẫn xuất.
-- Các mục 17.1 chỉ đổi token (fill composer, màu nút Gửi, fill bong bóng, bóng composer) bỏ: theme quyết. Phần bố cục của 17.1 làm sau khi spike được duyệt.
-- Cập nhật ghi chú Lô 16: nền composer sáng là trắng của panel (`Theme::field`) vẫn đúng, nhưng `layer_01` của theme sáng là `#fafafa` chứ không còn xanh xám.
+- The standard `Theme::kit()` is `rune_theme_opencode::kit(dark)` (plus Emza's focus ring colour); high contrast is still built from the seeds.
+- The standard `Palette` is derived from the theme (`opencode.rs`): `window`=`bg_base`, `sidebar`=`bg_deep`, `surface`=`layer_01`, `elevated`=`layer_02`, text and statuses from tokens; text that does not reach 4.5:1 on a layer falls back to the old Emza colour (`SEED_DARK`, `SEED_LIGHT`): warning and success on light backgrounds.
+- `success` is its own token (the green "Connected" dot), because the theme's accent is blue.
+- Fonts: InterVariable and IBM Plex Mono through `AppSpec` (`emza_design_system::{FONTS, FAMILIES}`).
+- Letter badges from the theme's `avatar-*` tokens (6 tints). High contrast keeps the derived table.
+- The 17.1 items that only change tokens (composer fill, Send button colour, bubble fill, composer shadow) are dropped: the theme decides. The layout part of 17.1 comes after the spike is approved.
+- Lô 16 note update: the light composer background being the panel's white (`Theme::field`) still holds, but the light theme's `layer_01` is `#fafafa`, no longer blue-grey.
