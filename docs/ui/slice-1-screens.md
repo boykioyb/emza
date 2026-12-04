@@ -1,205 +1,205 @@
-# Slice 1 — Đặc tả màn hình (UI vertical slice đầu)
+# Slice 1 — Screen specification (first vertical UI slice)
 
-Nguồn: `docs/ui/workspace.md`, `docs/ui/composer-workbench.md`, `docs/product/requirements.md` (R03, R05, R08, R13), `docs/product/mvp-scope.md`, `glossary.md`.
-Đối tượng: Dev-7/Dev-8 dựng trên Rune. Mockup ASCII; token màu/spacing theo `workspace.md` (4px grid, radius 4/6/8/12, Lucide).
+Sources: `docs/ui/workspace.md`, `docs/ui/composer-workbench.md`, `docs/product/requirements.md` (R03, R05, R08, R13), `docs/product/mvp-scope.md`, `glossary.md`.
+Audience: Dev-7/Dev-8 implementing in Rune. ASCII mockups. Color and spacing tokens follow `workspace.md` (4px grid, radius 4/6/8/12, Lucide).
 
-## 0. Phạm vi
+## 0. Scope
 
-**Trong slice 1:** S1 Shell · S2 Sidebar group/thread · S3 Chat 1 bot · S4 Composer · S5 Inspector run tối giản · S6 Banner kết nối/lỗi.
-**Ngoài slice 1 (non-goals):** Tasks/Changes/Artifacts/Members tab (chỉ tab disabled), terminal, workbench/file viewer, My Work/Calendar (mục sidebar disabled), team/multi-bot, fork/compact/schedule, @mention nhiều bot, marketplace, docking, multi-window. Không có giá trị giả cho quota/token/cost.
+**In slice 1:** S1 Shell · S2 Group/thread sidebar · S3 Chat with 1 bot · S4 Composer · S5 Minimal run inspector · S6 Connection/error banner.
+**Outside slice 1 (non-goals):** Tasks/Changes/Artifacts/Members tabs (disabled), terminal, workbench/file viewer, My Work/Calendar (disabled sidebar items), team/multi-bot, fork/compact/schedule, @mention for multiple bots, marketplace, docking, and multi-window support. Quota, token, and cost values are never fabricated.
 
-**Giả định (ghi rõ, chưa kiểm chứng):** provider qua plugin phát event stream (delta/tool/usage/end/error). Chưa biết provider nào trả usage, hỗ trợ steer hay native resume → mọi thứ phụ thuộc đều có trạng thái `Unknown`/ẩn nút (xem §7). IME trên Rune chưa được POC xác nhận → có acceptance riêng (A-IME) và là blocker nếu fail.
+**Assumptions (unverified):** The provider emits an event stream through a plugin (delta/tool/usage/end/error). Which providers report usage, support steer, or support native resume is unknown. Dependent features show `Unknown` or hide their controls (see §7). No POC has verified IME in Rune. It has separate acceptance criteria (A-IME), and failure is a blocker.
 
-## 1. Luồng chính
+## 1. Main flow
 
 ```
-Mở app → S1 Shell
-  ├─ chưa có project  → Empty: "Tạo project" (chọn thư mục + 1 bot Leader)
-  └─ có project → S2 chọn Group → chọn Thread (hoặc Cmd N tạo thread mới)
-        → S3 Chat: gõ (S4) → Enter gửi → Streaming
-              ├─ Stop/Esc → Interrupted (giữ phần đã nhận)
-              ├─ Lỗi provider → Error + Retry
-              ├─ Mất kết nối runtime → S6 Banner, draft giữ nguyên, tự reconnect
-              └─ Click footer message → S5 Inspector run
+Open app → S1 Shell
+  ├─ No project → Empty: "Create project" (choose a folder + 1 Leader bot)
+  └─ Project exists → S2 choose Group → choose Thread (or Cmd N to create a thread)
+        → S3 Chat: type (S4) → Enter to send → Streaming
+              ├─ Stop/Esc → Interrupted (retain received text)
+              ├─ Provider error → Error + Retry
+              ├─ Runtime disconnect → S6 Banner, retain draft, reconnect automatically
+              └─ Click message footer → S5 Run inspector
 ```
-Đóng client không dừng runtime (R02): mở lại phải thấy run đang chạy/đã xong, trạng thái đúng.
+Closing the client does not stop the runtime (R02). On reopening, the user must see the correct state for a running or finished run.
 
-## 2. S1 — Shell chính
+## 2. S1 — Main shell
 
 ```
 ┌───────────────────────────────────────────────────────────────────────┐
 │ ● ● ●   Emza · <project>                    [●Connected] [⌘K] [⚙]    │ titlebar 40
 ├────────────┬──────────────────────────────────────────┬───────────────┤
 │ SIDEBAR    │ THREAD HEADER                            │ INSPECTOR     │
-│ 260 (200–  │ ──────────────────────────────────────── │ (ẩn mặc định) │
+│ 260 (200–  │ ──────────────────────────────────────── │ (hidden)      │
 │ 360)       │ MESSAGE LIST                             │ 360 (320–480) │
 │            │                                          │               │
 │            │ ──────────────────────────────────────── │               │
 │            │ COMPOSER                                 │               │
 └────────────┴──────────────────────────────────────────┴───────────────┘
 ```
-- Mặc định: sidebar + chat. Inspector đóng (không clutter, theo workspace.md). Không terminal.
-- Breakpoint minh họa 1440/1100/800/560: <1100 inspector thành overlay phải; <800 sidebar thành rail 48px; <560 single pane (sidebar là drawer). Composer không bao giờ bị cắt; message list scroll nội bộ.
-- Phím tắt: ⌘K palette (slice 1 chỉ: chuyển thread, new thread, mở settings), ⌘N thread mới, ⌘, settings (placeholder), ⌘⇧I toggle inspector, Esc stop run (khi composer focus và đang stream).
-- Theme dark mặc định `#141517/#1B1C1F/#202226`, accent `#10B981`; light theo bảng workspace.md. Theo hệ điều hành, đổi được.
-- Titlebar badge kết nối: `Connected` (xanh) / `Reconnecting…` (vàng) / `Disconnected` (đỏ) — kèm chữ, không chỉ màu.
+- By default, show the sidebar and chat. The Inspector starts closed to reduce clutter (per workspace.md). No terminal.
+- Illustrative breakpoints 1440/1100/800/560: below 1100 the inspector becomes a right overlay, below 800 the sidebar becomes a 48px rail, and below 560 the UI has a single pane with the sidebar in a drawer. The composer is never clipped. The message list scrolls internally.
+- Shortcuts: ⌘K opens the palette (slice 1 only: switch thread, new thread, open settings), ⌘N creates a thread, ⌘, opens settings (placeholder), ⌘⇧I toggles the inspector, and Esc stops the run (while the composer is focused and the run is streaming).
+- Default dark theme `#141517/#1B1C1F/#202226`, accent `#10B981`. The light theme follows the workspace.md table. Follow the OS theme with a user override.
+- Titlebar connection badge: `Connected` (green) / `Reconnecting…` (yellow) / `Disconnected` (red). Always include text with color.
 
-**Trạng thái S1:**
-| State | Hiển thị |
+**S1 states:**
+| State | Display |
 |---|---|
-| Loading (khởi động) | Khung shell + skeleton sidebar; chat pane "Đang kết nối runtime…" |
-| Empty (0 project) | Giữa màn: "Chưa có project" + nút **Tạo project**; sidebar chỉ có Settings |
-| Runtime không chạy | Banner S6 loại `runtime-down`, nút "Khởi động lại runtime" |
-| Ready | như mockup |
+| Loading (startup) | Shell frame and sidebar skeleton. Chat pane shows "Connecting to runtime…" |
+| Empty (0 projects) | Center: "No projects yet" and a **Create project** button. The sidebar contains only Settings |
+| Runtime down | S6 banner type `runtime-down`, with a "Restart runtime" button |
+| Ready | As shown in the mockup |
 
 **Acceptance S1**
-- S1-1 Khởi động → shell hiển thị ≤ 1 s (khung), skeleton tới khi dữ liệu về; không màn trắng.
-- S1-2 Resize xuống 560 px: không clip composer, không scroll ngang toàn trang.
-- S1-3 Inspector đóng ở lần mở đầu; trạng thái mở/đóng và độ rộng sidebar được nhớ theo device.
-- S1-4 Dark/light đổi tức thời, contrast chữ chính ≥ 4.5:1 (kiểm cả secondary `#A1A4AE` trên `#202226`).
-- S1-5 Thứ tự Tab: sidebar → header → message list → composer → inspector; focus ring nhìn thấy được.
-- S1-6 Reduced motion: tắt animation streaming/skeleton shimmer.
+- S1-1 On startup, the shell frame appears within 1 s and displays a skeleton until data arrives. No blank screen.
+- S1-2 Resize to 560 px without clipping the composer or causing horizontal page scrolling.
+- S1-3 The inspector starts closed on first launch. Remember its open/closed state and the sidebar width per device.
+- S1-4 Dark/light switching is immediate. Main text contrast is ≥ 4.5:1 (also check secondary `#A1A4AE` on `#202226`).
+- S1-5 Tab order: sidebar → header → message list → composer → inspector. Focus ring is visible.
+- S1-6 Reduced motion disables the streaming animation and skeleton shimmer.
 
 ## 3. S2 — Sidebar (group / thread)
 
 ```
 ┌─ SIDEBAR ───────────────┐
 │ [▾ Project: emza     ]  │ project switcher
-│ [🔍 Tìm thread…   ⌘K ]  │
-│ ─ Cá nhân ───────────── │
-│  ✉ Inbox        (soon)  │  disabled + tooltip "Chưa có trong bản này"
+│ [🔍 Find thread…  ⌘K ]  │
+│ ─ Personal ──────────── │
+│  ✉ Inbox        (soon)  │  disabled + tooltip "Unavailable in this version"
 │  ☑ My Work      (soon)  │
 │  📅 Calendar    (soon)  │
 │ ─ Groups ──────[+ new]─ │
 │ ▾ # general             │
-│   📌 Thiết kế shell   ● │  pin, ● = unread
-│   Sửa lỗi login  2 ◐    │  ◐ = đang chạy, 2 = reply
-│   Báo cáo tuần    ✓     │  ✓ = xong
-│   Lỗi build       ⚠     │  ⚠ = lỗi
+│   📌 Shell design    ●  │  pin, ● = unread
+│   Fix login bug  2 ◐    │  ◐ = running, 2 = replies
+│   Weekly report   ✓     │  ✓ = done
+│   Build error     ⚠     │  ⚠ = error
 │ ▸ # research            │
 │ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ │
 │ ⚙ Settings              │
 └─────────────────────────┘
 ```
-Thread row (cao 32, 2 dòng ở density rộng): tiêu đề (1 dòng, ellipsis) · thời gian tương đối · trạng thái (idle / running / done / error) · unread dot · số reply · mention badge (`@` – slice 1 chỉ hiển thị nếu dữ liệu có). Pin lên đầu group. Sắp xếp: pin, rồi hoạt động mới nhất.
+Thread row (height 32, 2 lines at roomier density): title (1 line, ellipsis) · relative time · status (idle / running / done / error) · unread dot · reply count · mention badge (`@` — slice 1 shows it only if data is available). Pinned threads appear at the top of the group. Sort by pin status, then by most recent activity.
 
-**Hành vi:** click chọn thread (mở S3, giữ draft thread cũ); chuột phải: Pin/Unpin, Đổi tên, Archive (xác nhận). Group collapse nhớ trạng thái. Tìm kiếm lọc theo tiêu đề (client-side, slice 1); gõ tiếng Việt có dấu/Nhật tìm đúng, không phân biệt hoa thường; khớp không dấu là nice-to-have.
+**Behavior:** Click to select a thread (opens S3 and keeps the previous thread's draft). Right-click actions: Pin/Unpin, Rename, Archive (with confirmation). Remember whether a group is collapsed. Search filters titles on the client in slice 1. Accented Vietnamese and Japanese input must match correctly, and matching is case-insensitive. Accent-insensitive matching is optional.
 
-**Trạng thái:** Loading = 5 skeleton row · Empty group = "Chưa có thread. ⌘N để bắt đầu" · Empty search = "Không thấy thread khớp “{q}”" · Error load = "Không tải được danh sách" + Thử lại · Runtime mất kết nối = giữ danh sách cache, mờ nhẹ, badge cache "Dữ liệu cũ".
+**States:** Loading = 5 skeleton rows · Empty group = "No threads yet. Press ⌘N to start" · Empty search = "No threads match “{q}”" · Load error = "Couldn't load the list" and Retry · Runtime disconnected = keep the slightly dimmed cached list with a "Stale data" badge.
 
 **Acceptance S2**
-- S2-1 Chọn thread → S3 hiển thị đúng tiêu đề/lịch sử; thread đang chạy hiện ◐ cập nhật không cần reload.
-- S2-2 Unread dot mất khi thread được mở và cuộn tới cuối; reply count đúng.
-- S2-3 Điều hướng bằng phím: ↑/↓ chọn, Enter mở, → / ← mở/gập group; mỗi row có aria-label đủ "tên, trạng thái, chưa đọc".
-- S2-4 Tiêu đề dài 200 ký tự (Việt/Nhật) ellipsis, không đẩy layout.
-- S2-5 1.000 thread cuộn mượt (virtualized); chuyển thread không tạo LLM call.
-- S2-6 Mục Inbox/My Work/Calendar không click được, không báo lỗi.
+- S2-1 Selecting a thread shows the correct title and history in S3. A running thread shows ◐ and updates without reloading.
+- S2-2 The unread dot disappears when the thread is opened and scrolled to the bottom. Reply count is accurate.
+- S2-3 Keyboard navigation: ↑/↓ selects, Enter opens, → / ← expands/collapses the group. Each row's aria-label includes its name, status, and unread state.
+- S2-4 A 200-character Vietnamese/Japanese title truncates with an ellipsis without shifting the layout.
+- S2-5 Scroll through 1.000 threads smoothly (virtualized). Switching threads does not trigger an LLM call.
+- S2-6 Inbox/My Work/Calendar cannot be clicked and do not report an error.
 
-## 4. S3 — Chat với 1 bot
+## 4. S3 — Chat with 1 bot
 
 ```
 ┌ Thread header ─────────────────────────────────────────────────────┐
-│ Thiết kế shell        Bot: Leader-A (claude)  ● Running   [ⓘ] [⋯] │
+│ Shell design          Bot: Leader-A (claude)  ● Running   [ⓘ] [⋯] │
 │ [Chat] [Tasks·] [Changes·] [Artifacts·] [Members·]   (· = disabled)│
 ├────────────────────────────────────────────────────────────────────┤
 │                                    ┌───────────────────────────┐   │
-│                                    │ Hãy dựng sidebar…       U │   │ user, phải
+│                                    │ Build the sidebar…     U │   │ user, right
 │                                    └───────────────────────────┘   │
 │ ┌──────────────────────────────────────────────────────────┐       │
-│ │ ◆ Leader-A                                       10:42   │       │ bot, trái
-│ │ Đã đọc workspace.md. Kế hoạch: …▍                        │       │ ▍ = đang stream
-│ │ ▸ Tool: read_file docs/ui/workspace.md  ✓ 0.3s           │       │ activity thu gọn
-│ │ ─ 12.4s · tokens: Unknown · 3 bước ──────────────────    │       │ footer, click → S5
+│ │ ◆ Leader-A                                       10:42   │       │ bot, left
+│ │ Read workspace.md. Plan: …▍                              │       │ ▍ = streaming
+│ │ ▸ Tool: read_file docs/ui/workspace.md  ✓ 0.3s           │       │ collapsed activity
+│ │ ─ 12.4s · tokens: Unknown · 3 steps ────────────────    │       │ footer, click → S5
 │ └──────────────────────────────────────────────────────────┘       │
-│                              [↓ Tin mới]                           │
+│                              [↓ New messages]                     │
 ├────────────────────────────────────────────────────────────────────┤
 │ COMPOSER (S4)                                                      │
 └────────────────────────────────────────────────────────────────────┘
 ```
-Quy tắc nội dung (theo workspace.md): mặc định chỉ hiện câu trả lời của Leader/bot; hoạt động nội bộ (tool call, thinking-summary do provider cung cấp) thu gọn dưới `▸`, mở rộng được. **Không hiển thị hay hứa “hidden reasoning”**; chỉ hiện nội dung provider chủ động phát ra.
+Content rules (per workspace.md): By default, show only the Leader/bot's reply. Internal activity (tool calls, provider-supplied thinking summaries) is collapsed under `▸` and can be expanded. **Never display or promise "hidden reasoning".** Show only content that the provider deliberately emits.
 
-**Message gồm:** avatar/tên, giờ, nội dung (markdown cơ bản: đoạn, danh sách, code block có copy, link, bảng cuộn ngang trong khối), file đính kèm (chip), footer `thời lượng · token · số bước` (click mở S5). Hành động hover (slice 1): Copy, Quote, Retry (chỉ message bot lỗi/interrupted), Inspect. Forward/Fork/Reminder/Pin/Export/Delete: ngoài slice (không render).
+**Message contents:** Avatar/name, time, content (basic Markdown: paragraphs, lists, code blocks with copy, links, and tables that scroll horizontally within their block), attachments (chips), and a `duration · tokens · step count` footer (click to open S5). Hover actions (slice 1): Copy, Quote, Retry (failed or interrupted bot messages only), Inspect. Forward/Fork/Reminder/Pin/Export/Delete are outside the slice and do not render.
 
-### Máy trạng thái của một run (bot message)
+### Run state machine (bot message)
 ```
 queued → starting → streaming ⇄ tool-running → completed
                       │  └→ interrupting → interrupted
                       └→ failed(error)           ; disconnected → (reconnecting → resumed | lost)
 ```
-| Trạng thái | Hiển thị | Điều khiển |
+| State | Display | Controls |
 |---|---|---|
-| Empty thread | "Bắt đầu với Leader-A" + 3 gợi ý prompt (tĩnh) + hint ⌘N | Composer enabled |
-| Loading history | 4 skeleton message; composer enabled | — |
-| Queued/starting | Bubble bot "Đang khởi động…" (spinner), hiện sau ≤ 100 ms | Nút **Stop** |
-| Streaming | Text append theo delta, con trỏ ▍, header ● Running; tự cuộn nếu user đang ở đáy | **Stop** (thay Gửi) |
-| Tool-running | Dòng `▸ Tool: <tên> …` spinner + thời gian chạy | Stop |
-| Completed | Bỏ ▍, footer hiện; header ● Idle | — |
-| Interrupting | "Đang dừng…" (≤ 5 s, quá thời gian → "Dừng chưa xác nhận" + Thử lại/ Bỏ qua) | Stop disabled |
-| Interrupted | Giữ nguyên text đã nhận + nhãn "Đã dừng bởi bạn" + nút Retry. Tool đã chạy xong **không** bị hoàn tác; ghi chú "Side effect đã xảy ra không được hoàn tác" nếu có tool ghi | Retry |
-| Failed | Khối lỗi trong bubble: mã lỗi + câu dễ hiểu (vd "Provider từ chối: quota" / "Hết thời gian") + [Retry] [Xem chi tiết → S5 Raw]. Text partial giữ lại | Retry |
-| Disconnected giữa stream | Bubble gắn "Mất kết nối — run có thể vẫn đang chạy trên runtime" (không nói đã dừng); S6 hiện; khi nối lại → đồng bộ lại từ log: Streaming tiếp / Completed / Lost | — |
-| Lost (không khôi phục được) | "Không xác định được kết quả run" + giữ partial + Retry; không giả Completed | Retry |
+| Empty thread | "Start with Leader-A" + 3 static prompt suggestions + ⌘N hint | Composer enabled |
+| Loading history | 4 skeleton messages. Composer enabled | — |
+| Queued/starting | Bot bubble shows "Starting…" (spinner) in ≤ 100 ms | **Stop** button |
+| Streaming | Append delta text, show cursor ▍ and ● Running in the header. Auto-scroll if the user is at the bottom | **Stop** (replaces Send) |
+| Tool-running | `▸ Tool: <name> …` row with a spinner and elapsed time | Stop |
+| Completed | Remove ▍, show the footer, and set the header to ● Idle | — |
+| Interrupting | "Stopping…" (≤ 5 s, then "Stop unconfirmed" and Retry/Ignore on timeout) | Stop disabled |
+| Interrupted | Keep received text with a "Stopped by you" label and a Retry button. Completed tools **are not** rolled back. If a tool wrote data, show "Side effects that already occurred are not undone" | Retry |
+| Failed | Error section in the bubble with an error code and plain-language message (e.g. "Provider rejected the request: quota" / "Timed out"), plus [Retry] [View details → S5 Raw]. Keep partial text | Retry |
+| Disconnected mid-stream | Bubble shows "Disconnected — the run may still be running on the runtime" without claiming it stopped. Show S6. On reconnect, resync from the log: Streaming resumes / Completed / Lost | — |
+| Lost (unrecoverable) | "The run outcome is unknown", retained partial text, and Retry. Never report Completed | Retry |
 
-**Interrupt:** Stop (nút hoặc Esc khi composer focus) gửi lệnh interrupt; UI chuyển Interrupting ngay (optimistic), chốt Interrupted chỉ khi runtime xác nhận. Gửi tin mới khi đang chạy: slice 1 chỉ **“Dừng rồi gửi”** (interrupt & send) — hoặc xếp hàng nếu runtime hỗ trợ queue; **steer** ẩn trừ khi provider báo hỗ trợ (Unknown → không hiện).
+**Interrupt:** Stop (button or Esc when the composer is focused) sends the interrupt command. The UI switches immediately to Interrupting (optimistically), and marks Interrupted only when the runtime confirms it. For a new message during a run, slice 1 offers **"Stop and send"** (interrupt & send), or queueing if the runtime supports a queue. Hide **steer** unless the provider reports support (Unknown → hidden).
 
 **Acceptance S3**
-- S3-1 Gửi tin → bubble user xuất hiện ngay (≤ 50 ms), bubble bot "starting" ≤ 100 ms, delta đầu hiển thị khi nhận (không đệm toàn bộ).
-- S3-2 Streaming 5.000 ký tự không giật; UI thread không block > 16 ms/frame ở máy chuẩn (đo bằng POC Rune).
-- S3-3 User cuộn lên khi đang stream → không bị kéo xuống; hiện nút "↓ Tin mới"; click về đáy và bật auto-follow.
-- S3-4 Stop khi streaming: ≤ 300 ms hiện "Đang dừng…"; khi runtime xác nhận → Interrupted, text partial còn nguyên; không còn delta nào append sau đó.
-- S3-5 Stop mà runtime không xác nhận trong 5 s → hiện "Dừng chưa xác nhận", không tự coi là đã dừng.
-- S3-6 Lỗi provider (inject lỗi giả) → khối lỗi có mã + Retry; Retry tạo run mới, không ghi đè message lỗi.
-- S3-7 Ngắt kết nối runtime giữa stream: S6 hiện ≤ 2 s; draft composer không mất; sau reconnect trạng thái khớp runtime (Streaming/Completed/Lost), không trùng lặp text.
-- S3-8 Đóng cửa sổ rồi mở lại khi run đang chạy → thấy run tiếp tục (R02), nếu runtime hỗ trợ; nếu chưa → hiển thị Lost/Unknown, không im lặng.
-- S3-9 Code block copy hoạt động; bảng rộng cuộn ngang trong khối; message Việt/Nhật xuống dòng đúng, không clip.
-- S3-10 Thread rỗng, thread 2.000 message (virtualized, cuộn mượt), thread đang loading đều có trạng thái đúng.
-- S3-11 Screen reader: vùng stream là `aria-live=polite`, đọc theo khối (không đọc từng ký tự); trạng thái run được đọc ("Đang trả lời", "Đã dừng", "Lỗi").
-- S3-12 Không có UI nào gợi ý chain-of-thought ẩn; "Thinking" chỉ hiện nếu provider phát ra như nội dung hiển thị được.
+- S3-1 On sending, show the user bubble in ≤ 50 ms, the bot's "starting" bubble in ≤ 100 ms, and the first delta when received without buffering the entire response.
+- S3-2 Stream 5.000 characters smoothly. The UI thread does not block for > 16 ms/frame on the reference machine (measured by the Rune POC).
+- S3-3 If the user scrolls up during streaming, keep their position and show "↓ New messages". Clicking it returns to the bottom and enables auto-follow.
+- S3-4 Stop during streaming shows "Stopping…" in ≤ 300 ms. After runtime confirmation, switch to Interrupted, retain partial text, and append no more deltas.
+- S3-5 If the runtime does not confirm a stop within 5 s, show "Stop unconfirmed" and keep the stop status unresolved.
+- S3-6 A provider error (using an injected mock error) shows an error code and Retry. Retry creates a new run and preserves the failed message.
+- S3-7 A runtime disconnect mid-stream shows S6 in ≤ 2 s without losing the composer draft. After reconnect, state matches the runtime (Streaming/Completed/Lost) and text is not duplicated.
+- S3-8 Close and reopen the window during a run. The run continues (R02) if supported by the runtime. Otherwise show Lost/Unknown explicitly.
+- S3-9 Code block copying works, wide tables scroll horizontally within their blocks, and Vietnamese/Japanese messages wrap without clipping.
+- S3-10 Empty threads, threads with 2.000 messages (virtualized, smooth scrolling), and loading threads all display the correct state.
+- S3-11 Screen reader: the stream region uses `aria-live=polite` and is read in chunks rather than character by character. Run states are announced ("Responding", "Stopped", "Error").
+- S3-12 The UI never implies hidden chain of thought. "Thinking" appears only when the provider emits it as displayable content.
 
 ## 5. S4 — Composer
 
 ```
 ┌────────────────────────────────────────────────────────────────────┐
-│ [📎 doc.pdf ✕] [🖼 shot.png ✕]  [Quote: “…” ✕]                    │ chip hàng
+│ [📎 doc.pdf ✕] [🖼 shot.png ✕]  [Quote: “…” ✕]                    │ chip row
 │ ┌────────────────────────────────────────────────────────────────┐ │
-│ │ Nhập tin nhắn… (Enter gửi · Shift+Enter xuống dòng)            │ │ 1–8 dòng, rồi scroll
+│ │ Enter a message… (Enter sends · Shift+Enter adds a line)       │ │ 1–8 lines, then scrolls
 │ └────────────────────────────────────────────────────────────────┘ │
-│ [📎] [@]            Context: Unknown ⓘ   Model: <từ provider>  [➤] │
+│ [📎] [@]            Context: Unknown ⓘ   Model: <from provider> [➤] │
 └────────────────────────────────────────────────────────────────────┘
-                                                      (đang chạy: [■ Stop])
+                                                      (running: [■ Stop])
 ```
-**Slice 1 hỗ trợ:** text nhiều dòng, **IME Việt (Telex/VNI) & Nhật (hiragana→kanji)**, đính kèm file (nút 📎, drag & drop, dán ảnh clipboard), quote một message, giữ draft. **Chưa làm:** rich text @bot/team/worker, #ref, slash commands (gõ `/` là text thường), parallel dispatch, schedule.
-`@` nút là placeholder disabled (1 bot duy nhất = Leader).
+**Slice 1 supports:** Multiline text, **Vietnamese IME (Telex/VNI) & Japanese IME (hiragana→kanji)**, file attachments (📎 button, drag & drop, paste image from clipboard), quoting one message, and draft retention. **Pending:** Rich-text @bot/team/worker, #ref, slash commands (`/` is plain text), parallel dispatch, and scheduling.
+The `@` button is a disabled placeholder because there is only 1 bot, the Leader.
 
-**Quy tắc gửi:** Enter gửi, Shift+Enter xuống dòng; **khi đang IME composition (có vùng gạch chân/preedit) Enter chỉ xác nhận ký tự, KHÔNG gửi.** Tùy chọn Settings “Cmd+Enter để gửi” (placeholder). Không gửi khi rỗng/chỉ khoảng trắng và không có đính kèm. Giới hạn: tin nhắn > 100.000 ký tự → cảnh báo, không cắt âm thầm.
+**Sending rules:** Enter sends and Shift+Enter adds a line. **During IME composition (underlined text/preedit), Enter confirms characters and DOES NOT send.** Settings option "Cmd+Enter to send" (placeholder). Block sending if the message is empty or whitespace-only and has no attachment. Warn for messages > 100.000 characters without silently truncating them.
 
-**Đính kèm:** từ Finder (drag/drop) = *import bản sao vào attachment của thread*; (workspace ref `#file` ngoài slice). Ảnh dán từ clipboard → chip có thumbnail. Chip hiện tên, kích thước, loại, ✕ xoá. Giới hạn mặc định (cấu hình, ghi rõ ở UI): 10 file, 20 MB/file — vượt → chip đỏ "Quá lớn (25 MB > 20 MB)" và chặn gửi tới khi bỏ. Loại không hỗ trợ → chip cảnh báo "Provider có thể không đọc được" (vì khả năng provider Unknown) nhưng vẫn cho gửi. File không đọc được/bị xoá/thiếu quyền → chip lỗi + lý do.
+**Attachments:** Dragging a file from Finder *imports a copy into the thread's attachments* (workspace reference `#file` is outside the slice). Pasting a clipboard image creates a chip with a thumbnail. Chips show name, size, type, and ✕ to remove. The configurable default limits are shown in the UI: 10 files, 20 MB/file. Exceeding a limit displays a red chip such as "Too large (25 MB > 20 MB)" and blocks sending until it is removed. An unsupported type shows "The provider may be unable to read this file" because provider capability is Unknown, while still allowing send. Unreadable, deleted, or inaccessible files show an error chip with the reason.
 
-**Context preview ("Context: Unknown ⓘ")**: hiển thị mức dùng context chỉ khi provider báo giá trị đo được: `Context: 42.1k tokens (provider-reported)`. Không có → chữ **`Unknown`** (xám, không số, không thanh phần trăm). **Lô 15 (2026-12-03, owner):** ở composer là một dòng chữ mờ không nền, bằng tiếng Việt: **"Ngữ cảnh: chưa rõ"** (có giá trị: "Ngữ cảnh: 42.1k tokens (đo được)"); vẫn là chữ, không số, không "—", lý do ở tooltip. Footer run và Inspector còn viết `Unknown`; nhãn "(observed)" nay là "(đo được)" ở mọi nơi. Tooltip: "Provider này không báo mức dùng context." Tuyệt đối không ước lượng ẩn; nếu có ước tính từ client phải gắn nhãn `~ ước tính`.
+**Context preview ("Context: Unknown ⓘ")**: Show context usage only when the provider reports a measured value: `Context: 42.1k tokens (provider-reported)`. If absent, show **`Unknown`** in gray, without a number or percentage bar. **Batch 15 (2026-12-03, owner):** In the composer, use a single muted line without a background and show the exact Vietnamese copy **"Ngữ cảnh: chưa rõ"** (when a value is available: "Ngữ cảnh: 42.1k tokens (đo được)"). The unknown state remains text without a number or "—", and the tooltip gives the reason. The run footer and Inspector still show `Unknown`. Replace "(observed)" with "(đo được)" everywhere. Tooltip: "Provider này không báo mức dùng context." Never estimate silently. Label any client-side estimate `~ ước tính`.
 
-**Trạng thái:** Idle (placeholder) · Focus (viền accent) · Composing IME (preedit hiển thị đúng vị trí con trỏ, cửa sổ ứng viên bám con trỏ) · Has draft (nút Gửi bật) · Sending (disabled ≤ 1 tick, rồi chuyển Stop) · Running (nút **Stop**, vẫn gõ được; Enter → hỏi "Dừng rồi gửi / Xếp hàng(nếu hỗ trợ) / Huỷ") · Disconnected (vẫn gõ được; nút Gửi disabled + tooltip "Chưa kết nối runtime"; draft giữ) · Error gửi (toast + tin giữ nguyên trong composer, không mất) · Attachment uploading (chip có progress; Gửi chờ xong) .
+**States:** Idle (placeholder) · Focus (accent border) · IME composition (preedit at the correct caret position, candidate window anchored to the caret) · Has draft (Send enabled) · Sending (disabled for ≤ 1 tick, then switches to Stop) · Running (**Stop** button, typing remains available, Enter asks "Stop and send / Queue (if supported) / Cancel") · Disconnected (typing remains available, Send disabled with "Runtime not connected" tooltip, draft retained) · Send error (toast, message stays intact in the composer) · Attachment uploading (chip with progress, Send waits for completion).
 
-**Draft:** lưu theo thread, sống qua chuyển thread/resize/đóng app; xoá khi gửi thành công. Gửi thất bại → draft + đính kèm phục hồi nguyên vẹn.
+**Draft:** Save per thread and retain it across thread switches, resizing, and app closure. Clear it on successful send. A failed send restores the draft and attachments intact.
 
 **Acceptance S4**
-- A-IME-1 Telex: gõ `Tiếng Việt` (`Tieesng Vieetj`) ra đúng "Tiếng Việt", không mất/nhân đôi ký tự, không nhảy con trỏ.
+- A-IME-1 Telex: typing `Tiếng Việt` (`Tieesng Vieetj`) produces exactly "Tiếng Việt", with no missing or duplicated characters and no caret jump.
 - A-IME-2 VNI: `Tie6ng Vie6t5` → "Tiếng Việt".
-- A-IME-3 Nhật: hiragana → Space chuyển kanji → Enter xác nhận *không gửi tin*; Enter lần hai (sau khi hết preedit) mới gửi. Vùng ứng viên IME xuất hiện sát con trỏ, kể cả khi composer cao nhiều dòng và khi ở rìa dưới màn hình.
-- A-IME-4 Backspace/xoá giữa preedit, chọn-và-thay-thế, undo/redo (⌘Z) không phá văn bản có dấu; dán văn bản Việt/Nhật/emoji hiển thị đúng; NFC/NFD không làm sai độ dài hay so khớp (chuẩn hoá NFC khi gửi).
-- A-IME-5 Composer giữ preedit khi stream bot đến làm message list cập nhật (không mất focus/preedit).
-- **Nếu A-IME-1..3 fail trên Rune → blocker, ghi ADR/POC; không thay stack âm thầm** (CLAUDE.md).
-- S4-1 Enter gửi; Shift+Enter xuống dòng; rỗng không gửi.
-- S4-2 Composer tự cao 1–8 dòng rồi scroll nội bộ; không đẩy message list ra ngoài màn hình.
-- S4-3 Kéo thả 3 file + dán 1 ảnh → 4 chip đúng tên/kích thước; ✕ xoá từng chip; vượt giới hạn bị chặn có thông báo cụ thể.
-- S4-4 Chuyển thread rồi quay lại → draft + chip còn nguyên; khởi động lại app → draft text còn (đính kèm file còn nếu file tồn tại, nếu không báo chip lỗi).
-- S4-5 Mất kết nối: gõ được, Gửi bị khoá, draft không mất; nối lại → Gửi bật, không tự gửi.
-- S4-6 Context hiển thị `Unknown` khi provider không trả số; test với provider giả không có usage phải ra đúng chữ Unknown, không "0" hay "—%".
-- S4-7 Mọi control có nhãn a11y; Tab thứ tự: ô nhập → 📎 → @ → Gửi/Stop; vùng chạm ≥ 28×28 (desktop) .
-- S4-8 Resize/chuyển view không làm mất draft, scroll, preedit, và không kích hoạt LLM call.
+- A-IME-3 Japanese: hiragana → Space converts to kanji → Enter confirms *without sending*. A second Enter (once preedit ends) sends. The IME candidate window appears beside the caret, including in a multiline composer and at the bottom edge of the screen.
+- A-IME-4 Backspace/delete during preedit, select-and-replace, and undo/redo (⌘Z) preserve accented text. Pasted Vietnamese/Japanese text and emoji display correctly. NFC/NFD do not cause incorrect length calculations or matches (normalize to NFC on send).
+- A-IME-5 The composer retains focus and preedit when an incoming bot stream updates the message list.
+- **If A-IME-1..3 fail on Rune → blocker. Record the result in the ADR/POC and do not silently change the stack** (CLAUDE.md).
+- S4-1 Enter sends. Shift+Enter adds a line. Empty messages are not sent.
+- S4-2 The composer grows automatically to 1–8 lines, then scrolls internally without pushing the message list offscreen.
+- S4-3 Drag and drop 3 files and paste 1 image → 4 chips with the correct names and sizes. ✕ removes individual chips. Exceeding the limit is blocked with a specific message.
+- S4-4 Switch threads and return → the draft and chips remain intact. Restart the app → the draft text persists, and attached files remain if they exist. Missing files display an error chip.
+- S4-5 On disconnect, typing still works, Send is disabled, and the draft is kept. Reconnecting enables Send without automatically sending the draft.
+- S4-6 Context shows `Unknown` when the provider reports no number. The mock provider test with no usage must show the exact word Unknown, never "0" or "—%".
+- S4-7 Every control has an a11y label. Tab order: input → 📎 → @ → Send/Stop. Hit area is ≥ 28×28 (desktop).
+- S4-8 Resizing or switching views preserves the draft, scroll position, and preedit, and triggers no LLM call.
 
-## 6. S5 — Inspector run (tối giản)
+## 6. S5 — Minimal run inspector
 
-Mở bằng click footer message, hành động Inspect, hoặc ⌘⇧I (inspect run mới nhất của thread). Panel phải 360px. Tối giản = 4 tab trong 8 tab của spec đầy đủ; các tab còn lại (Requests, Context, Files, Tools chi tiết) ngoài slice.
+Open by clicking the message footer, invoking Inspect, or pressing ⌘⇧I (inspects the thread's most recent run). The right panel is 360px. The minimal inspector includes 4 of the full spec's 8 tabs. The other tabs (Requests, Context, Files, detailed Tools) are outside the slice.
 
 ```
 ┌ Run #a3f2 · Leader-A ─────────────────────── [✕] ┐
@@ -208,7 +208,7 @@ Mở bằng click footer message, hành động Inspect, hoặc ⌘⇧I (inspect
 ├───────────────────────────────────────────────────┤
 │ OVERVIEW                                          │
 │ Thread → Instance → Worker → Session → Run        │ breadcrumb
-│ Provider/Model : claude / <id provider báo>       │
+│ Provider/Model : claude / <provider-reported id>   │
 │ Queue wait     : 0.2 s                            │
 │ TTFT           : 1.4 s                            │
 │ Stream time    : 9.8 s                            │
@@ -218,85 +218,85 @@ Mở bằng click footer message, hành động Inspect, hoặc ⌘⇧I (inspect
 │ Output tokens  : Unknown                          │
 │ Cost           : Unknown                          │
 │ Quota          : Unknown                          │
-│ ⓘ "Unknown = provider không báo. Emza không ước   │
-│   tính ngầm."                                     │
-│ Error          : —   (hoặc mã + thông điệp)       │
+│ ⓘ "Unknown = the provider did not report it.      │
+│   Emza does not estimate silently."               │
+│ Error          : —   (or code + message)          │
 └───────────────────────────────────────────────────┘
 ```
-- **Overview:** như trên. Mỗi số có nhãn nguồn: `observed` (provider/runtime báo), `estimated` (gắn `~`, chỉ khi có phương pháp được ghi tài liệu), `Unknown`. Slice 1 mặc định **không estimate**.
-- **Timeline:** danh sách span theo thời gian (queued, starting, TTFT, streaming, tool X, end) với offset/độ dài; click span lọc Raw Events.
-- **Tools:** danh sách tool call: tên, trạng thái (running/ok/error), thời lượng, input/output **thu gọn, cắt ở 2 KB** + "Xem toàn bộ" (đã redact).
-- **Raw Events:** list event theo seq, JSON xem được, nút copy; **redaction bắt buộc** trước khi hiển thị (token/secret/header auth → `«redacted»`). Có chú thích "Đã redact N trường".
-- Không có tab/nhãn nào ngụ ý "suy luận ẩn".
+- **Overview:** As above. Each number has a source label: `observed` (reported by provider/runtime), `estimated` (marked `~`, only with a documented method), or `Unknown`. Slice 1 **does not estimate** by default.
+- **Timeline:** Chronological spans (queued, starting, TTFT, streaming, tool X, end) with offset and duration. Click a span to filter Raw Events.
+- **Tools:** Tool calls with name, status (running/ok/error), duration, and input/output **collapsed and truncated at 2 KB**, with a redacted "View full output" option.
+- **Raw Events:** List events by sequence, with a JSON viewer and a copy button. **Redaction is mandatory** before display (token/secret/auth header → `«redacted»`). Show "Redacted N fields".
+- No tab or label implies "hidden reasoning".
 
-**Trạng thái:** Loading (skeleton) · Run đang chạy (cập nhật live, total hiển thị đồng hồ chạy, các trường chưa có = "…" chứ không phải Unknown) · Completed · Failed (hiện error ở đầu Overview, màu danger + chữ) · Interrupted · Disconnected (đóng băng, nhãn "Dữ liệu tới lúc mất kết nối" + giờ) · Run không tìm thấy/đã bị dọn ("Run không còn dữ liệu") · Raw rỗng ("Chưa có event").
+**States:** Loading (skeleton) · Run in progress (live updates, an elapsed timer for total, and "…" for fields still pending rather than Unknown) · Completed · Failed (error at the top of Overview, with danger color and text) · Interrupted · Disconnected (frozen, labeled "Data as of disconnect" with time) · Run missing or cleaned up ("Run data is no longer available") · Empty Raw Events ("No events yet").
 
 **Acceptance S5**
-- S5-1 Click footer của message → inspector mở đúng run (khớp id); đóng bằng ✕/Esc trả focus về message.
-- S5-2 Provider giả không trả usage → Input/Output tokens, Cost, Quota đều hiển thị chữ `Unknown`; không có số 0, không có thanh tiến trình. Footer message cũng ghi `tokens: Unknown`.
-- S5-3 Provider giả có trả usage → hiển thị số kèm nhãn `observed`.
-- S5-4 Mốc thời gian: queue/TTFT/stream/total khớp timestamp event thô (sai lệch < 1 ms trong test đơn vị).
-- S5-5 Raw Events: inject event chứa chuỗi `Bearer abc123…`/key giả → không xuất hiện ở UI hay copy; hiển thị `«redacted»`.
-- S5-6 Run đang stream: Timeline/Raw cập nhật live không làm giật chat.
-- S5-7 Run failed: lỗi hiển thị ở Overview + Raw có event lỗi tương ứng.
-- S5-8 Tool output 1 MB không treo UI (cắt + "xem toàn bộ" tải lười).
-- S5-9 <1100 px inspector là overlay, đóng không mất trạng thái chat.
+- S5-1 Clicking the message footer opens the inspector for the correct run (matching ID). Closing with ✕/Esc returns focus to the message.
+- S5-2 If a mock provider reports no usage, Input/Output tokens, Cost, and Quota all display `Unknown` with no 0 values or progress bars. The message footer also displays `tokens: Unknown`.
+- S5-3 If a mock provider reports usage, display the number with an `observed` label.
+- S5-4 Queue/TTFT/stream/total timings match raw event timestamps (error < 1 ms in unit tests).
+- S5-5 Raw Events: Inject an event containing `Bearer abc123…`/a fake key. It appears neither in the UI nor in copied text. Show `«redacted»`.
+- S5-6 During streaming, Timeline/Raw update live without causing chat to stutter.
+- S5-7 A failed run shows the error in Overview and the matching error event in Raw.
+- S5-8 A 1 MB tool output does not freeze the UI (truncate and load "View full output" on demand).
+- S5-9 Below 1100 px, the inspector is an overlay. Closing it preserves chat state.
 
-## 7. S6 — Trạng thái kết nối & lỗi toàn cục
+## 7. Global connection and error states
 
-Banner mỏng (cao 32) dưới titlebar, không chiếm composer:
+A thin banner (height 32) below the titlebar leaves the composer unobstructed:
 
-| Loại | Văn bản | Màu/icon | Hành động |
+| Type | Text | Color/icon | Action |
 |---|---|---|---|
-| reconnecting | "Mất kết nối runtime. Đang thử lại (lần 3)…" | warning + spinner | [Thử ngay] |
-| disconnected | "Không kết nối được runtime. Run đang chạy có thể vẫn tiếp tục." | danger | [Thử lại] [Chi tiết] |
-| runtime-down (local) | "Runtime cục bộ chưa chạy." | danger | [Khởi động] |
-| restored | "Đã kết nối lại." (tự ẩn sau 3 s) | emerald | — |
-| provider-error (toàn cục) | "Provider <tên> gặp lỗi xác thực/ quota" | danger | [Mở Settings] (placeholder) |
-| quota-unknown | (không banner) — chỉ hiển thị `Unknown` ở S4/S5 | — | — |
+| reconnecting | "Disconnected from runtime. Retrying (attempt 3)…" | warning + spinner | [Try now] |
+| disconnected | "Couldn't connect to the runtime. Active runs may still be going." | danger | [Retry] [Details] |
+| runtime-down (local) | "The local runtime is not running." | danger | [Start] |
+| restored | "Reconnected." (automatically hides after 3 s) | emerald | — |
+| provider-error (global) | "Provider <name> has an authentication/quota error" | danger | [Open Settings] (placeholder) |
+| quota-unknown | (no banner) — only show `Unknown` in S4/S5 | — | — |
 
-Backoff: 1, 2, 4, 8, 15 s (cap 15 s), vô hạn lần nhưng hiển thị lần thử; nút "Thử ngay" reset backoff. Lỗi không bao giờ là modal chặn trừ xác nhận phá huỷ.
+Backoff: 1, 2, 4, 8, 15 s (cap 15 s), with unlimited retries and a visible attempt number. "Try now" resets backoff. Errors never use a blocking modal except for destructive-action confirmation.
 
 **Acceptance S6**
-- S6-1 Kill runtime → banner ≤ 2 s; nút Gửi khoá; chat/draft vẫn dùng được.
-- S6-2 Bật lại runtime → banner restored; trạng thái run đồng bộ (không trùng message); S2 làm mới.
-- S6-3 Banner đọc được bằng screen reader (role=status); màu luôn đi kèm chữ/icon.
+- S6-1 Killing the runtime shows a banner in ≤ 2 s and disables Send. Chat and drafts remain usable.
+- S6-2 Restarting the runtime shows the restored banner, synchronizes run state without duplicate messages, and refreshes S2.
+- S6-3 A screen reader can read the banner (role=status). Color is always accompanied by text or an icon.
 
-## 8. Quy ước hiển thị “Unknown”
+## 8. Rules for displaying “Unknown”
 
-1. `Unknown` = chữ nguyên văn, màu secondary, có ⓘ tooltip nêu lý do ("provider không báo", "chưa đo").
-2. Không dùng 0, "—", "N/A", ước lượng hay thanh phần trăm thay cho Unknown.
-3. Số `estimated` luôn có `~` và nhãn; số `observed` có nhãn nguồn.
-4. Áp dụng cho: token (input/output/context), cost, quota, khả năng provider (steer, resume), kết quả run Lost.
-5. Dùng chung 1 component `UnknownValue` (Rune) để test snapshot một chỗ.
+1. `Unknown` = exact display text, in the secondary color with an ⓘ tooltip explaining the reason ("provider didn't report it", "not measured").
+2. Never substitute 0, "—", "N/A", an estimate, or a percentage bar for Unknown.
+3. `estimated` values always include `~` and a label. `observed` values carry a source label.
+4. Applies to token usage (input/output/context), cost, quota, provider capabilities (steer, resume), and the outcome of a Lost run.
+5. Share 1 `UnknownValue` component (Rune) so snapshot tests cover it in one place.
 
-## 9. Dữ liệu cần từ runtime/provider (hợp đồng UI ↔ core, để TL/Dev-2 xác nhận)
+## 9. Data required from the runtime/provider (UI ↔ core contract for TL/Dev-2 to confirm)
 
-| UI cần | Event/field tối thiểu | Nếu thiếu |
+| UI requirement | Minimum event/field | If absent |
 |---|---|---|
-| Streaming | `run.started`, `message.delta{seq,text}`, `run.completed`, `run.failed{code,message}` | Không dựng được slice → blocker |
-| Interrupt | `run.interrupt` + ack `run.interrupted` | Ẩn Stop, ghi blocker |
-| Tool activity | `tool.started/finished{name,duration,io}` | Không hiện hoạt động |
+| Streaming | `run.started`, `message.delta{seq,text}`, `run.completed`, `run.failed{code,message}` | Slice cannot be built → blocker |
+| Interrupt | `run.interrupt` + ack `run.interrupted` | Hide Stop and record a blocker |
+| Tool activity | `tool.started/finished{name,duration,io}` | Hide tool activity |
 | Usage | `usage{input,output,source}` | `Unknown` |
-| Timing | timestamp mỗi event | Timeline thiếu → "Unknown" |
-| Reconnect | `since_seq` replay cho thread/run | Lost + Retry |
-| Capabilities | `provider.capabilities{steer,queue,resume}` | coi là không hỗ trợ, ẩn |
+| Timing | Timestamp on each event | Missing timeline → "Unknown" |
+| Reconnect | `since_seq` replay for thread/run | Lost + Retry |
+| Capabilities | `provider.capabilities{steer,queue,resume}` | Treat as unsupported and hide controls |
 
-## 10. Checklist bàn giao cho Dev-7/Dev-8
+## 10. Handoff checklist for Dev-7/Dev-8
 
-- [ ] Component dùng chung: `ThreadRow`, `MessageBubble`, `RunFooter`, `StreamText`, `ComposerInput`, `AttachmentChip`, `ConnectionBanner`, `UnknownValue`, `InspectorTab`.
-- [ ] Tokens màu/khoảng cách lấy từ design system (không hardcode hex trong view).
-- [ ] Mỗi màn có đủ: empty / loading / streaming / error / disconnected (bảng ở từng mục).
-- [ ] Fixture provider giả: có-usage, không-usage, lỗi, chậm, ngắt giữa stream, không hỗ trợ interrupt — để chạy acceptance mà không cần provider thật/credential thật.
-- [ ] A-IME chạy trên máy thật với bộ gõ macOS Telex, VNI, Nhật (Hiragana) và ghi kết quả vào `STATUS.md`.
-- [ ] Không hardcode provider/model/bot trong UI; dữ liệu từ runtime.
+- [ ] Shared components: `ThreadRow`, `MessageBubble`, `RunFooter`, `StreamText`, `ComposerInput`, `AttachmentChip`, `ConnectionBanner`, `UnknownValue`, `InspectorTab`.
+- [ ] Use the design system's color/spacing tokens. Avoid hardcoded hex values in views.
+- [ ] Each screen covers empty / loading / streaming / error / disconnected states (see each section's table).
+- [ ] Mock provider fixtures: with usage, without usage, error, slow response, mid-stream disconnect, and no interrupt support. Run acceptance checks without a real provider or real credentials.
+- [ ] Run A-IME on a physical machine with macOS Telex, VNI, and Japanese (Hiragana) input methods and record the results in `STATUS.md`.
+- [ ] Get provider/model/bot data from the runtime without hardcoding it in the UI.
 
-## 11. Câu hỏi mở (chưa chốt, mặc định đã chọn)
+## 11. Open questions (pending decisions, with defaults selected)
 
-| # | Câu hỏi | Mặc định dùng |
+| # | Question | Default |
 |---|---|---|
-| Q1 | Provider có hỗ trợ steer/queue khi đang chạy? | Không; chỉ “Dừng rồi gửi” |
-| Q2 | Giới hạn đính kèm 10 file / 20 MB | Dùng, cấu hình được |
-| Q3 | Rune có IME đủ cho Telex/VNI/Nhật? | Chưa biết → A-IME là gate, fail = blocker |
-| Q4 | Run còn sống sau khi đóng client có khả thi ở slice 1? | Hiển thị đúng nếu runtime có; không thì Lost/Unknown |
-| Q5 | Markdown render trong chat: phạm vi | Cơ bản (đoạn, list, code, link, bảng) |
+| Q1 | Does the provider support steer/queue during a run? | No. Only “Stop and send” |
+| Q2 | Attachment limit of 10 files / 20 MB | Use this limit and make it configurable |
+| Q3 | Does Rune provide sufficient IME support for Telex/VNI/Japanese? | Unknown → A-IME is a gate, failure = blocker |
+| Q4 | Can a run survive closing the client in slice 1? | Show the actual state if the runtime provides it. Otherwise show Lost/Unknown |
+| Q5 | Scope of Markdown rendering in chat | Basic (paragraphs, lists, code, links, tables) |
