@@ -2,17 +2,24 @@
 //!
 //! M2 slice content: per-run sequence tracking for `since_seq` replay and gap detection (S6).
 
+mod account;
 mod attachment;
 mod health;
+mod leader;
+mod oneshot;
 mod package;
 mod settings;
 mod thread_pager;
 pub mod uds;
 
+pub use account::{
+    AccountError, account_check, account_create, account_list, account_models, account_remove,
+};
 pub use attachment::{
     AttachmentUpload, UPLOAD_LINK_LOST, UPLOAD_WINDOW, UploadFailure, UploadStatus,
 };
 pub use health::{HealthError, system_health};
+pub use leader::{LeaderError, LeaderSet, leader_get, leader_set};
 pub use package::{
     PackageError, package_disable, package_enable, package_install, package_list, package_uninstall,
 };
