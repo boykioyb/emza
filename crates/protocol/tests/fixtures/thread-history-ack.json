@@ -1,0 +1,5 @@
+{"type":"ack","request_id":"q-2","result":{"history":{"runs":[
+  {"run_id":"t-1:r-9","state":"completed","user_text":"Xin chào 日本語 \"quote\"\nline2","created_at":"2026-12-02T01:02:03.456Z","last_seq":12,"duration_ms":1500},
+  {"run_id":"t-1:r-7","state":"lost","user_text":"Tin bị mất","created_at":"2026-12-02T00:59:00.000Z","last_seq":4},
+  {"run_id":"t-1:r-5","state":"completed","created_at":"2026-12-01T10:00:00.000Z","last_seq":0}
+],"next_before":"t-1:r-5"}}}

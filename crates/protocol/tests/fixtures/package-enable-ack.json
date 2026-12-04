@@ -1,0 +1,1 @@
+{"type":"ack","request_id":"p-3","result":{"package":{"id":"acme/reader","state":"enabled","version":"0.1.0","digest":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","capabilities":["provider.run"],"granted":["provider.run"],"failure_count":0}}}

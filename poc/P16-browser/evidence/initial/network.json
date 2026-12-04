@@ -1,0 +1,9 @@
+{
+  "allow_error": null,
+  "allowed_response": {
+    "url": "https://example.com/",
+    "status": 200,
+    "fromDiskCache": false
+  },
+  "deny_error": "net::ERR_TUNNEL_CONNECTION_FAILED"
+}

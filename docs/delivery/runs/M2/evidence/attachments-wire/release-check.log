@@ -1,0 +1,25 @@
+# command: cargo check --release --workspace --locked
+# commit:  6016f5563e4f3228cb492af4a4eb561367db44d2
+# started: 2026-12-03T08:39:25Z
+    Checking typenum v1.20.1
+    Checking cpufeatures v0.3.1
+    Checking emza-domain v0.0.0 (/Users/user/emza/.claude/worktrees/exciting-kowalevski-5531f9/crates/domain)
+    Checking emza-sdk v0.0.0 (/Users/user/emza/.claude/worktrees/exciting-kowalevski-5531f9/sdk)
+    Checking emza-design-system v0.0.0 (/Users/user/emza/.claude/worktrees/exciting-kowalevski-5531f9/crates/design-system)
+    Checking emza-application v0.0.0 (/Users/user/emza/.claude/worktrees/exciting-kowalevski-5531f9/crates/application)
+    Checking emza-runtime v0.0.0 (/Users/user/emza/.claude/worktrees/exciting-kowalevski-5531f9/crates/runtime)
+    Checking emza-plugin-host v0.0.0 (/Users/user/emza/.claude/worktrees/exciting-kowalevski-5531f9/crates/plugin-host)
+    Checking hybrid-array v0.4.15
+    Checking block-buffer v0.12.1
+    Checking crypto-common v0.2.2
+    Checking digest v0.11.3
+    Checking sha2 v0.11.3
+    Checking emza-protocol v0.0.0 (/Users/user/emza/.claude/worktrees/exciting-kowalevski-5531f9/crates/protocol)
+    Checking emza-storage v0.0.0 (/Users/user/emza/.claude/worktrees/exciting-kowalevski-5531f9/crates/storage)
+    Checking emza-client v0.0.0 (/Users/user/emza/.claude/worktrees/exciting-kowalevski-5531f9/crates/client)
+    Checking emza-transport v0.0.0 (/Users/user/emza/.claude/worktrees/exciting-kowalevski-5531f9/crates/transport)
+    Checking emza-providers-mock v0.0.0 (/Users/user/emza/.claude/worktrees/exciting-kowalevski-5531f9/packages/providers/mock)
+    Checking emza-desktop v0.0.0 (/Users/user/emza/.claude/worktrees/exciting-kowalevski-5531f9/apps/desktop)
+    Checking emza-server v0.0.0 (/Users/user/emza/.claude/worktrees/exciting-kowalevski-5531f9/apps/server)
+    Finished `release` profile [optimized] target(s) in 2.36s
+# exit=0

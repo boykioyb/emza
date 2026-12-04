@@ -1,0 +1,5 @@
+[
+  {"type":"group.list","request_id":"q-1"},
+  {"type":"group.list","request_id":"q-2","before":"1764720000000:g-a","limit":20},
+  {"type":"group.create","request_id":"q-3","title":"Dự án Emza"}
+]

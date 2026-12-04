@@ -1,0 +1,16 @@
+[package]
+name = "p11-harness"
+version = "0.0.0"
+edition = "2024"
+publish = false
+description = "Emza M1 POC P11: single-machine harness (control plane + 2 node processes, mTLS loopback). PROVISIONAL, no real credentials"
+
+[workspace]
+
+[dependencies]
+tokio = { version = "=1.54.1", features = ["rt-multi-thread", "net", "io-util", "time", "sync", "macros", "signal", "fs"] }
+rustls = { version = "=0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
+tokio-rustls = { version = "=0.26.4", default-features = false, features = ["ring", "tls12"] }
+rcgen = { version = "=0.14.10", default-features = false, features = ["ring", "pem", "crypto"] }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"

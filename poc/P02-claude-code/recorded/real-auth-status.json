@@ -1,0 +1,9 @@
+{
+  "loggedIn": false,
+  "authMethod": "none",
+  "apiProvider": "firstParty",
+  "analyticsDisabled": false,
+  "projectsDirectory": "/tmp/p02-9zOVsh/cfg/projects",
+  "configDirectory": "/tmp/p02-9zOVsh/cfg",
+  "loginExpiresAt": null
+}

@@ -1,0 +1,2612 @@
+{
+  "accessibility": {
+    "bounds": [
+      0.0,
+      0.0,
+      680.0,
+      440.0
+    ],
+    "children": [
+      {
+        "bounds": [
+          0.0,
+          0.0,
+          680.0,
+          440.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              16.0,
+              16.0,
+              648.0,
+              16.3
+            ],
+            "key": "title",
+            "name": "P01 · Cửa sổ A",
+            "role": "label"
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              16.0,
+              40.3,
+              115.6,
+              32.0
+            ],
+            "key": "run",
+            "name": "Chạy luồng giả",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              139.6,
+              40.3,
+              101.8,
+              32.0
+            ],
+            "key": "close",
+            "name": "Đóng cửa sổ",
+            "role": "button"
+          },
+          {
+            "bounds": [
+              16.0,
+              80.3,
+              648.0,
+              16.3
+            ],
+            "key": "status",
+            "name": "Token giả: 0/120",
+            "role": "label"
+          },
+          {
+            "bounds": [
+              16.0,
+              104.5,
+              648.0,
+              319.5
+            ],
+            "children": [
+              {
+                "bounds": [
+                  16.0,
+                  104.5,
+                  308.0,
+                  319.5
+                ],
+                "children": [
+                  {
+                    "bounds": [
+                      24.0,
+                      112.5,
+                      292.0,
+                      16.3
+                    ],
+                    "name": "Khung trái",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "click",
+                      "focus",
+                      "set-value",
+                      "replace-selected-text",
+                      "set-text-selection"
+                    ],
+                    "bounds": [
+                      24.0,
+                      136.8,
+                      292.0,
+                      44.0
+                    ],
+                    "key": "draft-left",
+                    "name": "Khung trái · Bản nháp",
+                    "role": "text-input",
+                    "value": ""
+                  },
+                  {
+                    "actions": [
+                      "scroll-up",
+                      "scroll-down",
+                      "set-scroll-offset"
+                    ],
+                    "bounds": [
+                      24.0,
+                      188.8,
+                      292.0,
+                      227.3
+                    ],
+                    "children": [
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          24.0,
+                          188.8,
+                          292.0,
+                          16.3
+                        ],
+                        "name": "Tiếng Việt / 日本語",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          24.0,
+                          213.0,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-0-1",
+                        "name": "Dòng 01",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          24.0,
+                          233.3,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-0-2",
+                        "name": "Dòng 02",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          24.0,
+                          253.5,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-0-3",
+                        "name": "Dòng 03",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          24.0,
+                          273.8,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-0-4",
+                        "name": "Dòng 04",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          24.0,
+                          294.0,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-0-5",
+                        "name": "Dòng 05",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          24.0,
+                          314.3,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-0-6",
+                        "name": "Dòng 06",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          24.0,
+                          334.5,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-0-7",
+                        "name": "Dòng 07",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          24.0,
+                          354.8,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-0-8",
+                        "name": "Dòng 08",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          24.0,
+                          375.0,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-0-9",
+                        "name": "Dòng 09",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          24.0,
+                          395.3,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-0-10",
+                        "name": "Dòng 10",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          24.0,
+                          415.5,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-0-11",
+                        "name": "Dòng 11",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          24.0,
+                          435.8,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-0-12",
+                        "name": "Dòng 12",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          24.0,
+                          456.0,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-0-13",
+                        "name": "Dòng 13",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          24.0,
+                          476.3,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-0-14",
+                        "name": "Dòng 14",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          24.0,
+                          496.5,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-0-15",
+                        "name": "Dòng 15",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          24.0,
+                          516.8,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-0-16",
+                        "name": "Dòng 16",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          24.0,
+                          537.0,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-0-17",
+                        "name": "Dòng 17",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          24.0,
+                          557.3,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-0-18",
+                        "name": "Dòng 18",
+                        "role": "label"
+                      }
+                    ],
+                    "key": "scroll-left",
+                    "name": "Khung trái · Nội dung",
+                    "role": "scroll-view",
+                    "scroll": [
+                      0.0,
+                      0.0,
+                      157.5
+                    ],
+                    "states": [
+                      "clips"
+                    ]
+                  }
+                ],
+                "key": "pane-left",
+                "role": "group"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus"
+                ],
+                "bounds": [
+                  332.0,
+                  104.5,
+                  16.0,
+                  319.5
+                ],
+                "key": "divider",
+                "name": "Chỉnh độ rộng hai khung",
+                "role": "button"
+              },
+              {
+                "bounds": [
+                  356.0,
+                  104.5,
+                  308.0,
+                  319.5
+                ],
+                "children": [
+                  {
+                    "bounds": [
+                      364.0,
+                      112.5,
+                      292.0,
+                      16.3
+                    ],
+                    "name": "Khung phải",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "click",
+                      "focus",
+                      "set-value",
+                      "replace-selected-text",
+                      "set-text-selection"
+                    ],
+                    "bounds": [
+                      364.0,
+                      136.8,
+                      292.0,
+                      44.0
+                    ],
+                    "key": "draft-right",
+                    "name": "Khung phải · Bản nháp",
+                    "role": "text-input",
+                    "value": ""
+                  },
+                  {
+                    "actions": [
+                      "scroll-up",
+                      "scroll-down",
+                      "set-scroll-offset"
+                    ],
+                    "bounds": [
+                      364.0,
+                      188.8,
+                      292.0,
+                      227.3
+                    ],
+                    "children": [
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          364.0,
+                          188.8,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "mock-text",
+                        "name": "Chưa có dữ liệu mẫu.",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          364.0,
+                          213.0,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-1-1",
+                        "name": "Mẫu 01",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          364.0,
+                          233.3,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-1-2",
+                        "name": "Mẫu 02",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          364.0,
+                          253.5,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-1-3",
+                        "name": "Mẫu 03",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          364.0,
+                          273.8,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-1-4",
+                        "name": "Mẫu 04",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          364.0,
+                          294.0,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-1-5",
+                        "name": "Mẫu 05",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          364.0,
+                          314.3,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-1-6",
+                        "name": "Mẫu 06",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          364.0,
+                          334.5,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-1-7",
+                        "name": "Mẫu 07",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          364.0,
+                          354.8,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-1-8",
+                        "name": "Mẫu 08",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          364.0,
+                          375.0,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-1-9",
+                        "name": "Mẫu 09",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          364.0,
+                          395.3,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-1-10",
+                        "name": "Mẫu 10",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          364.0,
+                          415.5,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-1-11",
+                        "name": "Mẫu 11",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          364.0,
+                          435.8,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-1-12",
+                        "name": "Mẫu 12",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          364.0,
+                          456.0,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-1-13",
+                        "name": "Mẫu 13",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          364.0,
+                          476.3,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-1-14",
+                        "name": "Mẫu 14",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          364.0,
+                          496.5,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-1-15",
+                        "name": "Mẫu 15",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          364.0,
+                          516.8,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-1-16",
+                        "name": "Mẫu 16",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          364.0,
+                          537.0,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-1-17",
+                        "name": "Mẫu 17",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          364.0,
+                          557.3,
+                          292.0,
+                          16.3
+                        ],
+                        "key": "line-1-18",
+                        "name": "Mẫu 18",
+                        "role": "label"
+                      }
+                    ],
+                    "key": "scroll-right",
+                    "name": "Khung phải · Nội dung",
+                    "role": "scroll-view",
+                    "scroll": [
+                      0.0,
+                      0.0,
+                      157.5
+                    ],
+                    "states": [
+                      "clips"
+                    ]
+                  }
+                ],
+                "key": "pane-right",
+                "role": "group"
+              }
+            ],
+            "key": "split",
+            "role": "group"
+          }
+        ],
+        "key": "root",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "role": "status",
+        "states": [
+          "live-polite"
+        ]
+      }
+    ],
+    "name": "Emza P01 — A",
+    "role": "window"
+  },
+  "anim_t": 0.0,
+  "animating": false,
+  "dark_system": true,
+  "elements": [
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#121314ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "root",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        680.0,
+        440.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/title",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        16.0,
+        648.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "P01 · Cửa sổ A",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/#1",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        40.25,
+        648.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ffffff16",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "run",
+      "label": "Chạy luồng giả",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/#1/run",
+      "radius": 6.0,
+      "rect": [
+        16.0,
+        40.25,
+        115.62,
+        32.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/#1/run/#0",
+      "radius": 0.0,
+      "rect": [
+        28.0,
+        48.13,
+        91.62,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Chạy luồng giả",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ffffff16",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "close",
+      "label": "Đóng cửa sổ",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/#1/close",
+      "radius": 6.0,
+      "rect": [
+        139.62,
+        40.25,
+        101.76,
+        32.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/#1/close/#0",
+      "radius": 0.0,
+      "rect": [
+        151.62,
+        48.13,
+        77.76,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Đóng cửa sổ",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "status",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/status",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        80.25,
+        648.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Token giả: 0/120",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "split",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        104.5,
+        648.0,
+        319.5
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ffffff16",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pane-left",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-left",
+      "radius": 6.0,
+      "rect": [
+        16.0,
+        104.5,
+        308.0,
+        319.5
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-left/#0",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        112.5,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Khung trái",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#121314ff",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "draft-left",
+      "label": "Khung trái · Bản nháp",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-left/draft-left",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        136.75,
+        292.0,
+        44.0
+      ],
+      "role": "textbox",
+      "scale": 1.0,
+      "text": "",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "scroll-left",
+      "label": "Khung trái · Nội dung",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-left/scroll-left",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        188.75,
+        292.0,
+        227.25
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-left/scroll-left/#0",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        188.75,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Tiếng Việt / 日本語",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-left/scroll-left/#1",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        213.0,
+        292.0,
+        360.5
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-0-1",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-left/scroll-left/#1/line-0-1",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        213.0,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Dòng 01",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-0-2",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-left/scroll-left/#1/line-0-2",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        233.25,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Dòng 02",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-0-3",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-left/scroll-left/#1/line-0-3",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        253.5,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Dòng 03",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-0-4",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-left/scroll-left/#1/line-0-4",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        273.75,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Dòng 04",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-0-5",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-left/scroll-left/#1/line-0-5",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        294.0,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Dòng 05",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-0-6",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-left/scroll-left/#1/line-0-6",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        314.25,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Dòng 06",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-0-7",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-left/scroll-left/#1/line-0-7",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        334.5,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Dòng 07",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-0-8",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-left/scroll-left/#1/line-0-8",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        354.75,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Dòng 08",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-0-9",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-left/scroll-left/#1/line-0-9",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        375.0,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Dòng 09",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-0-10",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-left/scroll-left/#1/line-0-10",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        395.25,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Dòng 10",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-0-11",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-left/scroll-left/#1/line-0-11",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        415.5,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Dòng 11",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-0-12",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-left/scroll-left/#1/line-0-12",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        435.75,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Dòng 12",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-0-13",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-left/scroll-left/#1/line-0-13",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        456.0,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Dòng 13",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-0-14",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-left/scroll-left/#1/line-0-14",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        476.25,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Dòng 14",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-0-15",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-left/scroll-left/#1/line-0-15",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        496.5,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Dòng 15",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-0-16",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-left/scroll-left/#1/line-0-16",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        516.75,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Dòng 16",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-0-17",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-left/scroll-left/#1/line-0-17",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        537.0,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Dòng 17",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-0-18",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-left/scroll-left/#1/line-0-18",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        557.25,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Dòng 18",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "divider",
+      "label": "Chỉnh độ rộng hai khung",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/divider",
+      "radius": 0.0,
+      "rect": [
+        332.0,
+        104.5,
+        16.0,
+        319.5
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#eff0f2ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/divider/#0",
+      "radius": 0.0,
+      "rect": [
+        339.0,
+        104.5,
+        2.0,
+        319.5
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ffffff16",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pane-right",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-right",
+      "radius": 6.0,
+      "rect": [
+        356.0,
+        104.5,
+        308.0,
+        319.5
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-right/#0",
+      "radius": 0.0,
+      "rect": [
+        364.0,
+        112.5,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Khung phải",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#121314ff",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "draft-right",
+      "label": "Khung phải · Bản nháp",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-right/draft-right",
+      "radius": 0.0,
+      "rect": [
+        364.0,
+        136.75,
+        292.0,
+        44.0
+      ],
+      "role": "textbox",
+      "scale": 1.0,
+      "text": "",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "scroll-right",
+      "label": "Khung phải · Nội dung",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-right/scroll-right",
+      "radius": 0.0,
+      "rect": [
+        364.0,
+        188.75,
+        292.0,
+        227.25
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "mock-text",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-right/scroll-right/mock-text",
+      "radius": 0.0,
+      "rect": [
+        364.0,
+        188.75,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Chưa có dữ liệu mẫu.",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-right/scroll-right/#1",
+      "radius": 0.0,
+      "rect": [
+        364.0,
+        213.0,
+        292.0,
+        360.5
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-1-1",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-right/scroll-right/#1/line-1-1",
+      "radius": 0.0,
+      "rect": [
+        364.0,
+        213.0,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Mẫu 01",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-1-2",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-right/scroll-right/#1/line-1-2",
+      "radius": 0.0,
+      "rect": [
+        364.0,
+        233.25,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Mẫu 02",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-1-3",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-right/scroll-right/#1/line-1-3",
+      "radius": 0.0,
+      "rect": [
+        364.0,
+        253.5,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Mẫu 03",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-1-4",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-right/scroll-right/#1/line-1-4",
+      "radius": 0.0,
+      "rect": [
+        364.0,
+        273.75,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Mẫu 04",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-1-5",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-right/scroll-right/#1/line-1-5",
+      "radius": 0.0,
+      "rect": [
+        364.0,
+        294.0,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Mẫu 05",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-1-6",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-right/scroll-right/#1/line-1-6",
+      "radius": 0.0,
+      "rect": [
+        364.0,
+        314.25,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Mẫu 06",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-1-7",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-right/scroll-right/#1/line-1-7",
+      "radius": 0.0,
+      "rect": [
+        364.0,
+        334.5,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Mẫu 07",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-1-8",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-right/scroll-right/#1/line-1-8",
+      "radius": 0.0,
+      "rect": [
+        364.0,
+        354.75,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Mẫu 08",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-1-9",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-right/scroll-right/#1/line-1-9",
+      "radius": 0.0,
+      "rect": [
+        364.0,
+        375.0,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Mẫu 09",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-1-10",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-right/scroll-right/#1/line-1-10",
+      "radius": 0.0,
+      "rect": [
+        364.0,
+        395.25,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Mẫu 10",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-1-11",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-right/scroll-right/#1/line-1-11",
+      "radius": 0.0,
+      "rect": [
+        364.0,
+        415.5,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Mẫu 11",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-1-12",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-right/scroll-right/#1/line-1-12",
+      "radius": 0.0,
+      "rect": [
+        364.0,
+        435.75,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Mẫu 12",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-1-13",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-right/scroll-right/#1/line-1-13",
+      "radius": 0.0,
+      "rect": [
+        364.0,
+        456.0,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Mẫu 13",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-1-14",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-right/scroll-right/#1/line-1-14",
+      "radius": 0.0,
+      "rect": [
+        364.0,
+        476.25,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Mẫu 14",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-1-15",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-right/scroll-right/#1/line-1-15",
+      "radius": 0.0,
+      "rect": [
+        364.0,
+        496.5,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Mẫu 15",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-1-16",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-right/scroll-right/#1/line-1-16",
+      "radius": 0.0,
+      "rect": [
+        364.0,
+        516.75,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Mẫu 16",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-1-17",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-right/scroll-right/#1/line-1-17",
+      "radius": 0.0,
+      "rect": [
+        364.0,
+        537.0,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Mẫu 17",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line-1-18",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "root/split/pane-right/scroll-right/#1/line-1-18",
+      "radius": 0.0,
+      "rect": [
+        364.0,
+        557.25,
+        292.0,
+        16.25
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Mẫu 18",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.25,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    }
+  ],
+  "reduced_motion": false,
+  "scale": 2.0,
+  "t": 0.0,
+  "time_scale": 1.0,
+  "title": "Emza P01 — A",
+  "viewport": [
+    680.0,
+    440.0
+  ],
+  "warnings": []
+}

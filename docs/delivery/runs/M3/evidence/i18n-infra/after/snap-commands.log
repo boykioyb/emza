@@ -1,0 +1,30 @@
+$ env EMZA_PREFS_DIR=/tmp/emza-i18n-snap-after/prefs-settings-light-1108 EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_SETTINGS=1 /tmp/scratch/scratchpad/emza-i18n-after --theme light --size 1108x716 --scale 1 --at 2.0 --snap docs/delivery/runs/M3/evidence/i18n-infra/after/settings-light-1108.png --tree docs/delivery/runs/M3/evidence/i18n-infra/after/settings-light-1108.tree.txt (prefs: locale=vi)
+rune: 121 frames at 60 fps, gpu init 8.0 ms, first frame 53.80 ms, frame cpu mean 1.095 ms p50 1.056 p95 1.255 max 53.800, 275 instances
+rune: frame cpu p99 2.950 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.056 p95 1.239 ms), layout nodes 136, glyphs 230
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-i18n-snap-after/prefs-settings-ja-light-1108 EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_SETTINGS=1 /tmp/scratch/scratchpad/emza-i18n-after --theme light --size 1108x716 --scale 1 --at 2.0 --snap docs/delivery/runs/M3/evidence/i18n-infra/after/settings-ja-light-1108.png --tree docs/delivery/runs/M3/evidence/i18n-infra/after/settings-ja-light-1108.tree.txt (prefs: locale=ja)
+rune: 121 frames at 60 fps, gpu init 5.8 ms, first frame 51.89 ms, frame cpu mean 1.058 ms p50 1.024 p95 1.188 max 51.890, 207 instances
+rune: frame cpu p99 2.866 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.024 p95 1.134 ms), layout nodes 136, glyphs 162
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-i18n-snap-after/prefs-settings-en-light-1108 EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_SETTINGS=1 /tmp/scratch/scratchpad/emza-i18n-after --theme light --size 1108x716 --scale 1 --at 2.0 --snap docs/delivery/runs/M3/evidence/i18n-infra/after/settings-en-light-1108.png --tree docs/delivery/runs/M3/evidence/i18n-infra/after/settings-en-light-1108.tree.txt (prefs: locale=en)
+rune: 121 frames at 60 fps, gpu init 6.3 ms, first frame 44.69 ms, frame cpu mean 1.165 ms p50 1.080 p95 1.573 max 44.692, 288 instances
+rune: frame cpu p99 2.988 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.080 p95 1.435 ms), layout nodes 136, glyphs 243
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-i18n-snap-after/prefs-settings-ja-dark-1108 EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_SETTINGS=1 /tmp/scratch/scratchpad/emza-i18n-after --theme dark --size 1108x716 --scale 1 --at 2.0 --snap docs/delivery/runs/M3/evidence/i18n-infra/after/settings-ja-dark-1108.png --tree docs/delivery/runs/M3/evidence/i18n-infra/after/settings-ja-dark-1108.tree.txt (prefs: locale=ja)
+rune: 121 frames at 60 fps, gpu init 12.4 ms, first frame 90.71 ms, frame cpu mean 1.078 ms p50 1.024 p95 1.366 max 90.706, 200 instances
+rune: frame cpu p99 2.806 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.024 p95 1.298 ms), layout nodes 136, glyphs 162
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-i18n-snap-after/prefs-settings-vi-light-420 EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_SETTINGS=1 /tmp/scratch/scratchpad/emza-i18n-after --theme light --size 420x700 --scale 1 --at 2.0 --snap docs/delivery/runs/M3/evidence/i18n-infra/after/settings-vi-light-420.png --tree docs/delivery/runs/M3/evidence/i18n-infra/after/settings-vi-light-420.tree.txt (prefs: locale=vi)
+rune: 121 frames at 60 fps, gpu init 5.9 ms, first frame 42.66 ms, frame cpu mean 0.810 ms p50 0.797 p95 0.830 max 42.665, 217 instances
+rune: frame cpu p99 1.618 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 0.797 p95 0.829 ms), layout nodes 91, glyphs 178
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-i18n-snap-after/prefs-settings-ja-light-420 EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_SETTINGS=1 /tmp/scratch/scratchpad/emza-i18n-after --theme light --size 420x700 --scale 1 --at 2.0 --snap docs/delivery/runs/M3/evidence/i18n-infra/after/settings-ja-light-420.png --tree docs/delivery/runs/M3/evidence/i18n-infra/after/settings-ja-light-420.tree.txt (prefs: locale=ja)
+rune: 121 frames at 60 fps, gpu init 5.7 ms, first frame 37.59 ms, frame cpu mean 0.788 ms p50 0.774 p95 0.834 max 37.593, 149 instances
+rune: frame cpu p99 1.560 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 0.774 p95 0.812 ms), layout nodes 91, glyphs 110
+exit=0

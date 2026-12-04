@@ -1,0 +1,6 @@
+final profile gone; owned Chrome/proxy arguments absent from process list; PNG valid header
+final allow: 2 deny test: 3 background denies: 8
+repeat profile gone; owned Chrome/proxy arguments absent from process list; PNG valid header
+repeat allow: 2 deny test: 3 background denies: 6
+Distinct temporary Chrome profile per run
+exit=0

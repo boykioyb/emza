@@ -1,0 +1,10 @@
+RED (killed): a run can replay twice (queue retain and begin_replay guard both removed)
+RED (killed): the button request is served while the link is down (no watchdog on the client's resend)
+RED (killed): the button falls back to the scroll batch instead of its own run
+RED (killed): a stalled load does not offer the button again
+RED (killed): a stalled replay is dropped, so late events are lost (the pre-fix behaviour)
+RED (killed): the end of a replay leaves the note (a log without text stays 'chưa tải')
+RED (killed): a second press after a stall is refused (begin_replay wants no replay at all)
+RED (killed): the note ignores the number of events (shown for runs with none)
+RED (killed): the view never draws the note
+mutants: 9, survived or skipped: 0

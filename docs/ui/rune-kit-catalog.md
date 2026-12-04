@@ -1,0 +1,311 @@
+# rune-kit catalog (rev `71add23`)
+
+Tra cứu component của `rune-kit` để thay UI tự vẽ trong Emza. Chỉ liệt kê tên grep được trong source tại rev dưới đây.
+
+| Mục | Giá trị |
+|---|---|
+| Repo / rev | `https://github.com/anomalyco/rune` @ `71add23e500d76f4fc62802b5b8203ed111c6c03` (pin ở `Cargo.toml` workspace Emza, dòng 60-62) |
+| Crate | `rune-kit` 0.0.1, `license.workspace = true` → MIT (`Cargo.toml` gốc: `license = "MIT"`; `LICENSE`: "Copyright (c) 2026 Anomaly") |
+| Mô tả (Cargo.toml) | "Generic, themable components for Rune. Components read only semantic tokens (`Kit`); a theme crate supplies them." |
+| Source | `~/.cargo/git/checkouts/rune-c9b805e9ed8a3730/71add23/crates/rune-kit/src/`. Cột **File source** tương đối với thư mục này, `:N` là dòng khai báo |
+| Demo | `demo/kit/*.png` (34 ảnh). Ảnh `side-*` là web \| Rune \| khác biệt (rune-kit `README.md:688`). Ảnh khác: `demo/settings-{light,dark}.png`, `demo/opencode/` (8, ảnh cả app), `demo/light/` (5, `rune-light`), `demo/text/` (21, đo text) |
+| Gallery | `examples/kit-gallery` (features `markdown`, `mermaid`; theme `rune-theme-opencode`): mỗi scene một Storybook story id (`ui-*`, `components-*`, `rune-*`); `--kit neutral` dùng theme neutral (rune-kit `README.md:16`) |
+| Ký hiệu | Từ T24 **mọi** tên trong catalog dùng được qua `emza_design_system::kit` (`pub use rune_kit::*`, ADR-0017). **[E]** = tên đã nằm trong danh sách re-export tường minh trước T24 (Emza đã dùng hoặc có preset); tên không có [E] chưa có chỗ nào trong app dùng |
+
+## 1. Cách dùng chung
+
+- **Builder:** `X::new(..).opt(..).build(&kit) -> El`. Handler gắn qua builder (`.on_press(|s: &mut S| ..)`, biến thể `*_tx` nhận `Tx`); component disabled bỏ handler (`lib.rs:1-14`).
+- **Overlay:** `build(self, k, layer: &mut Vec<El>) -> El` trả trigger tại chỗ và đẩy nội dung vào `layer` (`Popover`, `Tooltip`, `HoverCard`, `Menu`, `Select`, `Combobox`). `Dialog::build` và `PopupList::build` không trả gì, chỉ đẩy vào `layer`. View mount bằng `root(base, layer)` (`lib.rs:303`, key `kit-root`).
+- **Toast:** `Toast::build(k) -> El`, `ToastRegion::build(k) -> El`; `ToastRegion` được mount như một overlay qua `root` (`overlays/toast/mod.rs:115-116`). Không dùng tham số `layer`.
+- **Builder có state:** `Table`, `Tree`, `DiffView` dùng `build(self, s: &S, k)`; `TreeItem::build(self, k, row, style)`; `Canvas::build(self, zoom, size)`; `Stage::build(self, zoom, k, size)`; `Preview::build(self, zoom, k, window, reduced_motion)`; `TabStrip::build_layered(self, k, layer)`; `PopupList::build_list(self, k) -> El`.
+- **`State`** (`lib.rs:221`): `Rest` (default), `Hover`, `Pressed`, `Focus`, `Disabled`. Là trạng thái ép (forced), vd. `SegmentedControl::segment_state`.
+- **`ControlSize`** (`lib.rs:234`, `#[non_exhaustive]`): `Mini`, `Small`, `Regular` (default), `Large`, `ExtraLarge`. Đo theo AppKit, push button cao 16/20/24/28/36 pt.
+- **Quy ước Emza:** `apps/*` gọi kit qua `emza_design_system::kit`; chỉ `emza-design-system` được phụ thuộc `rune-kit`. `Kit` lấy từ `Theme::kit()` (`crates/design-system/src/theme.rs:174`) hoặc preset trong `kit.rs`. Wrapper Emza (`components::IconButton`, `Icon`, `Spinner`) ưu tiên hơn kit gốc nếu đã có.
+- **Feature trong Emza:** `rune-kit` khai với `default-features = false` (`Cargo.toml:62`), nên `syntax`, `markdown`, `mermaid`, `math` đều tắt. API có cột Feature khác "luôn có" hiện không biên dịch trong Emza. Quyết định bật từng feature (và kết quả `cargo deny`) ở ADR-0017 mục 5: `markdown` (kéo `syntax`) bật ở lát T26, `mermaid` hoãn, `math` chờ review bảo mật.
+- **Doc Emza cũ sai, đã sửa ở T24:** doc đầu `kit.rs` từng nói `Dialog` và `Toast` trả trigger tại chỗ và đẩy nội dung vào layer; theo source, `Dialog::build` không trả `El`, còn `Toast` không dùng `layer` (xem các dòng trên).
+
+### Focus và phím dùng chung (Rune core, `crates/rune/src/el/focus.rs`)
+
+| API core | Dòng | Hành vi (theo doc source) |
+|---|---|---|
+| `El::focus_group` | 245 | Mũi tên di chuyển giữa con focusable; Tab chỉ vào mục hiện tại/đang chọn. Role `menu`/`listbox`/`list`/`tree` chỉ Up/Down; nhóm khác thêm Left/Right. Home/End nhảy về đầu/cuối. `list`/`tree`/`grid` dừng ở biên; menu, popup, segment quay vòng (240-244) |
+| `El::focus_follows` | 336 | Mũi tên và type-select đồng thời bấm mục được focus. Item radio và tab luôn như vậy (334-335) |
+| `El::focus_selected` | 277 | Đánh dấu mục được chọn làm điểm vào của group |
+| `El::focus_return` | 531 | Trả focus về trigger khi bị gỡ. Với `Cx::focus_into_popovers`, dialog non-modal tự lấy focus |
+| `El::modal` / `modal_trap` / `modal_click_outside` | 669 / 683 / 698 | Bẫy focus của modal |
+| `El::on_escape` | 694 | Escape không modifier đóng surface trên cùng; không chạy khi IME đang compose; focus về trigger (687-693) |
+| IME | `runtime/input/keys.rs:591` `ime`, `app/hooks.rs:105` `on_ime`, `el/layout/pointer.rs:63` `ime_cursor`, `:118` `ime_purpose` | IME do Rune core và `rune-edit` xử lý, kit không tự cài |
+
+## 2. Component theo nhóm
+
+### 2.1 Controls
+
+| API | File source | Demo | Feature | Khi nào dùng trong Emza | A11y/keyboard sẵn có |
+|---|---|---|---|---|---|
+| **[E]** `Button`; `ButtonVariant` {`Neutral` (default), `Danger`, `Warning`, `Outline`, `Contrast`, `Submit`, `Ghost`, `GhostMuted`, `GhostFaint`, `Loading`}; `ButtonSize` (deprecated: `Small`, `Normal`, `Large`). Method chính: `variant`, `control_size`, `icon`, `rolling`, `label_with`, `expanded`, `pressed`, `help`, `shortcut`, `show_shortcut`, `on_press(_tx)`. Preset Emza: `kit::primary_button`, `kit::dialog_button`, `kit::primary` | `controls/actions.rs:174` (variant :22, size :14) | `side-ui-button--all-states-{light,dark}.png` | luôn có | Nút chữ trong dialog, Settings, toolbar; Send dùng `Submit` qua `kit::primary` | Role `button` (:356); focusable khi interactive và không `Disabled` (:122); `help` thành description, `shortcut` thành hint, `expanded`/`pressed`. Test `tests/a11y/controls.rs:25`, `:68`, `:87` |
+| `IconButton`; `IconButtonVariant` {`Neutral`, `Contrast`, `Submit`, `Ghost`, `GhostMuted`}. Method: `label`, `help`, `shortcut`, `expanded`, `pressed`, `control_size`, `on_press(_tx)` | `controls/actions.rs:407` (variant :393) | — | luôn có | Nút icon trên titlebar/composer; Emza đã có wrapper `components::IconButton`, dùng wrapper | Role `button` (:525), `label` là accessible name. Test `tests/a11y/controls.rs:25`, `:68` |
+| **[E]** `Checkbox`: `new(checked)`, `label`, `hide_label`, `description`, `indeterminate`, `icon`, `on_toggle(_tx)` | `controls/checkbox.rs:8` | — | luôn có | Tuỳ chọn bật/tắt trong form, chọn nhiều | Role `checkbox` (:94), focusable khi không disabled (:113). Test `tests/a11y/controls.rs:161` |
+| **[E]** `Switch`: `new`, `label`, `hide_label`, `description`, `standard`, `web`, `flat`, `control_size`, `on_toggle(_tx)`. Preset Emza: `kit::switch` | `controls/switch.rs:9` | — | luôn có | Toggle trong Settings | Role `switch` (:111), focusable (:125); Space bật/tắt. Test `tests/a11y/controls.rs:161`, `tests/integration/switch_snap.rs` |
+| `RadioGroup` (`label`, `description`, `item`, `disabled`, `invalid`, `surface`); `RadioItem` (`new(label, checked)`, `surface`, `description`, `on_select(_tx)`); `RadioSurface` {`Base`, `Layer1`} | `controls/radio.rs:129` (item :19, surface :11) | — | luôn có | Chọn một trong vài lựa chọn có mô tả | `radiogroup` + `focus_group` (:170); item `radio` + `focus_selected` (:110). Test `tests/a11y/controls.rs:216` |
+| **[E]** `SegmentedControl`: `new(labels, selected)`, `label`, `width`, `fit`, `segment_state`, `icon`, `icons`, `trailing`, `help`, `shortcut`, `description`, `controls`, `as_tabs`, `on_pick`, `labels_fit`. Preset Emza: `kit::segmented` | `controls/segmented.rs:55` | — | luôn có | Chuyển chế độ ngắn (giao diện sáng/tối/hệ thống), tab nhỏ trong inspector (`as_tabs`) | `tablist` khi `as_tabs`, ngược lại `radiogroup`, kèm `focus_group` (:361-362). Test `tests/a11y/controls.rs:216`, `:589`; `tests/integration/segmented.rs` |
+| `Slider`: `new(key, value)`, `range`, `step`, `label`, `hide_label`, `value_text`, `control_size`, `width`, `on_change(_tx)` | `controls/slider.rs:178` | `settings-{light,dark}.png` (`examples/settings` dùng `Slider::new`) | luôn có | Giá trị liên tục trong Settings (cỡ chữ, độ mờ) | Role `slider` (:346). Mũi tên 1 step, PageUp/PageDown 10 step, Home/End về biên, RTL đảo chiều, Escape trả giá trị cũ; AccessKit Increment/Decrement/SetValue (doc :156-158). Test `tests/a11y/controls.rs:316`, `tests/a11y/web_mirror.rs:110` |
+| **[E]** `Field`: `new`, `label`, `info`, `prefix`, `suffix`, `control` | `controls/field.rs:68` | — | luôn có | Bọc `TextInput`/`TextArea`/`Select` có nhãn và help trong dialog | Role `group` (:107); đặt tên editor bên trong, mô tả help/lỗi. Test `tests/a11y/controls.rs:369`, `:394` |
+| **[E]** `TextInput`: `new`, `placeholder`, `label`, `large`, `description`, `text_style`, `height`, `width`, `leading_icon(_size)`, `plain`, `trailing`, `copy_button`, `clear_button`, `invalid`, `read_only`, `secure`, `revealed`, `spellcheck`, `auto_complete`, `active_descendant`, `on_edit`, `on_submit`, `on_action`, `on_change`, `on_key`. Forwarder rich (`spans`, `decorations`, `rich_style`, `line_fill(s)`, `pill_icon`, `pill_image`, `pill_style`, `pill_colors`, `pill_copy_text`, `caret_*`, `selection_*`, `input_mode`, `autofill`) và hook (`on_blur`, `on_focus_change`, `field_menu`, `on_input_paste`, `on_input_copy`, `on_pill_press`) | `controls/text_input/mod.rs:463` (macro rich :112, hook :206) | `side-ui-text-input--states-{light,dark}.png`, `pills-styled.png` | luôn có | Ô tìm thread, đổi tên, field trong dialog | Role `textbox` (:749); nút clear/copy role `button` (:101); `on_submit` chốt IME composition trước (:331); `read_only` chặn sửa qua IME (:651). Test `tests/a11y/controls.rs:369`, `tests/a11y/auto_complete.rs:11`, `tests/integration/text_input_read_only.rs:18` |
+| **[E]** `TextArea`: `new`, `placeholder`, `label`, `description`, `width`, `rows`, `auto_grow(min, max)`, `max_height`, `plain`, `trailing`, `scroll_bar(_styled)`, `wrap_anywhere`, `line_home_end`, `invalid`, `read_only`, `secure`, `spellcheck`, `on_edit`, `on_submit`, `on_key`, `on_change`, cùng forwarder rich/hook như `TextInput` | `controls/text_input/area.rs:19` | `rich-editor.png`, `pills-styled.png` | luôn có | Composer chat: `plain` (không fill/border/focus outline, :165-166) + `auto_grow` + `on_submit` + pill `@` | Role `textbox` (:351, :357). IME commit vào `TextArea::plain` có test `tests/integration/text_area_chrome.rs:58`; scroll bar ẩn khỏi a11y: `tests/a11y/controls.rs:484` |
+| **[E]** `TextField` (đời cũ): `new`, `placeholder`, `hide_label`, `ghost`, `multiline`, `copyable`, `trailing`, `on_action`, `description`, `error`, `disabled`, `on_edit`, `on_submit` | `controls/text_input/field.rs:12` | — | luôn có | Chỉ dùng khi giữ code cũ; ưu tiên `TextInput`/`TextArea` | Role `textbox` (:180). Test `tests/a11y/controls.rs:369` |
+| `NumberField`: `new`, `min`, `max`, `range`, `step`, `page_step`, `decimals`, `integer`, `fixed_decimals`, `allow_empty`, `placeholder`, `prefix`, `suffix`, `stepper`, `label`, `invalid`, `read_only`, `on_change(_tx)`, `on_commit(_tx)`, `on_key`; `NumberFieldState` (`value`, `as_i64`, `set_value`, `is_invalid`) | `controls/number_field/mod.rs:133` (state :25) | — | luôn có | Số trong Settings (timeout, giới hạn hiển thị) | Role `spinbutton` (:459), editor `textbox` (:529), stepper `button` (:712). Up/Down/PageUp/PageDown đổi giá trị, Left/Right di caret: `tests/integration/number_field.rs:270` |
+| `ShortcutRecorder`: `new`, `label`, `on_change`, `error_message`, `allow_unmodified`, `width`, `disabled`; `ShortcutRecorderState` (`begin`, `cancel`, `is_recording`, `error`, `keycaps`); fn `shortcut_error_message` | `controls/shortcut_recorder.rs:299` (state :10, fn :183) | — | luôn có | Gán phím tắt trong Settings | Role `button` (:260), lỗi `alert` (:285). Click/Enter/Space bắt đầu ghi, Escape huỷ, Backspace xoá (:114-115, :292). Test `tests/a11y/controls.rs:569` |
+| `ColorPicker`: `new(Hsv)`, `label`, `size`, `swatches`, `disabled`, `on_change`, `hex_field`, `eyedropper`, `sync_hex`; `Hsv` | `controls/color_picker/mod.rs:58` (`Hsv`: `controls/color_picker/hsv.rs:24`) | — | luôn có | Chưa cần; để dành cho chọn màu accent | `slider` (:193, :210), `group` (:229), swatch `radiogroup` + `focus_group` (:287) / `radio` (:298); mũi tên, PageUp/PageDown (:415-420). Chưa thấy test a11y (chỉ unit test hex: `controls/color_picker/tests.rs`) |
+| **[E]** `State` (re-export `KitState`) | `lib.rs:221` | — | luôn có | Ép trạng thái segment/snapshot | không áp dụng |
+| **[E]** `ControlSize` | `lib.rs:234` | — | luôn có | Kích thước control đồng bộ density Emza | không áp dụng |
+
+### 2.2 Overlays
+
+| API | File source | Demo | Feature | Khi nào dùng trong Emza | A11y/keyboard sẵn có |
+|---|---|---|---|---|---|
+| **[E]** `Popover`: `new`, `trigger`, `padding`, `title`, `label`, `description`, `child`, `open`, `placement`, `gutter`, `backdrop_blur`, `surface_fill`, `on_close(_tx)`, `modal_wheel_outside`; **[E]** `Placement` {`Top`, `TopStart`, `TopEnd`, `Bottom`, `BottomStart`, `BottomEnd`, `Left`, `LeftStart`, `LeftEnd`, `Right`, `RightStart`, `RightEnd`} | `overlays/overlay.rs:230` (`Placement` :25) | — | luôn có | Panel neo vào nút (chi tiết run, bộ lọc) | Nội dung role `dialog` + `focus_return` về anchor (:388-390); Escape qua `on_escape` khi `k.popover_escape` (:423). Test `tests/a11y/overlays.rs:235`, `:545`; `tests/integration/popover_escape.rs:35`, `popover_focus.rs:28` |
+| **[E]** `Tooltip`: `new`, `trigger`, `text`, `label`, `child`, `appearance`, `open`, `placement`, `font`, `ink`, `build(k, layer)`, `render(&TooltipStyle, layer)`; `TooltipAppearance` {`Compact`, `Standard`, `Large`}; `TooltipStyle` (`from_kit`, `neutral`) | `overlays/overlay.rs:620` (appearance :454, style :465) | — | luôn có | Nhãn cho icon button; app tự quyết `open(hovered)` | Role `tooltip` (:723), mô tả trigger (:701). Test `tests/a11y/overlays.rs:235`. Mở khi focus: chưa thấy trong source (do app điều khiển `open`) |
+| **[E]** `HoverCard`: `new`, `trigger`, `child`, `open`, `placement`, `gutter`, `min_width`, `max_width`, `width`, `on_hover(_tx)`, `role`, `label`, `backdrop_blur`, `surface_fill` | `overlays/hover_card.rs:11` | — | luôn có | Xem trước khi hover (link, file chip, mention) | Role mặc định `group`, đổi bằng `role` (doc :138-139, :146). Test `tests/a11y/overlays.rs:479`, `tests/integration/hover_card.rs` |
+| **[E]** `Menu`: `new`, `label`, `trigger`, `item`, `separator(_keyed)`, `group_label`, `open`, `standard`, `placement`, `gutter`, `min_width`, `at`, `on_close(_tx)`, `modal_secondary_repost`, `modal_wheel_outside`, `from_popup_menu` (`overlays/popup_menu.rs:118`); **[E]** `MenuEntry` {`Item(Box<MenuItem>)`, `Separator`, `Label(String)`}; **[E]** `MenuItem`: `new`, `key`, `a11y_label`, `icon`, `lead`, `shortcut`, `badge`, `description`, `danger`, `checked`, `submenu(entries, open)`, `on_submenu`, `submenu_placement`, `submenu_min_width`, `on_select(_tx)` | `overlays/menu/mod.rs:130` (entry :108, item `overlays/menu/item.rs:16`) | `side-ui-menu--rich-{light,dark}.png` | luôn có | Menu "…" của thread/message | Role `menu` + `focus_group` (:414); item focusable, `focus_selected(checked)` (item.rs:393); submenu mở bằng Right/Enter/Space, đóng bằng Left/Escape, RTL đảo (item.rs:327-333, :378; mod.rs:103-104). Test `tests/a11y/overlays.rs:182`, `:646`; `tests/integration/menu_submenu_nav.rs:95`, `menu_submenu_keys.rs:250` |
+| **[E]** `Select`: `new(key, options)`, `grouped`, `details`, `width`, `fill`, `menu_width`, `current`, `placeholder`, `label`, `open`, `step_closed`, `invalid`, `appearance`, `highlighted`, `placement`, `on_toggle(_tx)`, `on_close(_tx)`, `on_choose`, `trigger`, `modal_wheel_outside`; `SelectAppearance` {`Inline`, `Field`} | `overlays/select.rs:49` (appearance :22) | `side-ui-select--grouped-{light,dark}.png` | luôn có | Chọn provider/model/role từ danh sách ngắn (dữ liệu lấy từ config) | Trigger `combobox` focusable (:421); popup `listbox` + `focus_group` + `focus_return` (:381); `option` (:347). Up/Down trên trigger đóng: step khi `step_closed`, ngược lại mở; Alt+Down/Space mở (doc :173-176). Test `tests/a11y/overlays.rs:273`, `:308`, `:609`, `:806`; `tests/integration/select_keyboard.rs:25`, `:135` |
+| `Combobox<S>`: `new(key, &state, &options, lens)`, `label`, `current`, `placeholder`, `search_placeholder`, `search_label`, `empty_message`, `width`, `max_height`, `placement`, `trigger`, `disabled`, `animate_filtering`, `on_choose`, `modal_wheel_outside`; `ComboboxOption`; `ComboboxState`; `ComboboxPhase` {`Closed`, `Open`}; `ComboboxEvent` {`Toggle`, `Close`, `Edited`, `Highlight`}; `ComboboxEffect` {`Reveal`} | `overlays/combobox.rs:387` (option :13, state :32, phase :38, event :45, effect :57) | `settings-{light,dark}.png` (`examples/settings` dùng `Combobox::new`) | luôn có | Chọn trong danh sách dài có ô tìm (model, ngôn ngữ) | Mũi tên quay vòng, Ctrl-N/P, Enter an toàn khi IME compose, Escape đóng (:2, :158, :250); ô search báo `AutoComplete::List`. Test `tests/a11y/overlays.rs:345`, `:374`; `tests/a11y/auto_complete.rs:41`; IME: `tests/integration/combobox.rs:92` |
+| `PopupList<S>`: `new(key, anchor)`, `anchor`, `anchored`, `placement`, `side`, `align`, `offset`, `gutter`, `open`, `width`, `max_height`, `padding`, `row_radius`, `items`, `item`, `active`, `empty_message`, `label`, `animate_filtering`, `on_active`, `on_choose`, `on_close`, `modal_wheel_outside`, `build_list`, `build`; `PopupItem`: `new(id, label)`, `label_with`, `description`, `leading`, `trailing`, `disabled` | `overlays/popup_list.rs:356` (item :16) | `popup-list.png` | luôn có | Popup `@` mention và `/` command của composer | Không lấy focus; phím do app xử lý từ field (doc :351-355). `listbox` (:250), `option` (:310). Test `tests/integration/popup_list.rs:187` (active cập nhật a11y), `:266` (bấm padding giữ focus composer); `tests/a11y/overlays.rs:749` |
+| **[E]** `Dialog`: `new(key, title)`, `open`, `description`, `child`, `width`, `fit`, `click_outside`, `close_label`, `close_disabled`, `close_button`, `on_close`, `build(k, layer)` (không trả `El`). Preset Emza: `kit::dialog`, `kit::dialog_body`, `kit::dialog_actions`, kit `kit::overlay` | `overlays/dialog.rs:9` | — | luôn có | Xác nhận xoá, đổi tên, form ngắn | Role `dialog`, tên = title, mô tả = description; modal qua `.modal(true, f)` + `modal_click_outside`, hoặc `modal_trap()` khi không có `on_close`/close bị tắt; Escape, nút đóng, click ngoài gọi `on_close`; scrim `a11y_hidden`. Test `tests/a11y/overlays.rs:34`, `:54`, `:133`; `tests/integration/dialog_select.rs:21` |
+| **[E]** `Toast`: `new(key, title)`, `description`, `icon(k, i)`, `lead`, `action`, `on_close`, `closable`, `build(k) -> El` | `overlays/toast/mod.rs:9` | `side-ui-toast--all-examples-{light,dark}.png` | luôn có | Thông báo ngắn (đã copy, gửi lỗi, kết nối lại) | Role `status`, label = title (:98); nút đóng `button` focusable (:84-89). Test `tests/a11y/overlays.rs:458` |
+| **[E]** `ToastRegion`: `new`, `toast`, `build(k) -> El` | `overlays/toast/mod.rs:117` | — | luôn có | Vùng chứa toast góc phải dưới (cách phải 32, dưới 48), mount qua `root` | Role `region`, label cố định `"Notifications"` (:132-133), không có setter. Test `tests/a11y/overlays.rs:458` |
+| **[E]** `ToastStack<O>`: `entries`, `entries_mut`, `front`, `stack`, `next_due`, `place`, `page`, `step`; **[E]** `ToastStackState` {`Collapsed`, `Expanded`, `Held`}; `ToastEntry`; `ToastTimer` {`Forever`, `Running`, `Paused`}; `ToastPage` {`Shown`, `Hidden`}; `ToastEvent` {`Shown`, `Dismissed`, `PointerOver`, `PointerLeft`, `Pressed`, `Released`, `Hotkey`, `Escape`, `Tick`, `Page`}; `ToastEffect` {`Pulse`, `Closed`, `WakeAt`}; `ToastPlacement`; module `toast_stack` (`GAP`, `PEEK`, `SHRINK`, `VISIBLE`, `MOVE_SECS`, `FADE_SECS`, `CONTENT_FADE_SECS`) | `overlays/toast/stack.rs:43` (entry :53, timer :62, page :74, state :83, event :98, effect :122, placement :133) | — | luôn có | State machine của chồng toast (gộp trùng, timer, hover mở rộng); app vẽ bằng `Toast` | Không render. `ToastEvent::Hotkey` (Alt+T theo Sonner) và `ToastEvent::Escape` do app tự map phím (:111-114). Chưa thấy test trong source |
+
+### 2.3 Containers
+
+| API | File source | Demo | Feature | Khi nào dùng trong Emza | A11y/keyboard sẵn có |
+|---|---|---|---|---|---|
+| `Accordion` (`new`, `item`, `width`); `AccordionItem` (`new`, `expanded`, `child`, `on_toggle(_tx)`) | `containers/accordion.rs:46` (item :9) | — | luôn có | Nhóm mục mở/đóng trong Settings nâng cao | `group` (:68), panel `region` (:107), trigger `button` + `expanded`. Test `tests/a11y/disclosure.rs:25` |
+| `Collapsible`: `new(title, open)`, `ghost`, `arrow_always`, `arrow_end`, `arrow_size`, `trailing`, `child`, `on_toggle(_tx)` | `containers/collapsible.rs:13` | — | luôn có | Thu gọn log/tool output của một run trong luồng chat | `group` (:110), `region` (:112), trigger `button` + `expanded` + focusable (:132-135). Test `tests/a11y/disclosure.rs:25`, `tests/integration/collapsible.rs:34` |
+| **[E]** `Card`: `new`, `accent`, `title(t, icon)`, `description`, `action`, `child` | `containers/card.rs:8` | `side-components-card--warning-{light,dark}.png` | luôn có | Thẻ cảnh báo/thông tin inline. Card Settings của Emza dùng `kit::settings_card` (tự dựng, không dùng `Card`) | Role `group` tên theo title (:81). Test `tests/a11y/data.rs:117` |
+| **[E]** `Badge`: `new`, `variant`, `standard`, `high_contrast`; **[E]** `BadgeVariant` {`Neutral`, `Accent`, `Subtle`} | `containers/badge.rs:15` (variant :8) | — | luôn có | Nhãn nhỏ (Beta, số chưa đọc, trạng thái) | Role `status`, đọc thay đổi kiểu polite (:56). Test `tests/a11y/controls.rs:263` |
+| **[E]** `Divider`: `horizontal`, `vertical` | `containers/badge.rs:67` | — | luôn có | Ngăn cách nhóm trong panel | Role `separator` (:80); test xác nhận không thành `splitter` (`tests/a11y/controls.rs:263`) |
+| **[E]** `Keybind`: `new(keys)`, `variant`, `keep_case`; `KeybindVariant` {`Neutral`, `Ghost`} | `containers/keybind.rs:16` (variant :10) | — | luôn có | Hiển thị phím tắt trong menu, help | Role `group` (:69), đọc vd. "Ctrl K". Test `tests/a11y/controls.rs:263`, `tests/integration/keybind.rs:91` |
+| `RollingText`: `new(key, text)`, `font`, `color`, `spring`, `stagger`, `from`, `value`, `trailing`; const `SPRING` | `containers/rolling_text.rs:98` (`SPRING` :112) | — | luôn có | Số đếm động (thời gian chạy, số mục) | Role `text` (:195), đọc nguyên chuỗi, không đọc từng glyph. Test `tests/a11y/controls.rs:263` |
+
+### 2.4 Feedback
+
+Toast nằm ở 2.2 (module `overlays`).
+
+| API | File source | Demo | Feature | Khi nào dùng trong Emza | A11y/keyboard sẵn có |
+|---|---|---|---|---|---|
+| `Spinner`: `new`, `size`, `color` | `feedback.rs:20` | — | luôn có | Đang chạy/đang tải; Emza đã có wrapper `components::Spinner`, dùng wrapper | Role `progressbar`, label `Label::Loading` (:45); reduced motion giữ dáng tĩnh (doc :14-18). Test `tests/a11y/controls.rs:263` |
+| `Loader`: `new`, `size`, `color` | `feedback.rs:79` | — | luôn có | Chỉ báo tải dạng vòng (doc :76-78) | Role `progressbar` (:99); reduced motion dừng ở 12 giờ (doc :77-78). Test `tests/a11y/controls.rs:263` |
+| `Progress`: `new(Option<f32>)`, `label`, `show_value` | `feedback.rs:125` | — | luôn có | Tiến độ upload/index; `None` = không xác định | Role `progressbar` (:146), `range_value` + giá trị `%`; không xác định thì không có value. Test `tests/a11y/controls.rs:263` |
+| `ProgressCircle`: `new(value)`, `size`, `label` | `feedback.rs:192` | — | luôn có | Tiến độ nhỏ cạnh hàng thread hoặc footer | Role `progressbar` (:213), value `%`. Test `tests/a11y/controls.rs:263` |
+
+### 2.5 Shell
+
+Ngoài root, các type sau chỉ có ở `rune_kit::shell::*`: `PaneMotion`, `SidebarPeek`, `is_sidebar_toggle`, `SidebarToggle`, `RowStatus`, `INDENT`, `ROW_HEIGHT`, `TOOLBAR_HEIGHT`, `BAND_PAST`, các type `Tab*` (trừ `TabStrip`), `TearOutSpec` (`shell/mod.rs:19-26`) và icon `SIDEBAR`, `INSPECTOR` (`:31`, `:37`).
+
+| API | File source | Demo | Feature | Khi nào dùng trong Emza | A11y/keyboard sẵn có |
+|---|---|---|---|---|---|
+| `SplitView`: `new(main)`, `sidebar`, `inspector`, `toolbar`, `titlebar_inset`, `hide_sidebar_toggle`, `sidebar_toggle`, `frame_inset`, `flat_main`, `toolbar_in_panel`, `sidebar_padding`, `pane_motion`, `sidebar_peek`, `reduced_motion`, `grip_tab_stop`, `grip_step`, `grip_labels`; `shell::SidebarToggle` | `shell/split.rs:167` (toggle :53) | `shell-{light,dark}.png` | luôn có | Khung cửa sổ chính: sidebar thread, chat, inspector | `main` (:458), `region` cho Sidebar/Inspector (:714), grip `separator` (:742). Grip: Left/Right (Shift bước lớn, theo RTL), Home reset, End max, Enter/Space reset (:539-565). Test `tests/a11y/shell.rs:34`, `:88`, `:118`, `:220`; `tests/integration/shell_split.rs:368` |
+| `PaneState`: `new`, `range`, `collapsed`, `with_width`, `width`, `is_open`, `set_width`, `set_open`, `toggle`, `peek`, `reset_width`, `drag_to`; const `MIN` 160, `MAX` 480; `shell::PaneMotion`, `shell::SidebarPeek`, `shell::is_sidebar_toggle` | `shell/pane.rs:15` (MIN/MAX :75-76, motion :265, peek :373, toggle fn :454) | `shell-peek.png` | luôn có | Lưu độ rộng và trạng thái mở của sidebar/inspector vào prefs | `is_sidebar_toggle`: ⇧⌘B (Ctrl+Shift+B ngoài macOS), thêm ⌃⌘S trên macOS; app gọi từ `on_key` (:448-451). Test `tests/integration/shell.rs:109`, `:186` |
+| `Page`: `new`, `title`, `center`, `leading`, `trailing`, `toolbar`, `titlebar_inset`, `past_lights`, `frame_inset`, `flat_main`, `toolbar_in_panel` | `shell/split/page.rs:13` | `shell-page.png` | luôn có | Màn full-window (Settings, onboarding) khớp pixel với `SplitView` | Đặt tên toolbar. Test `tests/a11y/shell.rs:97`, `tests/integration/shell.rs:602` |
+| **[E]** `SplitPane`: `new(axis, ratio, first, second)`, `horizontal`, `vertical`, `key`, `handle_key`, `min_first`, `min_second`, `min_sizes`, `divider_width`, `handle_size`, `divider_color`, `active_color`, `label`, `tab_stop`, `step`, `on_change(_tx)`, `on_double_press(_tx)`; **[E]** `SplitAxis` {`Horizontal`, `Vertical`}. Preset Emza: `kit::split_pane` | `shell/split_pane.rs:209` (axis :31) | — | luôn có | Chia chat và inspector/diff | `separator` + orientation (:471), label mặc định `"Resize panes"` (:26). Khi `tab_stop`: Left/Right (ngang) hoặc Up/Down (dọc), Home/End (:362-379), Enter/Space = double-press (:402-404). Test `tests/integration/shell_split_pane.rs:267`, `:404` |
+| **[E]** `Sidebar`: `new`, `inset`, `header_gap`, `header_padding`, `row_gap`, `row_height`, `label`, `header`, `footer`, `section`, `child`, `virtual_rows`; `shell::ROW_HEIGHT` (28), `shell::INDENT` (16). Preset Emza: `kit::sidebar` | `shell/sidebar.rs:34` (consts :15, :20) | `shell-{light,dark}.png` | luôn có | Danh sách thread/project bên trái | `list` + `focus_group` + `focus_follows` (:133): một tab stop, mũi tên và gõ chữ đổi lựa chọn. Test `tests/a11y/shell.rs:34`, `tests/integration/shell.rs:190` |
+| **[E]** `SidebarHeader`: `new`, `collapsed`, `count`, `action`, `on_toggle` | `shell/sidebar.rs:170` | — | luôn có | Tiêu đề nhóm có đếm và nút hành động | `button` + `expanded` khi có toggle, ngược lại `heading` (:238-240). Test `tests/a11y/shell.rs:34` |
+| **[E]** `SidebarSection`: `new`, `key`, `collapsed`, `count`, `action`, `on_toggle`, `row`, `rows` | `shell/sidebar.rs:247` | — | luôn có | Nhóm thread (Pinned, Gần đây) | Role `group` + label (:293). Test `tests/a11y/shell.rs:34` |
+| **[E]** `SidebarRow`: `new`, `icon`, `avatar(El)`, `subtitle`, `title_style`, `subtitle_style`, `subtitle_color`, `select_only`, `height`, `detail`, `badge`, `trailing`, `status`, `on_close`, `selected`, `depth`, `on_select`, `on_double_click`, `reorder(_tx)`, `renaming`; `shell::RowStatus` {`Busy`, `Attention`, `Unread`, `Other(El)`} | `shell/sidebar.rs:329` (status :302) | `shell-{light,dark}.png` | luôn có | Một hàng thread: trạng thái busy/unread, đổi tên inline | `listitem` (:702); Escape huỷ đổi tên (:553). Test `tests/a11y/shell.rs:34`; `tests/integration/shell.rs:515`, `:570` |
+| `Reorder`: `new`, `gap`, `landing`, `cancel_outside_x`, `dragging`, `target`, `offset`, `pitch`, `shift`; `ReorderLanding` {`Nearest`, `HalfRow`} | `shell/reorder.rs:35` (landing :23) | — | luôn có | Kéo thả sắp xếp thread đã ghim | Giữ role `listitem`, vị trí trong set và phím điều hướng. Test `tests/a11y/shell.rs:139`, `tests/integration/reorder.rs` |
+| **[E]** `TabStrip`: `new(key, orientation)`, `tabs`, `lazy_tabs`, `breaks`, `active`, `viewport_width`, `overflow`, `gap`, `row_height`, `select_on_drag_start`, `tear_out`, `matched_prefix`, `reorder_spring`, `trailing_action`, `trailing_width`, `drag_state`, `fill`, `close_icon`, `hover_none`, `close_tab_stop`, `busy_indicator`, `words`, `label`, `on_select`, `on_close`, `on_double_click`, `on_hover`, `on_reorder`, `on_tear_out`, `on_tear_move`, `build_layered`; `shell::TabOrientation` {`Horizontal`, `Vertical`}, `shell::TabDensity` {`Full`, `Compact`, `IconOnly`}, `shell::TabOverflow` {`ShrinkThenScroll`, `Scroll`}, `shell::TabBreak`, `shell::TabWords`, `shell::TabSlot`, `shell::BAND_PAST` | `shell/tab_strip.rs:396` (orientation :26, density :36, overflow :49) | — | luôn có | Tab nhiều chat mở cùng lúc, tab inspector | `tablist` + `focus_group` (`shell/tab_strip/layout.rs:364`, `:377`), label mặc định `"Tabs"` (layout.rs:169); `tab` (`shell/tab_strip/tab.rs:243`). Test `shell/tab_strip/tests.rs:367` (mũi tên qua break), `:60` |
+| **[E]** `TabItem`: `new`, `subtitle`, `avatar`, `icon`, `status`, `pinned`, `closable`, `marked`, `pulse`, `editor`, `window_drag`, `decorate`; **[E]** `TabItemStatus` {`Busy`, `Attention`, `Unread`, `Failed`} | `shell/tab_strip.rs:206` (status :101) | — | luôn có | Một tab chat có trạng thái | Role `tab` (`shell/tab_strip/tab.rs:243`). Test như `TabStrip` |
+| `shell::TabDragState`, `TabDragPhase` {`Idle`, `Pressed`, `Dragging`, `Dropping`}, `TabDragMode` {`Reorder`, `TearOut`}, `TearOutSpec`, `TabReorder`, `TabTearOut`, `TabTearMove` | `shell/tab_strip/drag.rs:18` (phase :59, mode :104, spec :126); `shell/tab_strip.rs:114`, `:122`, `:138` | — | luôn có | Kéo tab ra cửa sổ riêng (chưa cần) | Thả kéo không nuốt phím kế tiếp: `shell/tab_strip/tests.rs:60` |
+| **[E]** `WindowTitlebar`: `from_insets(ChromeInsets)`, `key`, `height`, `top_padding`, `leading_padding`, `trailing_padding`, `gap`, `fill`, `leading`, `tabs`, `trailing`, `direction`. Preset Emza: `kit::titlebar` | `shell/titlebar.rs:18` | — | luôn có | Titlebar tuỳ biến, chừa chỗ nút cửa sổ native | Role `toolbar` (:121). Chưa thấy test a11y |
+| **[E]** `Toolbar`: `new`, `leading`, `trailing`, `center`, `title`, `material`; `shell::TOOLBAR_HEIGHT` (48) | `shell/toolbar.rs:16` (const :9) | `shell-{light,dark}.png` | luôn có | Thanh trên vùng chat (tên thread, nút inspector) | Role `toolbar` + window drag (:66). Test `tests/a11y/shell.rs:34`, `:97` |
+
+### 2.6 Tree / List
+
+| API | File source | Demo | Feature | Khi nào dùng trong Emza | A11y/keyboard sẵn có |
+|---|---|---|---|---|---|
+| `List`: `new`, `item`, `search(edit, placeholder)`, `on_search_edit`, `active`, `divider`, `active_icon`, `empty_message`, `add_row`; `ListItem`: `new`, `group`, `selected`, `on_select` | `containers/list.rs:33` (item :8) | — | luôn có | Danh sách chọn có ô tìm trong panel (vd. danh sách skill/integration từ registry) | `list`; khi hàng có action: `listbox` + `focus_group`, `option`, một tab stop và mũi tên; nhóm `group`. Test `tests/a11y/data.rs:27`; `tests/integration/list_keyboard.rs:34`, `:59` |
+| `Table<S>`: `new(get, get_mut, len, id)`, `column`, `cell`, `row`, `on_sort`, `on_select`, `on_open`, `on_header_secondary_press`, `on_column_fit`, `zebra`, `stick_bottom`, `cursor_outline`, `scroll_wide`, `virtual_columns`, `frozen_columns`, `virtual_overscan`, `style`, `name`, `on_reorder`, `visible_columns`, `header`; `TableColumn`, `TableState`, `TableStyle`, `Cell`, `SortDir` {`Ascending`, `Descending`} | `containers/table/view.rs:378` (column `containers/table.rs:86`, cell :270, state :319, style :682, sort :56) | `table-{light,dark}.png` | luôn có | Bảng usage/cost, lịch sử run, danh sách provider | `grid` (view.rs:323); row/gridcell/columnheader có sorted. Một focus stop, Up/Down, Home/End, PageUp/PageDown, Return mở; `multi_select`: Shift mở rộng, Cmd-click, Cmd-A. Test `tests/a11y/data.rs:73`, `tests/a11y/web_mirror.rs:110`, `tests/integration/table.rs:215` |
+| `Tree<S, T>`: `new`, `row`, `on_select`, `on_open`, `on_toggle`, `on_menu`, `scroll_bar(_styled)`, `style`, `name`, `right_to_left`; `TreeModel<T>`: `new`, `key`, `multi_select`, `insert`, `insert_branch`, `set_expanded`, `toggle`, `expand_all`, `collapse_all`, `expand_to`, `select`, `reveal`, `filter`, `handle_key`; `TreeRow`; `TreeKey` {`Ignored`, `Handled`, `Open(String)`}; `TreeStyle` | `tree/view.rs:472` (model `tree.rs:76`, row :269, key :64, style `tree/view.rs:201`) | `tree-{light,dark}.png` | luôn có | Cây file workspace, cây artifact | `tree` + focusable (view.rs:456). Up/Down, Right mở hoặc vào con, Left đóng hoặc ra cha, Home/End, PageUp/PageDown, Return mở, type-ahead, Shift mở rộng, Cmd-A (`tree.rs` doc :5-10). Test `tests/a11y/disclosure.rs:82`, `:136`, `:186`; `tests/integration/tree.rs:149` |
+| `TreeItem`: `new`, `file`, `icon`, `icon_color`, `label_color`, `highlight`, `changes`, `dot`, `badge`, `trailing`, `build(k, row, style)` | `tree/view.rs:13` | `tree-{light,dark}.png` | luôn có | Hàng tuỳ biến trong `Tree` (badge thay đổi, chấm trạng thái) | `treeitem` (:91). Test `tests/a11y/disclosure.rs:82` |
+| `FileTree`: `new`, `compact_folders`, `dirs_first`, `key`, `build(files) -> TreeModel<FileNode<D>>`; `FileNode` (`label`, `icon`); fn `file_icon`, `natural_cmp` | `tree/file_tree.rs:52` (node :9, `file_icon` :34, `natural_cmp` :149) | `tree-{light,dark}.png` | luôn có | Dựng `TreeModel` từ danh sách path | Như `Tree`. Test `tests/a11y/disclosure.rs:82`; `tests/integration/tree.rs:42`, `:69`, `:77` |
+
+### 2.7 Text / Content
+
+| API | File source | Demo | Feature | Khi nào dùng trong Emza | A11y/keyboard sẵn có |
+|---|---|---|---|---|---|
+| `Markdown`: `new`, `highlights`, `highlight_key`, `autolink`, `block_keys`, `style`, `reveal`, `streaming`, `on_task(_tx)`, `tasks_read_only`, `selectable`, `copy_source`, `dir_tentative`, `scroll_wide`, `wrap_anywhere`, `hard_breaks`, `diagram_frame`, `code_frame`, `diff_frame`, `wrap_code`, `code_wrap`, `quote_frame`, `highlight`, `highlighter`, `trailing_on_last_line`, `render`; link: `on_link(_tx)`, `link_menu`, `on_link_secondary`, `on_link_hover`, `link_style`, `link_ring`, `link_help`, `code_link`; ảnh: `images`, `image_frame`; task: `task_checkbox`, `task_active`; `emoji`; `table_*` (`markdown/table.rs:178-326`); `MarkdownStyle` (`from_kit`, `neutral`) | `markdown.rs:280` (style `markdown/style.rs:12`; link `markdown/links.rs:20-152`, ảnh `markdown/image.rs:41`, `:61`, task `markdown/task.rs:86`, `:96`, emoji `markdown/emoji.rs:38`) | `markdown-code-{light,dark}.png`, `scroll-x.png` | markdown | Nội dung message: `streaming` khi đang nhận, `hard_breaks` cho text người dùng gõ (:489), `trailing_on_last_line` cho giờ gửi (:623) | Role blockquote, list/listitem, heading, code, note, table/row, image; task checkbox focusable khi tương tác; task đang chạy đọc là mixed. Test `tests/a11y/docs.rs:52`, `:62`, `:106` |
+| `CodeFrame`, `QuoteFrame`, `DiffFrame`, `DiagramFrame`, `ImageFrame` | `markdown.rs:205`, `:197`, `:255`, `:268`; `markdown/image.rs:16` | `markdown-code-{light,dark}.png` | markdown (`DiagramFrame`: mermaid) | Tuỳ biến khung code block (copy, tên ngôn ngữ), quote, diff, ảnh trong message | chưa thấy trong source (đi theo `Markdown`) |
+| Module `markdown`: `Highlight`, `HighlightItem`, `Case` {`Insensitive`, `Sensitive`, `Folded(Fold)`}, `TableShrink` {`Proportional`, `WidestFirst`}, `TaskActiveMark` {`Dot`, `Dash`, `Ring`}, fn `find`, `parse`, `parse_cached`, `Rendered`, `Style`, `Inline`, `Block`, `Table` | `markdown.rs:95-110` (re-export), `markdown/highlight.rs:12`, `markdown/find.rs:15`, `markdown/table.rs:34`, `markdown/task.rs:33`, `markdown.rs:127-173` | — | markdown | Tìm và tô kết quả trong thread, co bảng, đánh dấu task đang chạy | không áp dụng (dữ liệu) |
+| `Note` (`notes::Note`: `new`, `key`, `gap`, `build`); fn `notes::render_note` | `notes.rs:51` (fn :78) | — | markdown | Ghi chú dạng fact/step/callout | list/listitem/group/code/note (:326-556). Test `tests/a11y/docs.rs:234` |
+| Module `syntax`: `Syntax` (17 loại), `Paint` {`Kind`, `Color`}, type `Highlight`, `Highlighter` (`builtin`, `new`, `key`, `highlight`, `is_builtin`), `SyntaxTheme` (`from_kit`, `neutral`, `color`), fn `highlight`, `known`, `builtin`, `kind`, `lang_for_path` | `syntax.rs:64` (paint :110, type :128, fn :140/:156/:195/:546, `Highlighter` :564, `SyntaxTheme` :683; `syntax/paths.rs:8`) | — | luôn có; tô màu built-in và `kind` cần `syntax` (default) | Tô màu code/diff. Emza tắt `syntax`: `known` trả `false`, `builtin` trả rỗng (:136-170), cần `Highlighter` tự cấp | không áp dụng |
+| Module `diff`: `DiffView<S>` (`new`, `key`, `fold_row`, `labels`, `annotation`, `file_header`, `header_actions`, `on_select`, `on_comment`, `comment_filter`, `on_visible_file`, `scroll_bar(_styled)`, `build(s, k)`), `DiffState` (`key(ev, tx)`), `DiffMode` {`Unified`, `Split`}, `FileDiff` (`from_texts`), fn `parse`, `DiffOptions`, `FileStatus`, `Hunk`, `Line`, `LineKind`, `Side`, `SplitRow`, `Annotation`, `DiffLine`, `EXPAND_STEP`, `Expand` {`Up`, `Down`, `All`}, `LineRange`, `LineRef`, `DiffLabel`, `FoldRow` | `diff/view.rs:203` (`diff/mod.rs:16-19`, state `diff/state.rs:165`, `from_texts` `diff/model.rs:306`) | `diff-unified-{light,dark}.png`, `diff-split-{light,dark}.png`, `diff-unified-scrolled.png` | luôn có (màu cú pháp cần `syntax`) | Xem thay đổi file trong inspector, review patch | list/listitem/button/note/heading/group. Phím qua `DiffState::key` do app gọi từ `on_key`: `j`/`k` hunk, `]`/`[` file, Escape bỏ chọn dòng, Cmd-C copy (`diff/state/nav.rs:96-99`). Test `tests/a11y/data.rs:134`, `:193`, `:267`, `:300`, `:353` |
+| Module `math`: `Client`, fn `collect`, `version`, `is_math_fence`, `may_have_math_fence`, `may_have_math`, `eval_wire_for_proof` | `math/mod.rs:111` (fn :174, :192, :252, :258, :270, :417) | — | math | Công thức LaTeX trong message (fence `latex`/`math`) | Role `img` (:387). Giới hạn ghi trong doc: 16 KiB input, 40M fuel, 16 MiB memory, 250 ms (:9-10); Emza chưa kiểm chứng |
+| Module `mermaid`: fn `prepare`, `try_prepare`, `render`, `try_render`, `svg`, `try_svg`, `svg_bare`, `try_svg_bare`, `drawing`, `try_drawing`; re-export từ `rune_mermaid` (`DiagramStyle`, `Drawing`, `DrawingModel`, `MermaidError`, `supported`, ...) | `mermaid.rs:32-87` | — | mermaid | Sơ đồ mermaid trong message | Role `figure`, label = loại sơ đồ, description = source (:54). Test `tests/a11y/docs.rs:258` |
+| Module `search`: `Fold` (`for_language`, `find`, `contains`) | `search.rs:21` | — | luôn có | Tìm không phân biệt dấu/hoa thường (accent folding) trong thread | không áp dụng |
+
+### 2.8 Canvas
+
+| API | File source | Demo | Feature | Khi nào dùng trong Emza | A11y/keyboard sẵn có |
+|---|---|---|---|---|---|
+| `Canvas<S>` (`new`, `scaled`, `key`, `label`, `padding`, `min_scale`, `max_scale`, `grows`, `build(zoom, size)`); `ZoomPan` (`new`, `scale`, `fitted`, `panning`, `content_rect`, `to_content`, `to_viewport`, `fit`, `zoom_at`, `zoom_by`, `pan_by`) | `zoom_pan/canvas.rs:32`, `zoom_pan/mod.rs:87` | — | luôn có | Canvas zoom/pan cho sơ đồ hoặc graph run lớn | `group` + focusable + `on_key` (canvas.rs:133-153); phím `+`/`=`, `-`/`_`, `0`, có hoặc không ⌘/Ctrl (mod.rs:266-283). Test `tests/integration/zoom_pan.rs` (pan/zoom; chưa thấy test phím) |
+| `Preview<S>` (`new`, `controls_transition`, `on_close`, `on_key`, `icons`, `labels`, `format_level`, `pan_cursors`, `build(zoom, k, window, reduced_motion)`); `ImageZoom` (`new`, `view`, `level`, `zoomed`, `owns_escape`, `poll`, `reset`, `zoom_in`, `zoom_out`, `fit`); `image_zoom::CLOSE_KEY`, `image_zoom::KEY`; module `image_zoom::gesture`, `image_zoom::math` | `image_zoom/mod.rs:469` (ImageZoom :60, consts :50, :52) | — | luôn có | Xem ảnh đính kèm toàn cửa sổ | ⌘+/⌘−/⌘0/0; Escape fit trước rồi mới đóng (doc :225-226). Test `tests/integration/image_zoom.rs:40`, `:67` |
+| `Stage<S>` (`new`, `grows`, `icons`, `labels`, `build(zoom, k, size)`); `StageZoom` | `image_zoom/stage.rs:374` (StageZoom :88) | — | luôn có | Ảnh zoom trong khung (không full window) | Control `group` (:355). Test `image_zoom/stage_tests.rs` |
+
+### 2.9 Tokens / Metrics / Glyphs
+
+Chi tiết field ở mục 3.
+
+| API | File source | Demo | Feature | Khi nào dùng trong Emza | A11y/keyboard sẵn có |
+|---|---|---|---|---|---|
+| **[E]** `Kit` | `tokens/kit.rs:359` | `index-{light,dark}.png` | luôn có | Mọi `build`; lấy qua `Theme::kit()` hoặc preset | `ring`, `forced` ảnh hưởng focus ring/forced colors |
+| `Palette` | `tokens/kit.rs:23` | — | luôn có | Ghi đè màu trong preset Emza | không áp dụng |
+| `StateColors` | `tokens/kit.rs:9` | — | luôn có | Màu `success`/`warning`/`danger`/`info` | không áp dụng |
+| `Type` | `tokens/kit.rs:170` | — | luôn có | Nguồn `Fonts` của Emza (`theme.rs` `fonts()`) | không áp dụng |
+| `Radius` | `tokens/kit.rs:203` | — | luôn có | Bo góc đồng bộ kit | không áp dụng |
+| `Elevation` | `tokens/kit.rs:114` | — | luôn có | Shadow overlay/button; Emza thêm viền high contrast | không áp dụng |
+| `Motion` | `tokens/kit.rs:305` | — | luôn có | Spring control/overlay/disclosure | không áp dụng |
+| `Glyphs`; module `glyphs` (32 `static Icon`, `glyphs::DEFAULT`) | `tokens/kit.rs:148`; `tokens/glyphs.rs:9-192` | `glyphs.png` | luôn có | Icon nhỏ (check, chevron, close, `MIC`, `PLUS`, `FILE_*`) | không áp dụng |
+| `Metrics`, `BySize`, `ButtonMetrics`, `IconButtonMetrics`, `SwitchMetrics`, `SwitchLook`, `FieldMetrics`, `TextAreaMetrics`, `CheckboxColors`, `SegmentedMetrics`, `ProgressMetrics`, `KeybindMetrics`, `StandardSwitchMetrics`, `DialogMetrics`, `PopupRowMetrics`, `SelectMetrics`, `PopoverMetrics`, `MenuMetrics`, `PopupBackdrop` | `tokens/metrics.rs:615` (BySize :20 … PopupBackdrop :533) | — | luôn có | Đổi kích thước theo density (Emza: `segmented`, `switch_look`) | không áp dụng |
+| `PaletteSeed`, `PaletteFocus` {`Blue` (default), `Accent`, `Ink`, `Custom(Color)`} | `tokens/palette.rs:10`, `:23` | — | luôn có | Seed kit từ palette Emza (`Theme::kit()`) | `PaletteFocus` quyết định màu focus ring |
+| Module `css` (fn `box_shadows`) | `tokens/css.rs:7` | — | luôn có | Parse box-shadow CSS từ theme data | không áp dụng |
+| Module `kit` (`tokens::kit`) | `lib.rs:174` | — | luôn có | Đường dẫn module của các type token | không áp dụng |
+
+### 2.10 Helpers
+
+| API | File source | Demo | Feature | Khi nào dùng trong Emza | A11y/keyboard sẵn có |
+|---|---|---|---|---|---|
+| **[E]** `root(base, overlays) -> El` | `lib.rs:303` | — | luôn có | Mount layer overlay (dialog, menu, toast) ở gốc view | không áp dụng; key `kit-root` |
+| `scrim(key, close)`, `scrim_tx(key, close)` | `overlays/overlay.rs:112`, `:129` | — | luôn có | Nền bắt click ngoài cho overlay tự dựng | Role `none` (:132) |
+| `body_text(k, s)`, `overlay_text(k, s)` | `overlays/overlay.rs:444`, `:449` | — | luôn có | Text thân overlay đúng token | chưa thấy trong source |
+| `context_menu(key, trigger, point: Option<PointerPress>) -> Menu` | `overlays/menu/mod.rs:25` | — | luôn có | Menu chuột phải trên thread/message | Như `Menu`. Test `tests/integration/context_menu.rs` |
+| **[E]** Module `popover`: `anchored(k, content, anchor_key, placement, gap)`, `raised(k, el, radius)`, `fit_scroll(rows)`, `anchor_rect(trigger, size, placement, gap, window)` | `overlays/popover.rs:27`, `:59`, `:84`, `:117` | — | luôn có | Surface nổi tự dựng (Emza `kit::popover_surface`) | chưa thấy trong source (chỉ hình học/surface) |
+| `ScrollBar` (trait: `scroll_bar`, `scroll_bar_styled`), fn `scroll_bar(k, area, key, viewport)`, `ScrollBarStyle` (`from_kit`, `scroll_view`, `native`, `menu_scroll`, `inside`, `horizontal`, `hover_target`, `track_offset`, `strip`, `neutral`, `thumb`, `thumb_hover`, `track`, `track_hover`, `always_visible`, `track_inset`, `width`, `hover_width`, `webkit_parts`, `min_thumb`, `device_pixels`); `Kit::scroll_bar` | `scroll_bar.rs:52`, `:227`; `scroll_bar/style.rs:49` | — | luôn có | Thanh cuộn overlay cho luồng chat, sidebar | Thanh `a11y_hidden` (:253). Test `tests/a11y/controls.rs:484`, `tests/a11y/data.rs:353`; `tests/integration/scroll_bar_fade.rs` |
+| Module `line_selection`: `LinePoint` (trait), `Lines`, `Column`, `LineSelection` (`selected`, `tracking`, `step`), `LineEvent`, `LineEffect` | `line_selection.rs:14`, `:29`, `:43`, `:51`, `:75`, `:89` | — | luôn có | Chọn dải dòng ở gutter để comment trên diff/code | chưa thấy trong source (state machine) |
+| `list_nav` (nội bộ: `mod list_nav`, `NavPolicy`/`NavStep` là `pub(crate)`) | `list_nav.rs` | — | luôn có | Không gọi được từ Emza; hành vi lộ qua `Combobox`, `PopupList`, `List`, `Select` | Up/Down, PageUp/PageDown, Home/End, Enter, Escape, Ctrl-N/P (`list_nav.rs`) |
+
+## 3. Theme và token
+
+### 3.1 `Kit` (`tokens/kit.rs:359`)
+
+| Field | Type | Ghi chú |
+|---|---|---|
+| `dark` | `bool` | Giao diện tối |
+| `c` | `Palette` | Màu ngữ nghĩa (3.2) |
+| `elevation` | `Elevation` | `raised`, `floating`, `overlay`, `button_neutral`, `button_contrast`, `elements`, `switch_off`, `switch_on`, `md`, `knob` (đều `Vec<Shadow>`); `with_input`, `input` (:135, :141) |
+| `glyph` | `Glyphs` | `check`, `check_small`, `chevron_down`, `chevron_up`, `caret_right`, `triangle_down`, `triangle_right`, `close`, `clear`, `copy`, `search`, `lock`, `eye`, `eye_off`, `circle_x`, `dash` (`&'static Icon`) |
+| `ty` | `Type` | `ui`, `ui_medium`, `ui_compact`, `small`, `small_medium`, `body`, `body_medium`, `text_small`, `text_small_medium`, `text_xsmall`, `text_xsmall_medium`, `mono` (`TextStyle`); `caption` (:197) |
+| `radius` | `Radius` | `xs`, `sm`, `md`, `lg`, `xl` (`f32`) |
+| `motion` | `Motion` | `control`, `overlay`, `disclosure` (`Spring`); `hover`, `press` (`Option<(Anim, Anim)>`); `hover_motion`, `press_motion` (:336, :342) |
+| `blend_over` | `Option<Color>` | Nền dùng để trộn trạng thái ép |
+| `ring` | `Option<fn(&Palette) -> Color>` | Màu focus ring |
+| `invalid_text` | `bool` | Text lỗi |
+| `segments_fit_labels` | `bool` | Segment co theo nhãn |
+| `popover_escape` | `bool` | Popover tự đóng bằng Escape (overlay.rs:423) |
+| `forced` | `Option<Color>` | Forced colors |
+| `metrics` | `Metrics` | Kích thước component (3.3) |
+
+**Hàm khởi tạo:** `Kit::neutral(dark)` (`tokens/neutral.rs:17`), `Kit::from_palette(seed)` (`tokens/palette.rs:110`), `Kit::from_palette_focus(seed, focus)` (`:123`). Theme OpenCode có `rune_theme_opencode::kit(dark)` (`themes/opencode/src/lib.rs:90`), Emza không dùng.
+
+**Method `pub`:** `interactive`, `interactive_with`, `elevate`, `alpha`, `selection`, `on`, `shadow_layers`, `light_on`, `light`, `dark_a`, `scroll_bar` (`tokens/kit.rs:402-567`). `focus_ring`, `disabled_dim` và các accessor metrics (`button_metrics`, `dialog_metrics`, ...) là `pub(crate)`, Emza không gọi được; Emza dùng `Theme::focus_ring` riêng.
+
+### 3.2 `Palette` (`tokens/kit.rs:23`, 68 field, `Color` trừ khi ghi khác)
+
+| Nhóm | Field |
+|---|---|
+| Nền/lớp | `page`, `bg_base`, `bg_deep`, `layer_01`, `layer_02`, `layer_03`, `layer_04`, `bg_inverse`, `bg_contrast`, `bg_button_neutral`, `bg_icon_button_contrast`, `bg_accent` |
+| Submit | `submit_highlight`, `submit_hover`, `submit_fg`, `submit_icon` |
+| Text | `text_base`, `text_muted`, `text_faint`, `text_inverse`, `text_contrast`, `text_accent`, `text_strong`, `text_weak`, `text_invert_strong` |
+| Icon | `icon_base`, `icon_muted`, `icon_faint`, `icon_inverse`, `icon_contrast`, `icon_accent`, `icon_weaker` |
+| Border | `border_muted`, `border_base`, `border_strong`, `border_focus`, `border_weak`, `border_hover`, `border_active`, `border_disabled` |
+| Tương tác | `hover`, `pressed`, `contrast_hover`, `contrast_pressed`, `scrim` |
+| Chiều sâu/knob | `depth_top`, `depth_bottom`, `white`, `black`, `knob`, `knob_on` |
+| Trạng thái (`StateColors`: `bg`, `fg`, `border`, `icon`) | `success`, `warning`, `danger`, `info` |
+| Surface | `surface_base`, `surface_weak`, `surface_hover`, `surface_raised`, `surface_raised_base`, `surface_raised_hover`, `surface_float`, `surface_disabled` |
+| Chuẩn | `std_border`, `std_icon`, `std_icon_invert`, `std_icon_strong`, `std_text` |
+
+### 3.3 `Metrics` (`tokens/metrics.rs:615`, mọi field là `Option`, `None` = mặc định kit)
+
+`button: BySize<ButtonMetrics>`, `icon_button: BySize<IconButtonMetrics>`, `switch: BySize<SwitchMetrics>`, `switch_look: SwitchLook`, `field: FieldMetrics`, `text_area: TextAreaMetrics`, `checkbox: CheckboxColors`, `segmented: SegmentedMetrics`, `disclosure_header_height: f32`, `progress: ProgressMetrics`, `divider_thickness: f32`, `keybind: KeybindMetrics`, `text_area_min_height: f32`, `standard_switch: StandardSwitchMetrics`, `dialog: DialogMetrics`, `popup_row: PopupRowMetrics`, `select: SelectMetrics`, `popover: PopoverMetrics`, `menu: MenuMetrics`, `popup_backdrop: PopupBackdrop`.
+
+Ví dụ field: `SegmentedMetrics` {`height`, `padding_x`, `radius`, `inset`, `gap`}; `SwitchLook` {`sheen`, `knob_depth`, `track_border`, `track_border_off`, `track_border_on`} (`flat` :164); `DialogMetrics` {`radius`, `padding`, `title`}; `PopupBackdrop` {`sigma`, `fill_alpha`, `fill`} (`NONE` :548, `frosted` :557, `tinted` :562). Phần lớn struct có constructor `kit()`.
+
+### 3.4 `PaletteSeed` / `PaletteFocus` (`tokens/palette.rs`)
+
+| API | Field/variant |
+|---|---|
+| `PaletteSeed` (:10) | `bg`, `fg`, `accent` (`Color` opaque) |
+| `PaletteFocus` (:23) | `Blue` (default), `Accent`, `Ink`, `Custom(Color)` |
+
+### 3.5 Field Emza ghi đè
+
+| Nơi (`crates/design-system/src/`) | Field | Giá trị |
+|---|---|---|
+| `theme.rs:174` `Theme::kit()` | seed | `Kit::from_palette_focus(PaletteSeed { bg: p.window, fg: p.text, accent: p.accent }, PaletteFocus::Custom(p.focus))`, cache theo dark × contrast |
+| `kit.rs:35` `overlay` | `c.text_muted`; `elevation.overlay`, `elevation.floating` | `theme.text_secondary`; high contrast thêm inset ring `border_width()` màu `border` |
+| `kit.rs:89` `primary` (enabled) | `c.bg_icon_button_contrast`, `c.submit_icon`, `c.submit_fg`, `c.submit_hover` | accent; `accent_fg`; `accent_fg`; `accent_fg` alpha 0.12 |
+| `kit.rs:89` `primary` (disabled) | `c.bg_icon_button_contrast`, `c.submit_icon`, `c.submit_fg`; `c.submit_highlight`, `c.submit_hover`, `c.contrast_pressed`; `elevation.button_contrast` | accent nhạt (`PRIMARY_DISABLED_ALPHA`, Lô 13; trước là `muted_control()`); `TRANSPARENT`; rỗng |
+| `kit.rs:190` `segmented` | `metrics.segmented`; `c.layer_01`, `c.bg_base` | {28, 12, `radius::MD`, 2, 0}; track và pill theo dark/light |
+| `kit.rs:212` `switch` | `metrics.switch_look`; `c.knob`, `c.knob_on` | {`sheen: false`, `knob_depth: false`, `track_border: 1`, off `border_strong`, on `TRANSPARENT`}; `c.white` |
+| `components/icon.rs:158` | `c.icon_muted` | `theme.text_secondary` |
+
+## 4. Ngoài rune-kit nhưng liên quan UI
+
+Crate trong `.../71add23/crates/` và `themes/`. License `workspace` = MIT. Cột Emza theo `Cargo.lock` của Emza.
+
+| Crate | Package | Mục đích (theo `description`) | License | Emza dùng? |
+|---|---|---|---|---|
+| `crates/procwatch` | `procwatch` | Theo dõi memory/CPU của app từ bên trong, endpoint JSON loopback | MIT (`publish = false`) | Không |
+| `crates/rune` | `rune` | UI framework GPU (wgpu, winit): element tree có key, layout Taffy, spring, tooling headless | MIT | Trực tiếp (`Cargo.toml:60`) |
+| `crates/rune-cli` | `rune-cli` | CLI tạo/kiểm tra/chạy app Rune, hot reload | MIT (`publish = false`) | Không |
+| `crates/rune-core` | `rune-core` | Primitive không GPU: màu, token, theme, shape, state machine, clock, task, preferences | MIT | Gián tiếp (qua `rune`) |
+| `crates/rune-edit` | `rune-edit` | Sửa text đơn/rich, undo, IME composition, import/export HTML, key event | MIT | Gián tiếp (qua `rune`) |
+| `crates/rune-fx` | `rune-fx` | Hiệu ứng: glow, pulse, electricity, fire, motion blur, distortion | MIT | Không |
+| `crates/rune-gpu` | `rune-gpu` | Chọn adapter GPU, backend Metal, spring trên GPU | MIT | Gián tiếp (qua `rune`) |
+| `crates/rune-highlights` | `rune-highlights` | Highlighter Pierre's Highlights dịch từ WebAssembly sang Rust lúc build, 80 ngôn ngữ | MIT AND Apache-2.0 (`vendor/LICENSE.md` riêng) | Không (feature `syntax` tắt) |
+| `crates/rune-i18n` | `rune-i18n` | Message catalog kiểm key lúc compile, CLDR plural, số, danh sách, ngôn ngữ hệ thống | MIT (`publish = false`) | Không |
+| `crates/rune-image` | `rune-image` | Giải mã ảnh, mip, atlas, SVG/AVIF, raster icon app | MIT | Gián tiếp (qua `rune`, `rune-text`) |
+| `crates/rune-kit` | `rune-kit` | Component themable chỉ đọc token `Kit` | MIT | Trực tiếp, chỉ `emza-design-system` (`Cargo.toml:62`, `default-features = false`) |
+| `crates/rune-knobs` | `rune-knobs` | Giá trị tinh chỉnh live và panel ⌘⇧K | MIT | Không |
+| `crates/rune-light` | `rune-light` | Chiếu sáng real-time: SDF soft shadow, bevel, god rays, GI | MIT | Không |
+| `crates/rune-luau` | `rune-luau` | Scripting Luau sandbox cho UI, hot reload | MIT | Không |
+| `crates/rune-mac` | `rune-mac` | Helper macOS: nhớ frame cửa sổ, full screen, relaunch, notification | MIT | Không |
+| `crates/rune-media` | `rune-media` | Phát video/audio, surface native zero-copy, ghi âm | MIT | Gián tiếp (qua `rune`) |
+| `crates/rune-mermaid` | `rune-mermaid` | Sơ đồ Mermaid native (flowchart, sequence, state) | MIT | Không (feature `mermaid` tắt) |
+| `crates/rune-motion` | `rune-motion` | Runtime animation: spring, track, presence, layout/matched-geometry | MIT (`publish = false`) | Gián tiếp (dependency bắt buộc của `rune-kit`, `rune`, `rune-core`) |
+| `crates/rune-notify` | `rune-notify` | Notification hệ thống macOS/Windows/Linux | MIT | Không |
+| `crates/rune-perf` | `rune-perf` | Ghi hiệu năng cục bộ có giới hạn | MIT | Không |
+| `crates/rune-ref` | `rune-ref` | Renderer tham chiếu CPU cho instance stream | MIT | Không |
+| `crates/rune-register` | `rune-register` | Tự đăng ký story/scene/knob group một dòng | MIT (`publish = false`) | Không |
+| `crates/rune-spell` | `rune-spell` | Kiểm tra chính tả theo nền tảng (ISpellChecker, NSSpellChecker, Hunspell) | MIT | Gián tiếp (qua `rune`) |
+| `crates/rune-staging` | `rune-staging` | Upload GPU mỗi frame qua staging memory dùng lại | MIT (`publish = false`) | Gián tiếp (qua `rune`, `rune-gpu`, `rune-media`) |
+| `crates/rune-taffy` | `rune-taffy` | Layout store giữ lại, chạy Flexbox/Grid/Block của Taffy | MIT | Gián tiếp (qua `rune`) |
+| `crates/rune-text` | `rune-text` | Shaping, layout text, tìm font, raster glyph, icon | MIT | Gián tiếp (qua `rune`, `rune-edit`) |
+| `themes/opencode` | `rune-theme-opencode` | Ngôn ngữ thiết kế OpenCode (token `@opencode/ui`, font, icon) dưới dạng theme rune-kit | MIT; font `assets/fonts` có license riêng (`Inter-LICENSE.txt`, `IBMPlexMono-LICENSE.txt`) | Không |
+
+Ghi chú: `Cargo.lock` còn `rune-tiny-skia-path` 0.11.4 (nguồn `vendor/tiny-skia-path`, ngoài `crates/`), gián tiếp qua `rune-text`. Feature `math` của rune-kit kèm font KaTeX theo SIL OFL 1.1 (`THIRD_PARTY_NOTICES.md:9-12`).
+
+## 5. Tổng kết
+
+| Chỉ số | Giá trị |
+|---|---|
+| `pub use` trong `lib.rs` | 159 = 145 type/trait + 9 fn + 5 module |
+| Khai báo trực tiếp trong `lib.rs` | 2 enum (`State`, `ControlSize`), 1 fn (`root`), 11 `pub mod` |
+| Tổng ở root crate | 147 type/trait, 10 fn, 16 module; 12 re-export cần feature (11 `markdown`, 1 `mermaid`) |
+| Số nhóm trong catalog | 10 |
+| Số dòng bảng theo nhóm | Controls 16, Overlays 11, Containers 7, Feedback 4, Shell 14, Tree/List 5, Text/Content 9, Canvas 3, Tokens 12, Helpers 8 (tổng 89) |
+| Ảnh demo | `demo/kit` 34 (đều đã gán ở cột Demo; `index-*` là trang mục lục gallery); ngoài ra `settings-*` 2, `demo/opencode` 8, `demo/light` 5, `demo/text` 21 |
+
+### Gap: chat desktop cần nhưng kit không có
+
+| Nhu cầu | Kết quả tra source | Hướng xử lý |
+|---|---|---|
+| Chat bubble / message row | Không có type; grep `bubble`, `Message` không ra component. Có `Markdown` (`streaming`, `hard_breaks` :489, `trailing_on_last_line` :623), `Card`, `Collapsible` | Giữ `components/message_bubble.rs` của Emza, bên trong dùng `Markdown` khi bật feature |
+| IME trong composer | Kit không tự cài IME; Rune core/`rune-edit` xử lý. Có test IME commit vào `TextArea::plain` (`tests/integration/text_area_chrome.rs:58`), `on_submit` chốt composition (`text_input/mod.rs:331`), Combobox Enter an toàn khi compose. Chưa thấy test preedit (marked text) và vị trí candidate window cho `TextArea` | Hành vi Telex/VNI trong composer: UNKNOWN đến khi có POC riêng |
+| Avatar | Không có type `Avatar`; chỉ slot `avatar(El)` trên `SidebarRow` (`shell/sidebar.rs:380`) và `TabItem` (`shell/tab_strip.rs:219`) | Dùng `components::Avatar` của Emza (`crates/design-system/src/components/avatar.rs`), cắm `El` vào slot |
+| Banner trạng thái kết nối | Không có `Banner` (grep `banner` chỉ ra test markdown) | Giữ `components/connection_banner.rs`; có thể ghép `Card` (accent) hoặc `Toast` |
+| Command palette | Không có component riêng (grep `CommandPalette` không ra; `ScrollBarStyle::menu_scroll` chỉ nhắc tên trong doc :263-264). `Combobox` là select gắn trigger có ô tìm; `PopupList` để app tự giữ field, `build_list` nhúng được vào panel riêng (rune-kit `README.md:107-113`) | Ghép `Dialog` + `TextInput` + `PopupList::build_list` |
+| Danh sách message ảo hoá, bám đáy | Không có chat log list; chỉ `Table::stick_bottom`, `Sidebar::virtual_rows` | Tự dựng trên scroll của Rune core + `ScrollBar` |
+| Attachment chip đứng riêng | Chỉ có pill trong `TextInput`/`TextArea` (`pill_*`) | Giữ `components/attachment_chip.rs` |
+| Nhãn a11y bản địa hoá | `ToastRegion` label cố định `"Notifications"` (`overlays/toast/mod.rs:133`); region của `SplitView` cố định `"Sidebar"`/`"Inspector"` (`shell/split.rs:714`); không có setter | Bọc region hoặc đề xuất upstream; nhãn khác (`SplitPane::label`, `TabStrip::label`, `Dialog::close_label`) đổi được |
+
+Danh sách gap chính thức (có ID, guard đọc được) nằm ở khối `kit-gaps` của [`rune-kit-gap-audit.md`](rune-kit-gap-audit.md) mục 4; bảng trên chỉ là kết quả tra source.

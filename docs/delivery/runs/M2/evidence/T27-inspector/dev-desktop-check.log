@@ -1,0 +1,12 @@
+== build (offline, locked)
+   Compiling emza-desktop v0.0.0 (/Users/user/emza/apps/desktop)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.31s
+== build the live-daemon test
+== [usage] desktop live source + composer against the real daemon
+PASS  [usage] test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 185 filtered out; finished in 0.67s
+== [no_usage] desktop live source + composer against the real daemon
+PASS  [no_usage] test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 185 filtered out; finished in 0.55s
+== [slow] desktop live source + composer against the real daemon
+PASS  [slow] test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 185 filtered out; finished in 0.40s
+DEV-DESKTOP CHECK: PASS (real daemon + mock provider, no window opened)
+exit=0

@@ -1,0 +1,13 @@
+# build time AFTER enabling feature markdown: same command (cargo build -p emza-desktop --offline, no --locked: Cargo.lock gains the new crates)
+   Compiling rune-spell v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
+   Compiling rune-highlights v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
+   Compiling rune-text v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
+   Compiling rune-media v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
+   Compiling rune-edit v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
+   Compiling rune v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
+   Compiling emza-design-system v0.0.0 (/Users/user/emza/crates/design-system)
+   Compiling emza-desktop v0.0.0 (/Users/user/emza/apps/desktop)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 23.45s
+real 23.49
+user 51.89
+sys 4.46

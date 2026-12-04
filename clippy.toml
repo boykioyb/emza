@@ -1,0 +1,4 @@
+# Production paths deny unwrap/expect (workspace lints); test code may use them with a reason.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true

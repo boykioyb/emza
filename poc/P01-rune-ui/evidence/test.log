@@ -1,0 +1,10 @@
+   Compiling emza-p01-rune-ui v0.1.0 (/Users/user/emza/poc/P01-rune-ui)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.43s
+     Running unittests src/main.rs (target/debug/deps/emza_p01_rune_ui-9360a12d07b5c953)
+
+running 2 tests
+test view::tests::commits_synthetic_ime_to_the_focused_draft_only ... ok
+test view::tests::split_panes_scroll_and_focus_independently ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+

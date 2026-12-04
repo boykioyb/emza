@@ -1,0 +1,27 @@
+== build
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.23s
+== daemon: fake sock=/tmp/emza-e2e.jDTDPb/d.sock
+PASS  [usage] events complete, seq contiguous from 1 (client rc=0)
+PASS  [usage] last event is run.completed
+PASS  [usage] has usage event
+PASS  [no_usage] events complete, seq contiguous from 1 (client rc=0)
+PASS  [no_usage] last event is run.completed
+PASS  [no_usage] has NO usage event
+PASS  [error] events complete, seq contiguous from 1 (client rc=0)
+PASS  [error] last event is run.failed
+PASS  [slow] events complete, seq contiguous from 1 (client rc=0)
+PASS  [slow] last event is run.completed
+PASS  [disconnect] events complete, seq contiguous from 1 (client rc=0)
+PASS  [disconnect] last event is run.failed
+PASS  [no_interrupt] events complete, seq contiguous from 1 (client rc=0)
+PASS  [no_interrupt] last event is run.completed
+== kill client mid-run, resume with since_seq
+PASS  client killed after 3 events (run=r-1)
+PASS  resume since_seq=3: rest received, contiguous from 4, terminal reached
+PASS  no duplicate seq across both parts (total 40 events)
+== interrupt / restart / durable DB: SKIPPED (fake daemon cannot interrupt, persist or restart)
+== kill -9 daemon: client must report connection lost
+PASS  client reported Disconnected -> Reconnecting after daemon kill -9 (OK disconnected->reconnecting last_seq=3)
+== result
+E2E-SLICE: SELF-CHECK PASS (fake daemon, not the real E2E)
+CLEANUP: leftover=0 (tmp dir + processes referencing it)

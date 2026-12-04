@@ -1,0 +1,49 @@
+; P08 POC sandbox profile — deny-by-default, candidate only (sandbox-exec is DEPRECATED per man page).
+; Allows only: read of project POC dir (to run test scripts/fixtures) and minimal process bring-up
+; needed by the shell itself. Everything else (network, process-exec of other binaries, file access
+; outside the allowed subpaths, write outside tmp/) is denied.
+;
+; FIX (rework lần 3, TL re-run 2026-12-01, ADR-0003 "POC evidence / rủi ro"): bản trước thiếu
+; `(allow file-read* (literal "/"))`. dyld đọc inode gốc `/` trước khi exec bất kỳ binary nào;
+; thiếu rule này thì dyld abort (SIGABRT, exit 134) trước khi tới `main` — không phải default-deny
+; "không khả thi", mà là profile thiếu quyền nền. Upstream cùng pattern: anthropics/sandbox-runtime
+; PR #190 ("fix: allow filesystem root traversal when denyRead includes '/'").
+(version 1)
+(deny default)
+
+; Allow the sandboxed process to read its own binary/libs and run.
+(allow process-exec (literal "/bin/bash"))
+(allow process-exec (literal "/bin/cat"))
+(allow process-exec (literal "/bin/echo"))
+(allow process-exec (literal "/usr/bin/curl"))
+(allow process-fork)
+(allow signal (target same-sandbox))
+(allow sysctl-read)
+(allow file-read-metadata)
+
+; Allow read of system libraries/roots needed to start a process at all (dyld, libSystem, TLS trust
+; store for curl/libressl). Read is intentionally broad here (srt/Codex both do this) — the boundary
+; is enumerated as a deny-list of sensitive subpaths (project/secret dirs) at the gateway/app layer,
+; not by trying to shrink this read set further (see ADR-0003 "Hệ quả với mô hình default-deny", #2).
+(allow file-read*
+  (literal "/")
+  (subpath "/usr/lib")
+  (subpath "/System")
+  (subpath "/private/etc/ssl")
+  (literal "/dev/null")
+  (literal "/dev/dtracehelper")
+  (literal "/dev/urandom"))
+
+; Allow read of the POC project dir only (no write), and read+write of its own tmp scratch dir.
+; POC_DIR / POC_TMP passed in via `sandbox-exec -D POC_DIR=... -D POC_TMP=...`.
+(allow file-read*
+  (subpath (param "POC_DIR")))
+(allow file-read* file-write*
+  (subpath (param "POC_TMP")))
+(allow file-write-data (literal "/dev/null"))
+
+; Explicit comment markers — everything not listed above is denied by (deny default):
+;   - no network (no network-outbound, no network-inbound) -> curl, raw TCP/UDP egress denied
+;     unless a case explicitly adds (allow network-outbound) as its control
+;   - no process-exec of binaries other than the literals above (arbitrary subprocess spawn denied)
+;   - no file-read*/file-write* outside the two subpaths above (blocks cross-project/secret file access)

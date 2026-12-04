@@ -1,0 +1,3 @@
+T16c-EVIDENCE page20: runs=20 history_requests=1 subscribes=3 events_applied=9
+T16c-EVIDENCE open: history_requests=1 subscribes=4 events_applied=10
+T16c-EVIDENCE debounce: 40 selection changes in 0.64 s -> 1 extra history requests

@@ -1,0 +1,10 @@
+[
+  {"event_id":"e-1","run_id":"r-1","seq":1,"occurred_at":"2026-12-01T09:00:00.000Z","type":"provider.capabilities","interrupt":true,"steer":false,"queue":false,"resume":false},
+  {"event_id":"e-2","run_id":"r-1","seq":2,"occurred_at":"2026-12-01T09:00:00.010Z","type":"run.started","thread_id":"t-1"},
+  {"event_id":"e-3","run_id":"r-1","seq":3,"occurred_at":"2026-12-01T09:00:00.200Z","type":"message.delta","text":"Xin chào, "},
+  {"event_id":"e-4","run_id":"r-1","seq":4,"occurred_at":"2026-12-01T09:00:00.400Z","type":"tool.started","tool_call_id":"c-1","name":"read_file","input_summary":"README.md"},
+  {"event_id":"e-5","run_id":"r-1","seq":5,"occurred_at":"2026-12-01T09:00:00.650Z","type":"tool.finished","tool_call_id":"c-1","name":"read_file","ok":true,"duration_ms":250,"output_summary":"2 KiB"},
+  {"event_id":"e-6","run_id":"r-1","seq":6,"occurred_at":"2026-12-01T09:00:00.800Z","type":"message.delta","text":"đây là kết quả 日本語."},
+  {"event_id":"e-7","run_id":"r-1","seq":7,"occurred_at":"2026-12-01T09:00:00.900Z","type":"usage","input":120,"output":45,"source":"provider"},
+  {"event_id":"e-8","run_id":"r-1","seq":8,"occurred_at":"2026-12-01T09:00:00.910Z","type":"run.completed"}
+]

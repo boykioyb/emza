@@ -1,0 +1,70 @@
+$ env EMZA_PREFS_DIR=/tmp/emza-lo12-snap/prefs-feed-d EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 target/debug/emza-desktop --theme dark --size 1440x900 --scale 2 --at 2.0 --snap docs/delivery/runs/M2/evidence/group-feed-ui/snaps/1440x900-feed-dark.png --tree docs/delivery/runs/M2/evidence/group-feed-ui/snaps/1440x900-feed-dark.tree.txt
+rune: 121 frames at 60 fps, gpu init 28.0 ms, first frame 55.45 ms, frame cpu mean 1.823 ms p50 1.852 p95 2.077 max 55.446, 446 instances
+rune: frame cpu p99 5.004 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.852 p95 2.047 ms), layout nodes 163, glyphs 365
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-lo12-snap/prefs-feed-l EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 target/debug/emza-desktop --theme light --size 1440x900 --scale 2 --at 2.0 --snap docs/delivery/runs/M2/evidence/group-feed-ui/snaps/1440x900-feed-light.png --tree docs/delivery/runs/M2/evidence/group-feed-ui/snaps/1440x900-feed-light.tree.txt
+rune: 121 frames at 60 fps, gpu init 6.0 ms, first frame 44.10 ms, frame cpu mean 1.524 ms p50 1.484 p95 1.659 max 44.100, 446 instances
+rune: frame cpu p99 3.785 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.484 p95 1.643 ms), layout nodes 163, glyphs 365
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-lo12-snap/prefs-feed-h EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 target/debug/emza-desktop --theme dark --size 1440x900 --scale 2 --at 2.0 --snap docs/delivery/runs/M2/evidence/group-feed-ui/snaps/1440x900-feed-hc.png --tree docs/delivery/runs/M2/evidence/group-feed-ui/snaps/1440x900-feed-hc.tree.txt
+rune: 121 frames at 60 fps, gpu init 6.7 ms, first frame 46.06 ms, frame cpu mean 1.608 ms p50 1.548 p95 1.886 max 46.064, 446 instances
+rune: frame cpu p99 4.190 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.548 p95 1.867 ms), layout nodes 163, glyphs 365
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-lo12-snap/prefs-thread-d EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_ROUTE=thread target/debug/emza-desktop --theme dark --size 1440x900 --scale 2 --at 2.0 --snap docs/delivery/runs/M2/evidence/group-feed-ui/snaps/1440x900-thread-dark.png --tree docs/delivery/runs/M2/evidence/group-feed-ui/snaps/1440x900-thread-dark.tree.txt
+rune: 121 frames at 60 fps, gpu init 6.2 ms, first frame 55.57 ms, frame cpu mean 2.159 ms p50 2.003 p95 3.047 max 55.565, 500 instances
+rune: frame cpu p99 6.749 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 2.003 p95 2.596 ms), layout nodes 188, glyphs 427
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-lo12-snap/prefs-thread-l EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_ROUTE=thread target/debug/emza-desktop --theme light --size 1440x900 --scale 2 --at 2.0 --snap docs/delivery/runs/M2/evidence/group-feed-ui/snaps/1440x900-thread-light.png --tree docs/delivery/runs/M2/evidence/group-feed-ui/snaps/1440x900-thread-light.tree.txt
+rune: 121 frames at 60 fps, gpu init 6.9 ms, first frame 57.53 ms, frame cpu mean 2.212 ms p50 2.108 p95 2.663 max 57.528, 500 instances
+rune: frame cpu p99 6.652 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 2.108 p95 2.653 ms), layout nodes 188, glyphs 427
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-lo12-snap/prefs-thread-h EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_ROUTE=thread target/debug/emza-desktop --theme dark --size 1440x900 --scale 2 --at 2.0 --snap docs/delivery/runs/M2/evidence/group-feed-ui/snaps/1440x900-thread-hc.png --tree docs/delivery/runs/M2/evidence/group-feed-ui/snaps/1440x900-thread-hc.tree.txt
+rune: 121 frames at 60 fps, gpu init 7.0 ms, first frame 57.57 ms, frame cpu mean 2.755 ms p50 2.188 p95 6.858 max 57.570, 500 instances
+rune: frame cpu p99 13.305 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 2.188 p95 6.625 ms), layout nodes 188, glyphs 427
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-lo12-snap/prefs-dg EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_DIALOG=group target/debug/emza-desktop --theme dark --size 1440x900 --scale 2 --at 2.0 --snap docs/delivery/runs/M2/evidence/group-feed-ui/snaps/1440x900-dialog-group.png --tree docs/delivery/runs/M2/evidence/group-feed-ui/snaps/1440x900-dialog-group.tree.txt
+rune: 121 frames at 60 fps, gpu init 6.5 ms, first frame 51.60 ms, frame cpu mean 1.744 ms p50 1.659 p95 2.192 max 51.602, 549 instances
+rune: frame cpu p99 4.062 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.659 p95 2.118 ms), layout nodes 183, glyphs 448
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-lo12-snap/prefs-dgt EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_DIALOG=group-text target/debug/emza-desktop --theme dark --size 1440x900 --scale 2 --at 2.0 --snap docs/delivery/runs/M2/evidence/group-feed-ui/snaps/1440x900-dialog-group-text.png --tree docs/delivery/runs/M2/evidence/group-feed-ui/snaps/1440x900-dialog-group-text.tree.txt
+rune: 121 frames at 60 fps, gpu init 6.8 ms, first frame 55.44 ms, frame cpu mean 1.827 ms p50 1.760 p95 2.180 max 55.436, 557 instances
+rune: frame cpu p99 4.762 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.760 p95 2.168 ms), layout nodes 183, glyphs 462
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-lo12-snap/prefs-dt EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_DIALOG=thread target/debug/emza-desktop --theme dark --size 1440x900 --scale 2 --at 2.0 --snap docs/delivery/runs/M2/evidence/group-feed-ui/snaps/1440x900-dialog-thread.png --tree docs/delivery/runs/M2/evidence/group-feed-ui/snaps/1440x900-dialog-thread.tree.txt
+rune: 121 frames at 60 fps, gpu init 6.9 ms, first frame 53.08 ms, frame cpu mean 1.985 ms p50 1.870 p95 2.605 max 53.083, 537 instances
+rune: frame cpu p99 4.863 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.870 p95 2.550 ms), layout nodes 183, glyphs 442
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-lo12-snap/prefs-dc EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_DIALOG=child target/debug/emza-desktop --theme dark --size 1440x900 --scale 2 --at 2.0 --snap docs/delivery/runs/M2/evidence/group-feed-ui/snaps/1440x900-dialog-child.png --tree docs/delivery/runs/M2/evidence/group-feed-ui/snaps/1440x900-dialog-child.tree.txt
+rune: 121 frames at 60 fps, gpu init 6.6 ms, first frame 64.58 ms, frame cpu mean 2.356 ms p50 2.270 p95 2.901 max 64.583, 576 instances
+rune: frame cpu p99 5.231 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 2.270 p95 2.783 ms), layout nodes 208, glyphs 485
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-lo12-snap/prefs-n1 EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 target/debug/emza-desktop --theme dark --size 420x900 --scale 2 --at 2.0 --snap docs/delivery/runs/M2/evidence/group-feed-ui/snaps/420x900-feed-dark.png --tree docs/delivery/runs/M2/evidence/group-feed-ui/snaps/420x900-feed-dark.tree.txt
+rune: 121 frames at 60 fps, gpu init 7.3 ms, first frame 40.99 ms, frame cpu mean 0.831 ms p50 0.785 p95 1.093 max 40.986, 314 instances
+rune: frame cpu p99 1.982 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 0.785 p95 1.067 ms), layout nodes 107, glyphs 261
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-lo12-snap/prefs-n2 EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_ROUTE=thread target/debug/emza-desktop --theme dark --size 420x900 --scale 2 --at 2.0 --snap docs/delivery/runs/M2/evidence/group-feed-ui/snaps/420x900-thread-dark.png --tree docs/delivery/runs/M2/evidence/group-feed-ui/snaps/420x900-thread-dark.tree.txt
+rune: 121 frames at 60 fps, gpu init 6.5 ms, first frame 49.62 ms, frame cpu mean 1.348 ms p50 1.307 p95 1.525 max 49.622, 343 instances
+rune: frame cpu p99 3.490 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.307 p95 1.491 ms), layout nodes 132, glyphs 298
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-lo12-snap/prefs-p1 EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_PALETTE=1 target/debug/emza-desktop --theme dark --size 1440x900 --scale 2 --at 2.0 --snap docs/delivery/runs/M2/evidence/group-feed-ui/snaps/1440x900-palette-dark.png --tree docs/delivery/runs/M2/evidence/group-feed-ui/snaps/1440x900-palette-dark.tree.txt
+rune: 121 frames at 60 fps, gpu init 6.1 ms, first frame 53.80 ms, frame cpu mean 1.896 ms p50 1.843 p95 2.128 max 53.803, 550 instances
+rune: frame cpu p99 4.906 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.843 p95 2.074 ms), layout nodes 213, glyphs 428
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-lo12-snap/prefs-p2 EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_DRAWER=1 target/debug/emza-desktop --theme dark --size 540x900 --scale 2 --at 2.0 --snap docs/delivery/runs/M2/evidence/group-feed-ui/snaps/540x900-drawer-open-dark.png --tree docs/delivery/runs/M2/evidence/group-feed-ui/snaps/540x900-drawer-open-dark.tree.txt
+rune: 121 frames at 60 fps, gpu init 6.6 ms, first frame 51.10 ms, frame cpu mean 1.528 ms p50 1.473 p95 1.871 max 51.097, 448 instances
+rune: frame cpu p99 3.905 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.473 p95 1.668 ms), layout nodes 162, glyphs 365
+exit=0

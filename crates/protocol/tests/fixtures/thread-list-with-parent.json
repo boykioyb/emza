@@ -1,0 +1,5 @@
+{"type":"ack","request_id":"q-3","result":{"threads":[
+  {"thread_id":"t-day","group_id":"g-1","title":"02-12-2026"},
+  {"thread_id":"t-work","group_id":"g-1","title":"Sửa lỗi login","parent_id":"t-day"},
+  {"thread_id":"t-other","group_id":"g-2","title":"Thread gốc khác"}
+]}}

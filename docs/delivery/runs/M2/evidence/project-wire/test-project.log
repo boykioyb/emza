@@ -1,0 +1,302 @@
+# commit: 491411d9a08421f1e65d6c61b5efda8ac1cceb08 (the tests named by contract 11, each crate on its own)
+
+## cargo test --locked -p emza-protocol --test fixtures project_wire
+     Running tests/fixtures.rs (target/debug/deps/fixtures-7bf787c040adb648)
+test project_wire::project_summary_is_built_with_default ... ok
+test project_wire::an_old_client_reads_the_new_group_ack_and_ignores_the_echo ... ok
+test project_wire::group_requests_carry_a_project_and_the_old_frames_are_unchanged ... ok
+test project_wire::project_requests_decode_and_absent_fields_are_not_serialized ... ok
+test project_wire::frames_from_before_contract_11_decode_and_re_encode_unchanged ... ok
+test project_wire::project_rename_names_the_project_and_the_ack_is_the_project_as_stored ... ok
+test project_wire::the_refusals_are_three_different_sentences ... ok
+test project_wire::the_group_acks_echo_the_project_and_a_contract_10_ack_does_not ... ok
+test project_wire::a_project_page_keeps_order_and_the_create_ack_is_one_project ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.00s
+# exit=0
+
+## cargo test --locked -p emza-storage
+     Running unittests src/lib.rs (target/debug/deps/emza_storage-5114a000f6cd5be5)
+test migrations::tests::a_failing_step_rolls_back_and_leaves_the_version_alone ... ok
+test migrations::tests::a_step_without_the_flag_cannot_rebuild_a_referenced_table ... ok
+test migrations::tests::the_real_v4_step_on_a_broken_v3_schema_changes_nothing ... ok
+test migrations::tests::a_failing_rebuilding_step_rolls_back_and_leaves_foreign_keys_on ... ok
+test migrations::tests::a_rebuilding_step_runs_with_foreign_keys_off_and_leaves_them_on ... ok
+test migrations::tests::a_rebuilding_step_that_leaves_a_dangling_row_is_refused_before_the_commit ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/feed.rs (target/debug/deps/feed-557ddabd6220f213)
+test a_childs_activity_lifts_its_parents_title_into_the_preview ... ok
+test a_group_that_moves_while_paging_is_missed_at_worst_never_listed_twice ... ok
+test a_bad_group_cursor_is_one_error ... ok
+test a_single_group_is_read_as_the_list_shows_it ... ok
+test every_wrong_scope_is_the_same_error_with_the_same_message ... ok
+test a_new_thread_does_not_shift_the_pages_that_follow_and_activity_does_not_reorder ... ok
+test measure_the_pages_over_20000_threads ... ignored, measurement for docs/delivery/runs/M2/evidence/group-feed-wire
+test every_bad_feed_cursor_is_the_same_error_with_the_same_message ... ok
+test cards_carry_run_count_child_count_and_the_state_of_the_newest_run ... ok
+test children_are_of_their_parent_only_newest_created_first ... ok
+test feed_more_is_exact_at_the_boundary ... ok
+test groups_are_listed_by_activity_then_id_with_counts_and_the_preview_title ... ok
+test feed_pages_concatenate_to_the_whole_order_for_every_limit ... ok
+test group_more_is_exact_and_a_new_group_does_not_shift_later_pages ... ok
+test the_feeds_use_their_partial_indexes_and_never_sort_a_group ... ok
+test roots_are_newest_created_first_with_id_descending_on_a_tie ... ok
+test a_busy_group_pages_to_the_same_order_for_odd_limits ... ok
+test group_pages_concatenate_to_the_whole_order_for_every_limit ... ok
+test result: ok. 17 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.22s
+     Running tests/history.rs (target/debug/deps/history-8271ce78d7cc211f)
+test only_one_holder_per_database_and_the_lock_is_released_on_drop ... ok
+test history_never_crosses_threads ... ok
+test a_fresh_database_is_at_the_current_version_with_the_run_link ... ok
+test creating_a_run_writes_its_message_atomically ... ok
+test the_history_query_uses_the_thread_index ... ok
+test the_start_up_scan_marks_lost_from_the_log_and_writes_no_event ... ok
+test a_checkpointed_copy_is_a_working_backup ... ok
+test history_is_newest_first_stable_within_a_millisecond_and_pages_by_cursor ... ok
+test a_v1_database_upgrades_in_place_and_old_runs_have_no_text ... ok
+test rolling_back_to_v1_keeps_messages_and_runs_and_forward_again_works ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/projects.rs (target/debug/deps/projects-9c2abcfbbaf16916)
+test measure_the_project_and_group_pages ... ignored, measurement for docs/delivery/runs/M2/evidence/project-wire
+test a_rename_names_a_project_first_then_a_title ... ok
+test projects_are_listed_by_activity_then_id_with_group_counts ... ok
+test a_group_made_without_a_project_goes_to_the_default_one_and_titles_are_checked ... ok
+test a_projects_activity_follows_every_write_that_touches_one_of_its_threads ... ok
+test renaming_a_project_changes_its_title_and_nothing_else ... ok
+test project_pages_concatenate_and_the_cursor_is_a_position ... ok
+test a_v3_database_upgrades_to_v4_and_every_group_lands_in_the_default_project ... ok
+test groups_are_listed_per_project_and_a_cursor_is_only_good_in_its_own ... ok
+test an_empty_v3_database_and_a_new_one_get_a_default_project_dated_by_the_clock ... ok
+test rolling_back_v4_to_v3_drops_projects_and_keeps_everything_else ... ok
+test the_rebuilt_grp_has_a_not_null_project_foreign_key_and_the_connection_enforces_it ... ok
+test a_projects_stored_activity_equals_the_newest_of_its_creation_and_its_groups_activity ... ok
+test result: ok. 12 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.12s
+     Running tests/store.rs (target/debug/deps/store-66ce6bf636d405e5)
+test errors_carry_no_sql_or_path ... ok
+test duplicate_seq_is_rejected_and_keeps_the_first_event ... ok
+test invalid_input_and_unknown_parents_are_refused ... ok
+test private_files::a_symlink_or_directory_at_the_path_is_refused_and_not_followed ... ok
+test messages_keep_insertion_order_with_distinct_ids ... ok
+test private_files::a_loose_existing_file_is_tightened_and_a_shared_directory_is_left_alone ... ok
+test a_runs_log_is_gapless_and_starts_at_one ... ok
+test a_finished_run_takes_no_more_events ... ok
+test new_and_reopened_db_report_the_same_version ... ok
+test database_from_a_newer_build_is_refused_untouched ... ok
+test terminal_run_state_cannot_be_overwritten ... ok
+test queries_never_cross_group_or_thread_scope ... ok
+test threads_are_ordered_by_latest_activity_and_unicode_survives ... ok
+test private_files::a_new_db_and_its_new_directory_are_private_wal_and_shm_too ... ok
+test restart_replays_every_event_and_since_seq_is_exclusive ... ok
+test migration_rolls_back_to_zero_and_forward_again ... ok
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/thread_page.rs (target/debug/deps/thread_page-9a432e557a0b4a8a)
+test measure_one_page_over_many_threads ... ignored, measurement for docs/delivery/runs/M2/evidence/thread-list-paging
+test every_bad_cursor_is_the_same_error_with_the_same_message ... ok
+test more_is_exact_at_the_page_boundary ... ok
+test a_thread_that_moves_while_paging_is_missed_at_worst_never_listed_twice ... ok
+test a_new_thread_does_not_shift_the_pages_that_follow ... ok
+test ties_are_ordered_activity_then_root_before_child_then_id ... ok
+test a_parent_is_never_after_its_child_in_the_order_or_on_a_later_page ... ok
+test pages_concatenate_to_the_whole_order_for_every_limit ... ok
+test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.19s
+     Running tests/threads.rs (target/debug/deps/threads-46cc7ebbdf3fb531)
+test a_failing_v3_step_would_leave_the_database_at_v2 ... ok
+test a_failed_child_creation_leaves_the_parent_activity_alone ... ok
+test every_wrong_parent_is_the_same_error_with_the_same_message ... ok
+test on_a_tie_a_parent_comes_before_its_children ... ok
+test a_v2_database_upgrades_to_v3_with_every_thread_a_root ... ok
+test a_fresh_database_is_v3_with_the_parent_column_index_and_triggers ... ok
+test a_child_is_listed_flat_with_its_parent_and_roots_have_none ... ok
+test a_child_moves_its_parents_activity_in_the_same_transaction ... ok
+test the_database_itself_refuses_a_bad_parent_whoever_writes ... ok
+test rolling_back_v3_to_v2_turns_children_into_roots_and_keeps_messages_and_runs ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+# exit=0
+
+## cargo test --locked -p emza-transport
+     Running unittests src/lib.rs (target/debug/deps/emza_transport-69ee3e2b0ce3ac4c)
+test error_map::tests::every_mapped_code_lands_in_the_protocol_set ... ok
+test error_map::tests::runtime_and_storage_codes_map_as_documented ... ok
+test error_map::tests::unknown_code_becomes_internal_without_leaking_the_message ... ok
+test server::paging::tests::an_empty_page_has_no_cursor_even_when_the_backend_claims_more ... ok
+test tests::rejects_frame_over_limit ... ok
+test server::paging::tests::a_page_that_fits_is_sent_whole_and_the_cursor_follows_the_backend ... ok
+test server::paging::tests::a_single_item_that_cannot_fit_is_an_error_not_a_cut_title ... ok
+test server::paging::tests::groups_are_fitted_the_same_way ... ok
+test server::paging::tests::a_page_over_the_budget_is_trimmed_and_resumes_after_the_last_item_kept ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/uds.rs (target/debug/deps/uds-9de6cf430a4d9260)
+test a_backend_without_history_answers_invalid_request ... ok
+test a_backend_that_does_not_serve_groups_answers_as_a_daemon_that_predates_them ... ok
+test child_threads_over_the_wire_list_flat_and_every_wrong_parent_reads_the_same ... ok
+test a_bad_cursor_is_an_invalid_request_and_the_connection_stays_up ... ok
+test bad_json_and_unknown_type_get_errors_and_connection_survives ... ok
+test an_event_that_fails_validation_is_never_sent ... ok
+test group_calls_name_a_project_and_the_ack_echoes_it ... ok
+test feeds_list_roots_and_children_newest_first_and_echo_their_kind ... ok
+test group_create_returns_the_group_and_every_refusal_is_one_sentence ... ok
+test frame_of_exactly_64_kib_is_accepted ... ok
+test a_peer_of_another_uid_is_refused_and_the_daemon_keeps_serving ... ok
+test group_list_limit_defaults_to_100_and_is_capped_at_256 ... ok
+test history_errors_stay_errors_and_the_last_page_has_no_cursor ... ok
+test every_wrong_thread_list_combination_is_the_same_error_with_the_same_bytes ... ok
+test group_list_pages_follow_the_frame_budget_and_cover_every_group_once ... ok
+test list_limit_defaults_to_the_old_ceiling_and_is_capped ... ok
+test feed_pages_follow_the_frame_budget_and_the_limit_rules ... ok
+test list_pages_follow_the_frame_budget_and_cover_every_thread_once ... ok
+test history_text_never_reaches_the_daemon_log ... ok
+test history_limit_is_defaulted_and_capped_and_small_pages_are_not_trimmed ... ok
+test list_with_a_small_limit_gives_a_cursor_and_the_last_page_gives_none ... ok
+test many_idle_clients_do_not_block_a_new_one ... ok
+test project_create_returns_the_project_and_every_refusal_is_one_sentence ... ok
+test refuses_a_directory_open_to_group_or_other ... ok
+test a_temporary_backend_error_keeps_the_subscription_alive ... ok
+test oversized_frame_is_rejected_and_connection_closed ... ok
+test socket_is_0600_in_a_0700_dir ... ok
+test project_list_limit_defaults_to_100_and_is_capped_at_256 ... ok
+test project_list_pages_follow_the_frame_budget_and_cover_every_project_once ... ok
+test project_rename_returns_the_project_and_checks_the_project_before_the_title ... ok
+test second_daemon_on_a_live_socket_is_refused_and_stale_socket_is_replaced ... ok
+test subscribe_with_cursor_from_the_future_is_an_error_not_caught_up ... ok
+test unterminated_flood_is_cut_off_without_unbounded_buffering ... ok
+test history_pages_follow_the_frame_budget_and_cover_every_run_once ... ok
+test run_start_streams_ordered_events_ending_in_completed ... ok
+test subscribe_with_cursor_is_exclusive_and_replays_the_rest ... ok
+test a_finished_run_resubscribed_at_its_cursor_stops_being_polled ... ok
+test a_lost_run_replays_its_events_then_gets_an_error_reply_and_no_invented_event ... ok
+test interrupt_yields_run_interrupted_and_no_events_after ... ok
+test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+# exit=0
+
+## cargo test --locked -p emza-server
+     Running unittests src/main.rs (target/debug/deps/emza_server-75c2bfbfa93b2c33)
+test wiring::feed_cursor::tests::every_malformed_cursor_is_refused ... ok
+test wiring::feed_cursor::tests::cursors_round_trip ... ok
+test wiring::tests::explicit_mock_on_stable_is_refused_as_disabled ... ok
+test wiring::tests::dev_and_test_default_to_mock_and_other_providers_need_a_program ... ok
+test wiring::tests::port_errors_go_through_the_shared_table ... ok
+test wiring::tests::production_channel_refuses_mock_provider_configuration ... ok
+test wiring::tests::feed::a_thread_title_is_stored_in_nfc_and_measured_after_it_like_a_group_title ... ok
+test wiring::tests::feed::every_bad_group_cursor_is_the_same_sentence ... ok
+test wiring::tests::projects::a_new_daemon_has_the_default_project_and_it_is_the_one_groups_go_to_without_a_name ... ok
+test wiring::tests::feed::every_refused_title_is_one_sentence_and_the_limit_is_measured_after_nfc ... ok
+test wiring::tests::feed::a_group_is_made_with_a_valid_id_and_its_title_in_nfc ... ok
+test wiring::tests::feed::every_wrong_scope_is_the_same_sentence_and_every_bad_feed_cursor_another ... ok
+test wiring::tests::feed::feeds_list_roots_and_children_newest_first_with_the_card_fields ... ok
+test wiring::tests::projects::a_project_is_made_with_a_valid_id_and_its_title_in_nfc ... ok
+test wiring::tests::provider_env_is_the_allowlist_not_the_parent_environment ... ok
+test wiring::tests::projects::every_refused_project_title_is_one_sentence_and_the_limit_is_measured_after_nfc ... ok
+test wiring::tests::projects::a_project_that_is_not_one_is_one_sentence_per_call_and_every_bad_cursor_is_one_sentence ... ok
+test wiring::tests::stable_channel_without_provider_names_the_real_cause ... ok
+test wiring::tests::projects::every_refused_rename_is_one_of_two_sentences_project_first_and_changes_nothing ... ok
+test wiring::tests::disconnected_provider_process_becomes_a_retryable_failure ... ok
+test wiring::tests::projects::groups_are_per_project_and_a_projects_activity_follows_its_threads ... ok
+test wiring::tests::t16c::a_database_from_a_newer_version_fails_the_start_with_the_fixed_sentence_and_is_not_changed ... ok
+test wiring::tests::projects::project_pages_of_any_size_concatenate_to_the_whole_list ... ok
+test wiring::tests::projects::renaming_the_default_project_stores_nfc_and_moves_nothing ... ok
+test wiring::tests::t16c::child_threads_are_created_listed_and_refused_with_one_and_the_same_error ... ok
+test wiring::tests::feed::groups_are_listed_by_activity_with_root_counts_and_pages_cover_each_once ... ok
+test wiring::tests::t16c::a_run_left_unfinished_by_a_dead_daemon_becomes_lost_without_any_event ... ok
+test wiring::tests::t16c::a_second_daemon_on_the_same_database_is_refused_and_the_first_one_is_untouched ... ok
+test wiring::tests::t16c::history_pages_by_cursor_inside_one_thread_and_returns_whole_text ... ok
+test wiring::tests::t16c::each_thread_chats_on_its_own_and_a_childs_run_lifts_its_parent ... ok
+test wiring::tests::thread_list::every_bad_cursor_is_byte_identical ... ok
+test wiring::tests::utc_envelope_handles_calendar_and_millisecond_boundaries ... ok
+test wiring::tests::no_usage_completes_without_fabricating_token_counts ... ok
+test wiring::thread_cursor::tests::a_cursor_round_trips ... ok
+test wiring::thread_cursor::tests::every_malformed_cursor_is_refused ... ok
+test wiring::thread_cursor::tests::the_refusal_is_one_fixed_sentence ... ok
+test wiring::tests::thread_list::the_limit_is_honoured_and_floored_at_one ... ok
+test wiring::tests::thread_list::pages_of_any_size_concatenate_to_the_same_order_with_parents_first ... ok
+test wiring::tests::provider_error_keeps_partial_output_and_persists_the_failure ... ok
+test wiring::tests::thread_list::more_than_256_threads_page_instead_of_failing ... ok
+test wiring::tests::t16c::a_finished_run_reports_its_state_duration_and_ended_marker ... ok
+test wiring::tests::worker_drives_runs_without_a_subscriber_and_pages_the_recorded_suffix ... ok
+test wiring::tests::usage_persists_ordered_events_and_replays_only_after_cursor ... ok
+test wiring::tests::unsupported_interrupt_is_rejected_and_the_run_completes ... ok
+test wiring::tests::slow_run_interrupt_is_emitted_only_after_provider_ack ... ok
+test result: ok. 45 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.02s
+     Running tests/db_lock.rs (target/debug/deps/db_lock-5b4bab3ccf231615)
+test a_database_from_a_newer_version_is_refused_with_one_clear_sentence_and_left_untouched ... ok
+test a_second_daemon_on_the_same_database_exits_75_and_the_first_keeps_running ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+# exit=0
+
+## cargo test --locked -p emza-client
+     Running unittests src/lib.rs (target/debug/deps/emza_client-47a0c7bbf3dfb0b0)
+test tests::nothing_follows_u64_max ... ok
+test tests::applies_in_order_drops_duplicates_and_flags_gaps ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/client.rs (target/debug/deps/client-267dab8ad77d0879)
+test backoff_caps_at_15s_and_retry_now_resets ... ok
+test a_refusal_of_a_child_create_passes_through_and_forgets_the_request ... ok
+test create_thread_in_sends_the_parent_and_a_matching_ack_passes_through ... ok
+test a_refusal_that_arrives_after_the_subscribe_ack_still_ends_the_run_as_lost ... ok
+test a_subscribe_the_server_refuses_ends_the_run_as_lost ... ok
+test an_old_daemon_that_made_a_root_instead_of_the_child_is_reported_as_unsupported ... ok
+test duplicates_are_dropped ... ok
+test disconnect_backoff_then_resume_with_since_seq ... ok
+test a_finished_run_is_not_resubscribed_after_a_reconnect ... ok
+test the_subscribe_sent_on_reconnect_can_also_end_the_run_as_lost ... ok
+test thread_history_sends_one_command_with_its_cursor_and_limit ... ok
+test normal_run_applies_in_order ... ok
+test gap_resubscribes_once_and_does_not_apply_out_of_order ... ok
+test persistent_gap_ends_as_run_lost ... ok
+test invalid_envelopes_are_dropped_and_counted ... ok
+test the_ack_of_run_start_starts_tracking_its_run ... ok
+test unknown_event_is_applied_and_keeps_cursor ... ok
+test subscribing_with_an_older_cursor_does_not_apply_events_twice ... ok
+test a_lost_run_stays_lost_until_the_ui_subscribes_again ... ok
+test poll_is_bounded_per_call ... ok
+test events_of_an_unsubscribed_run_are_ignored_and_make_no_cursor ... ok
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/groups.rs (target/debug/deps/groups-710be80a6186bbe1)
+test a_group_ack_passes_through_untouched ... ok
+test a_new_daemon_refusing_a_title_or_a_cursor_stays_an_invalid_request ... ok
+test a_refusal_of_a_feed_request_passes_through_and_is_forgotten ... ok
+test an_old_daemons_flat_list_is_not_taken_for_roots_or_children ... ok
+test the_plain_list_still_sends_no_kind ... ok
+test an_old_daemon_that_does_not_know_group_list_is_reported_unsupported ... ok
+test a_roots_ack_with_the_echo_passes_through ... ok
+test an_old_daemon_that_does_not_know_group_create_is_reported_unsupported ... ok
+test an_answer_of_another_kind_is_not_the_kind_asked_for ... ok
+test the_calls_send_the_agreed_frames ... ok
+test what_was_in_flight_when_the_link_dropped_is_not_vetted_afterwards ... ok
+test the_requests_kept_for_vetting_are_bounded ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/projects.rs (target/debug/deps/projects-47d8346e1c254418)
+test rename_sends_the_project_and_the_title_as_given ... ok
+test a_group_create_in_a_project_needs_the_echo_of_that_project ... ok
+test a_daemon_that_has_projects_but_not_rename_is_reported_unsupported_for_rename_only ... ok
+test a_daemon_that_does_not_know_project_commands_is_reported_unsupported ... ok
+test a_daemon_older_than_groups_is_told_as_such_for_a_project_request_too ... ok
+test the_calls_send_the_agreed_frames_and_the_default_forms_name_no_project ... ok
+test a_new_daemon_refusing_content_stays_an_invalid_request ... ok
+test a_rename_the_daemon_refuses_keeps_the_daemons_sentence_and_its_ack_passes_through ... ok
+test project_acks_pass_through_untouched ... ok
+test the_default_forms_are_not_vetted_for_a_project ... ok
+test what_was_in_flight_when_the_link_dropped_is_not_vetted_afterwards ... ok
+test a_group_list_in_a_project_needs_the_echo_of_that_project ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/thread_pager.rs (target/debug/deps/thread_pager-ce8b7ec9fa15f0e7)
+test an_empty_list_is_done_and_an_ack_without_threads_is_an_empty_page ... ok
+test pages_are_collected_in_order_until_there_is_no_cursor ... ok
+test a_cursor_with_nothing_new_stops_instead_of_looping ... ok
+test a_list_without_a_cursor_is_one_page_as_an_old_daemon_answers ... ok
+test group_pages_are_collected_in_order_and_follow_the_same_rules_as_thread_pages ... ok
+test an_old_daemons_refusal_is_an_error_reply_and_nothing_is_retried ... ok
+test a_client_follows_every_page_with_the_cursor_it_was_given ... ok
+test project_pages_follow_the_same_rules_as_thread_pages ... ok
+test a_group_pager_is_cut_at_the_page_bound_too ... ok
+test a_project_pager_is_cut_at_the_page_bound_too ... ok
+test a_daemon_that_never_finishes_is_cut_at_the_page_bound ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/uds.rs (target/debug/deps/uds-1b62e03c1441ea78)
+test peer_close_is_reported_and_commands_are_locked_while_down ... ok
+test thread_commands_are_sent_in_the_protocol_shape ... ok
+test a_list_page_is_sent_with_before_and_limit_and_the_first_page_is_the_old_frame ... ok
+test replies_reach_the_ui_and_never_look_like_events ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+# exit=0

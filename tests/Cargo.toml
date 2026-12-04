@@ -1,0 +1,19 @@
+[package]
+name = "emza-tests-harness"
+description = "Cross-crate contract/E2E tests (M2): real sockets, no network, no credentials."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dev-dependencies]
+emza-client.workspace = true
+emza-protocol.workspace = true
+emza-transport.workspace = true
+serde_json.workspace = true
+emza-runtime.workspace = true
+emza-plugin-host.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,19 @@
+[package]
+name = "emza-transport"
+description = "Server-side local IPC adapter (P10 framing) behind application ports."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+emza-application.workspace = true
+emza-domain.workspace = true
+emza-protocol.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+nix.workspace = true
+
+[lints]
+workspace = true

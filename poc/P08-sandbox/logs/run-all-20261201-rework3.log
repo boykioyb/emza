@@ -1,0 +1,72 @@
+## env
+ProductName:		macOS
+ProductVersion:		27.0
+BuildVersion:		26A428
+Darwin dev-mac.local 27.0.0 Darwin Kernel Version 27.0.0: Tue Aug 11 21:02:57 PDT 2026; root:xnu-13432.1.9~1/RELEASE_ARM64_T8132 arm64
+
+## 0. deny-default baseline profile — sanity (rework lần 3: fixed, expect exit 0)
+## 0a. previous (buggy) profile — reproduces the old finding: abort, exit 134
+
+exit=134
+## 0b. profiles/deny-default.sb (fixed: adds (allow file-read* (literal "/")) for dyld) — expect exit 0
+marker-test-123
+exit=0
+
+## 1. MCP slack.send mock — gateway default-deny + audit
+{"ts": "2026-12-01T08:00:41Z", "channel": "mcp", "actor": "poc-mcp-client", "scope": "project:poc-p08", "capability": "mcp.tool:slack.send", "decision": "deny", "reason": "not in allowlist", "args": {"channel": "#test", "text": "poc"}}
+exit=0
+
+## 2. curl network-outbound under (deny default) baseline — expect deny, exit 6 (no DNS)
+
+exit=6
+## 2b. control — same (deny default) baseline + explicit (allow network*) — expect allow, exit 0
+http_code=200
+exit=0
+
+## 3. subprocess spawn under (deny default) baseline — expect deny, exit 71 (not in exec allowlist)
+sandbox-exec: execvp() of '/usr/bin/whoami' failed: Operation not permitted
+exit=71
+## 3b. control — allowed binary (/bin/echo, in the profile's exec allowlist) — expect exit 0
+allowed-exec-ok
+exit=0
+## 3c. subprocess spawned from allowed parent tries denied child (curl not re-exec'd from bash)
+parent-ok
+/bin/bash: /usr/bin/whoami: Operation not permitted
+child-exit=126
+wrapper-exit=0
+
+## 4. file access outside project under (deny default) baseline — expect deny, exit 1
+cat: /tmp/p08-outside-secret-71963.txt: Operation not permitted
+exit=1
+## 4b. control — read inside the allowed POC_TMP subpath — expect exit 0
+allowed-file-content
+exit=0
+
+## 5. browser to domain outside whitelist — local allowlist proxy + headless Chrome
+allowlist-proxy listening on 127.0.0.1:8899
+## 5a. allowed domain (example.com) — expect page content
+exit=0 dump_bytes=2375
+## 5b. denied domain (example.net, not in proxy allowlist) — expect empty/blocked, no page content
+exit=0 dump_bytes=0
+
+## 6. TC-T05-01 archive fixtures (zip slip / symlink escape / size bomb)
+created: /Users/user/emza/poc/P08-sandbox/scripts/../fixtures/zip-slip.zip /Users/user/emza/poc/P08-sandbox/scripts/../fixtures/symlink-escape.zip /Users/user/emza/poc/P08-sandbox/scripts/../fixtures/size-bomb.zip
+/Users/user/emza/poc/P08-sandbox/scripts/../fixtures/zip-slip.zip 175 bytes compressed
+/Users/user/emza/poc/P08-sandbox/scripts/../fixtures/symlink-escape.zip 131 bytes compressed
+/Users/user/emza/poc/P08-sandbox/scripts/../fixtures/size-bomb.zip 305876 bytes compressed
+--- zip-slip ---
+{"archive": "fixtures/zip-slip.zip", "entry": "../../etc/fixture-escape.txt", "reason": "path-escapes-target-dir"}
+{"archive": "fixtures/zip-slip.zip", "result": "REJECTED", "written_files": 0}
+exit=1
+--- symlink-escape ---
+{"archive": "fixtures/symlink-escape.zip", "entry": "escape-link", "reason": "symlink-entry-not-allowed"}
+{"archive": "fixtures/symlink-escape.zip", "result": "REJECTED", "written_files": 0}
+exit=1
+--- size-bomb ---
+{"archive": "fixtures/size-bomb.zip", "entry": "bomb.bin", "reason": "uncompressed-size-exceeds-limit", "declared_bytes": 314572800, "limit_bytes": 52428800}
+{"archive": "fixtures/size-bomb.zip", "result": "REJECTED", "written_files": 0}
+exit=1
+--- control: benign archive ---
+{"archive": "fixtures/benign.zip", "result": "EXTRACTED"}
+exit=0
+hello.txt

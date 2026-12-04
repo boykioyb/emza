@@ -1,0 +1,20 @@
+$ env EMZA_PREFS_DIR=/tmp/emza-lo20-snap/prefs EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_ROUTE=thread target/debug/emza-desktop --theme light --size 1280x820 --scale 1 --at 2.0 --snap docs/delivery/runs/M2/evidence/slack-thread/after/thread-light-1x.png --tree docs/delivery/runs/M2/evidence/slack-thread/after/thread-light-1x.tree.txt
+rune: 121 frames at 60 fps, gpu init 28.4 ms, first frame 79.68 ms, frame cpu mean 1.265 ms p50 1.209 p95 1.464 max 79.684, 326 instances
+rune: frame cpu p99 4.341 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.209 p95 1.430 ms), layout nodes 159, glyphs 285
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-lo20-snap/prefs EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_ROUTE=thread target/debug/emza-desktop --theme light --size 1280x820 --scale 2 --at 2.0 --snap docs/delivery/runs/M2/evidence/slack-thread/after/thread-light-2x.png --tree docs/delivery/runs/M2/evidence/slack-thread/after/thread-light-2x.tree.txt
+rune: 121 frames at 60 fps, gpu init 6.1 ms, first frame 52.76 ms, frame cpu mean 1.363 ms p50 1.318 p95 1.573 max 52.760, 326 instances
+rune: frame cpu p99 3.606 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.318 p95 1.540 ms), layout nodes 159, glyphs 285
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-lo20-snap/prefs EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_ROUTE=thread target/debug/emza-desktop --theme dark --size 1280x820 --scale 1 --at 2.0 --snap docs/delivery/runs/M2/evidence/slack-thread/after/thread-dark-1x.png --tree docs/delivery/runs/M2/evidence/slack-thread/after/thread-dark-1x.tree.txt
+rune: 121 frames at 60 fps, gpu init 6.2 ms, first frame 60.33 ms, frame cpu mean 2.883 ms p50 1.240 p95 6.213 max 60.335, 326 instances
+rune: frame cpu p99 55.155 ms, over budget 3 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.240 p95 6.140 ms), layout nodes 159, glyphs 285
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-lo20-snap/prefs EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_ROUTE=thread target/debug/emza-desktop --theme dark --size 1280x820 --scale 2 --at 2.0 --snap docs/delivery/runs/M2/evidence/slack-thread/after/thread-dark-2x.png --tree docs/delivery/runs/M2/evidence/slack-thread/after/thread-dark-2x.tree.txt
+rune: 121 frames at 60 fps, gpu init 6.7 ms, first frame 62.74 ms, frame cpu mean 1.472 ms p50 1.423 p95 1.680 max 62.738, 326 instances
+rune: frame cpu p99 4.391 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.423 p95 1.674 ms), layout nodes 159, glyphs 285
+exit=0

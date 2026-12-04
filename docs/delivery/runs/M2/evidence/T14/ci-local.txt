@@ -1,0 +1,3770 @@
+== fmt: cargo fmt --all -- --check
+Diff in /Users/user/emza/apps/server/src/main.rs:83:
+     match server.serve() {
+         Ok(()) => ExitCode::SUCCESS,
+         Err(e) => {
+-            log.log(Level::Error, "accept loop failed", &[("error", e.to_string())]);
++            log.log(
++                Level::Error,
++                "accept loop failed",
++                &[("error", e.to_string())],
++            );
+             ExitCode::from(70)
+         }
+     }
+Diff in /Users/user/emza/crates/telemetry/src/lib.rs:23:
+ /// `sk-…`/`ghp_…`-style keys, `Bearer <x>`, and values after `token|secret|password|key|authorization`
+ /// followed by `=` or `:`. It is a safety net; callers still must not log message bodies.
+ pub fn redact(input: &str) -> String {
+-    const NAMES: [&str; 6] = ["token", "secret", "password", "passwd", "api_key", "authorization"];
++    const NAMES: [&str; 6] = [
++        "token",
++        "secret",
++        "password",
++        "passwd",
++        "api_key",
++        "authorization",
++    ];
+     let mut out: Vec<String> = Vec::new();
+     let mut mask_next = false;
+     for word in input.split(' ') {
+Diff in /Users/user/emza/crates/telemetry/src/lib.rs:30:
+         let lower = word.to_ascii_lowercase();
+-        let secret_prefix = ["sk-", "ghp_", "gho_", "xoxb-", "akia"].iter().any(|p| lower.starts_with(p));
++        let secret_prefix = ["sk-", "ghp_", "gho_", "xoxb-", "akia"]
++            .iter()
++            .any(|p| lower.starts_with(p));
+         let kv = word.find(['=', ':']).filter(|i| {
+             let k = lower[..*i].trim_matches(|c: char| !c.is_ascii_alphanumeric() && c != '_');
+             NAMES.contains(&k) && word.len() > i + 1
+Diff in /Users/user/emza/crates/telemetry/src/lib.rs:41:
+         } else if let Some(i) = kv {
+             out.push(format!("{}[redacted]", &word[..=i]));
+         } else {
+-            if lower == "bearer" || NAMES.iter().any(|n| lower.trim_end_matches([':', '=']) == *n) {
++            if lower == "bearer"
++                || NAMES
++                    .iter()
++                    .any(|n| lower.trim_end_matches([':', '=']) == *n)
++            {
+                 mask_next = true;
+             }
+             out.push(word.to_owned());
+Diff in /Users/user/emza/crates/telemetry/src/lib.rs:76:
+     #[test]
+     fn redact_masks_keys_bearer_and_assignments() {
+         assert_eq!(redact("key sk-FAKE123 used"), "key [redacted] used");
+-        assert_eq!(redact("Authorization: Bearer abc.def"), "Authorization: [redacted] [redacted]");
++        assert_eq!(
++            redact("Authorization: Bearer abc.def"),
++            "Authorization: [redacted] [redacted]"
++        );
+         assert_eq!(redact("token=abc123 ok"), "token=[redacted] ok");
+         assert_eq!(redact("password: hunter2"), "password: [redacted]");
+         assert_eq!(redact("nothing to hide"), "nothing to hide");
+Diff in /Users/user/emza/crates/transport/src/memory.rs:29:
+ }
+ 
+ fn bad(msg: &str) -> ErrorBody {
+-    ErrorBody { code: error_code::INVALID_REQUEST.to_owned(), message: msg.to_owned(), retryable: false }
++    ErrorBody {
++        code: error_code::INVALID_REQUEST.to_owned(),
++        message: msg.to_owned(),
++        retryable: false,
++    }
+ }
+ 
+ fn lock(m: &Mutex<State>) -> MutexGuard<'_, State> {
+Diff in /Users/user/emza/crates/transport/src/memory.rs:54:
+ 
+ impl MemoryBackend {
+     pub fn new(deltas: usize, step: Duration) -> Self {
+-        Self { state: Arc::default(), deltas, step }
++        Self {
++            state: Arc::default(),
++            deltas,
++            step,
++        }
+     }
+ }
+ 
+Diff in /Users/user/emza/crates/transport/src/memory.rs:61:
+ impl Backend for MemoryBackend {
+     fn thread_list(&self, group_id: Option<&str>) -> Result<Vec<ThreadDto>, ErrorBody> {
+         let s = lock(&self.state);
+-        Ok(s.threads.iter().filter(|t| group_id.is_none_or(|g| g == t.group_id)).cloned().collect())
++        Ok(s.threads
++            .iter()
++            .filter(|t| group_id.is_none_or(|g| g == t.group_id))
++            .cloned()
++            .collect())
+     }
+ 
+     fn thread_create(&self, group_id: &str, title: &str) -> Result<ThreadDto, ErrorBody> {
+Diff in /Users/user/emza/crates/transport/src/memory.rs:70:
+         }
+         let mut s = lock(&self.state);
+         s.next += 1;
+-        let t = ThreadDto { thread_id: format!("t-{}", s.next), group_id: group_id.to_owned(), title: title.to_owned() };
++        let t = ThreadDto {
++            thread_id: format!("t-{}", s.next),
++            group_id: group_id.to_owned(),
++            title: title.to_owned(),
++        };
+         s.threads.push(t.clone());
+         Ok(t)
+     }
+Diff in /Users/user/emza/crates/transport/src/memory.rs:86:
+             s.runs.insert(id.clone(), Run::default());
+             id
+         };
+-        push(&self.state, &run_id, Event::RunStarted { thread_id: thread_id.to_owned() });
+-        let (state, rid, deltas, step) = (Arc::clone(&self.state), run_id.clone(), self.deltas, self.step);
++        push(
++            &self.state,
++            &run_id,
++            Event::RunStarted {
++                thread_id: thread_id.to_owned(),
++            },
++        );
++        let (state, rid, deltas, step) = (
++            Arc::clone(&self.state),
++            run_id.clone(),
++            self.deltas,
++            self.step,
++        );
+         std::thread::spawn(move || {
+             for i in 0..deltas {
+                 std::thread::sleep(step);
+Diff in /Users/user/emza/crates/transport/src/memory.rs:94:
+                 if lock(&state).runs.get(&rid).is_none_or(|r| r.interrupted) {
+                     return;
+                 }
+-                push(&state, &rid, Event::MessageDelta { text: format!("d{i} ") });
++                push(
++                    &state,
++                    &rid,
++                    Event::MessageDelta {
++                        text: format!("d{i} "),
++                    },
++                );
+             }
+             if lock(&state).runs.get(&rid).is_some_and(|r| !r.interrupted) {
+-                push(&state, &rid, Event::Usage { input: Some(1), output: Some(deltas as u64), source: UsageSource::Provider });
++                push(
++                    &state,
++                    &rid,
++                    Event::Usage {
++                        input: Some(1),
++                        output: Some(deltas as u64),
++                        source: UsageSource::Provider,
++                    },
++                );
+                 push(&state, &rid, Event::RunCompleted);
+             }
+         });
+Diff in /Users/user/emza/crates/transport/src/memory.rs:108:
+         {
+             let mut s = lock(&self.state);
+             let r = s.runs.get_mut(run_id).ok_or_else(|| bad("unknown run"))?;
+-            if r.interrupted || r.events.last().is_some_and(|e| matches!(e.event, Event::RunCompleted)) {
++            if r.interrupted
++                || r.events
++                    .last()
++                    .is_some_and(|e| matches!(e.event, Event::RunCompleted))
++            {
+                 return Ok(());
+             }
+             r.interrupted = true;
+Diff in /Users/user/emza/crates/transport/src/memory.rs:119:
+ 
+     fn run_last_seq(&self, run_id: &str) -> Result<u64, ErrorBody> {
+         let s = lock(&self.state);
+-        s.runs.get(run_id).map(|r| r.events.len() as u64).ok_or_else(|| bad("unknown run"))
++        s.runs
++            .get(run_id)
++            .map(|r| r.events.len() as u64)
++            .ok_or_else(|| bad("unknown run"))
+     }
+ 
+-    fn run_events(&self, run_id: &str, since_seq: Option<u64>, limit: usize) -> Result<RunEvents, ErrorBody> {
++    fn run_events(
++        &self,
++        run_id: &str,
++        since_seq: Option<u64>,
++        limit: usize,
++    ) -> Result<RunEvents, ErrorBody> {
+         let s = lock(&self.state);
+         let r = s.runs.get(run_id).ok_or_else(|| bad("unknown run"))?;
+         let from = usize::try_from(since_seq.unwrap_or(0)).unwrap_or(usize::MAX);
+Diff in /Users/user/emza/crates/transport/src/memory.rs:129:
+         let events = r.events.iter().skip(from).take(limit).cloned().collect();
+-        Ok(RunEvents { events, last_seq: r.events.len() as u64 })
++        Ok(RunEvents {
++            events,
++            last_seq: r.events.len() as u64,
++        })
+     }
+ }
+ 
+Diff in /Users/user/emza/crates/transport/src/server.rs:14:
+ use std::os::unix::fs::{DirBuilderExt, FileTypeExt, PermissionsExt};
+ use std::os::unix::net::{UnixListener, UnixStream};
+ use std::path::{Path, PathBuf};
+-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+ use std::sync::Arc;
++use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+ use std::time::Duration;
+ 
+ /// Concurrent connections allowed; the next one gets an error frame and is closed.
+Diff in /Users/user/emza/crates/transport/src/server.rs:39:
+ impl fmt::Display for BindError {
+     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+         match self {
+-            BindError::AlreadyRunning(p) => write!(f, "another daemon is listening on {}", p.display()),
++            BindError::AlreadyRunning(p) => {
++                write!(f, "another daemon is listening on {}", p.display())
++            }
+             BindError::NotASocket(p) => write!(f, "{} exists and is not a socket", p.display()),
+             BindError::InsecureDir(p, m) => {
+-                write!(f, "directory {} has mode {m:o}; group/other access not allowed", p.display())
++                write!(
++                    f,
++                    "directory {} has mode {m:o}; group/other access not allowed",
++                    p.display()
++                )
+             }
+             BindError::Io(p, e) => write!(f, "{}: {e}", p.display()),
+         }
+Diff in /Users/user/emza/crates/transport/src/server.rs:72:
+ 
+ impl fmt::Debug for Server {
+     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+-        f.debug_struct("Server").field("path", &self.path).finish_non_exhaustive()
++        f.debug_struct("Server")
++            .field("path", &self.path)
++            .finish_non_exhaustive()
+     }
+ }
+ 
+Diff in /Users/user/emza/crates/transport/src/server.rs:79:
+ /// Binds the socket: parent dir `0700`, stale socket replaced only if nobody answers, socket `0600`.
+-pub fn bind(path: &Path, backend: Arc<dyn Backend>, log: Arc<dyn Log>) -> Result<Server, BindError> {
++pub fn bind(
++    path: &Path,
++    backend: Arc<dyn Backend>,
++    log: Arc<dyn Log>,
++) -> Result<Server, BindError> {
+     let io = |e| BindError::Io(path.to_path_buf(), e);
+     if let Some(dir) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
+         if !dir.exists() {
+Diff in /Users/user/emza/crates/transport/src/server.rs:84:
+-            std::fs::DirBuilder::new().recursive(true).mode(0o700).create(dir).map_err(io)?;
++            std::fs::DirBuilder::new()
++                .recursive(true)
++                .mode(0o700)
++                .create(dir)
++                .map_err(io)?;
+         }
+         let mode = std::fs::metadata(dir).map_err(io)?.permissions().mode() & 0o777;
+         if mode & 0o077 != 0 {
+Diff in /Users/user/emza/crates/transport/src/server.rs:100:
+     let listener = UnixListener::bind(path).map_err(io)?;
+     std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600)).map_err(io)?;
+     listener.set_nonblocking(true).map_err(io)?;
+-    log.log(Level::Info, "listening", &[("socket", path.display().to_string())]);
++    log.log(
++        Level::Info,
++        "listening",
++        &[("socket", path.display().to_string())],
++    );
+     Ok(Server {
+         listener,
+         path: path.to_path_buf(),
+Diff in /Users/user/emza/crates/transport/src/server.rs:198:
+         let _ = stream.set_read_timeout(Some(READ_TICK));
+         let _ = stream.set_write_timeout(Some(WRITE_TIMEOUT));
+         let conn = self.id.to_string();
+-        self.log.log(Level::Debug, "connected", &[("conn", conn.clone())]);
++        self.log
++            .log(Level::Debug, "connected", &[("conn", conn.clone())]);
+         let mut buf: Vec<u8> = Vec::new();
+         let mut subs: BTreeMap<String, Sub> = BTreeMap::new();
+         let mut chunk = [0u8; 8192];
+Diff in /Users/user/emza/crates/transport/src/server.rs:206:
+             match stream.read(&mut chunk) {
+                 Ok(0) => break,
+                 Ok(n) => buf.extend_from_slice(&chunk[..n]),
+-                Err(e) if matches!(e.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut) => {}
++                Err(e)
++                    if matches!(
++                        e.kind(),
++                        std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
++                    ) => {}
+                 Err(_) => break,
+             }
+             loop {
+Diff in /Users/user/emza/crates/transport/src/server.rs:234:
+                 break;
+             }
+         }
+-        self.log.log(Level::Debug, "disconnected", &[("conn", conn)]);
++        self.log
++            .log(Level::Debug, "disconnected", &[("conn", conn)]);
+     }
+ 
+     fn too_large(&self, stream: &mut UnixStream, conn: &str, len: usize) {
+Diff in /Users/user/emza/crates/transport/src/server.rs:241:
+         self.log.log(
+             Level::Warn,
+             "frame too large, closing",
+-            &[("conn", conn.to_owned()), ("bytes", len.to_string()), ("max", MAX_FRAME_BYTES.to_string())],
++            &[
++                ("conn", conn.to_owned()),
++                ("bytes", len.to_string()),
++                ("max", MAX_FRAME_BYTES.to_string()),
++            ],
+         );
+-        let _ = write_frame(stream, &wire::error_frame(None, &wire::frame_too_large(MAX_FRAME_BYTES)));
++        let _ = write_frame(
++            stream,
++            &wire::error_frame(None, &wire::frame_too_large(MAX_FRAME_BYTES)),
++        );
+     }
+ 
+-    fn handle(&self, body: &[u8], stream: &mut UnixStream, subs: &mut BTreeMap<String, Sub>, conn: &str) -> Flow {
++    fn handle(
++        &self,
++        body: &[u8],
++        stream: &mut UnixStream,
++        subs: &mut BTreeMap<String, Sub>,
++        conn: &str,
++    ) -> Flow {
+         let req = match wire::parse_request(body) {
+             Ok(r) => r,
+             Err((rid, e)) => {
+Diff in /Users/user/emza/crates/transport/src/server.rs:253:
+-                self.log.log(Level::Debug, "bad frame", &[("conn", conn.to_owned()), ("code", e.code.clone())]);
++                self.log.log(
++                    Level::Debug,
++                    "bad frame",
++                    &[("conn", conn.to_owned()), ("code", e.code.clone())],
++                );
+                 return send(stream, &wire::error_frame(rid.as_deref(), &e));
+             }
+         };
+Diff in /Users/user/emza/crates/transport/src/server.rs:258:
+         self.log.log(
+             Level::Debug,
+             "request",
+-            &[("conn", conn.to_owned()), ("kind", req.kind().to_owned()), ("request_id", rid.clone())],
++            &[
++                ("conn", conn.to_owned()),
++                ("kind", req.kind().to_owned()),
++                ("request_id", rid.clone()),
++            ],
+         );
+         let reply: Result<Value, ErrorBody> = match req {
+             Request::Thread(ThreadCommand::List { group_id, .. }) => self
+Diff in /Users/user/emza/crates/transport/src/server.rs:265:
+                 .backend
+                 .thread_list(group_id.as_deref())
+                 .map(|t| json!({ "threads": t })),
+-            Request::Thread(ThreadCommand::Create { group_id, title, .. }) => {
+-                self.backend.thread_create(&group_id, &title).map(|t| json!({ "thread": t }))
+-            }
+-            Request::Run(Command::RunStart { thread_id, text, .. }) => {
+-                self.backend.run_start(&thread_id, &text).map(|run_id| {
+-                    subs.insert(run_id.clone(), Sub { sent: 0, request_id: rid.clone() });
+-                    json!({ "run_id": run_id })
+-                })
+-            }
+-            Request::Run(Command::RunInterrupt { run_id, .. }) => {
+-                self.backend.run_interrupt(&run_id).map(|()| json!({ "run_id": run_id }))
+-            }
+-            Request::Run(Command::RunSubscribe { run_id, since_seq, .. }) => {
+-                self.subscribe(&run_id, since_seq, &rid, subs)
+-            }
++            Request::Thread(ThreadCommand::Create {
++                group_id, title, ..
++            }) => self
++                .backend
++                .thread_create(&group_id, &title)
++                .map(|t| json!({ "thread": t })),
++            Request::Run(Command::RunStart {
++                thread_id, text, ..
++            }) => self.backend.run_start(&thread_id, &text).map(|run_id| {
++                subs.insert(
++                    run_id.clone(),
++                    Sub {
++                        sent: 0,
++                        request_id: rid.clone(),
++                    },
++                );
++                json!({ "run_id": run_id })
++            }),
++            Request::Run(Command::RunInterrupt { run_id, .. }) => self
++                .backend
++                .run_interrupt(&run_id)
++                .map(|()| json!({ "run_id": run_id })),
++            Request::Run(Command::RunSubscribe {
++                run_id, since_seq, ..
++            }) => self.subscribe(&run_id, since_seq, &rid, subs),
+         };
+         match reply {
+             Ok(result) => send(stream, &wire::ack(&rid, result)),
+Diff in /Users/user/emza/crates/transport/src/server.rs:304:
+                 retryable: false,
+             });
+         }
+-        subs.insert(run_id.to_owned(), Sub { sent: from, request_id: rid.to_owned() });
++        subs.insert(
++            run_id.to_owned(),
++            Sub {
++                sent: from,
++                request_id: rid.to_owned(),
++            },
++        );
+         Ok(json!({ "run_id": run_id, "last_seq": last }))
+     }
+ 
+Diff in /Users/user/emza/crates/transport/src/server.rs:311:
+     /// Sends new events of every subscribed run; drops a subscription after its terminal event.
+-    fn pump(&self, stream: &mut UnixStream, subs: &mut BTreeMap<String, Sub>) -> std::io::Result<()> {
++    fn pump(
++        &self,
++        stream: &mut UnixStream,
++        subs: &mut BTreeMap<String, Sub>,
++    ) -> std::io::Result<()> {
+         let mut done: Vec<String> = Vec::new();
+         for (run_id, sub) in subs.iter_mut() {
+             match self.backend.run_events(run_id, Some(sub.sent), PAGE) {
+Diff in /Users/user/emza/crates/transport/src/server.rs:321:
+                         let v = serde_json::to_value(&env).map_err(std::io::Error::other)?;
+                         write_frame(stream, &v)?;
+                         sub.sent = env.seq;
+-                        if matches!(env.event, Event::RunCompleted | Event::RunFailed { .. } | Event::RunInterrupted) {
++                        if matches!(
++                            env.event,
++                            Event::RunCompleted | Event::RunFailed { .. } | Event::RunInterrupted
++                        ) {
+                             done.push(run_id.clone());
+                         }
+                     }
+Diff in /Users/user/emza/crates/transport/src/wire.rs:63:
+ 
+ /// Parses one frame. On failure returns the request id when it could be read, plus the error.
+ pub fn parse_request(line: &[u8]) -> Result<Request, (Option<String>, ErrorBody)> {
+-    let v: Value = serde_json::from_slice(line)
+-        .map_err(|_| (None, err(error_code::INVALID_REQUEST, "frame is not valid JSON")))?;
+-    let rid = v.get("request_id").and_then(Value::as_str).map(str::to_owned);
++    let v: Value = serde_json::from_slice(line).map_err(|_| {
++        (
++            None,
++            err(error_code::INVALID_REQUEST, "frame is not valid JSON"),
++        )
++    })?;
++    let rid = v
++        .get("request_id")
++        .and_then(Value::as_str)
++        .map(str::to_owned);
+     let ty = v.get("type").and_then(Value::as_str).unwrap_or("");
+     let bad = |m: &str| (rid.clone(), err(error_code::INVALID_REQUEST, m));
+     if ty.starts_with("thread.") {
+!! fmt: exit 1, expected 0
+== check: cargo check --workspace --all-targets --locked
+    Checking emza-telemetry v0.0.0 (/Users/user/emza/crates/telemetry)
+    Checking emza-server v0.0.0 (/Users/user/emza/apps/server)
+    Checking emza-desktop v0.0.0 (/Users/user/emza/apps/desktop)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.82s
+== clippy: cargo clippy --workspace --all-targets --locked -- -D warnings
+    Checking emza-telemetry v0.0.0 (/Users/user/emza/crates/telemetry)
+    Checking emza-server v0.0.0 (/Users/user/emza/apps/server)
+    Checking emza-desktop v0.0.0 (/Users/user/emza/apps/desktop)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.60s
+== test: cargo test --workspace --locked
+   Compiling emza-server v0.0.0 (/Users/user/emza/apps/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.41s
+     Running unittests src/lib.rs (target/debug/deps/emza_application-03bcbbc7eaa526df)
+
+running 1 test
+test ports::tests::port_error_display_has_code_and_safe_message ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/emza_client-b6a81a5f97c12b26)
+
+running 1 test
+test tests::applies_in_order_drops_duplicates_and_flags_gaps ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/client.rs (target/debug/deps/client-434592d3d7641495)
+
+running 8 tests
+test backoff_caps_at_15s_and_retry_now_resets ... ok
+test unknown_event_is_applied_and_keeps_cursor ... ok
+test disconnect_backoff_then_resume_with_since_seq ... ok
+test duplicates_are_dropped ... ok
+test gap_resubscribes_once_and_does_not_apply_out_of_order ... ok
+test normal_run_applies_in_order ... ok
+test persistent_gap_ends_as_run_lost ... ok
+test poll_is_bounded_per_call ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running unittests src/lib.rs (target/debug/deps/emza_design_system-4ee4e3213316426a)
+
+running 24 tests
+test components::connection_banner::tests::restored_has_no_action ... ok
+test components::attachment_chip::tests::too_large_blocks_warning_does_not ... ok
+test components::connection_banner::tests::reconnecting_shows_attempt_and_retry_now ... ok
+test components::stream_text::tests::cursor_only_while_streaming ... ok
+test components::run_footer::tests::no_usage_prints_unknown_not_zero ... ok
+test components::message_bubble::tests::labels ... ok
+test components::tests::no_hex_color_literals_in_apps_desktop ... ok
+test components::thread_row::tests::aria_label_names_title_status_unread ... ok
+test components::unknown::tests::estimated_has_tilde_and_label ... ok
+test components::unknown::tests::observed_has_source_label ... ok
+test components::unknown::tests::unknown_displays_word_not_zero ... ok
+test tests::body_text_meets_wcag_aa_on_window_and_surface ... ok
+test tests::secondary_text_meets_aa_on_window ... ok
+test theme::tests::dark_and_light_differ ... ok
+test theme::tests::white_and_black_round_trip ... ok
+test components::tests::disabled_tab_is_not_focusable ... ok
+test components::tests::footer_without_usage_says_tokens_unknown ... ok
+test components::tests::thread_row_has_a11y_label_and_long_title_does_not_overflow ... ok
+test components::tests::bubble_and_composer_frame_render ... ok
+test components::tests::banner_is_status_role_with_text_and_action ... ok
+test components::tests::dark_and_light_paint_differently_and_stay_readable ... ok
+test components::tests::stream_text_shows_cursor_and_is_live_region ... ok
+test components::tests::too_large_chip_states_reason_in_text ... ok
+test components::tests::unknown_value_renders_word_unknown_never_zero ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running unittests src/main.rs (target/debug/deps/emza_desktop-101834164b2adc6e)
+
+running 44 tests
+test dev_source::tests::duplicates_are_replayed_but_dedupe_drops_them ... ok
+test dev_source::tests::every_scenario_parses_with_valid_timestamps ... ok
+test dev_source::tests::missing_usage_stays_none_not_zero ... ok
+test dev_source::tests::poll_releases_events_by_elapsed_time_in_order ... ok
+test dev_source::tests::spawn_delivers_all_and_stops_when_receiver_dropped ... ok
+test dev_source::tests::speed_scales_total_and_bad_speed_falls_back ... ok
+test dev_source::tests::unknown_event_keeps_seq ... ok
+test live_source::tests::debug_selector_uses_dev_only_when_no_live_client_is_available ... ok
+test live_source::tests::live_source_delivers_ordered_events_and_drops_replayed_duplicates ... ok
+test shell::layout::tests::breakpoints_collapse_sidebar_then_drawer ... ok
+test shell::layout::tests::inspector_closed_by_default_layout ... ok
+test shell::layout::tests::inspector_overlays_below_1100 ... ok
+test shell::layout::tests::overlay_never_wider_than_window ... ok
+test shell::layout::tests::wide_window_docks_both_panes ... ok
+test shell::layout::tests::widths_are_clamped ... ok
+test shell::prefs::tests::default_has_inspector_closed ... ok
+test shell::prefs::tests::garbage_falls_back_and_clamps ... ok
+test shell::prefs::tests::missing_file_gives_defaults ... ok
+test shell::prefs::tests::round_trips ... ok
+test chat::tests::s3_10_two_thousand_messages_mount_only_a_window_of_rows ... ok
+test shell::tests::connection_badge_always_carries_text ... ok
+test chat::tests::s3_6_retry_keeps_error_and_starts_a_separate_row ... ok
+test chat::tests::s3_11_and_s3_12_stream_and_status_have_accessible_text_and_no_reasoning_ui ... ok
+test chat::tests::s3_1_user_and_starting_show_at_first_frame_then_first_delta ... ok
+test shell::tests::empty_state_offers_create_project_and_sidebar_only_has_settings ... ok
+test chat::tests::s3_5_unconfirmed_stop_stays_unconfirmed_until_fixture_ack ... ok
+test shell::tests::drawer_mode_opens_sidebar_over_main_at_single_pane ... ok
+test shell::tests::runtime_down_banner_offers_restart_and_does_not_fake_data ... ok
+test shell::tests::s1_1_loading_shows_frame_skeleton_and_status_text ... ok
+test shell::tests::palette_and_settings_open_and_escape_closes ... ok
+test chat::tests::s3_4_stop_shows_pending_and_ack_freezes_partial ... ok
+test shell::tests::s1_4_text_contrast_meets_aa_in_both_themes ... ok
+test shell::tests::s1_3_inspector_toggle_shortcut_opens_and_closes ... ok
+test shell::tests::s1_3_sidebar_resize_by_drag_and_keyboard_is_clamped_and_state_updates ... ok
+test shell::tests::shortcuts_map_and_apply ... ok
+test shell::tests::s1_4_appearance_switch_is_immediate ... ok
+test shell::tests::s1_6_loading_skeleton_is_static ... ok
+test shell::tests::s1_3_inspector_closed_first_launch_and_prefs_applied ... ok
+test shell::tests::s1_5_tab_order_follows_regions_and_focus_is_visible ... ok
+test shell::tests::unknown_connection_says_unknown_never_connected ... ok
+test shell::tests::s1_2_narrow_window_does_not_clip_composer_or_scroll_horizontally ... ok
+test chat::tests::s3_9_code_copies_and_wide_table_scrolls_inside_reply ... ok
+test chat::tests::all_seven_protocol_fixtures_project_into_headless_chat ... ok
+test chat::tests::s3_2_and_s3_3_streaming_growth_keeps_scroll_and_jump_resumes_follow ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.93s
+
+     Running unittests src/lib.rs (target/debug/deps/emza_domain-aef9c2fa042fb936)
+
+running 6 tests
+test run::tests::happy_path_streams_then_completes ... ok
+test ids::tests::accepts_valid_id_and_round_trips ... ok
+test run::tests::interrupt_only_settles_on_ack ... ok
+test run::tests::terminal_states_reject_every_event ... ok
+test run::tests::disconnect_resyncs_or_becomes_lost_never_fake_completed ... ok
+test ids::tests::rejects_empty_long_and_invalid_ids ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/emza_plugin_host-e6ee278daceef343)
+
+running 2 tests
+test tests::ignores_malformed_unknown_and_other_run_events ... ok
+test tests::provider_supplied_failure_text_is_not_forwarded ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mock_provider.rs (target/debug/deps/mock_provider-590bb56fb64aeb8e)
+
+running 15 tests
+test unix::env_allowlist_is_enforced_by_the_host ... ok
+test mock_refuses_to_run_outside_dev_or_test ... ok
+test provider_failure_keeps_safe_code_and_classification ... ok
+test hello_and_stream_use_the_sdk_and_preserve_tool_and_usage_details ... ok
+test absent_usage_stays_absent_on_consecutive_runs ... ok
+test oversized_encoded_command_does_not_start_a_run ... ok
+test interrupt_ack_ends_the_run ... ok
+test crash_fails_only_the_active_provider ... ok
+test unix::dropping_host_reaps_an_active_mock ... ok
+test unsupported_interrupt_leaves_run_active ... ok
+test unix::rejects_incompatible_sdk_version ... ok
+test unix::oversized_stdout_frame_fails_active_run_and_reaps_child ... ok
+test unix::missing_hello_deadline_and_spawn_failure_are_reported ... ok
+test unix::idle_timeout_fails_run_and_reaps_mock ... ok
+test unix::provider_that_never_reads_stdin_is_reaped_on_write_timeout ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+     Running unittests src/lib.rs (target/debug/deps/emza_protocol-f94f0edfeb71d6d0)
+
+running 10 tests
+test tests::wire_shape_is_flat_with_dotted_type ... ok
+test tests::missing_envelope_field_is_rejected ... ok
+test tests::rfc3339_shape_check ... ok
+test tests::commands_round_trip ... ok
+test tests::extra_fields_on_known_events_are_ignored ... ok
+test tests::missing_capabilities_mean_unsupported ... ok
+test tests::unknown_event_type_decodes_to_unknown_and_keeps_envelope ... ok
+test tests::known_event_missing_required_field_is_error_not_unknown ... ok
+test tests::missing_usage_numbers_are_none_not_zero ... ok
+test tests::every_known_event_round_trips ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fixtures.rs (target/debug/deps/fixtures-c363ef0873b67d2f)
+
+running 9 tests
+test unknown_event_is_kept_with_its_seq_and_stream_continues ... ok
+test failed_run_carries_error_body_and_unmeasured_tool_duration ... ok
+test missing_usage_is_none_and_provider_usage_is_numbers ... ok
+test duplicates_collapse_to_seq_1_to_5 ... ok
+test capabilities_decide_whether_stop_is_shown ... ok
+test event_ids_are_unique_unless_the_event_is_a_redelivery ... ok
+test non_duplicate_fixtures_have_gapless_seq_from_one ... ok
+test each_run_ends_with_exactly_one_terminal_event ... ok
+test every_fixture_decodes_and_re_encodes_losslessly ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/emza_providers_mock-f335979716b5e052)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/emza_providers_mock-901bfe80c985049c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/scenarios.rs (target/debug/deps/scenarios-88bf54bf0d92dae1)
+
+running 15 tests
+test interrupt_for_unknown_run_and_second_start_are_rejected ... ok
+test disconnect_scenario_exits_without_terminal_event ... ok
+test error_scenario_keeps_partial_text_then_fails_with_code ... ok
+test only_dev_and_test_channels_allow_the_mock ... ok
+test no_interrupt_scenario_declares_unsupported_and_keeps_running ... ok
+test no_usage_scenario_has_no_usage_event_and_declares_unknown ... ok
+test usage_scenario_reports_provider_usage_and_completes ... ok
+test slow_scenario_first_delta_is_late_and_interrupt_stops_it ... ok
+test fixtures_map_and_unknown_lines_are_skipped ... ok
+test every_scenario_is_deterministic ... ok
+test binary_disconnect_scenario_dies_with_exit_3_and_no_terminal_line ... ok
+test binary_fake_clock_streams_usage_scenario_over_stdio ... ok
+test binary_refuses_outside_dev_test_channel_with_78 ... ok
+test binary_real_clock_interrupt_is_acked_quickly_and_text_stops ... ok
+test binary_rejects_bad_arguments_with_64 ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running unittests src/lib.rs (target/debug/deps/emza_runtime-107bd41e94b89856)
+
+running 8 tests
+test service::tests::publishes_safe_failed_body_without_synthesizing_completion ... ok
+test service::tests::rejects_queue_overflow_before_writing_and_dispatches_fifo ... ok
+test service::tests::completion_can_win_the_interrupt_race ... ok
+test service::tests::retains_event_across_storage_failed_attempts_without_duplicate_append ... ok
+test service::tests::requires_ack_and_never_sends_duplicate_interrupt ... ok
+test service::tests::interrupt_send_failure_becomes_one_terminal_failure ... ok
+test service::tests::handles_unsupported_interrupt_without_ending_run ... ok
+test service::tests::orders_and_persists_events_without_any_subscriber ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/emza_sdk-11c935b3c0c10580)
+
+running 3 tests
+test tests::unknown_provider_event_decodes_to_unknown ... ok
+test tests::host_command_uses_snake_case_tags ... ok
+test tests::usage_none_round_trips_as_null_not_zero ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/emza_server-32a4fecab0357b45)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/emza_storage-f126ccfa23274e0b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/store.rs (target/debug/deps/store-58ff36da683a0459)
+
+running 11 tests
+test invalid_input_and_unknown_parents_are_refused ... ok
+test errors_carry_no_sql_or_path ... ok
+test duplicate_seq_is_rejected_and_keeps_the_first_event ... ok
+test messages_keep_insertion_order_with_distinct_ids ... ok
+test terminal_run_state_cannot_be_overwritten ... ok
+test queries_never_cross_group_or_thread_scope ... ok
+test threads_are_ordered_by_latest_activity_and_unicode_survives ... ok
+test new_and_reopened_db_report_the_same_version ... ok
+test database_from_a_newer_build_is_refused_untouched ... ok
+test restart_replays_every_event_and_since_seq_is_exclusive ... ok
+test migration_rolls_back_to_zero_and_forward_again ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/lib.rs (target/debug/deps/emza_telemetry-fb461498db428c85)
+
+running 3 tests
+test tests::format_line_cannot_be_forged_with_newlines ... ok
+test tests::redact_masks_keys_bearer_and_assignments ... ok
+test tests::redacted_never_prints_the_value ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/emza_transport-3ff23033233eb76b)
+
+running 1 test
+test tests::rejects_frame_over_limit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/xtask-c8e22178863856ad)
+
+running 4 tests
+test tests::detects_cycle ... ok
+test tests::clean_graph_passes ... ok
+test tests::rejects_forbidden_and_undeclared_edges ... ok
+test tests::rejects_denied_and_unallowed_external_crates ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests emza_application
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests emza_client
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests emza_design_system
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests emza_domain
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests emza_plugin_host
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests emza_protocol
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests emza_providers_mock
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests emza_runtime
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests emza_sdk
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests emza_storage
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests emza_telemetry
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests emza_transport
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== doctest: cargo test --workspace --doc --locked
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+   Doc-tests emza_application
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests emza_client
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests emza_design_system
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests emza_domain
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests emza_plugin_host
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests emza_protocol
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests emza_providers_mock
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests emza_runtime
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests emza_sdk
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests emza_storage
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests emza_telemetry
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests emza_transport
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== check-architecture: cargo run --quiet --locked -p xtask -- check-architecture
+OK check-architecture: 15 crates, 24 internal edges, 11 external edges
+== arch-selftest: cargo run --quiet --locked -p xtask -- check-architecture --inject domain:storage
+INJECT domain -> storage
+FAIL UNDECLARED domain -> storage (add it to deps crate or remove the dependency)
+FAIL FORBIDDEN domain -> storage (rule: pure -> *)
+FAIL CYCLE application -> domain -> storage -> application
+== check-graph: check_graph
+crate: 30 node, 89 cạnh, 13 rule cấm, max depth 3
+delivery: 64 node, 171 cạnh (6 mềm)
+POC đợt 1: P01 P08 P10 P14
+POC đợt 2: P02 P03 P09 P11 P13
+POC đợt 3: P04 P06 P15 P16
+POC đợt 4: P05 P07
+POC đợt 5: P12
+Nhánh tài nguyên user: P02.real P03.real P04.real P05.real P07.real P11.remote P12.remote
+USER-accounts-spend: gate khai báo M3, milestone sớm nhất phụ thuộc cứng = M3
+USER-hardware-p11: gate khai báo M5, milestone sớm nhất phụ thuộc cứng = M5
+Cạnh mềm: M1->~P02.real M1->~P03.real M1->~P04.real M1->~P05.real M1->~P11.remote M1->~P12.remote
+Cạnh bắt buộc: 7 node gate, 57 cạnh trực tiếp; M1 cứng tới 16 POC cơ sở
+QA order 1..16 là topological order hợp lệ
+RESULT: PASS (không cycle, không cạnh bị cấm, tên đều đã khai báo, policy gate USER đúng, đủ cạnh bắt buộc theo gate)
+== graph-selftest: check_graph --inject-crate domain:storage
+INJECT --inject-crate domain -> storage
+crate: 30 node, 90 cạnh, 13 rule cấm, max depth 2
+delivery: 64 node, 171 cạnh (6 mềm)
+POC đợt 1: P01 P08 P10 P14
+POC đợt 2: P02 P03 P09 P11 P13
+POC đợt 3: P04 P06 P15 P16
+POC đợt 4: P05 P07
+POC đợt 5: P12
+Nhánh tài nguyên user: P02.real P03.real P04.real P05.real P07.real P11.remote P12.remote
+USER-accounts-spend: gate khai báo M3, milestone sớm nhất phụ thuộc cứng = M3
+USER-hardware-p11: gate khai báo M5, milestone sớm nhất phụ thuộc cứng = M5
+Cạnh mềm: M1->~P02.real M1->~P03.real M1->~P04.real M1->~P05.real M1->~P11.remote M1->~P12.remote
+Cạnh bắt buộc: 7 node gate, 57 cạnh trực tiếp; M1 cứng tới 16 POC cơ sở
+QA order 1..16 là topological order hợp lệ
+ERROR FORBIDDEN domain -> storage (rule: pure -> *)
+ERROR crate: CYCLE giữa các node: application, domain, storage
+RESULT: FAIL (2 lỗi)
+== cargo-deny: cargo deny check
+warning[duplicate]: found 2 duplicate entries for crate 'bitflags'
+   ┌─ /Users/user/emza/Cargo.lock:40:1
+   │  
+40 │ ╭ bitflags 1.3.2 registry+https://github.com/rust-lang/crates.io-index
+41 │ │ bitflags 2.13.2 registry+https://github.com/rust-lang/crates.io-index
+   │ ╰─────────────────────────────────────────────────────────────────────┘ lock entries
+   │  
+   ├ bitflags v1.3.2
+     ├── core-graphics v0.23.2
+     │   └── winit v0.30.13
+     │       └── rune v0.0.1
+     │           ├── emza-design-system v0.0.0
+     │           │   └── emza-desktop v0.0.0
+     │           └── emza-desktop v0.0.0 (*)
+     ├── core-graphics-types v0.1.3
+     │   └── core-graphics v0.23.2 (*)
+     ├── png v0.17.16
+     │   └── tiny-skia v0.11.4
+     │       ├── resvg v0.45.1
+     │       │   └── rune-image v0.0.1
+     │       │       ├── rune v0.0.1 (*)
+     │       │       ├── rune-media v0.0.1
+     │       │       │   └── rune v0.0.1 (*)
+     │       │       └── rune-text v0.0.1
+     │       │           ├── rune v0.0.1 (*)
+     │       │           └── rune-edit v0.0.1
+     │       │               └── rune v0.0.1 (*)
+     │       └── sctk-adwaita v0.10.1
+     │           └── winit v0.30.13 (*)
+     ├── redox_syscall v0.4.1
+     │   └── winit v0.30.13 (*)
+     └── symphonia-core v0.5.5
+         ├── symphonia v0.5.5
+         │   └── rune-media v0.0.1 (*)
+         ├── symphonia-codec-vorbis v0.5.5
+         │   └── symphonia v0.5.5 (*)
+         ├── symphonia-format-mkv v0.5.5
+         │   └── symphonia v0.5.5 (*)
+         ├── symphonia-format-ogg v0.5.5
+         │   └── symphonia v0.5.5 (*)
+         ├── symphonia-metadata v0.5.5
+         │   ├── symphonia v0.5.5 (*)
+         │   ├── symphonia-format-mkv v0.5.5 (*)
+         │   ├── symphonia-format-ogg v0.5.5 (*)
+         │   └── symphonia-utils-xiph v0.5.5
+         │       ├── symphonia-codec-vorbis v0.5.5 (*)
+         │       ├── symphonia-format-mkv v0.5.5 (*)
+         │       └── symphonia-format-ogg v0.5.5 (*)
+         └── symphonia-utils-xiph v0.5.5 (*)
+   ├ bitflags v2.13.2
+     ├── android-activity v0.6.1
+     │   └── winit v0.30.13
+     │       └── rune v0.0.1
+     │           ├── emza-design-system v0.0.0
+     │           │   └── emza-desktop v0.0.0
+     │           └── emza-desktop v0.0.0 (*)
+     ├── calloop v0.13.0
+     │   ├── calloop-wayland-source v0.3.0
+     │   │   └── smithay-client-toolkit v0.19.2
+     │   │       ├── sctk-adwaita v0.10.1
+     │   │       │   └── winit v0.30.13 (*)
+     │   │       └── winit v0.30.13 (*)
+     │   ├── smithay-client-toolkit v0.19.2 (*)
+     │   └── winit v0.30.13 (*)
+     ├── harfrust v0.12.0
+     │   └── parley_engine v0.12.0
+     │       ├── parley v0.12.0
+     │       │   ├── rune v0.0.1 (*)
+     │       │   ├── rune-edit v0.0.1
+     │       │   │   └── rune v0.0.1 (*)
+     │       │   └── rune-text v0.0.1
+     │       │       ├── rune v0.0.1 (*)
+     │       │       └── rune-edit v0.0.1 (*)
+     │       └── rune-text v0.0.1 (*)
+     ├── libredox v0.1.25
+     │   └── orbclient v0.3.55
+     │       └── winit v0.30.13 (*)
+     ├── naga v30.0.1
+     │   ├── wgpu-core v30.0.1
+     │   │   └── wgpu v30.0.1
+     │   │       ├── rune v0.0.1 (*)
+     │   │       ├── rune-gpu v0.0.1
+     │   │       │   ├── rune v0.0.1 (*)
+     │   │       │   └── rune-media v0.0.1
+     │   │       │       └── rune v0.0.1 (*)
+     │   │       ├── rune-media v0.0.1 (*)
+     │   │       └── rune-staging v0.0.1
+     │   │           ├── rune v0.0.1 (*)
+     │   │           ├── rune-gpu v0.0.1 (*)
+     │   │           └── rune-media v0.0.1 (*)
+     │   ├── wgpu-hal v30.0.1
+     │   │   ├── wgpu v30.0.1 (*)
+     │   │   ├── wgpu-core v30.0.1 (*)
+     │   │   ├── wgpu-core-deps-apple v30.0.1
+     │   │   │   └── wgpu-core v30.0.1 (*)
+     │   │   ├── wgpu-core-deps-emscripten v30.0.2
+     │   │   │   └── wgpu-core v30.0.1 (*)
+     │   │   └── wgpu-core-deps-windows-linux-android v30.0.2
+     │   │       └── wgpu-core v30.0.1 (*)
+     │   └── wgpu-naga-bridge v30.0.1
+     │       ├── rune-gpu v0.0.1 (*)
+     │       ├── wgpu-core v30.0.1 (*)
+     │       └── wgpu-hal v30.0.1 (*)
+     ├── ndk v0.9.0
+     │   ├── android-activity v0.6.1 (*)
+     │   └── winit v0.30.13 (*)
+     ├── objc2-app-kit v0.2.2
+     │   ├── accesskit_macos v0.27.2
+     │   │   └── rune v0.0.1 (*)
+     │   └── winit v0.30.13 (*)
+     ├── objc2-app-kit v0.3.2
+     │   ├── arboard v3.7.0
+     │   │   └── rune v0.0.1 (*)
+     │   ├── rune v0.0.1 (*)
+     │   └── rune-spell v0.0.1
+     │       └── rune v0.0.1 (*)
+     ├── objc2-av-foundation v0.3.2
+     │   └── rune-media v0.0.1 (*)
+     ├── objc2-core-foundation v0.3.2
+     │   ├── arboard v3.7.0 (*)
+     │   ├── fontique v0.12.0
+     │   │   ├── parley v0.12.0 (*)
+     │   │   ├── parley_engine v0.12.0 (*)
+     │   │   └── rune-text v0.0.1 (*)
+     │   ├── objc2-app-kit v0.3.2 (*)
+     │   ├── objc2-av-foundation v0.3.2 (*)
+     │   ├── objc2-core-graphics v0.3.2
+     │   │   ├── arboard v3.7.0 (*)
+     │   │   ├── objc2-app-kit v0.3.2 (*)
+     │   │   ├── objc2-av-foundation v0.3.2 (*)
+     │   │   ├── objc2-core-video v0.3.2
+     │   │   │   ├── objc2-av-foundation v0.3.2 (*)
+     │   │   │   ├── rune v0.0.1 (*)
+     │   │   │   └── rune-media v0.0.1 (*)
+     │   │   ├── objc2-quartz-core v0.3.2
+     │   │   │   ├── raw-window-metal v1.1.0
+     │   │   │   │   ├── rune-gpu v0.0.1 (*)
+     │   │   │   │   └── wgpu-hal v30.0.1 (*)
+     │   │   │   ├── rune-gpu v0.0.1 (*)
+     │   │   │   └── wgpu-hal v30.0.1 (*)
+     │   │   ├── rune v0.0.1 (*)
+     │   │   ├── rune-gpu v0.0.1 (*)
+     │   │   ├── rune-media v0.0.1 (*)
+     │   │   └── wgpu-hal v30.0.1 (*)
+     │   ├── objc2-core-media v0.3.2
+     │   │   ├── objc2-av-foundation v0.3.2 (*)
+     │   │   └── rune-media v0.0.1 (*)
+     │   ├── objc2-core-text v0.3.2
+     │   │   ├── fontique v0.12.0 (*)
+     │   │   └── rune-text v0.0.1 (*)
+     │   ├── objc2-core-video v0.3.2 (*)
+     │   ├── objc2-foundation v0.3.2
+     │   │   ├── arboard v3.7.0 (*)
+     │   │   ├── fontique v0.12.0 (*)
+     │   │   ├── objc2-app-kit v0.3.2 (*)
+     │   │   ├── objc2-av-foundation v0.3.2 (*)
+     │   │   ├── objc2-metal v0.3.2
+     │   │   │   ├── objc2-core-video v0.3.2 (*)
+     │   │   │   ├── objc2-quartz-core v0.3.2 (*)
+     │   │   │   ├── rune v0.0.1 (*)
+     │   │   │   ├── rune-gpu v0.0.1 (*)
+     │   │   │   ├── rune-media v0.0.1 (*)
+     │   │   │   └── wgpu-hal v30.0.1 (*)
+     │   │   ├── objc2-quartz-core v0.3.2 (*)
+     │   │   ├── raw-window-metal v1.1.0 (*)
+     │   │   ├── rune v0.0.1 (*)
+     │   │   ├── rune-gpu v0.0.1 (*)
+     │   │   ├── rune-image v0.0.1
+     │   │   │   ├── rune v0.0.1 (*)
+     │   │   │   ├── rune-media v0.0.1 (*)
+     │   │   │   └── rune-text v0.0.1 (*)
+     │   │   ├── rune-media v0.0.1 (*)
+     │   │   ├── rune-spell v0.0.1 (*)
+     │   │   └── wgpu-hal v30.0.1 (*)
+     │   ├── objc2-io-surface v0.3.2
+     │   │   ├── objc2-core-video v0.3.2 (*)
+     │   │   └── rune-media v0.0.1 (*)
+     │   ├── objc2-metal v0.3.2 (*)
+     │   ├── objc2-quartz-core v0.3.2 (*)
+     │   ├── raw-window-metal v1.1.0 (*)
+     │   ├── rune v0.0.1 (*)
+     │   ├── rune-gpu v0.0.1 (*)
+     │   ├── rune-media v0.0.1 (*)
+     │   ├── rune-text v0.0.1 (*)
+     │   └── wgpu-hal v30.0.1 (*)
+     ├── objc2-core-graphics v0.3.2 (*)
+     ├── objc2-core-media v0.3.2 (*)
+     ├── objc2-core-text v0.3.2 (*)
+     ├── objc2-core-video v0.3.2 (*)
+     ├── objc2-foundation v0.2.2
+     │   ├── accesskit_macos v0.27.2 (*)
+     │   ├── objc2-app-kit v0.2.2 (*)
+     │   ├── objc2-ui-kit v0.2.2
+     │   │   └── winit v0.30.13 (*)
+     │   └── winit v0.30.13 (*)
+     ├── objc2-foundation v0.3.2 (*)
+     ├── objc2-io-surface v0.3.2 (*)
+     ├── objc2-metal v0.3.2 (*)
+     ├── objc2-quartz-core v0.3.2 (*)
+     ├── objc2-ui-kit v0.2.2 (*)
+     ├── png v0.18.1
+     │   ├── image v0.25.10
+     │   │   ├── arboard v3.7.0 (*)
+     │   │   ├── rune v0.0.1 (*)
+     │   │   └── rune-image v0.0.1 (*)
+     │   └── rune v0.0.1 (*)
+     ├── redox_syscall v0.5.18
+     │   └── parking_lot_core v0.9.12
+     │       └── parking_lot v0.12.5
+     │           ├── arboard v3.7.0 (*)
+     │           ├── rune-gpu v0.0.1 (*)
+     │           ├── wgpu v30.0.1 (*)
+     │           ├── wgpu-core v30.0.1 (*)
+     │           └── wgpu-hal v30.0.1 (*)
+     ├── redox_syscall v0.9.5
+     │   └── libredox v0.1.25 (*)
+     ├── rusqlite v0.43.0
+     │   └── emza-storage v0.0.0
+     │       └── emza-server v0.0.0
+     ├── rustix v0.38.44
+     │   ├── calloop v0.13.0 (*)
+     │   ├── calloop-wayland-source v0.3.0 (*)
+     │   ├── smithay-client-toolkit v0.19.2 (*)
+     │   └── winit v0.30.13 (*)
+     ├── rustix v1.1.6
+     │   ├── async-io v2.6.0
+     │   │   ├── async-process v2.5.0
+     │   │   │   └── zbus v5.19.0
+     │   │   │       ├── accesskit_unix v0.24.1
+     │   │   │       │   └── rune v0.0.1 (*)
+     │   │   │       ├── atspi-common v0.13.0
+     │   │   │       │   ├── accesskit_atspi_common v0.21.1
+     │   │   │       │   │   └── accesskit_unix v0.24.1 (*)
+     │   │   │       │   ├── atspi v0.29.0
+     │   │   │       │   │   └── accesskit_unix v0.24.1 (*)
+     │   │   │       │   └── atspi-proxies v0.13.0
+     │   │   │       │       └── atspi v0.29.0 (*)
+     │   │   │       ├── atspi-proxies v0.13.0 (*)
+     │   │   │       └── rune v0.0.1 (*)
+     │   │   ├── async-signal v0.2.14
+     │   │   │   └── async-process v2.5.0 (*)
+     │   │   ├── rune v0.0.1 (*)
+     │   │   └── zbus v5.19.0 (*)
+     │   ├── async-process v2.5.0 (*)
+     │   ├── async-signal v0.2.14 (*)
+     │   ├── gethostname v1.1.0
+     │   │   └── x11rb v0.13.2
+     │   │       ├── arboard v3.7.0 (*)
+     │   │       ├── rune v0.0.1 (*)
+     │   │       └── winit v0.30.13 (*)
+     │   ├── polling v3.11.0
+     │   │   ├── async-io v2.6.0 (*)
+     │   │   └── calloop v0.13.0 (*)
+     │   ├── tempfile v3.27.0
+     │   │   └── uds_windows v1.2.1
+     │   │       └── zbus v5.19.0 (*)
+     │   ├── wayland-backend v0.3.17
+     │   │   ├── calloop-wayland-source v0.3.0 (*)
+     │   │   ├── rune v0.0.1 (*)
+     │   │   ├── smithay-client-toolkit v0.19.2 (*)
+     │   │   ├── wayland-client v0.31.15
+     │   │   │   ├── calloop-wayland-source v0.3.0 (*)
+     │   │   │   ├── rune v0.0.1 (*)
+     │   │   │   ├── rune-gpu v0.0.1 (*)
+     │   │   │   ├── smithay-client-toolkit v0.19.2 (*)
+     │   │   │   ├── wayland-cursor v0.31.14
+     │   │   │   │   └── smithay-client-toolkit v0.19.2 (*)
+     │   │   │   ├── wayland-protocols v0.32.13
+     │   │   │   │   ├── rune v0.0.1 (*)
+     │   │   │   │   ├── rune-gpu v0.0.1 (*)
+     │   │   │   │   ├── smithay-client-toolkit v0.19.2 (*)
+     │   │   │   │   ├── wayland-protocols-plasma v0.3.12
+     │   │   │   │   │   ├── rune v0.0.1 (*)
+     │   │   │   │   │   └── winit v0.30.13 (*)
+     │   │   │   │   ├── wayland-protocols-wlr v0.3.12
+     │   │   │   │   │   ├── rune v0.0.1 (*)
+     │   │   │   │   │   ├── smithay-client-toolkit v0.19.2 (*)
+     │   │   │   │   │   └── wl-clipboard-rs v0.9.5
+     │   │   │   │   │       └── arboard v3.7.0 (*)
+     │   │   │   │   ├── winit v0.30.13 (*)
+     │   │   │   │   └── wl-clipboard-rs v0.9.5 (*)
+     │   │   │   ├── wayland-protocols-plasma v0.3.12 (*)
+     │   │   │   ├── wayland-protocols-wlr v0.3.12 (*)
+     │   │   │   ├── winit v0.30.13 (*)
+     │   │   │   └── wl-clipboard-rs v0.9.5 (*)
+     │   │   ├── wayland-csd-frame v0.3.0
+     │   │   │   └── smithay-client-toolkit v0.19.2 (*)
+     │   │   ├── wayland-protocols v0.32.13 (*)
+     │   │   ├── wayland-protocols-plasma v0.3.12 (*)
+     │   │   ├── wayland-protocols-wlr v0.3.12 (*)
+     │   │   ├── winit v0.30.13 (*)
+     │   │   └── wl-clipboard-rs v0.9.5 (*)
+     │   ├── wayland-client v0.31.15 (*)
+     │   ├── wayland-cursor v0.31.14 (*)
+     │   ├── wl-clipboard-rs v0.9.5 (*)
+     │   ├── x11rb v0.13.2 (*)
+     │   └── zbus v5.19.0 (*)
+     ├── smithay-client-toolkit v0.19.2 (*)
+     ├── spirv v0.4.0+sdk-1.4.341.0
+     │   └── naga v30.0.1 (*)
+     ├── wayland-client v0.31.15 (*)
+     ├── wayland-csd-frame v0.3.0 (*)
+     ├── wayland-protocols v0.32.13 (*)
+     ├── wayland-protocols-plasma v0.3.12 (*)
+     ├── wayland-protocols-wlr v0.3.12 (*)
+     ├── wgpu v30.0.1 (*)
+     ├── wgpu-core v30.0.1 (*)
+     ├── wgpu-hal v30.0.1 (*)
+     ├── wgpu-types v30.0.1
+     │   ├── wgpu v30.0.1 (*)
+     │   ├── wgpu-core v30.0.1 (*)
+     │   ├── wgpu-hal v30.0.1 (*)
+     │   └── wgpu-naga-bridge v30.0.1 (*)
+     ├── winit v0.30.13 (*)
+     └── xkbcommon-dl v0.4.2
+         └── winit v0.30.13 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'block2'
+   ┌─ /Users/user/emza/Cargo.lock:43:1
+   │  
+43 │ ╭ block2 0.5.1 registry+https://github.com/rust-lang/crates.io-index
+44 │ │ block2 0.6.2 registry+https://github.com/rust-lang/crates.io-index
+   │ ╰──────────────────────────────────────────────────────────────────┘ lock entries
+   │  
+   ├ block2 v0.5.1
+     ├── objc2-foundation v0.2.2
+     │   ├── accesskit_macos v0.27.2
+     │   │   └── rune v0.0.1
+     │   │       ├── emza-design-system v0.0.0
+     │   │       │   └── emza-desktop v0.0.0
+     │   │       └── emza-desktop v0.0.0 (*)
+     │   ├── objc2-app-kit v0.2.2
+     │   │   ├── accesskit_macos v0.27.2 (*)
+     │   │   └── winit v0.30.13
+     │   │       └── rune v0.0.1 (*)
+     │   ├── objc2-ui-kit v0.2.2
+     │   │   └── winit v0.30.13 (*)
+     │   └── winit v0.30.13 (*)
+     └── winit v0.30.13 (*)
+   ├ block2 v0.6.2
+     ├── objc2-metal v0.3.2
+     │   ├── objc2-core-video v0.3.2
+     │   │   ├── objc2-av-foundation v0.3.2
+     │   │   │   └── rune-media v0.0.1
+     │   │   │       └── rune v0.0.1
+     │   │   │           ├── emza-design-system v0.0.0
+     │   │   │           │   └── emza-desktop v0.0.0
+     │   │   │           └── emza-desktop v0.0.0 (*)
+     │   │   ├── rune v0.0.1 (*)
+     │   │   └── rune-media v0.0.1 (*)
+     │   ├── objc2-quartz-core v0.3.2
+     │   │   ├── raw-window-metal v1.1.0
+     │   │   │   ├── rune-gpu v0.0.1
+     │   │   │   │   ├── rune v0.0.1 (*)
+     │   │   │   │   └── rune-media v0.0.1 (*)
+     │   │   │   └── wgpu-hal v30.0.1
+     │   │   │       ├── wgpu v30.0.1
+     │   │   │       │   ├── rune v0.0.1 (*)
+     │   │   │       │   ├── rune-gpu v0.0.1 (*)
+     │   │   │       │   ├── rune-media v0.0.1 (*)
+     │   │   │       │   └── rune-staging v0.0.1
+     │   │   │       │       ├── rune v0.0.1 (*)
+     │   │   │       │       ├── rune-gpu v0.0.1 (*)
+     │   │   │       │       └── rune-media v0.0.1 (*)
+     │   │   │       ├── wgpu-core v30.0.1
+     │   │   │       │   └── wgpu v30.0.1 (*)
+     │   │   │       ├── wgpu-core-deps-apple v30.0.1
+     │   │   │       │   └── wgpu-core v30.0.1 (*)
+     │   │   │       ├── wgpu-core-deps-emscripten v30.0.2
+     │   │   │       │   └── wgpu-core v30.0.1 (*)
+     │   │   │       └── wgpu-core-deps-windows-linux-android v30.0.2
+     │   │   │           └── wgpu-core v30.0.1 (*)
+     │   │   ├── rune-gpu v0.0.1 (*)
+     │   │   └── wgpu-hal v30.0.1 (*)
+     │   ├── rune v0.0.1 (*)
+     │   ├── rune-gpu v0.0.1 (*)
+     │   ├── rune-media v0.0.1 (*)
+     │   └── wgpu-hal v30.0.1 (*)
+     ├── rune v0.0.1 (*)
+     ├── rune-media v0.0.1 (*)
+     └── wgpu-hal v30.0.1 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'foldhash'
+    ┌─ /Users/user/emza/Cargo.lock:113:1
+    │  
+113 │ ╭ foldhash 0.1.5 registry+https://github.com/rust-lang/crates.io-index
+114 │ │ foldhash 0.2.0 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰────────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ foldhash v0.1.5
+      └── hashbrown v0.15.5
+          └── petgraph v0.8.3
+              └── tree_magic_mini v3.2.2
+                  └── wl-clipboard-rs v0.9.5
+                      └── arboard v3.7.0
+                          └── rune v0.0.1
+                              ├── emza-design-system v0.0.0
+                              │   └── emza-desktop v0.0.0
+                              └── emza-desktop v0.0.0 (*)
+    ├ foldhash v0.2.0
+      ├── hashbrown v0.16.1
+      │   └── gpu-allocator v0.28.0
+      │       └── wgpu-hal v30.0.1
+      │           ├── wgpu v30.0.1
+      │           │   ├── rune v0.0.1
+      │           │   │   ├── emza-design-system v0.0.0
+      │           │   │   │   └── emza-desktop v0.0.0
+      │           │   │   └── emza-desktop v0.0.0 (*)
+      │           │   ├── rune-gpu v0.0.1
+      │           │   │   ├── rune v0.0.1 (*)
+      │           │   │   └── rune-media v0.0.1
+      │           │   │       └── rune v0.0.1 (*)
+      │           │   ├── rune-media v0.0.1 (*)
+      │           │   └── rune-staging v0.0.1
+      │           │       ├── rune v0.0.1 (*)
+      │           │       ├── rune-gpu v0.0.1 (*)
+      │           │       └── rune-media v0.0.1 (*)
+      │           ├── wgpu-core v30.0.1
+      │           │   └── wgpu v30.0.1 (*)
+      │           ├── wgpu-core-deps-apple v30.0.1
+      │           │   └── wgpu-core v30.0.1 (*)
+      │           ├── wgpu-core-deps-emscripten v30.0.2
+      │           │   └── wgpu-core v30.0.1 (*)
+      │           └── wgpu-core-deps-windows-linux-android v30.0.2
+      │               └── wgpu-core v30.0.1 (*)
+      ├── hashbrown v0.17.2
+      │   ├── accesskit_consumer v0.39.2
+      │   │   ├── accesskit_android v0.9.1
+      │   │   │   └── rune v0.0.1 (*)
+      │   │   ├── accesskit_atspi_common v0.21.1
+      │   │   │   └── accesskit_unix v0.24.1
+      │   │   │       └── rune v0.0.1 (*)
+      │   │   ├── accesskit_macos v0.27.2
+      │   │   │   └── rune v0.0.1 (*)
+      │   │   └── accesskit_windows v0.35.2
+      │   │       └── rune v0.0.1 (*)
+      │   ├── accesskit_macos v0.27.2 (*)
+      │   ├── accesskit_windows v0.35.2 (*)
+      │   ├── fontique v0.12.0
+      │   │   ├── parley v0.12.0
+      │   │   │   ├── rune v0.0.1 (*)
+      │   │   │   ├── rune-edit v0.0.1
+      │   │   │   │   └── rune v0.0.1 (*)
+      │   │   │   └── rune-text v0.0.1
+      │   │   │       ├── rune v0.0.1 (*)
+      │   │   │       └── rune-edit v0.0.1 (*)
+      │   │   ├── parley_engine v0.12.0
+      │   │   │   ├── parley v0.12.0 (*)
+      │   │   │   └── rune-text v0.0.1 (*)
+      │   │   └── rune-text v0.0.1 (*)
+      │   ├── hashlink v0.12.2
+      │   │   └── rusqlite v0.43.0
+      │   │       └── emza-storage v0.0.0
+      │   │           └── emza-server v0.0.0
+      │   ├── indexmap v2.14.2
+      │   │   ├── naga v30.0.1
+      │   │   │   ├── wgpu-core v30.0.1 (*)
+      │   │   │   ├── wgpu-hal v30.0.1 (*)
+      │   │   │   └── wgpu-naga-bridge v30.0.1
+      │   │   │       ├── rune-gpu v0.0.1 (*)
+      │   │   │       ├── wgpu-core v30.0.1 (*)
+      │   │   │       └── wgpu-hal v30.0.1 (*)
+      │   │   ├── naga-types v30.0.1
+      │   │   │   ├── naga v30.0.1 (*)
+      │   │   │   ├── wgpu-core v30.0.1 (*)
+      │   │   │   ├── wgpu-hal v30.0.1 (*)
+      │   │   │   └── wgpu-types v30.0.1
+      │   │   │       ├── wgpu v30.0.1 (*)
+      │   │   │       ├── wgpu-core v30.0.1 (*)
+      │   │   │       ├── wgpu-hal v30.0.1 (*)
+      │   │   │       └── wgpu-naga-bridge v30.0.1 (*)
+      │   │   ├── petgraph v0.8.3
+      │   │   │   └── tree_magic_mini v3.2.2
+      │   │   │       └── wl-clipboard-rs v0.9.5
+      │   │   │           └── arboard v3.7.0
+      │   │   │               └── rune v0.0.1 (*)
+      │   │   ├── toml_edit v0.25.21+spec-1.1.0
+      │   │   │   └── proc-macro-crate v3.5.0
+      │   │   │       ├── num_enum_derive v0.7.6
+      │   │   │       │   └── num_enum v0.7.6
+      │   │   │       │       ├── android-activity v0.6.1
+      │   │   │       │       │   └── winit v0.30.13
+      │   │   │       │       │       └── rune v0.0.1 (*)
+      │   │   │       │       └── ndk v0.9.0
+      │   │   │       │           ├── android-activity v0.6.1 (*)
+      │   │   │       │           └── winit v0.30.13 (*)
+      │   │   │       ├── zbus_macros v5.19.0
+      │   │   │       │   └── zbus v5.19.0
+      │   │   │       │       ├── accesskit_unix v0.24.1 (*)
+      │   │   │       │       ├── atspi-common v0.13.0
+      │   │   │       │       │   ├── accesskit_atspi_common v0.21.1 (*)
+      │   │   │       │       │   ├── atspi v0.29.0
+      │   │   │       │       │   │   └── accesskit_unix v0.24.1 (*)
+      │   │   │       │       │   └── atspi-proxies v0.13.0
+      │   │   │       │       │       └── atspi v0.29.0 (*)
+      │   │   │       │       ├── atspi-proxies v0.13.0 (*)
+      │   │   │       │       └── rune v0.0.1 (*)
+      │   │   │       └── zvariant_derive v5.15.1
+      │   │   │           └── zvariant v5.15.1
+      │   │   │               ├── accesskit_atspi_common v0.21.1 (*)
+      │   │   │               ├── atspi-common v0.13.0 (*)
+      │   │   │               ├── zbus v5.19.0 (*)
+      │   │   │               ├── zbus-lockstep v0.5.2
+      │   │   │               │   ├── atspi-common v0.13.0 (*)
+      │   │   │               │   └── zbus-lockstep-macros v0.5.2
+      │   │   │               │       └── atspi-common v0.13.0 (*)
+      │   │   │               ├── zbus-lockstep-macros v0.5.2 (*)
+      │   │   │               ├── zbus_macros v5.19.0 (*)
+      │   │   │               ├── zbus_names v4.3.5
+      │   │   │               │   ├── atspi-common v0.13.0 (*)
+      │   │   │               │   ├── zbus v5.19.0 (*)
+      │   │   │               │   ├── zbus_macros v5.19.0 (*)
+      │   │   │               │   └── zbus_xml v5.2.1
+      │   │   │               │       ├── zbus-lockstep v0.5.2 (*)
+      │   │   │               │       └── zbus-lockstep-macros v0.5.2 (*)
+      │   │   │               └── zbus_xml v5.2.1 (*)
+      │   │   └── wgpu-core v30.0.1 (*)
+      │   ├── naga v30.0.1 (*)
+      │   ├── naga-types v30.0.1 (*)
+      │   ├── parley v0.12.0 (*)
+      │   ├── parley_engine v0.12.0 (*)
+      │   ├── spellbook v0.4.2
+      │   │   └── rune-spell v0.0.1
+      │   │       └── rune v0.0.1 (*)
+      │   ├── wgpu v30.0.1 (*)
+      │   ├── wgpu-core v30.0.1 (*)
+      │   └── wgpu-hal v30.0.1 (*)
+      └── spellbook v0.4.2 (*)
+
+warning[duplicate]: found 3 duplicate entries for crate 'hashbrown'
+    ┌─ /Users/user/emza/Cargo.lock:135:1
+    │  
+135 │ ╭ hashbrown 0.15.5 registry+https://github.com/rust-lang/crates.io-index
+136 │ │ hashbrown 0.16.1 registry+https://github.com/rust-lang/crates.io-index
+137 │ │ hashbrown 0.17.2 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰──────────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ hashbrown v0.15.5
+      └── petgraph v0.8.3
+          └── tree_magic_mini v3.2.2
+              └── wl-clipboard-rs v0.9.5
+                  └── arboard v3.7.0
+                      └── rune v0.0.1
+                          ├── emza-design-system v0.0.0
+                          │   └── emza-desktop v0.0.0
+                          └── emza-desktop v0.0.0 (*)
+    ├ hashbrown v0.16.1
+      └── gpu-allocator v0.28.0
+          └── wgpu-hal v30.0.1
+              ├── wgpu v30.0.1
+              │   ├── rune v0.0.1
+              │   │   ├── emza-design-system v0.0.0
+              │   │   │   └── emza-desktop v0.0.0
+              │   │   └── emza-desktop v0.0.0 (*)
+              │   ├── rune-gpu v0.0.1
+              │   │   ├── rune v0.0.1 (*)
+              │   │   └── rune-media v0.0.1
+              │   │       └── rune v0.0.1 (*)
+              │   ├── rune-media v0.0.1 (*)
+              │   └── rune-staging v0.0.1
+              │       ├── rune v0.0.1 (*)
+              │       ├── rune-gpu v0.0.1 (*)
+              │       └── rune-media v0.0.1 (*)
+              ├── wgpu-core v30.0.1
+              │   └── wgpu v30.0.1 (*)
+              ├── wgpu-core-deps-apple v30.0.1
+              │   └── wgpu-core v30.0.1 (*)
+              ├── wgpu-core-deps-emscripten v30.0.2
+              │   └── wgpu-core v30.0.1 (*)
+              └── wgpu-core-deps-windows-linux-android v30.0.2
+                  └── wgpu-core v30.0.1 (*)
+    ├ hashbrown v0.17.2
+      ├── accesskit_consumer v0.39.2
+      │   ├── accesskit_android v0.9.1
+      │   │   └── rune v0.0.1
+      │   │       ├── emza-design-system v0.0.0
+      │   │       │   └── emza-desktop v0.0.0
+      │   │       └── emza-desktop v0.0.0 (*)
+      │   ├── accesskit_atspi_common v0.21.1
+      │   │   └── accesskit_unix v0.24.1
+      │   │       └── rune v0.0.1 (*)
+      │   ├── accesskit_macos v0.27.2
+      │   │   └── rune v0.0.1 (*)
+      │   └── accesskit_windows v0.35.2
+      │       └── rune v0.0.1 (*)
+      ├── accesskit_macos v0.27.2 (*)
+      ├── accesskit_windows v0.35.2 (*)
+      ├── fontique v0.12.0
+      │   ├── parley v0.12.0
+      │   │   ├── rune v0.0.1 (*)
+      │   │   ├── rune-edit v0.0.1
+      │   │   │   └── rune v0.0.1 (*)
+      │   │   └── rune-text v0.0.1
+      │   │       ├── rune v0.0.1 (*)
+      │   │       └── rune-edit v0.0.1 (*)
+      │   ├── parley_engine v0.12.0
+      │   │   ├── parley v0.12.0 (*)
+      │   │   └── rune-text v0.0.1 (*)
+      │   └── rune-text v0.0.1 (*)
+      ├── hashlink v0.12.2
+      │   └── rusqlite v0.43.0
+      │       └── emza-storage v0.0.0
+      │           └── emza-server v0.0.0
+      ├── indexmap v2.14.2
+      │   ├── naga v30.0.1
+      │   │   ├── wgpu-core v30.0.1
+      │   │   │   └── wgpu v30.0.1
+      │   │   │       ├── rune v0.0.1 (*)
+      │   │   │       ├── rune-gpu v0.0.1
+      │   │   │       │   ├── rune v0.0.1 (*)
+      │   │   │       │   └── rune-media v0.0.1
+      │   │   │       │       └── rune v0.0.1 (*)
+      │   │   │       ├── rune-media v0.0.1 (*)
+      │   │   │       └── rune-staging v0.0.1
+      │   │   │           ├── rune v0.0.1 (*)
+      │   │   │           ├── rune-gpu v0.0.1 (*)
+      │   │   │           └── rune-media v0.0.1 (*)
+      │   │   ├── wgpu-hal v30.0.1
+      │   │   │   ├── wgpu v30.0.1 (*)
+      │   │   │   ├── wgpu-core v30.0.1 (*)
+      │   │   │   ├── wgpu-core-deps-apple v30.0.1
+      │   │   │   │   └── wgpu-core v30.0.1 (*)
+      │   │   │   ├── wgpu-core-deps-emscripten v30.0.2
+      │   │   │   │   └── wgpu-core v30.0.1 (*)
+      │   │   │   └── wgpu-core-deps-windows-linux-android v30.0.2
+      │   │   │       └── wgpu-core v30.0.1 (*)
+      │   │   └── wgpu-naga-bridge v30.0.1
+      │   │       ├── rune-gpu v0.0.1 (*)
+      │   │       ├── wgpu-core v30.0.1 (*)
+      │   │       └── wgpu-hal v30.0.1 (*)
+      │   ├── naga-types v30.0.1
+      │   │   ├── naga v30.0.1 (*)
+      │   │   ├── wgpu-core v30.0.1 (*)
+      │   │   ├── wgpu-hal v30.0.1 (*)
+      │   │   └── wgpu-types v30.0.1
+      │   │       ├── wgpu v30.0.1 (*)
+      │   │       ├── wgpu-core v30.0.1 (*)
+      │   │       ├── wgpu-hal v30.0.1 (*)
+      │   │       └── wgpu-naga-bridge v30.0.1 (*)
+      │   ├── petgraph v0.8.3
+      │   │   └── tree_magic_mini v3.2.2
+      │   │       └── wl-clipboard-rs v0.9.5
+      │   │           └── arboard v3.7.0
+      │   │               └── rune v0.0.1 (*)
+      │   ├── toml_edit v0.25.21+spec-1.1.0
+      │   │   └── proc-macro-crate v3.5.0
+      │   │       ├── num_enum_derive v0.7.6
+      │   │       │   └── num_enum v0.7.6
+      │   │       │       ├── android-activity v0.6.1
+      │   │       │       │   └── winit v0.30.13
+      │   │       │       │       └── rune v0.0.1 (*)
+      │   │       │       └── ndk v0.9.0
+      │   │       │           ├── android-activity v0.6.1 (*)
+      │   │       │           └── winit v0.30.13 (*)
+      │   │       ├── zbus_macros v5.19.0
+      │   │       │   └── zbus v5.19.0
+      │   │       │       ├── accesskit_unix v0.24.1 (*)
+      │   │       │       ├── atspi-common v0.13.0
+      │   │       │       │   ├── accesskit_atspi_common v0.21.1 (*)
+      │   │       │       │   ├── atspi v0.29.0
+      │   │       │       │   │   └── accesskit_unix v0.24.1 (*)
+      │   │       │       │   └── atspi-proxies v0.13.0
+      │   │       │       │       └── atspi v0.29.0 (*)
+      │   │       │       ├── atspi-proxies v0.13.0 (*)
+      │   │       │       └── rune v0.0.1 (*)
+      │   │       └── zvariant_derive v5.15.1
+      │   │           └── zvariant v5.15.1
+      │   │               ├── accesskit_atspi_common v0.21.1 (*)
+      │   │               ├── atspi-common v0.13.0 (*)
+      │   │               ├── zbus v5.19.0 (*)
+      │   │               ├── zbus-lockstep v0.5.2
+      │   │               │   ├── atspi-common v0.13.0 (*)
+      │   │               │   └── zbus-lockstep-macros v0.5.2
+      │   │               │       └── atspi-common v0.13.0 (*)
+      │   │               ├── zbus-lockstep-macros v0.5.2 (*)
+      │   │               ├── zbus_macros v5.19.0 (*)
+      │   │               ├── zbus_names v4.3.5
+      │   │               │   ├── atspi-common v0.13.0 (*)
+      │   │               │   ├── zbus v5.19.0 (*)
+      │   │               │   ├── zbus_macros v5.19.0 (*)
+      │   │               │   └── zbus_xml v5.2.1
+      │   │               │       ├── zbus-lockstep v0.5.2 (*)
+      │   │               │       └── zbus-lockstep-macros v0.5.2 (*)
+      │   │               └── zbus_xml v5.2.1 (*)
+      │   └── wgpu-core v30.0.1 (*)
+      ├── naga v30.0.1 (*)
+      ├── naga-types v30.0.1 (*)
+      ├── parley v0.12.0 (*)
+      ├── parley_engine v0.12.0 (*)
+      ├── spellbook v0.4.2
+      │   └── rune-spell v0.0.1
+      │       └── rune v0.0.1 (*)
+      ├── wgpu v30.0.1 (*)
+      ├── wgpu-core v30.0.1 (*)
+      └── wgpu-hal v30.0.1 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'jni'
+    ┌─ /Users/user/emza/Cargo.lock:157:1
+    │  
+157 │ ╭ jni 0.21.1 registry+https://github.com/rust-lang/crates.io-index
+158 │ │ jni 0.22.4 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ jni v0.21.1
+      └── accesskit_android v0.9.1
+          └── rune v0.0.1
+              ├── emza-design-system v0.0.0
+              │   └── emza-desktop v0.0.0
+              └── emza-desktop v0.0.0 (*)
+    ├ jni v0.22.4
+      └── android-activity v0.6.1
+          └── winit v0.30.13
+              └── rune v0.0.1
+                  ├── emza-design-system v0.0.0
+                  │   └── emza-desktop v0.0.0
+                  └── emza-desktop v0.0.0 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'jni-sys'
+    ┌─ /Users/user/emza/Cargo.lock:160:1
+    │  
+160 │ ╭ jni-sys 0.3.1 registry+https://github.com/rust-lang/crates.io-index
+161 │ │ jni-sys 0.4.1 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰───────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ jni-sys v0.3.1
+      ├── jni v0.21.1
+      │   └── accesskit_android v0.9.1
+      │       └── rune v0.0.1
+      │           ├── emza-design-system v0.0.0
+      │           │   └── emza-desktop v0.0.0
+      │           └── emza-desktop v0.0.0 (*)
+      ├── ndk v0.9.0
+      │   ├── android-activity v0.6.1
+      │   │   └── winit v0.30.13
+      │   │       └── rune v0.0.1 (*)
+      │   └── winit v0.30.13 (*)
+      ├── ndk-sys v0.6.0+11769913
+      │   ├── android-activity v0.6.1 (*)
+      │   ├── ndk v0.9.0 (*)
+      │   ├── rune v0.0.1 (*)
+      │   └── wgpu-hal v30.0.1
+      │       ├── wgpu v30.0.1
+      │       │   ├── rune v0.0.1 (*)
+      │       │   ├── rune-gpu v0.0.1
+      │       │   │   ├── rune v0.0.1 (*)
+      │       │   │   └── rune-media v0.0.1
+      │       │   │       └── rune v0.0.1 (*)
+      │       │   ├── rune-media v0.0.1 (*)
+      │       │   └── rune-staging v0.0.1
+      │       │       ├── rune v0.0.1 (*)
+      │       │       ├── rune-gpu v0.0.1 (*)
+      │       │       └── rune-media v0.0.1 (*)
+      │       ├── wgpu-core v30.0.1
+      │       │   └── wgpu v30.0.1 (*)
+      │       ├── wgpu-core-deps-apple v30.0.1
+      │       │   └── wgpu-core v30.0.1 (*)
+      │       ├── wgpu-core-deps-emscripten v30.0.2
+      │       │   └── wgpu-core v30.0.1 (*)
+      │       └── wgpu-core-deps-windows-linux-android v30.0.2
+      │           └── wgpu-core v30.0.1 (*)
+      └── rune v0.0.1 (*)
+    ├ jni-sys v0.4.1
+      ├── jni v0.22.4
+      │   └── android-activity v0.6.1
+      │       └── winit v0.30.13
+      │           └── rune v0.0.1
+      │               ├── emza-design-system v0.0.0
+      │               │   └── emza-desktop v0.0.0
+      │               └── emza-desktop v0.0.0 (*)
+      └── jni-sys v0.3.1
+          ├── jni v0.21.1
+          │   └── accesskit_android v0.9.1
+          │       └── rune v0.0.1 (*)
+          ├── ndk v0.9.0
+          │   ├── android-activity v0.6.1 (*)
+          │   └── winit v0.30.13 (*)
+          ├── ndk-sys v0.6.0+11769913
+          │   ├── android-activity v0.6.1 (*)
+          │   ├── ndk v0.9.0 (*)
+          │   ├── rune v0.0.1 (*)
+          │   └── wgpu-hal v30.0.1
+          │       ├── wgpu v30.0.1
+          │       │   ├── rune v0.0.1 (*)
+          │       │   ├── rune-gpu v0.0.1
+          │       │   │   ├── rune v0.0.1 (*)
+          │       │   │   └── rune-media v0.0.1
+          │       │   │       └── rune v0.0.1 (*)
+          │       │   ├── rune-media v0.0.1 (*)
+          │       │   └── rune-staging v0.0.1
+          │       │       ├── rune v0.0.1 (*)
+          │       │       ├── rune-gpu v0.0.1 (*)
+          │       │       └── rune-media v0.0.1 (*)
+          │       ├── wgpu-core v30.0.1
+          │       │   └── wgpu v30.0.1 (*)
+          │       ├── wgpu-core-deps-apple v30.0.1
+          │       │   └── wgpu-core v30.0.1 (*)
+          │       ├── wgpu-core-deps-emscripten v30.0.2
+          │       │   └── wgpu-core v30.0.1 (*)
+          │       └── wgpu-core-deps-windows-linux-android v30.0.2
+          │           └── wgpu-core v30.0.1 (*)
+          └── rune v0.0.1 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'linux-raw-sys'
+    ┌─ /Users/user/emza/Cargo.lock:175:1
+    │  
+175 │ ╭ linux-raw-sys 0.4.15 registry+https://github.com/rust-lang/crates.io-index
+176 │ │ linux-raw-sys 0.12.1 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰──────────────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ linux-raw-sys v0.4.15
+      └── rustix v0.38.44
+          ├── calloop v0.13.0
+          │   ├── calloop-wayland-source v0.3.0
+          │   │   └── smithay-client-toolkit v0.19.2
+          │   │       ├── sctk-adwaita v0.10.1
+          │   │       │   └── winit v0.30.13
+          │   │       │       └── rune v0.0.1
+          │   │       │           ├── emza-design-system v0.0.0
+          │   │       │           │   └── emza-desktop v0.0.0
+          │   │       │           └── emza-desktop v0.0.0 (*)
+          │   │       └── winit v0.30.13 (*)
+          │   ├── smithay-client-toolkit v0.19.2 (*)
+          │   └── winit v0.30.13 (*)
+          ├── calloop-wayland-source v0.3.0 (*)
+          ├── smithay-client-toolkit v0.19.2 (*)
+          └── winit v0.30.13 (*)
+    ├ linux-raw-sys v0.12.1
+      └── rustix v1.1.6
+          ├── async-io v2.6.0
+          │   ├── async-process v2.5.0
+          │   │   └── zbus v5.19.0
+          │   │       ├── accesskit_unix v0.24.1
+          │   │       │   └── rune v0.0.1
+          │   │       │       ├── emza-design-system v0.0.0
+          │   │       │       │   └── emza-desktop v0.0.0
+          │   │       │       └── emza-desktop v0.0.0 (*)
+          │   │       ├── atspi-common v0.13.0
+          │   │       │   ├── accesskit_atspi_common v0.21.1
+          │   │       │   │   └── accesskit_unix v0.24.1 (*)
+          │   │       │   ├── atspi v0.29.0
+          │   │       │   │   └── accesskit_unix v0.24.1 (*)
+          │   │       │   └── atspi-proxies v0.13.0
+          │   │       │       └── atspi v0.29.0 (*)
+          │   │       ├── atspi-proxies v0.13.0 (*)
+          │   │       └── rune v0.0.1 (*)
+          │   ├── async-signal v0.2.14
+          │   │   └── async-process v2.5.0 (*)
+          │   ├── rune v0.0.1 (*)
+          │   └── zbus v5.19.0 (*)
+          ├── async-process v2.5.0 (*)
+          ├── async-signal v0.2.14 (*)
+          ├── gethostname v1.1.0
+          │   └── x11rb v0.13.2
+          │       ├── arboard v3.7.0
+          │       │   └── rune v0.0.1 (*)
+          │       ├── rune v0.0.1 (*)
+          │       └── winit v0.30.13
+          │           └── rune v0.0.1 (*)
+          ├── polling v3.11.0
+          │   ├── async-io v2.6.0 (*)
+          │   └── calloop v0.13.0
+          │       ├── calloop-wayland-source v0.3.0
+          │       │   └── smithay-client-toolkit v0.19.2
+          │       │       ├── sctk-adwaita v0.10.1
+          │       │       │   └── winit v0.30.13 (*)
+          │       │       └── winit v0.30.13 (*)
+          │       ├── smithay-client-toolkit v0.19.2 (*)
+          │       └── winit v0.30.13 (*)
+          ├── tempfile v3.27.0
+          │   └── uds_windows v1.2.1
+          │       └── zbus v5.19.0 (*)
+          ├── wayland-backend v0.3.17
+          │   ├── calloop-wayland-source v0.3.0 (*)
+          │   ├── rune v0.0.1 (*)
+          │   ├── smithay-client-toolkit v0.19.2 (*)
+          │   ├── wayland-client v0.31.15
+          │   │   ├── calloop-wayland-source v0.3.0 (*)
+          │   │   ├── rune v0.0.1 (*)
+          │   │   ├── rune-gpu v0.0.1
+          │   │   │   ├── rune v0.0.1 (*)
+          │   │   │   └── rune-media v0.0.1
+          │   │   │       └── rune v0.0.1 (*)
+          │   │   ├── smithay-client-toolkit v0.19.2 (*)
+          │   │   ├── wayland-cursor v0.31.14
+          │   │   │   └── smithay-client-toolkit v0.19.2 (*)
+          │   │   ├── wayland-protocols v0.32.13
+          │   │   │   ├── rune v0.0.1 (*)
+          │   │   │   ├── rune-gpu v0.0.1 (*)
+          │   │   │   ├── smithay-client-toolkit v0.19.2 (*)
+          │   │   │   ├── wayland-protocols-plasma v0.3.12
+          │   │   │   │   ├── rune v0.0.1 (*)
+          │   │   │   │   └── winit v0.30.13 (*)
+          │   │   │   ├── wayland-protocols-wlr v0.3.12
+          │   │   │   │   ├── rune v0.0.1 (*)
+          │   │   │   │   ├── smithay-client-toolkit v0.19.2 (*)
+          │   │   │   │   └── wl-clipboard-rs v0.9.5
+          │   │   │   │       └── arboard v3.7.0 (*)
+          │   │   │   ├── winit v0.30.13 (*)
+          │   │   │   └── wl-clipboard-rs v0.9.5 (*)
+          │   │   ├── wayland-protocols-plasma v0.3.12 (*)
+          │   │   ├── wayland-protocols-wlr v0.3.12 (*)
+          │   │   ├── winit v0.30.13 (*)
+          │   │   └── wl-clipboard-rs v0.9.5 (*)
+          │   ├── wayland-csd-frame v0.3.0
+          │   │   └── smithay-client-toolkit v0.19.2 (*)
+          │   ├── wayland-protocols v0.32.13 (*)
+          │   ├── wayland-protocols-plasma v0.3.12 (*)
+          │   ├── wayland-protocols-wlr v0.3.12 (*)
+          │   ├── winit v0.30.13 (*)
+          │   └── wl-clipboard-rs v0.9.5 (*)
+          ├── wayland-client v0.31.15 (*)
+          ├── wayland-cursor v0.31.14 (*)
+          ├── wl-clipboard-rs v0.9.5 (*)
+          ├── x11rb v0.13.2 (*)
+          └── zbus v5.19.0 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'miniz_oxide'
+    ┌─ /Users/user/emza/Cargo.lock:184:1
+    │  
+184 │ ╭ miniz_oxide 0.8.9 registry+https://github.com/rust-lang/crates.io-index
+185 │ │ miniz_oxide 0.9.1 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰───────────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ miniz_oxide v0.8.9
+      ├── png v0.17.16
+      │   └── tiny-skia v0.11.4
+      │       ├── resvg v0.45.1
+      │       │   └── rune-image v0.0.1
+      │       │       ├── rune v0.0.1
+      │       │       │   ├── emza-design-system v0.0.0
+      │       │       │   │   └── emza-desktop v0.0.0
+      │       │       │   └── emza-desktop v0.0.0 (*)
+      │       │       ├── rune-media v0.0.1
+      │       │       │   └── rune v0.0.1 (*)
+      │       │       └── rune-text v0.0.1
+      │       │           ├── rune v0.0.1 (*)
+      │       │           └── rune-edit v0.0.1
+      │       │               └── rune v0.0.1 (*)
+      │       └── sctk-adwaita v0.10.1
+      │           └── winit v0.30.13
+      │               └── rune v0.0.1 (*)
+      └── png v0.18.1
+          ├── image v0.25.10
+          │   ├── arboard v3.7.0
+          │   │   └── rune v0.0.1 (*)
+          │   ├── rune v0.0.1 (*)
+          │   └── rune-image v0.0.1 (*)
+          └── rune v0.0.1 (*)
+    ├ miniz_oxide v0.9.1
+      └── flate2 v1.1.10
+          ├── png v0.17.16
+          │   └── tiny-skia v0.11.4
+          │       ├── resvg v0.45.1
+          │       │   └── rune-image v0.0.1
+          │       │       ├── rune v0.0.1
+          │       │       │   ├── emza-design-system v0.0.0
+          │       │       │   │   └── emza-desktop v0.0.0
+          │       │       │   └── emza-desktop v0.0.0 (*)
+          │       │       ├── rune-media v0.0.1
+          │       │       │   └── rune v0.0.1 (*)
+          │       │       └── rune-text v0.0.1
+          │       │           ├── rune v0.0.1 (*)
+          │       │           └── rune-edit v0.0.1
+          │       │               └── rune v0.0.1 (*)
+          │       └── sctk-adwaita v0.10.1
+          │           └── winit v0.30.13
+          │               └── rune v0.0.1 (*)
+          ├── png v0.18.1
+          │   ├── image v0.25.10
+          │   │   ├── arboard v3.7.0
+          │   │   │   └── rune v0.0.1 (*)
+          │   │   ├── rune v0.0.1 (*)
+          │   │   └── rune-image v0.0.1 (*)
+          │   └── rune v0.0.1 (*)
+          ├── tiff v0.11.3
+          │   └── image v0.25.10 (*)
+          └── usvg v0.45.1
+              └── resvg v0.45.1 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'objc2'
+    ┌─ /Users/user/emza/Cargo.lock:198:1
+    │  
+198 │ ╭ objc2 0.5.3 registry+https://github.com/rust-lang/crates.io-index
+199 │ │ objc2 0.6.5 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰─────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ objc2 v0.5.3
+      ├── accesskit_macos v0.27.2
+      │   └── rune v0.0.1
+      │       ├── emza-design-system v0.0.0
+      │       │   └── emza-desktop v0.0.0
+      │       └── emza-desktop v0.0.0 (*)
+      ├── block2 v0.5.1
+      │   ├── objc2-foundation v0.2.2
+      │   │   ├── accesskit_macos v0.27.2 (*)
+      │   │   ├── objc2-app-kit v0.2.2
+      │   │   │   ├── accesskit_macos v0.27.2 (*)
+      │   │   │   └── winit v0.30.13
+      │   │   │       └── rune v0.0.1 (*)
+      │   │   ├── objc2-ui-kit v0.2.2
+      │   │   │   └── winit v0.30.13 (*)
+      │   │   └── winit v0.30.13 (*)
+      │   └── winit v0.30.13 (*)
+      ├── objc2-app-kit v0.2.2 (*)
+      ├── objc2-foundation v0.2.2 (*)
+      ├── objc2-ui-kit v0.2.2 (*)
+      └── winit v0.30.13 (*)
+    ├ objc2 v0.6.5
+      ├── arboard v3.7.0
+      │   └── rune v0.0.1
+      │       ├── emza-design-system v0.0.0
+      │       │   └── emza-desktop v0.0.0
+      │       └── emza-desktop v0.0.0 (*)
+      ├── block2 v0.6.2
+      │   ├── objc2-metal v0.3.2
+      │   │   ├── objc2-core-video v0.3.2
+      │   │   │   ├── objc2-av-foundation v0.3.2
+      │   │   │   │   └── rune-media v0.0.1
+      │   │   │   │       └── rune v0.0.1 (*)
+      │   │   │   ├── rune v0.0.1 (*)
+      │   │   │   └── rune-media v0.0.1 (*)
+      │   │   ├── objc2-quartz-core v0.3.2
+      │   │   │   ├── raw-window-metal v1.1.0
+      │   │   │   │   ├── rune-gpu v0.0.1
+      │   │   │   │   │   ├── rune v0.0.1 (*)
+      │   │   │   │   │   └── rune-media v0.0.1 (*)
+      │   │   │   │   └── wgpu-hal v30.0.1
+      │   │   │   │       ├── wgpu v30.0.1
+      │   │   │   │       │   ├── rune v0.0.1 (*)
+      │   │   │   │       │   ├── rune-gpu v0.0.1 (*)
+      │   │   │   │       │   ├── rune-media v0.0.1 (*)
+      │   │   │   │       │   └── rune-staging v0.0.1
+      │   │   │   │       │       ├── rune v0.0.1 (*)
+      │   │   │   │       │       ├── rune-gpu v0.0.1 (*)
+      │   │   │   │       │       └── rune-media v0.0.1 (*)
+      │   │   │   │       ├── wgpu-core v30.0.1
+      │   │   │   │       │   └── wgpu v30.0.1 (*)
+      │   │   │   │       ├── wgpu-core-deps-apple v30.0.1
+      │   │   │   │       │   └── wgpu-core v30.0.1 (*)
+      │   │   │   │       ├── wgpu-core-deps-emscripten v30.0.2
+      │   │   │   │       │   └── wgpu-core v30.0.1 (*)
+      │   │   │   │       └── wgpu-core-deps-windows-linux-android v30.0.2
+      │   │   │   │           └── wgpu-core v30.0.1 (*)
+      │   │   │   ├── rune-gpu v0.0.1 (*)
+      │   │   │   └── wgpu-hal v30.0.1 (*)
+      │   │   ├── rune v0.0.1 (*)
+      │   │   ├── rune-gpu v0.0.1 (*)
+      │   │   ├── rune-media v0.0.1 (*)
+      │   │   └── wgpu-hal v30.0.1 (*)
+      │   ├── rune v0.0.1 (*)
+      │   ├── rune-media v0.0.1 (*)
+      │   └── wgpu-hal v30.0.1 (*)
+      ├── fontique v0.12.0
+      │   ├── parley v0.12.0
+      │   │   ├── rune v0.0.1 (*)
+      │   │   ├── rune-edit v0.0.1
+      │   │   │   └── rune v0.0.1 (*)
+      │   │   └── rune-text v0.0.1
+      │   │       ├── rune v0.0.1 (*)
+      │   │       └── rune-edit v0.0.1 (*)
+      │   ├── parley_engine v0.12.0
+      │   │   ├── parley v0.12.0 (*)
+      │   │   └── rune-text v0.0.1 (*)
+      │   └── rune-text v0.0.1 (*)
+      ├── objc2-app-kit v0.3.2
+      │   ├── arboard v3.7.0 (*)
+      │   ├── rune v0.0.1 (*)
+      │   └── rune-spell v0.0.1
+      │       └── rune v0.0.1 (*)
+      ├── objc2-av-foundation v0.3.2 (*)
+      ├── objc2-core-foundation v0.3.2
+      │   ├── arboard v3.7.0 (*)
+      │   ├── fontique v0.12.0 (*)
+      │   ├── objc2-app-kit v0.3.2 (*)
+      │   ├── objc2-av-foundation v0.3.2 (*)
+      │   ├── objc2-core-graphics v0.3.2
+      │   │   ├── arboard v3.7.0 (*)
+      │   │   ├── objc2-app-kit v0.3.2 (*)
+      │   │   ├── objc2-av-foundation v0.3.2 (*)
+      │   │   ├── objc2-core-video v0.3.2 (*)
+      │   │   ├── objc2-quartz-core v0.3.2 (*)
+      │   │   ├── rune v0.0.1 (*)
+      │   │   ├── rune-gpu v0.0.1 (*)
+      │   │   ├── rune-media v0.0.1 (*)
+      │   │   └── wgpu-hal v30.0.1 (*)
+      │   ├── objc2-core-media v0.3.2
+      │   │   ├── objc2-av-foundation v0.3.2 (*)
+      │   │   └── rune-media v0.0.1 (*)
+      │   ├── objc2-core-text v0.3.2
+      │   │   ├── fontique v0.12.0 (*)
+      │   │   └── rune-text v0.0.1 (*)
+      │   ├── objc2-core-video v0.3.2 (*)
+      │   ├── objc2-foundation v0.3.2
+      │   │   ├── arboard v3.7.0 (*)
+      │   │   ├── fontique v0.12.0 (*)
+      │   │   ├── objc2-app-kit v0.3.2 (*)
+      │   │   ├── objc2-av-foundation v0.3.2 (*)
+      │   │   ├── objc2-metal v0.3.2 (*)
+      │   │   ├── objc2-quartz-core v0.3.2 (*)
+      │   │   ├── raw-window-metal v1.1.0 (*)
+      │   │   ├── rune v0.0.1 (*)
+      │   │   ├── rune-gpu v0.0.1 (*)
+      │   │   ├── rune-image v0.0.1
+      │   │   │   ├── rune v0.0.1 (*)
+      │   │   │   ├── rune-media v0.0.1 (*)
+      │   │   │   └── rune-text v0.0.1 (*)
+      │   │   ├── rune-media v0.0.1 (*)
+      │   │   ├── rune-spell v0.0.1 (*)
+      │   │   └── wgpu-hal v30.0.1 (*)
+      │   ├── objc2-io-surface v0.3.2
+      │   │   ├── objc2-core-video v0.3.2 (*)
+      │   │   └── rune-media v0.0.1 (*)
+      │   ├── objc2-metal v0.3.2 (*)
+      │   ├── objc2-quartz-core v0.3.2 (*)
+      │   ├── raw-window-metal v1.1.0 (*)
+      │   ├── rune v0.0.1 (*)
+      │   ├── rune-gpu v0.0.1 (*)
+      │   ├── rune-media v0.0.1 (*)
+      │   ├── rune-text v0.0.1 (*)
+      │   └── wgpu-hal v30.0.1 (*)
+      ├── objc2-core-graphics v0.3.2 (*)
+      ├── objc2-core-media v0.3.2 (*)
+      ├── objc2-core-video v0.3.2 (*)
+      ├── objc2-foundation v0.3.2 (*)
+      ├── objc2-io-surface v0.3.2 (*)
+      ├── objc2-metal v0.3.2 (*)
+      ├── objc2-quartz-core v0.3.2 (*)
+      ├── raw-window-metal v1.1.0 (*)
+      ├── rune v0.0.1 (*)
+      ├── rune-gpu v0.0.1 (*)
+      ├── rune-image v0.0.1 (*)
+      ├── rune-media v0.0.1 (*)
+      └── wgpu-hal v30.0.1 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'objc2-app-kit'
+    ┌─ /Users/user/emza/Cargo.lock:200:1
+    │  
+200 │ ╭ objc2-app-kit 0.2.2 registry+https://github.com/rust-lang/crates.io-index
+201 │ │ objc2-app-kit 0.3.2 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰─────────────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ objc2-app-kit v0.2.2
+      ├── accesskit_macos v0.27.2
+      │   └── rune v0.0.1
+      │       ├── emza-design-system v0.0.0
+      │       │   └── emza-desktop v0.0.0
+      │       └── emza-desktop v0.0.0 (*)
+      └── winit v0.30.13
+          └── rune v0.0.1 (*)
+    ├ objc2-app-kit v0.3.2
+      ├── arboard v3.7.0
+      │   └── rune v0.0.1
+      │       ├── emza-design-system v0.0.0
+      │       │   └── emza-desktop v0.0.0
+      │       └── emza-desktop v0.0.0 (*)
+      ├── rune v0.0.1 (*)
+      └── rune-spell v0.0.1
+          └── rune v0.0.1 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'objc2-foundation'
+    ┌─ /Users/user/emza/Cargo.lock:209:1
+    │  
+209 │ ╭ objc2-foundation 0.2.2 registry+https://github.com/rust-lang/crates.io-index
+210 │ │ objc2-foundation 0.3.2 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰────────────────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ objc2-foundation v0.2.2
+      ├── accesskit_macos v0.27.2
+      │   └── rune v0.0.1
+      │       ├── emza-design-system v0.0.0
+      │       │   └── emza-desktop v0.0.0
+      │       └── emza-desktop v0.0.0 (*)
+      ├── objc2-app-kit v0.2.2
+      │   ├── accesskit_macos v0.27.2 (*)
+      │   └── winit v0.30.13
+      │       └── rune v0.0.1 (*)
+      ├── objc2-ui-kit v0.2.2
+      │   └── winit v0.30.13 (*)
+      └── winit v0.30.13 (*)
+    ├ objc2-foundation v0.3.2
+      ├── arboard v3.7.0
+      │   └── rune v0.0.1
+      │       ├── emza-design-system v0.0.0
+      │       │   └── emza-desktop v0.0.0
+      │       └── emza-desktop v0.0.0 (*)
+      ├── fontique v0.12.0
+      │   ├── parley v0.12.0
+      │   │   ├── rune v0.0.1 (*)
+      │   │   ├── rune-edit v0.0.1
+      │   │   │   └── rune v0.0.1 (*)
+      │   │   └── rune-text v0.0.1
+      │   │       ├── rune v0.0.1 (*)
+      │   │       └── rune-edit v0.0.1 (*)
+      │   ├── parley_engine v0.12.0
+      │   │   ├── parley v0.12.0 (*)
+      │   │   └── rune-text v0.0.1 (*)
+      │   └── rune-text v0.0.1 (*)
+      ├── objc2-app-kit v0.3.2
+      │   ├── arboard v3.7.0 (*)
+      │   ├── rune v0.0.1 (*)
+      │   └── rune-spell v0.0.1
+      │       └── rune v0.0.1 (*)
+      ├── objc2-av-foundation v0.3.2
+      │   └── rune-media v0.0.1
+      │       └── rune v0.0.1 (*)
+      ├── objc2-metal v0.3.2
+      │   ├── objc2-core-video v0.3.2
+      │   │   ├── objc2-av-foundation v0.3.2 (*)
+      │   │   ├── rune v0.0.1 (*)
+      │   │   └── rune-media v0.0.1 (*)
+      │   ├── objc2-quartz-core v0.3.2
+      │   │   ├── raw-window-metal v1.1.0
+      │   │   │   ├── rune-gpu v0.0.1
+      │   │   │   │   ├── rune v0.0.1 (*)
+      │   │   │   │   └── rune-media v0.0.1 (*)
+      │   │   │   └── wgpu-hal v30.0.1
+      │   │   │       ├── wgpu v30.0.1
+      │   │   │       │   ├── rune v0.0.1 (*)
+      │   │   │       │   ├── rune-gpu v0.0.1 (*)
+      │   │   │       │   ├── rune-media v0.0.1 (*)
+      │   │   │       │   └── rune-staging v0.0.1
+      │   │   │       │       ├── rune v0.0.1 (*)
+      │   │   │       │       ├── rune-gpu v0.0.1 (*)
+      │   │   │       │       └── rune-media v0.0.1 (*)
+      │   │   │       ├── wgpu-core v30.0.1
+      │   │   │       │   └── wgpu v30.0.1 (*)
+      │   │   │       ├── wgpu-core-deps-apple v30.0.1
+      │   │   │       │   └── wgpu-core v30.0.1 (*)
+      │   │   │       ├── wgpu-core-deps-emscripten v30.0.2
+      │   │   │       │   └── wgpu-core v30.0.1 (*)
+      │   │   │       └── wgpu-core-deps-windows-linux-android v30.0.2
+      │   │   │           └── wgpu-core v30.0.1 (*)
+      │   │   ├── rune-gpu v0.0.1 (*)
+      │   │   └── wgpu-hal v30.0.1 (*)
+      │   ├── rune v0.0.1 (*)
+      │   ├── rune-gpu v0.0.1 (*)
+      │   ├── rune-media v0.0.1 (*)
+      │   └── wgpu-hal v30.0.1 (*)
+      ├── objc2-quartz-core v0.3.2 (*)
+      ├── raw-window-metal v1.1.0 (*)
+      ├── rune v0.0.1 (*)
+      ├── rune-gpu v0.0.1 (*)
+      ├── rune-image v0.0.1
+      │   ├── rune v0.0.1 (*)
+      │   ├── rune-media v0.0.1 (*)
+      │   └── rune-text v0.0.1 (*)
+      ├── rune-media v0.0.1 (*)
+      ├── rune-spell v0.0.1 (*)
+      └── wgpu-hal v30.0.1 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'png'
+    ┌─ /Users/user/emza/Cargo.lock:244:1
+    │  
+244 │ ╭ png 0.17.16 registry+https://github.com/rust-lang/crates.io-index
+245 │ │ png 0.18.1 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ png v0.17.16
+      └── tiny-skia v0.11.4
+          ├── resvg v0.45.1
+          │   └── rune-image v0.0.1
+          │       ├── rune v0.0.1
+          │       │   ├── emza-design-system v0.0.0
+          │       │   │   └── emza-desktop v0.0.0
+          │       │   └── emza-desktop v0.0.0 (*)
+          │       ├── rune-media v0.0.1
+          │       │   └── rune v0.0.1 (*)
+          │       └── rune-text v0.0.1
+          │           ├── rune v0.0.1 (*)
+          │           └── rune-edit v0.0.1
+          │               └── rune v0.0.1 (*)
+          └── sctk-adwaita v0.10.1
+              └── winit v0.30.13
+                  └── rune v0.0.1 (*)
+    ├ png v0.18.1
+      ├── image v0.25.10
+      │   ├── arboard v3.7.0
+      │   │   └── rune v0.0.1
+      │   │       ├── emza-design-system v0.0.0
+      │   │       │   └── emza-desktop v0.0.0
+      │   │       └── emza-desktop v0.0.0 (*)
+      │   ├── rune v0.0.1 (*)
+      │   └── rune-image v0.0.1
+      │       ├── rune v0.0.1 (*)
+      │       ├── rune-media v0.0.1
+      │       │   └── rune v0.0.1 (*)
+      │       └── rune-text v0.0.1
+      │           ├── rune v0.0.1 (*)
+      │           └── rune-edit v0.0.1
+      │               └── rune v0.0.1 (*)
+      └── rune v0.0.1 (*)
+
+warning[duplicate]: found 3 duplicate entries for crate 'redox_syscall'
+    ┌─ /Users/user/emza/Cargo.lock:265:1
+    │  
+265 │ ╭ redox_syscall 0.4.1 registry+https://github.com/rust-lang/crates.io-index
+266 │ │ redox_syscall 0.5.18 registry+https://github.com/rust-lang/crates.io-index
+267 │ │ redox_syscall 0.9.5 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰─────────────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ redox_syscall v0.4.1
+      └── winit v0.30.13
+          └── rune v0.0.1
+              ├── emza-design-system v0.0.0
+              │   └── emza-desktop v0.0.0
+              └── emza-desktop v0.0.0 (*)
+    ├ redox_syscall v0.5.18
+      └── parking_lot_core v0.9.12
+          └── parking_lot v0.12.5
+              ├── arboard v3.7.0
+              │   └── rune v0.0.1
+              │       ├── emza-design-system v0.0.0
+              │       │   └── emza-desktop v0.0.0
+              │       └── emza-desktop v0.0.0 (*)
+              ├── rune-gpu v0.0.1
+              │   ├── rune v0.0.1 (*)
+              │   └── rune-media v0.0.1
+              │       └── rune v0.0.1 (*)
+              ├── wgpu v30.0.1
+              │   ├── rune v0.0.1 (*)
+              │   ├── rune-gpu v0.0.1 (*)
+              │   ├── rune-media v0.0.1 (*)
+              │   └── rune-staging v0.0.1
+              │       ├── rune v0.0.1 (*)
+              │       ├── rune-gpu v0.0.1 (*)
+              │       └── rune-media v0.0.1 (*)
+              ├── wgpu-core v30.0.1
+              │   └── wgpu v30.0.1 (*)
+              └── wgpu-hal v30.0.1
+                  ├── wgpu v30.0.1 (*)
+                  ├── wgpu-core v30.0.1 (*)
+                  ├── wgpu-core-deps-apple v30.0.1
+                  │   └── wgpu-core v30.0.1 (*)
+                  ├── wgpu-core-deps-emscripten v30.0.2
+                  │   └── wgpu-core v30.0.1 (*)
+                  └── wgpu-core-deps-windows-linux-android v30.0.2
+                      └── wgpu-core v30.0.1 (*)
+    ├ redox_syscall v0.9.5
+      └── libredox v0.1.25
+          └── orbclient v0.3.55
+              └── winit v0.30.13
+                  └── rune v0.0.1
+                      ├── emza-design-system v0.0.0
+                      │   └── emza-desktop v0.0.0
+                      └── emza-desktop v0.0.0 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'roxmltree'
+    ┌─ /Users/user/emza/Cargo.lock:271:1
+    │  
+271 │ ╭ roxmltree 0.20.0 registry+https://github.com/rust-lang/crates.io-index
+272 │ │ roxmltree 0.21.2 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰──────────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ roxmltree v0.20.0
+      └── usvg v0.45.1
+          └── resvg v0.45.1
+              └── rune-image v0.0.1
+                  ├── rune v0.0.1
+                  │   ├── emza-design-system v0.0.0
+                  │   │   └── emza-desktop v0.0.0
+                  │   └── emza-desktop v0.0.0 (*)
+                  ├── rune-media v0.0.1
+                  │   └── rune v0.0.1 (*)
+                  └── rune-text v0.0.1
+                      ├── rune v0.0.1 (*)
+                      └── rune-edit v0.0.1
+                          └── rune v0.0.1 (*)
+    ├ roxmltree v0.21.2
+      └── fontique v0.12.0
+          ├── parley v0.12.0
+          │   ├── rune v0.0.1
+          │   │   ├── emza-design-system v0.0.0
+          │   │   │   └── emza-desktop v0.0.0
+          │   │   └── emza-desktop v0.0.0 (*)
+          │   ├── rune-edit v0.0.1
+          │   │   └── rune v0.0.1 (*)
+          │   └── rune-text v0.0.1
+          │       ├── rune v0.0.1 (*)
+          │       └── rune-edit v0.0.1 (*)
+          ├── parley_engine v0.12.0
+          │   ├── parley v0.12.0 (*)
+          │   └── rune-text v0.0.1 (*)
+          └── rune-text v0.0.1 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'rustc-hash'
+    ┌─ /Users/user/emza/Cargo.lock:288:1
+    │  
+288 │ ╭ rustc-hash 1.1.0 registry+https://github.com/rust-lang/crates.io-index
+289 │ │ rustc-hash 2.1.3 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰──────────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ rustc-hash v1.1.0
+      ├── naga v30.0.1
+      │   ├── wgpu-core v30.0.1
+      │   │   └── wgpu v30.0.1
+      │   │       ├── rune v0.0.1
+      │   │       │   ├── emza-design-system v0.0.0
+      │   │       │   │   └── emza-desktop v0.0.0
+      │   │       │   └── emza-desktop v0.0.0 (*)
+      │   │       ├── rune-gpu v0.0.1
+      │   │       │   ├── rune v0.0.1 (*)
+      │   │       │   └── rune-media v0.0.1
+      │   │       │       └── rune v0.0.1 (*)
+      │   │       ├── rune-media v0.0.1 (*)
+      │   │       └── rune-staging v0.0.1
+      │   │           ├── rune v0.0.1 (*)
+      │   │           ├── rune-gpu v0.0.1 (*)
+      │   │           └── rune-media v0.0.1 (*)
+      │   ├── wgpu-hal v30.0.1
+      │   │   ├── wgpu v30.0.1 (*)
+      │   │   ├── wgpu-core v30.0.1 (*)
+      │   │   ├── wgpu-core-deps-apple v30.0.1
+      │   │   │   └── wgpu-core v30.0.1 (*)
+      │   │   ├── wgpu-core-deps-emscripten v30.0.2
+      │   │   │   └── wgpu-core v30.0.1 (*)
+      │   │   └── wgpu-core-deps-windows-linux-android v30.0.2
+      │   │       └── wgpu-core v30.0.1 (*)
+      │   └── wgpu-naga-bridge v30.0.1
+      │       ├── rune-gpu v0.0.1 (*)
+      │       ├── wgpu-core v30.0.1 (*)
+      │       └── wgpu-hal v30.0.1 (*)
+      ├── naga-types v30.0.1
+      │   ├── naga v30.0.1 (*)
+      │   ├── wgpu-core v30.0.1 (*)
+      │   ├── wgpu-hal v30.0.1 (*)
+      │   └── wgpu-types v30.0.1
+      │       ├── wgpu v30.0.1 (*)
+      │       ├── wgpu-core v30.0.1 (*)
+      │       ├── wgpu-hal v30.0.1 (*)
+      │       └── wgpu-naga-bridge v30.0.1 (*)
+      └── wgpu-core v30.0.1 (*)
+    ├ rustc-hash v2.1.3
+      ├── rune v0.0.1
+      │   ├── emza-design-system v0.0.0
+      │   │   └── emza-desktop v0.0.0
+      │   └── emza-desktop v0.0.0 (*)
+      ├── rune-core v0.0.1
+      │   ├── rune v0.0.1 (*)
+      │   ├── rune-edit v0.0.1
+      │   │   └── rune v0.0.1 (*)
+      │   ├── rune-gpu v0.0.1
+      │   │   ├── rune v0.0.1 (*)
+      │   │   └── rune-media v0.0.1
+      │   │       └── rune v0.0.1 (*)
+      │   ├── rune-image v0.0.1
+      │   │   ├── rune v0.0.1 (*)
+      │   │   ├── rune-media v0.0.1 (*)
+      │   │   └── rune-text v0.0.1
+      │   │       ├── rune v0.0.1 (*)
+      │   │       └── rune-edit v0.0.1 (*)
+      │   ├── rune-media v0.0.1 (*)
+      │   ├── rune-spell v0.0.1
+      │   │   └── rune v0.0.1 (*)
+      │   └── rune-text v0.0.1 (*)
+      ├── rune-spell v0.0.1 (*)
+      └── rune-text v0.0.1 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'rustix'
+    ┌─ /Users/user/emza/Cargo.lock:291:1
+    │  
+291 │ ╭ rustix 0.38.44 registry+https://github.com/rust-lang/crates.io-index
+292 │ │ rustix 1.1.6 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰──────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ rustix v0.38.44
+      ├── calloop v0.13.0
+      │   ├── calloop-wayland-source v0.3.0
+      │   │   └── smithay-client-toolkit v0.19.2
+      │   │       ├── sctk-adwaita v0.10.1
+      │   │       │   └── winit v0.30.13
+      │   │       │       └── rune v0.0.1
+      │   │       │           ├── emza-design-system v0.0.0
+      │   │       │           │   └── emza-desktop v0.0.0
+      │   │       │           └── emza-desktop v0.0.0 (*)
+      │   │       └── winit v0.30.13 (*)
+      │   ├── smithay-client-toolkit v0.19.2 (*)
+      │   └── winit v0.30.13 (*)
+      ├── calloop-wayland-source v0.3.0 (*)
+      ├── smithay-client-toolkit v0.19.2 (*)
+      └── winit v0.30.13 (*)
+    ├ rustix v1.1.6
+      ├── async-io v2.6.0
+      │   ├── async-process v2.5.0
+      │   │   └── zbus v5.19.0
+      │   │       ├── accesskit_unix v0.24.1
+      │   │       │   └── rune v0.0.1
+      │   │       │       ├── emza-design-system v0.0.0
+      │   │       │       │   └── emza-desktop v0.0.0
+      │   │       │       └── emza-desktop v0.0.0 (*)
+      │   │       ├── atspi-common v0.13.0
+      │   │       │   ├── accesskit_atspi_common v0.21.1
+      │   │       │   │   └── accesskit_unix v0.24.1 (*)
+      │   │       │   ├── atspi v0.29.0
+      │   │       │   │   └── accesskit_unix v0.24.1 (*)
+      │   │       │   └── atspi-proxies v0.13.0
+      │   │       │       └── atspi v0.29.0 (*)
+      │   │       ├── atspi-proxies v0.13.0 (*)
+      │   │       └── rune v0.0.1 (*)
+      │   ├── async-signal v0.2.14
+      │   │   └── async-process v2.5.0 (*)
+      │   ├── rune v0.0.1 (*)
+      │   └── zbus v5.19.0 (*)
+      ├── async-process v2.5.0 (*)
+      ├── async-signal v0.2.14 (*)
+      ├── gethostname v1.1.0
+      │   └── x11rb v0.13.2
+      │       ├── arboard v3.7.0
+      │       │   └── rune v0.0.1 (*)
+      │       ├── rune v0.0.1 (*)
+      │       └── winit v0.30.13
+      │           └── rune v0.0.1 (*)
+      ├── polling v3.11.0
+      │   ├── async-io v2.6.0 (*)
+      │   └── calloop v0.13.0
+      │       ├── calloop-wayland-source v0.3.0
+      │       │   └── smithay-client-toolkit v0.19.2
+      │       │       ├── sctk-adwaita v0.10.1
+      │       │       │   └── winit v0.30.13 (*)
+      │       │       └── winit v0.30.13 (*)
+      │       ├── smithay-client-toolkit v0.19.2 (*)
+      │       └── winit v0.30.13 (*)
+      ├── tempfile v3.27.0
+      │   └── uds_windows v1.2.1
+      │       └── zbus v5.19.0 (*)
+      ├── wayland-backend v0.3.17
+      │   ├── calloop-wayland-source v0.3.0 (*)
+      │   ├── rune v0.0.1 (*)
+      │   ├── smithay-client-toolkit v0.19.2 (*)
+      │   ├── wayland-client v0.31.15
+      │   │   ├── calloop-wayland-source v0.3.0 (*)
+      │   │   ├── rune v0.0.1 (*)
+      │   │   ├── rune-gpu v0.0.1
+      │   │   │   ├── rune v0.0.1 (*)
+      │   │   │   └── rune-media v0.0.1
+      │   │   │       └── rune v0.0.1 (*)
+      │   │   ├── smithay-client-toolkit v0.19.2 (*)
+      │   │   ├── wayland-cursor v0.31.14
+      │   │   │   └── smithay-client-toolkit v0.19.2 (*)
+      │   │   ├── wayland-protocols v0.32.13
+      │   │   │   ├── rune v0.0.1 (*)
+      │   │   │   ├── rune-gpu v0.0.1 (*)
+      │   │   │   ├── smithay-client-toolkit v0.19.2 (*)
+      │   │   │   ├── wayland-protocols-plasma v0.3.12
+      │   │   │   │   ├── rune v0.0.1 (*)
+      │   │   │   │   └── winit v0.30.13 (*)
+      │   │   │   ├── wayland-protocols-wlr v0.3.12
+      │   │   │   │   ├── rune v0.0.1 (*)
+      │   │   │   │   ├── smithay-client-toolkit v0.19.2 (*)
+      │   │   │   │   └── wl-clipboard-rs v0.9.5
+      │   │   │   │       └── arboard v3.7.0 (*)
+      │   │   │   ├── winit v0.30.13 (*)
+      │   │   │   └── wl-clipboard-rs v0.9.5 (*)
+      │   │   ├── wayland-protocols-plasma v0.3.12 (*)
+      │   │   ├── wayland-protocols-wlr v0.3.12 (*)
+      │   │   ├── winit v0.30.13 (*)
+      │   │   └── wl-clipboard-rs v0.9.5 (*)
+      │   ├── wayland-csd-frame v0.3.0
+      │   │   └── smithay-client-toolkit v0.19.2 (*)
+      │   ├── wayland-protocols v0.32.13 (*)
+      │   ├── wayland-protocols-plasma v0.3.12 (*)
+      │   ├── wayland-protocols-wlr v0.3.12 (*)
+      │   ├── winit v0.30.13 (*)
+      │   └── wl-clipboard-rs v0.9.5 (*)
+      ├── wayland-client v0.31.15 (*)
+      ├── wayland-cursor v0.31.14 (*)
+      ├── wl-clipboard-rs v0.9.5 (*)
+      ├── x11rb v0.13.2 (*)
+      └── zbus v5.19.0 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'syn'
+    ┌─ /Users/user/emza/Cargo.lock:333:1
+    │  
+333 │ ╭ syn 2.0.119 registry+https://github.com/rust-lang/crates.io-index
+334 │ │ syn 3.0.10 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ syn v2.0.119
+      ├── enumflags2_derive v0.7.12
+      │   └── enumflags2 v0.7.12
+      │       ├── atspi-common v0.13.0
+      │       │   ├── accesskit_atspi_common v0.21.1
+      │       │   │   └── accesskit_unix v0.24.1
+      │       │   │       └── rune v0.0.1
+      │       │   │           ├── emza-design-system v0.0.0
+      │       │   │           │   └── emza-desktop v0.0.0
+      │       │   │           └── emza-desktop v0.0.0 (*)
+      │       │   ├── atspi v0.29.0
+      │       │   │   └── accesskit_unix v0.24.1 (*)
+      │       │   └── atspi-proxies v0.13.0
+      │       │       └── atspi v0.29.0 (*)
+      │       ├── zbus v5.19.0
+      │       │   ├── accesskit_unix v0.24.1 (*)
+      │       │   ├── atspi-common v0.13.0 (*)
+      │       │   ├── atspi-proxies v0.13.0 (*)
+      │       │   └── rune v0.0.1 (*)
+      │       └── zvariant v5.15.1
+      │           ├── accesskit_atspi_common v0.21.1 (*)
+      │           ├── atspi-common v0.13.0 (*)
+      │           ├── zbus v5.19.0 (*)
+      │           ├── zbus-lockstep v0.5.2
+      │           │   ├── atspi-common v0.13.0 (*)
+      │           │   └── zbus-lockstep-macros v0.5.2
+      │           │       └── atspi-common v0.13.0 (*)
+      │           ├── zbus-lockstep-macros v0.5.2 (*)
+      │           ├── zbus_macros v5.19.0
+      │           │   └── zbus v5.19.0 (*)
+      │           ├── zbus_names v4.3.5
+      │           │   ├── atspi-common v0.13.0 (*)
+      │           │   ├── zbus v5.19.0 (*)
+      │           │   ├── zbus_macros v5.19.0 (*)
+      │           │   └── zbus_xml v5.2.1
+      │           │       ├── zbus-lockstep v0.5.2 (*)
+      │           │       └── zbus-lockstep-macros v0.5.2 (*)
+      │           └── zbus_xml v5.2.1 (*)
+      ├── jni-macros v0.22.4
+      │   └── jni v0.22.4
+      │       └── android-activity v0.6.1
+      │           └── winit v0.30.13
+      │               └── rune v0.0.1 (*)
+      ├── jni-sys-macros v0.4.1
+      │   └── jni-sys v0.4.1
+      │       ├── jni v0.22.4 (*)
+      │       └── jni-sys v0.3.1
+      │           ├── jni v0.21.1
+      │           │   └── accesskit_android v0.9.1
+      │           │       └── rune v0.0.1 (*)
+      │           ├── ndk v0.9.0
+      │           │   ├── android-activity v0.6.1 (*)
+      │           │   └── winit v0.30.13 (*)
+      │           ├── ndk-sys v0.6.0+11769913
+      │           │   ├── android-activity v0.6.1 (*)
+      │           │   ├── ndk v0.9.0 (*)
+      │           │   ├── rune v0.0.1 (*)
+      │           │   └── wgpu-hal v30.0.1
+      │           │       ├── wgpu v30.0.1
+      │           │       │   ├── rune v0.0.1 (*)
+      │           │       │   ├── rune-gpu v0.0.1
+      │           │       │   │   ├── rune v0.0.1 (*)
+      │           │       │   │   └── rune-media v0.0.1
+      │           │       │   │       └── rune v0.0.1 (*)
+      │           │       │   ├── rune-media v0.0.1 (*)
+      │           │       │   └── rune-staging v0.0.1
+      │           │       │       ├── rune v0.0.1 (*)
+      │           │       │       ├── rune-gpu v0.0.1 (*)
+      │           │       │       └── rune-media v0.0.1 (*)
+      │           │       ├── wgpu-core v30.0.1
+      │           │       │   └── wgpu v30.0.1 (*)
+      │           │       ├── wgpu-core-deps-apple v30.0.1
+      │           │       │   └── wgpu-core v30.0.1 (*)
+      │           │       ├── wgpu-core-deps-emscripten v30.0.2
+      │           │       │   └── wgpu-core v30.0.1 (*)
+      │           │       └── wgpu-core-deps-windows-linux-android v30.0.2
+      │           │           └── wgpu-core v30.0.1 (*)
+      │           └── rune v0.0.1 (*)
+      ├── num_enum_derive v0.7.6
+      │   └── num_enum v0.7.6
+      │       ├── android-activity v0.6.1 (*)
+      │       └── ndk v0.9.0 (*)
+      ├── phf_macros v0.14.0
+      │   └── phf v0.14.0
+      │       └── accesskit_atspi_common v0.21.1 (*)
+      ├── thiserror-impl v1.0.69
+      │   └── thiserror v1.0.69
+      │       ├── calloop v0.13.0
+      │       │   ├── calloop-wayland-source v0.3.0
+      │       │   │   └── smithay-client-toolkit v0.19.2
+      │       │   │       ├── sctk-adwaita v0.10.1
+      │       │   │       │   └── winit v0.30.13 (*)
+      │       │   │       └── winit v0.30.13 (*)
+      │       │   ├── smithay-client-toolkit v0.19.2 (*)
+      │       │   └── winit v0.30.13 (*)
+      │       ├── jni v0.21.1 (*)
+      │       ├── ndk v0.9.0 (*)
+      │       └── smithay-client-toolkit v0.19.2 (*)
+      ├── tracing-attributes v0.1.31
+      │   └── tracing v0.1.44
+      │       ├── winit v0.30.13 (*)
+      │       └── zbus v5.19.0 (*)
+      ├── windows-implement v0.60.2
+      │   └── windows-core v0.62.2
+      │       ├── accesskit_windows v0.35.2
+      │       │   └── rune v0.0.1 (*)
+      │       ├── fontique v0.12.0
+      │       │   ├── parley v0.12.0
+      │       │   │   ├── rune v0.0.1 (*)
+      │       │   │   ├── rune-edit v0.0.1
+      │       │   │   │   └── rune v0.0.1 (*)
+      │       │   │   └── rune-text v0.0.1
+      │       │   │       ├── rune v0.0.1 (*)
+      │       │   │       └── rune-edit v0.0.1 (*)
+      │       │   ├── parley_engine v0.12.0
+      │       │   │   ├── parley v0.12.0 (*)
+      │       │   │   └── rune-text v0.0.1 (*)
+      │       │   └── rune-text v0.0.1 (*)
+      │       ├── rune v0.0.1 (*)
+      │       ├── rune-text v0.0.1 (*)
+      │       ├── wgpu-hal v30.0.1 (*)
+      │       ├── windows v0.62.2
+      │       │   ├── accesskit_windows v0.35.2 (*)
+      │       │   ├── fontique v0.12.0 (*)
+      │       │   ├── gpu-allocator v0.28.0
+      │       │   │   └── wgpu-hal v30.0.1 (*)
+      │       │   ├── rune v0.0.1 (*)
+      │       │   ├── rune-gpu v0.0.1 (*)
+      │       │   ├── rune-media v0.0.1 (*)
+      │       │   ├── rune-spell v0.0.1
+      │       │   │   └── rune v0.0.1 (*)
+      │       │   ├── rune-staging v0.0.1 (*)
+      │       │   ├── rune-text v0.0.1 (*)
+      │       │   └── wgpu-hal v30.0.1 (*)
+      │       ├── windows-collections v0.3.2
+      │       │   └── windows v0.62.2 (*)
+      │       ├── windows-future v0.3.2
+      │       │   └── windows v0.62.2 (*)
+      │       └── windows-numerics v0.3.1
+      │           └── windows v0.62.2 (*)
+      ├── windows-interface v0.59.3
+      │   └── windows-core v0.62.2 (*)
+      ├── zbus-lockstep-macros v0.5.2 (*)
+      └── zerocopy-derive v0.8.63
+          └── zerocopy v0.8.63
+              ├── ahash v0.8.15
+              │   └── winit v0.30.13 (*)
+              └── half v2.7.1
+                  ├── naga v30.0.1
+                  │   ├── wgpu-core v30.0.1 (*)
+                  │   ├── wgpu-hal v30.0.1 (*)
+                  │   └── wgpu-naga-bridge v30.0.1
+                  │       ├── rune-gpu v0.0.1 (*)
+                  │       ├── wgpu-core v30.0.1 (*)
+                  │       └── wgpu-hal v30.0.1 (*)
+                  ├── rune v0.0.1 (*)
+                  └── tiff v0.11.3
+                      └── image v0.25.10
+                          ├── arboard v3.7.0
+                          │   └── rune v0.0.1 (*)
+                          ├── rune v0.0.1 (*)
+                          └── rune-image v0.0.1
+                              ├── rune v0.0.1 (*)
+                              ├── rune-media v0.0.1 (*)
+                              └── rune-text v0.0.1 (*)
+    ├ syn v3.0.10
+      ├── async-recursion v1.2.0
+      │   └── zbus v5.19.0
+      │       ├── accesskit_unix v0.24.1
+      │       │   └── rune v0.0.1
+      │       │       ├── emza-design-system v0.0.0
+      │       │       │   └── emza-desktop v0.0.0
+      │       │       └── emza-desktop v0.0.0 (*)
+      │       ├── atspi-common v0.13.0
+      │       │   ├── accesskit_atspi_common v0.21.1
+      │       │   │   └── accesskit_unix v0.24.1 (*)
+      │       │   ├── atspi v0.29.0
+      │       │   │   └── accesskit_unix v0.24.1 (*)
+      │       │   └── atspi-proxies v0.13.0
+      │       │       └── atspi v0.29.0 (*)
+      │       ├── atspi-proxies v0.13.0 (*)
+      │       └── rune v0.0.1 (*)
+      ├── async-trait v0.1.92
+      │   └── zbus v5.19.0 (*)
+      ├── bytemuck_derive v1.12.1
+      │   └── bytemuck v1.25.2
+      │       ├── font-types v0.12.7
+      │       │   └── read-fonts v0.41.0
+      │       │       ├── fontique v0.12.0
+      │       │       │   ├── parley v0.12.0
+      │       │       │   │   ├── rune v0.0.1 (*)
+      │       │       │   │   ├── rune-edit v0.0.1
+      │       │       │   │   │   └── rune v0.0.1 (*)
+      │       │       │   │   └── rune-text v0.0.1
+      │       │       │   │       ├── rune v0.0.1 (*)
+      │       │       │   │       └── rune-edit v0.0.1 (*)
+      │       │       │   ├── parley_engine v0.12.0
+      │       │       │   │   ├── parley v0.12.0 (*)
+      │       │       │   │   └── rune-text v0.0.1 (*)
+      │       │       │   └── rune-text v0.0.1 (*)
+      │       │       ├── harfrust v0.12.0
+      │       │       │   └── parley_engine v0.12.0 (*)
+      │       │       └── skrifa v0.44.0
+      │       │           ├── parley_engine v0.12.0 (*)
+      │       │           ├── rune-text v0.0.1 (*)
+      │       │           └── swash v0.2.10
+      │       │               └── rune-text v0.0.1 (*)
+      │       ├── harfrust v0.12.0 (*)
+      │       ├── image v0.25.10
+      │       │   ├── arboard v3.7.0
+      │       │   │   └── rune v0.0.1 (*)
+      │       │   ├── rune v0.0.1 (*)
+      │       │   └── rune-image v0.0.1
+      │       │       ├── rune v0.0.1 (*)
+      │       │       ├── rune-media v0.0.1
+      │       │       │   └── rune v0.0.1 (*)
+      │       │       └── rune-text v0.0.1 (*)
+      │       ├── read-fonts v0.41.0 (*)
+      │       ├── rgb v0.8.53
+      │       │   └── resvg v0.45.1
+      │       │       └── rune-image v0.0.1 (*)
+      │       ├── rune v0.0.1 (*)
+      │       ├── rune-gpu v0.0.1
+      │       │   ├── rune v0.0.1 (*)
+      │       │   └── rune-media v0.0.1 (*)
+      │       ├── rune-media v0.0.1 (*)
+      │       ├── rune-text v0.0.1 (*)
+      │       ├── rune-tiny-skia-path v0.11.4
+      │       │   └── rune-text v0.0.1 (*)
+      │       ├── skrifa v0.44.0 (*)
+      │       ├── symphonia-core v0.5.5
+      │       │   ├── symphonia v0.5.5
+      │       │   │   └── rune-media v0.0.1 (*)
+      │       │   ├── symphonia-codec-vorbis v0.5.5
+      │       │   │   └── symphonia v0.5.5 (*)
+      │       │   ├── symphonia-format-mkv v0.5.5
+      │       │   │   └── symphonia v0.5.5 (*)
+      │       │   ├── symphonia-format-ogg v0.5.5
+      │       │   │   └── symphonia v0.5.5 (*)
+      │       │   ├── symphonia-metadata v0.5.5
+      │       │   │   ├── symphonia v0.5.5 (*)
+      │       │   │   ├── symphonia-format-mkv v0.5.5 (*)
+      │       │   │   ├── symphonia-format-ogg v0.5.5 (*)
+      │       │   │   └── symphonia-utils-xiph v0.5.5
+      │       │   │       ├── symphonia-codec-vorbis v0.5.5 (*)
+      │       │   │       ├── symphonia-format-mkv v0.5.5 (*)
+      │       │   │       └── symphonia-format-ogg v0.5.5 (*)
+      │       │   └── symphonia-utils-xiph v0.5.5 (*)
+      │       ├── tiny-skia v0.11.4
+      │       │   ├── resvg v0.45.1 (*)
+      │       │   └── sctk-adwaita v0.10.1
+      │       │       └── winit v0.30.13
+      │       │           └── rune v0.0.1 (*)
+      │       ├── tiny-skia-path v0.11.4
+      │       │   ├── tiny-skia v0.11.4 (*)
+      │       │   └── usvg v0.45.1
+      │       │       └── resvg v0.45.1 (*)
+      │       ├── wgpu v30.0.1
+      │       │   ├── rune v0.0.1 (*)
+      │       │   ├── rune-gpu v0.0.1 (*)
+      │       │   ├── rune-media v0.0.1 (*)
+      │       │   └── rune-staging v0.0.1
+      │       │       ├── rune v0.0.1 (*)
+      │       │       ├── rune-gpu v0.0.1 (*)
+      │       │       └── rune-media v0.0.1 (*)
+      │       ├── wgpu-core v30.0.1
+      │       │   └── wgpu v30.0.1 (*)
+      │       ├── wgpu-hal v30.0.1
+      │       │   ├── wgpu v30.0.1 (*)
+      │       │   ├── wgpu-core v30.0.1 (*)
+      │       │   ├── wgpu-core-deps-apple v30.0.1
+      │       │   │   └── wgpu-core v30.0.1 (*)
+      │       │   ├── wgpu-core-deps-emscripten v30.0.2
+      │       │   │   └── wgpu-core v30.0.1 (*)
+      │       │   └── wgpu-core-deps-windows-linux-android v30.0.2
+      │       │       └── wgpu-core v30.0.1 (*)
+      │       ├── wgpu-types v30.0.1
+      │       │   ├── wgpu v30.0.1 (*)
+      │       │   ├── wgpu-core v30.0.1 (*)
+      │       │   ├── wgpu-hal v30.0.1 (*)
+      │       │   └── wgpu-naga-bridge v30.0.1
+      │       │       ├── rune-gpu v0.0.1 (*)
+      │       │       ├── wgpu-core v30.0.1 (*)
+      │       │       └── wgpu-hal v30.0.1 (*)
+      │       └── winit v0.30.13 (*)
+      ├── displaydoc v0.2.7
+      │   ├── icu_collections v2.3.0
+      │   │   ├── icu_normalizer v2.3.0
+      │   │   │   └── parley_engine v0.12.0 (*)
+      │   │   ├── icu_properties v2.3.0
+      │   │   │   ├── parley_data v0.12.0
+      │   │   │   │   └── parley_engine v0.12.0 (*)
+      │   │   │   ├── parley_engine v0.12.0 (*)
+      │   │   │   └── rune-text v0.0.1 (*)
+      │   │   ├── icu_segmenter v2.3.0
+      │   │   │   ├── parley_engine v0.12.0 (*)
+      │   │   │   └── rune-text v0.0.1 (*)
+      │   │   └── parley_data v0.12.0 (*)
+      │   ├── icu_locale_core v2.4.0
+      │   │   ├── icu_locale_fallback v2.3.0
+      │   │   │   └── icu_segmenter v2.3.0 (*)
+      │   │   ├── icu_properties v2.3.0 (*)
+      │   │   ├── icu_provider v2.4.0
+      │   │   │   ├── icu_locale_fallback v2.3.0 (*)
+      │   │   │   ├── icu_normalizer v2.3.0 (*)
+      │   │   │   ├── icu_properties v2.3.0 (*)
+      │   │   │   └── icu_segmenter v2.3.0 (*)
+      │   │   └── parley_engine v0.12.0 (*)
+      │   ├── icu_properties v2.3.0 (*)
+      │   ├── icu_provider v2.4.0 (*)
+      │   ├── tinystr v0.8.5
+      │   │   ├── icu_locale_core v2.4.0 (*)
+      │   │   └── icu_locale_fallback v2.3.0 (*)
+      │   └── zerotrie v0.2.5
+      │       ├── icu_properties v2.3.0 (*)
+      │       └── icu_provider v2.4.0 (*)
+      ├── foreign-types-macros v0.2.4
+      │   └── foreign-types v0.5.0
+      │       └── core-graphics v0.23.2
+      │           └── winit v0.30.13 (*)
+      ├── futures-macro v0.3.34
+      │   └── futures-util v0.3.34
+      │       ├── accesskit_unix v0.24.1 (*)
+      │       └── js-sys v0.3.107
+      │           ├── getrandom v0.4.3
+      │           │   ├── ahash v0.8.15
+      │           │   │   └── winit v0.30.13 (*)
+      │           │   ├── jobserver v0.1.35
+      │           │   │   └── cc v1.12.0
+      │           │   │       ├── (build) android-activity v0.6.1
+      │           │   │       │   └── winit v0.30.13 (*)
+      │           │   │       ├── (build) blake3 v1.8.7
+      │           │   │       │   ├── (build) rune v0.0.1 (*)
+      │           │   │       │   ├── rune-gpu v0.0.1 (*)
+      │           │   │       │   ├── rune-image v0.0.1 (*)
+      │           │   │       │   └── rune-media v0.0.1 (*)
+      │           │   │       ├── (build) libsqlite3-sys v0.40.0
+      │           │   │       │   └── rusqlite v0.43.0
+      │           │   │       │       └── emza-storage v0.0.0
+      │           │   │       │           └── emza-server v0.0.0
+      │           │   │       ├── (build) psm v0.1.32
+      │           │   │       │   └── stacker v0.1.25
+      │           │   │       │       └── rune-taffy v0.0.1
+      │           │   │       │           └── rune v0.0.1 (*)
+      │           │   │       ├── (build) sqlite-wasm-rs v0.6.3
+      │           │   │       │   └── rusqlite v0.43.0 (*)
+      │           │   │       ├── (build) stacker v0.1.25 (*)
+      │           │   │       └── (build) wayland-backend v0.3.17
+      │           │   │           ├── calloop-wayland-source v0.3.0
+      │           │   │           │   └── smithay-client-toolkit v0.19.2
+      │           │   │           │       ├── sctk-adwaita v0.10.1 (*)
+      │           │   │           │       └── winit v0.30.13 (*)
+      │           │   │           ├── rune v0.0.1 (*)
+      │           │   │           ├── smithay-client-toolkit v0.19.2 (*)
+      │           │   │           ├── wayland-client v0.31.15
+      │           │   │           │   ├── calloop-wayland-source v0.3.0 (*)
+      │           │   │           │   ├── rune v0.0.1 (*)
+      │           │   │           │   ├── rune-gpu v0.0.1 (*)
+      │           │   │           │   ├── smithay-client-toolkit v0.19.2 (*)
+      │           │   │           │   ├── wayland-cursor v0.31.14
+      │           │   │           │   │   └── smithay-client-toolkit v0.19.2 (*)
+      │           │   │           │   ├── wayland-protocols v0.32.13
+      │           │   │           │   │   ├── rune v0.0.1 (*)
+      │           │   │           │   │   ├── rune-gpu v0.0.1 (*)
+      │           │   │           │   │   ├── smithay-client-toolkit v0.19.2 (*)
+      │           │   │           │   │   ├── wayland-protocols-plasma v0.3.12
+      │           │   │           │   │   │   ├── rune v0.0.1 (*)
+      │           │   │           │   │   │   └── winit v0.30.13 (*)
+      │           │   │           │   │   ├── wayland-protocols-wlr v0.3.12
+      │           │   │           │   │   │   ├── rune v0.0.1 (*)
+      │           │   │           │   │   │   ├── smithay-client-toolkit v0.19.2 (*)
+      │           │   │           │   │   │   └── wl-clipboard-rs v0.9.5
+      │           │   │           │   │   │       └── arboard v3.7.0 (*)
+      │           │   │           │   │   ├── winit v0.30.13 (*)
+      │           │   │           │   │   └── wl-clipboard-rs v0.9.5 (*)
+      │           │   │           │   ├── wayland-protocols-plasma v0.3.12 (*)
+      │           │   │           │   ├── wayland-protocols-wlr v0.3.12 (*)
+      │           │   │           │   ├── winit v0.30.13 (*)
+      │           │   │           │   └── wl-clipboard-rs v0.9.5 (*)
+      │           │   │           ├── wayland-csd-frame v0.3.0
+      │           │   │           │   └── smithay-client-toolkit v0.19.2 (*)
+      │           │   │           ├── wayland-protocols v0.32.13 (*)
+      │           │   │           ├── wayland-protocols-plasma v0.3.12 (*)
+      │           │   │           ├── wayland-protocols-wlr v0.3.12 (*)
+      │           │   │           ├── winit v0.30.13 (*)
+      │           │   │           └── wl-clipboard-rs v0.9.5 (*)
+      │           │   └── tempfile v3.27.0
+      │           │       └── uds_windows v1.2.1
+      │           │           └── zbus v5.19.0 (*)
+      │           ├── glow v0.17.0
+      │           │   └── wgpu-hal v30.0.1 (*)
+      │           ├── rune v0.0.1 (*)
+      │           ├── rune-core v0.0.1
+      │           │   ├── rune v0.0.1 (*)
+      │           │   ├── rune-edit v0.0.1 (*)
+      │           │   ├── rune-gpu v0.0.1 (*)
+      │           │   ├── rune-image v0.0.1 (*)
+      │           │   ├── rune-media v0.0.1 (*)
+      │           │   ├── rune-spell v0.0.1
+      │           │   │   └── rune v0.0.1 (*)
+      │           │   └── rune-text v0.0.1 (*)
+      │           ├── rune-edit v0.0.1 (*)
+      │           ├── rune-image v0.0.1 (*)
+      │           ├── rune-spell v0.0.1 (*)
+      │           ├── wasm-bindgen-futures v0.4.80
+      │           │   ├── rune v0.0.1 (*)
+      │           │   ├── rune-core v0.0.1 (*)
+      │           │   ├── rune-image v0.0.1 (*)
+      │           │   ├── rune-spell v0.0.1 (*)
+      │           │   ├── wgpu v30.0.1 (*)
+      │           │   └── winit v0.30.13 (*)
+      │           ├── web-sys v0.3.107
+      │           │   ├── glow v0.17.0 (*)
+      │           │   ├── rune v0.0.1 (*)
+      │           │   ├── rune-core v0.0.1 (*)
+      │           │   ├── rune-spell v0.0.1 (*)
+      │           │   ├── wgpu v30.0.1 (*)
+      │           │   ├── wgpu-hal v30.0.1 (*)
+      │           │   ├── wgpu-types v30.0.1 (*)
+      │           │   └── winit v0.30.13 (*)
+      │           ├── web-time v1.1.0
+      │           │   ├── rune-core v0.0.1 (*)
+      │           │   └── winit v0.30.13 (*)
+      │           ├── wgpu v30.0.1 (*)
+      │           ├── wgpu-hal v30.0.1 (*)
+      │           ├── wgpu-types v30.0.1 (*)
+      │           └── winit v0.30.13 (*)
+      ├── pin-project-internal v1.2.0
+      │   └── pin-project v1.2.0
+      │       └── winit v0.30.13 (*)
+      ├── serde_derive v1.0.229
+      │   └── serde v1.0.229
+      │       ├── accesskit_atspi_common v0.21.1 (*)
+      │       ├── accesskit_unix v0.24.1 (*)
+      │       ├── atspi-common v0.13.0 (*)
+      │       ├── atspi-proxies v0.13.0 (*)
+      │       ├── emza-protocol v0.0.0
+      │       │   ├── emza-client v0.0.0
+      │       │   │   └── emza-desktop v0.0.0 (*)
+      │       │   ├── emza-desktop v0.0.0 (*)
+      │       │   ├── emza-server v0.0.0 (*)
+      │       │   └── emza-transport v0.0.0
+      │       │       └── emza-server v0.0.0 (*)
+      │       ├── emza-sdk v0.0.0
+      │       │   ├── emza-plugin-host v0.0.0
+      │       │   │   └── emza-server v0.0.0 (*)
+      │       │   └── emza-providers-mock v0.0.0
+      │       ├── emza-transport v0.0.0 (*)
+      │       ├── enumflags2 v0.7.12
+      │       │   ├── atspi-common v0.13.0 (*)
+      │       │   ├── zbus v5.19.0 (*)
+      │       │   └── zvariant v5.15.1
+      │       │       ├── accesskit_atspi_common v0.21.1 (*)
+      │       │       ├── atspi-common v0.13.0 (*)
+      │       │       ├── zbus v5.19.0 (*)
+      │       │       ├── zbus-lockstep v0.5.2
+      │       │       │   ├── atspi-common v0.13.0 (*)
+      │       │       │   └── zbus-lockstep-macros v0.5.2
+      │       │       │       └── atspi-common v0.13.0 (*)
+      │       │       ├── zbus-lockstep-macros v0.5.2 (*)
+      │       │       ├── zbus_macros v5.19.0
+      │       │       │   └── zbus v5.19.0 (*)
+      │       │       ├── zbus_names v4.3.5
+      │       │       │   ├── atspi-common v0.13.0 (*)
+      │       │       │   ├── zbus v5.19.0 (*)
+      │       │       │   ├── zbus_macros v5.19.0 (*)
+      │       │       │   └── zbus_xml v5.2.1
+      │       │       │       ├── zbus-lockstep v0.5.2 (*)
+      │       │       │       └── zbus-lockstep-macros v0.5.2 (*)
+      │       │       └── zbus_xml v5.2.1 (*)
+      │       ├── rune v0.0.1 (*)
+      │       ├── rune-core v0.0.1 (*)
+      │       ├── zbus v5.19.0 (*)
+      │       ├── zbus_names v4.3.5 (*)
+      │       ├── zbus_xml v5.2.1 (*)
+      │       ├── zcheapstr v1.4.0
+      │       │   └── zvariant v5.15.1 (*)
+      │       ├── zvariant v5.15.1 (*)
+      │       └── zvariant_utils v4.2.0
+      │           ├── zbus_macros v5.19.0 (*)
+      │           ├── zvariant v5.15.1 (*)
+      │           └── zvariant_derive v5.15.1
+      │               └── zvariant v5.15.1 (*)
+      ├── serde_repr v0.1.21
+      │   └── zbus v5.19.0 (*)
+      ├── synstructure v0.14.0
+      │   ├── yoke-derive v0.8.4
+      │   │   └── yoke v0.8.4
+      │   │       ├── icu_collections v2.3.0 (*)
+      │   │       ├── icu_provider v2.4.0 (*)
+      │   │       ├── zerotrie v0.2.5 (*)
+      │   │       └── zerovec v0.11.9
+      │   │           ├── icu_collections v2.3.0 (*)
+      │   │           ├── icu_locale_core v2.4.0 (*)
+      │   │           ├── icu_locale_fallback v2.3.0 (*)
+      │   │           ├── icu_normalizer v2.3.0 (*)
+      │   │           ├── icu_properties v2.3.0 (*)
+      │   │           ├── icu_provider v2.4.0 (*)
+      │   │           ├── icu_segmenter v2.3.0 (*)
+      │   │           ├── potential_utf v0.1.6
+      │   │           │   ├── icu_collections v2.3.0 (*)
+      │   │           │   ├── icu_locale_fallback v2.3.0 (*)
+      │   │           │   └── icu_segmenter v2.3.0 (*)
+      │   │           └── tinystr v0.8.5 (*)
+      │   └── zerofrom-derive v0.1.8
+      │       └── zerofrom v0.1.8
+      │           ├── icu_collections v2.3.0 (*)
+      │           ├── icu_provider v2.4.0 (*)
+      │           ├── yoke v0.8.4 (*)
+      │           ├── zerotrie v0.2.5 (*)
+      │           └── zerovec v0.11.9 (*)
+      ├── thiserror-impl v2.0.21
+      │   └── thiserror v2.0.21
+      │       ├── android-activity v0.6.1 (*)
+      │       ├── gpu-allocator v0.28.0
+      │       │   └── wgpu-hal v30.0.1 (*)
+      │       ├── jni v0.22.4
+      │       │   └── android-activity v0.6.1 (*)
+      │       ├── naga v30.0.1
+      │       │   ├── wgpu-core v30.0.1 (*)
+      │       │   ├── wgpu-hal v30.0.1 (*)
+      │       │   └── wgpu-naga-bridge v30.0.1 (*)
+      │       ├── naga-types v30.0.1
+      │       │   ├── naga v30.0.1 (*)
+      │       │   ├── wgpu-core v30.0.1 (*)
+      │       │   ├── wgpu-hal v30.0.1 (*)
+      │       │   └── wgpu-types v30.0.1 (*)
+      │       ├── rsqlite-vfs v0.2.0
+      │       │   └── sqlite-wasm-rs v0.6.3 (*)
+      │       ├── wgpu-core v30.0.1 (*)
+      │       ├── wgpu-hal v30.0.1 (*)
+      │       └── wl-clipboard-rs v0.9.5 (*)
+      ├── wasm-bindgen-macro-support v0.2.130
+      │   └── wasm-bindgen-macro v0.2.130
+      │       └── wasm-bindgen v0.2.130
+      │           ├── console_error_panic_hook v0.1.7
+      │           │   └── rune v0.0.1 (*)
+      │           ├── getrandom v0.4.3 (*)
+      │           ├── glow v0.17.0 (*)
+      │           ├── js-sys v0.3.107 (*)
+      │           ├── rune v0.0.1 (*)
+      │           ├── rune-core v0.0.1 (*)
+      │           ├── rune-image v0.0.1 (*)
+      │           ├── rune-spell v0.0.1 (*)
+      │           ├── rune-text v0.0.1 (*)
+      │           ├── wasm-bindgen-futures v0.4.80 (*)
+      │           ├── web-sys v0.3.107 (*)
+      │           ├── web-time v1.1.0 (*)
+      │           ├── wgpu v30.0.1 (*)
+      │           ├── wgpu-hal v30.0.1 (*)
+      │           └── winit v0.30.13 (*)
+      ├── yoke-derive v0.8.4 (*)
+      ├── zbus_macros v5.19.0 (*)
+      ├── zerofrom-derive v0.1.8 (*)
+      ├── zerovec-derive v0.11.7
+      │   └── zerovec v0.11.9 (*)
+      ├── zvariant_derive v5.15.1 (*)
+      └── zvariant_utils v4.2.0 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'thiserror'
+    ┌─ /Users/user/emza/Cargo.lock:338:1
+    │  
+338 │ ╭ thiserror 1.0.69 registry+https://github.com/rust-lang/crates.io-index
+339 │ │ thiserror 2.0.21 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰──────────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ thiserror v1.0.69
+      ├── calloop v0.13.0
+      │   ├── calloop-wayland-source v0.3.0
+      │   │   └── smithay-client-toolkit v0.19.2
+      │   │       ├── sctk-adwaita v0.10.1
+      │   │       │   └── winit v0.30.13
+      │   │       │       └── rune v0.0.1
+      │   │       │           ├── emza-design-system v0.0.0
+      │   │       │           │   └── emza-desktop v0.0.0
+      │   │       │           └── emza-desktop v0.0.0 (*)
+      │   │       └── winit v0.30.13 (*)
+      │   ├── smithay-client-toolkit v0.19.2 (*)
+      │   └── winit v0.30.13 (*)
+      ├── jni v0.21.1
+      │   └── accesskit_android v0.9.1
+      │       └── rune v0.0.1 (*)
+      ├── ndk v0.9.0
+      │   ├── android-activity v0.6.1
+      │   │   └── winit v0.30.13 (*)
+      │   └── winit v0.30.13 (*)
+      └── smithay-client-toolkit v0.19.2 (*)
+    ├ thiserror v2.0.21
+      ├── android-activity v0.6.1
+      │   └── winit v0.30.13
+      │       └── rune v0.0.1
+      │           ├── emza-design-system v0.0.0
+      │           │   └── emza-desktop v0.0.0
+      │           └── emza-desktop v0.0.0 (*)
+      ├── gpu-allocator v0.28.0
+      │   └── wgpu-hal v30.0.1
+      │       ├── wgpu v30.0.1
+      │       │   ├── rune v0.0.1 (*)
+      │       │   ├── rune-gpu v0.0.1
+      │       │   │   ├── rune v0.0.1 (*)
+      │       │   │   └── rune-media v0.0.1
+      │       │   │       └── rune v0.0.1 (*)
+      │       │   ├── rune-media v0.0.1 (*)
+      │       │   └── rune-staging v0.0.1
+      │       │       ├── rune v0.0.1 (*)
+      │       │       ├── rune-gpu v0.0.1 (*)
+      │       │       └── rune-media v0.0.1 (*)
+      │       ├── wgpu-core v30.0.1
+      │       │   └── wgpu v30.0.1 (*)
+      │       ├── wgpu-core-deps-apple v30.0.1
+      │       │   └── wgpu-core v30.0.1 (*)
+      │       ├── wgpu-core-deps-emscripten v30.0.2
+      │       │   └── wgpu-core v30.0.1 (*)
+      │       └── wgpu-core-deps-windows-linux-android v30.0.2
+      │           └── wgpu-core v30.0.1 (*)
+      ├── jni v0.22.4
+      │   └── android-activity v0.6.1 (*)
+      ├── naga v30.0.1
+      │   ├── wgpu-core v30.0.1 (*)
+      │   ├── wgpu-hal v30.0.1 (*)
+      │   └── wgpu-naga-bridge v30.0.1
+      │       ├── rune-gpu v0.0.1 (*)
+      │       ├── wgpu-core v30.0.1 (*)
+      │       └── wgpu-hal v30.0.1 (*)
+      ├── naga-types v30.0.1
+      │   ├── naga v30.0.1 (*)
+      │   ├── wgpu-core v30.0.1 (*)
+      │   ├── wgpu-hal v30.0.1 (*)
+      │   └── wgpu-types v30.0.1
+      │       ├── wgpu v30.0.1 (*)
+      │       ├── wgpu-core v30.0.1 (*)
+      │       ├── wgpu-hal v30.0.1 (*)
+      │       └── wgpu-naga-bridge v30.0.1 (*)
+      ├── rsqlite-vfs v0.2.0
+      │   └── sqlite-wasm-rs v0.6.3
+      │       └── rusqlite v0.43.0
+      │           └── emza-storage v0.0.0
+      │               └── emza-server v0.0.0
+      ├── wgpu-core v30.0.1 (*)
+      ├── wgpu-hal v30.0.1 (*)
+      └── wl-clipboard-rs v0.9.5
+          └── arboard v3.7.0
+              └── rune v0.0.1 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'thiserror-impl'
+    ┌─ /Users/user/emza/Cargo.lock:340:1
+    │  
+340 │ ╭ thiserror-impl 1.0.69 registry+https://github.com/rust-lang/crates.io-index
+341 │ │ thiserror-impl 2.0.21 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰───────────────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ thiserror-impl v1.0.69
+      └── thiserror v1.0.69
+          ├── calloop v0.13.0
+          │   ├── calloop-wayland-source v0.3.0
+          │   │   └── smithay-client-toolkit v0.19.2
+          │   │       ├── sctk-adwaita v0.10.1
+          │   │       │   └── winit v0.30.13
+          │   │       │       └── rune v0.0.1
+          │   │       │           ├── emza-design-system v0.0.0
+          │   │       │           │   └── emza-desktop v0.0.0
+          │   │       │           └── emza-desktop v0.0.0 (*)
+          │   │       └── winit v0.30.13 (*)
+          │   ├── smithay-client-toolkit v0.19.2 (*)
+          │   └── winit v0.30.13 (*)
+          ├── jni v0.21.1
+          │   └── accesskit_android v0.9.1
+          │       └── rune v0.0.1 (*)
+          ├── ndk v0.9.0
+          │   ├── android-activity v0.6.1
+          │   │   └── winit v0.30.13 (*)
+          │   └── winit v0.30.13 (*)
+          └── smithay-client-toolkit v0.19.2 (*)
+    ├ thiserror-impl v2.0.21
+      └── thiserror v2.0.21
+          ├── android-activity v0.6.1
+          │   └── winit v0.30.13
+          │       └── rune v0.0.1
+          │           ├── emza-design-system v0.0.0
+          │           │   └── emza-desktop v0.0.0
+          │           └── emza-desktop v0.0.0 (*)
+          ├── gpu-allocator v0.28.0
+          │   └── wgpu-hal v30.0.1
+          │       ├── wgpu v30.0.1
+          │       │   ├── rune v0.0.1 (*)
+          │       │   ├── rune-gpu v0.0.1
+          │       │   │   ├── rune v0.0.1 (*)
+          │       │   │   └── rune-media v0.0.1
+          │       │   │       └── rune v0.0.1 (*)
+          │       │   ├── rune-media v0.0.1 (*)
+          │       │   └── rune-staging v0.0.1
+          │       │       ├── rune v0.0.1 (*)
+          │       │       ├── rune-gpu v0.0.1 (*)
+          │       │       └── rune-media v0.0.1 (*)
+          │       ├── wgpu-core v30.0.1
+          │       │   └── wgpu v30.0.1 (*)
+          │       ├── wgpu-core-deps-apple v30.0.1
+          │       │   └── wgpu-core v30.0.1 (*)
+          │       ├── wgpu-core-deps-emscripten v30.0.2
+          │       │   └── wgpu-core v30.0.1 (*)
+          │       └── wgpu-core-deps-windows-linux-android v30.0.2
+          │           └── wgpu-core v30.0.1 (*)
+          ├── jni v0.22.4
+          │   └── android-activity v0.6.1 (*)
+          ├── naga v30.0.1
+          │   ├── wgpu-core v30.0.1 (*)
+          │   ├── wgpu-hal v30.0.1 (*)
+          │   └── wgpu-naga-bridge v30.0.1
+          │       ├── rune-gpu v0.0.1 (*)
+          │       ├── wgpu-core v30.0.1 (*)
+          │       └── wgpu-hal v30.0.1 (*)
+          ├── naga-types v30.0.1
+          │   ├── naga v30.0.1 (*)
+          │   ├── wgpu-core v30.0.1 (*)
+          │   ├── wgpu-hal v30.0.1 (*)
+          │   └── wgpu-types v30.0.1
+          │       ├── wgpu v30.0.1 (*)
+          │       ├── wgpu-core v30.0.1 (*)
+          │       ├── wgpu-hal v30.0.1 (*)
+          │       └── wgpu-naga-bridge v30.0.1 (*)
+          ├── rsqlite-vfs v0.2.0
+          │   └── sqlite-wasm-rs v0.6.3
+          │       └── rusqlite v0.43.0
+          │           └── emza-storage v0.0.0
+          │               └── emza-server v0.0.0
+          ├── wgpu-core v30.0.1 (*)
+          ├── wgpu-hal v30.0.1 (*)
+          └── wl-clipboard-rs v0.9.5
+              └── arboard v3.7.0
+                  └── rune v0.0.1 (*)
+
+warning[duplicate]: found 4 duplicate entries for crate 'windows-sys'
+    ┌─ /Users/user/emza/Cargo.lock:403:1
+    │  
+403 │ ╭ windows-sys 0.45.0 registry+https://github.com/rust-lang/crates.io-index
+404 │ │ windows-sys 0.52.0 registry+https://github.com/rust-lang/crates.io-index
+405 │ │ windows-sys 0.59.0 registry+https://github.com/rust-lang/crates.io-index
+406 │ │ windows-sys 0.61.2 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰────────────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ windows-sys v0.45.0
+      └── jni v0.21.1
+          └── accesskit_android v0.9.1
+              └── rune v0.0.1
+                  ├── emza-design-system v0.0.0
+                  │   └── emza-desktop v0.0.0
+                  └── emza-desktop v0.0.0 (*)
+    ├ windows-sys v0.52.0
+      └── winit v0.30.13
+          └── rune v0.0.1
+              ├── emza-design-system v0.0.0
+              │   └── emza-desktop v0.0.0
+              └── emza-desktop v0.0.0 (*)
+    ├ windows-sys v0.59.0
+      └── rustix v0.38.44
+          ├── calloop v0.13.0
+          │   ├── calloop-wayland-source v0.3.0
+          │   │   └── smithay-client-toolkit v0.19.2
+          │   │       ├── sctk-adwaita v0.10.1
+          │   │       │   └── winit v0.30.13
+          │   │       │       └── rune v0.0.1
+          │   │       │           ├── emza-design-system v0.0.0
+          │   │       │           │   └── emza-desktop v0.0.0
+          │   │       │           └── emza-desktop v0.0.0 (*)
+          │   │       └── winit v0.30.13 (*)
+          │   ├── smithay-client-toolkit v0.19.2 (*)
+          │   └── winit v0.30.13 (*)
+          ├── calloop-wayland-source v0.3.0 (*)
+          ├── smithay-client-toolkit v0.19.2 (*)
+          └── winit v0.30.13 (*)
+    ├ windows-sys v0.61.2
+      ├── arboard v3.7.0
+      │   └── rune v0.0.1
+      │       ├── emza-design-system v0.0.0
+      │       │   └── emza-desktop v0.0.0
+      │       └── emza-desktop v0.0.0 (*)
+      ├── async-io v2.6.0
+      │   ├── async-process v2.5.0
+      │   │   └── zbus v5.19.0
+      │   │       ├── accesskit_unix v0.24.1
+      │   │       │   └── rune v0.0.1 (*)
+      │   │       ├── atspi-common v0.13.0
+      │   │       │   ├── accesskit_atspi_common v0.21.1
+      │   │       │   │   └── accesskit_unix v0.24.1 (*)
+      │   │       │   ├── atspi v0.29.0
+      │   │       │   │   └── accesskit_unix v0.24.1 (*)
+      │   │       │   └── atspi-proxies v0.13.0
+      │   │       │       └── atspi v0.29.0 (*)
+      │   │       ├── atspi-proxies v0.13.0 (*)
+      │   │       └── rune v0.0.1 (*)
+      │   ├── async-signal v0.2.14
+      │   │   └── async-process v2.5.0 (*)
+      │   ├── rune v0.0.1 (*)
+      │   └── zbus v5.19.0 (*)
+      ├── async-signal v0.2.14 (*)
+      ├── errno v0.3.15
+      │   ├── rustix v0.38.44
+      │   │   ├── calloop v0.13.0
+      │   │   │   ├── calloop-wayland-source v0.3.0
+      │   │   │   │   └── smithay-client-toolkit v0.19.2
+      │   │   │   │       ├── sctk-adwaita v0.10.1
+      │   │   │   │       │   └── winit v0.30.13
+      │   │   │   │       │       └── rune v0.0.1 (*)
+      │   │   │   │       └── winit v0.30.13 (*)
+      │   │   │   ├── smithay-client-toolkit v0.19.2 (*)
+      │   │   │   └── winit v0.30.13 (*)
+      │   │   ├── calloop-wayland-source v0.3.0 (*)
+      │   │   ├── smithay-client-toolkit v0.19.2 (*)
+      │   │   └── winit v0.30.13 (*)
+      │   ├── rustix v1.1.6
+      │   │   ├── async-io v2.6.0 (*)
+      │   │   ├── async-process v2.5.0 (*)
+      │   │   ├── async-signal v0.2.14 (*)
+      │   │   ├── gethostname v1.1.0
+      │   │   │   └── x11rb v0.13.2
+      │   │   │       ├── arboard v3.7.0 (*)
+      │   │   │       ├── rune v0.0.1 (*)
+      │   │   │       └── winit v0.30.13 (*)
+      │   │   ├── polling v3.11.0
+      │   │   │   ├── async-io v2.6.0 (*)
+      │   │   │   └── calloop v0.13.0 (*)
+      │   │   ├── tempfile v3.27.0
+      │   │   │   └── uds_windows v1.2.1
+      │   │   │       └── zbus v5.19.0 (*)
+      │   │   ├── wayland-backend v0.3.17
+      │   │   │   ├── calloop-wayland-source v0.3.0 (*)
+      │   │   │   ├── rune v0.0.1 (*)
+      │   │   │   ├── smithay-client-toolkit v0.19.2 (*)
+      │   │   │   ├── wayland-client v0.31.15
+      │   │   │   │   ├── calloop-wayland-source v0.3.0 (*)
+      │   │   │   │   ├── rune v0.0.1 (*)
+      │   │   │   │   ├── rune-gpu v0.0.1
+      │   │   │   │   │   ├── rune v0.0.1 (*)
+      │   │   │   │   │   └── rune-media v0.0.1
+      │   │   │   │   │       └── rune v0.0.1 (*)
+      │   │   │   │   ├── smithay-client-toolkit v0.19.2 (*)
+      │   │   │   │   ├── wayland-cursor v0.31.14
+      │   │   │   │   │   └── smithay-client-toolkit v0.19.2 (*)
+      │   │   │   │   ├── wayland-protocols v0.32.13
+      │   │   │   │   │   ├── rune v0.0.1 (*)
+      │   │   │   │   │   ├── rune-gpu v0.0.1 (*)
+      │   │   │   │   │   ├── smithay-client-toolkit v0.19.2 (*)
+      │   │   │   │   │   ├── wayland-protocols-plasma v0.3.12
+      │   │   │   │   │   │   ├── rune v0.0.1 (*)
+      │   │   │   │   │   │   └── winit v0.30.13 (*)
+      │   │   │   │   │   ├── wayland-protocols-wlr v0.3.12
+      │   │   │   │   │   │   ├── rune v0.0.1 (*)
+      │   │   │   │   │   │   ├── smithay-client-toolkit v0.19.2 (*)
+      │   │   │   │   │   │   └── wl-clipboard-rs v0.9.5
+      │   │   │   │   │   │       └── arboard v3.7.0 (*)
+      │   │   │   │   │   ├── winit v0.30.13 (*)
+      │   │   │   │   │   └── wl-clipboard-rs v0.9.5 (*)
+      │   │   │   │   ├── wayland-protocols-plasma v0.3.12 (*)
+      │   │   │   │   ├── wayland-protocols-wlr v0.3.12 (*)
+      │   │   │   │   ├── winit v0.30.13 (*)
+      │   │   │   │   └── wl-clipboard-rs v0.9.5 (*)
+      │   │   │   ├── wayland-csd-frame v0.3.0
+      │   │   │   │   └── smithay-client-toolkit v0.19.2 (*)
+      │   │   │   ├── wayland-protocols v0.32.13 (*)
+      │   │   │   ├── wayland-protocols-plasma v0.3.12 (*)
+      │   │   │   ├── wayland-protocols-wlr v0.3.12 (*)
+      │   │   │   ├── winit v0.30.13 (*)
+      │   │   │   └── wl-clipboard-rs v0.9.5 (*)
+      │   │   ├── wayland-client v0.31.15 (*)
+      │   │   ├── wayland-cursor v0.31.14 (*)
+      │   │   ├── wl-clipboard-rs v0.9.5 (*)
+      │   │   ├── x11rb v0.13.2 (*)
+      │   │   └── zbus v5.19.0 (*)
+      │   └── signal-hook-registry v1.4.8
+      │       └── async-signal v0.2.14 (*)
+      ├── os_pipe v1.2.3
+      │   └── wl-clipboard-rs v0.9.5 (*)
+      ├── polling v3.11.0 (*)
+      ├── rune v0.0.1 (*)
+      ├── rune-core v0.0.1
+      │   ├── rune v0.0.1 (*)
+      │   ├── rune-edit v0.0.1
+      │   │   └── rune v0.0.1 (*)
+      │   ├── rune-gpu v0.0.1 (*)
+      │   ├── rune-image v0.0.1
+      │   │   ├── rune v0.0.1 (*)
+      │   │   ├── rune-media v0.0.1 (*)
+      │   │   └── rune-text v0.0.1
+      │   │       ├── rune v0.0.1 (*)
+      │   │       └── rune-edit v0.0.1 (*)
+      │   ├── rune-media v0.0.1 (*)
+      │   ├── rune-spell v0.0.1
+      │   │   └── rune v0.0.1 (*)
+      │   └── rune-text v0.0.1 (*)
+      ├── rune-gpu v0.0.1 (*)
+      ├── rune-image v0.0.1 (*)
+      ├── rune-media v0.0.1 (*)
+      ├── rune-spell v0.0.1 (*)
+      ├── rune-text v0.0.1 (*)
+      ├── rustix v1.1.6 (*)
+      ├── stacker v0.1.25
+      │   └── rune-taffy v0.0.1
+      │       └── rune v0.0.1 (*)
+      ├── tempfile v3.27.0 (*)
+      ├── uds_windows v1.2.1 (*)
+      ├── winapi-util v0.1.11
+      │   ├── same-file v1.0.6
+      │   │   └── walkdir v2.5.1
+      │   │       ├── (build) jni v0.21.1
+      │   │       │   └── accesskit_android v0.9.1
+      │   │       │       └── rune v0.0.1 (*)
+      │   │       └── (build) jni v0.22.4
+      │   │           └── android-activity v0.6.1
+      │   │               └── winit v0.30.13 (*)
+      │   └── walkdir v2.5.1 (*)
+      └── zbus v5.19.0 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'windows-targets'
+    ┌─ /Users/user/emza/Cargo.lock:407:1
+    │  
+407 │ ╭ windows-targets 0.42.2 registry+https://github.com/rust-lang/crates.io-index
+408 │ │ windows-targets 0.52.6 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰────────────────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ windows-targets v0.42.2
+      └── windows-sys v0.45.0
+          └── jni v0.21.1
+              └── accesskit_android v0.9.1
+                  └── rune v0.0.1
+                      ├── emza-design-system v0.0.0
+                      │   └── emza-desktop v0.0.0
+                      └── emza-desktop v0.0.0 (*)
+    ├ windows-targets v0.52.6
+      ├── windows-sys v0.52.0
+      │   └── winit v0.30.13
+      │       └── rune v0.0.1
+      │           ├── emza-design-system v0.0.0
+      │           │   └── emza-desktop v0.0.0
+      │           └── emza-desktop v0.0.0 (*)
+      └── windows-sys v0.59.0
+          └── rustix v0.38.44
+              ├── calloop v0.13.0
+              │   ├── calloop-wayland-source v0.3.0
+              │   │   └── smithay-client-toolkit v0.19.2
+              │   │       ├── sctk-adwaita v0.10.1
+              │   │       │   └── winit v0.30.13 (*)
+              │   │       └── winit v0.30.13 (*)
+              │   ├── smithay-client-toolkit v0.19.2 (*)
+              │   └── winit v0.30.13 (*)
+              ├── calloop-wayland-source v0.3.0 (*)
+              ├── smithay-client-toolkit v0.19.2 (*)
+              └── winit v0.30.13 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'windows_aarch64_gnullvm'
+    ┌─ /Users/user/emza/Cargo.lock:410:1
+    │  
+410 │ ╭ windows_aarch64_gnullvm 0.42.2 registry+https://github.com/rust-lang/crates.io-index
+411 │ │ windows_aarch64_gnullvm 0.52.6 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰────────────────────────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ windows_aarch64_gnullvm v0.42.2
+      └── windows-targets v0.42.2
+          └── windows-sys v0.45.0
+              └── jni v0.21.1
+                  └── accesskit_android v0.9.1
+                      └── rune v0.0.1
+                          ├── emza-design-system v0.0.0
+                          │   └── emza-desktop v0.0.0
+                          └── emza-desktop v0.0.0 (*)
+    ├ windows_aarch64_gnullvm v0.52.6
+      └── windows-targets v0.52.6
+          ├── windows-sys v0.52.0
+          │   └── winit v0.30.13
+          │       └── rune v0.0.1
+          │           ├── emza-design-system v0.0.0
+          │           │   └── emza-desktop v0.0.0
+          │           └── emza-desktop v0.0.0 (*)
+          └── windows-sys v0.59.0
+              └── rustix v0.38.44
+                  ├── calloop v0.13.0
+                  │   ├── calloop-wayland-source v0.3.0
+                  │   │   └── smithay-client-toolkit v0.19.2
+                  │   │       ├── sctk-adwaita v0.10.1
+                  │   │       │   └── winit v0.30.13 (*)
+                  │   │       └── winit v0.30.13 (*)
+                  │   ├── smithay-client-toolkit v0.19.2 (*)
+                  │   └── winit v0.30.13 (*)
+                  ├── calloop-wayland-source v0.3.0 (*)
+                  ├── smithay-client-toolkit v0.19.2 (*)
+                  └── winit v0.30.13 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'windows_aarch64_msvc'
+    ┌─ /Users/user/emza/Cargo.lock:412:1
+    │  
+412 │ ╭ windows_aarch64_msvc 0.42.2 registry+https://github.com/rust-lang/crates.io-index
+413 │ │ windows_aarch64_msvc 0.52.6 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰─────────────────────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ windows_aarch64_msvc v0.42.2
+      └── windows-targets v0.42.2
+          └── windows-sys v0.45.0
+              └── jni v0.21.1
+                  └── accesskit_android v0.9.1
+                      └── rune v0.0.1
+                          ├── emza-design-system v0.0.0
+                          │   └── emza-desktop v0.0.0
+                          └── emza-desktop v0.0.0 (*)
+    ├ windows_aarch64_msvc v0.52.6
+      └── windows-targets v0.52.6
+          ├── windows-sys v0.52.0
+          │   └── winit v0.30.13
+          │       └── rune v0.0.1
+          │           ├── emza-design-system v0.0.0
+          │           │   └── emza-desktop v0.0.0
+          │           └── emza-desktop v0.0.0 (*)
+          └── windows-sys v0.59.0
+              └── rustix v0.38.44
+                  ├── calloop v0.13.0
+                  │   ├── calloop-wayland-source v0.3.0
+                  │   │   └── smithay-client-toolkit v0.19.2
+                  │   │       ├── sctk-adwaita v0.10.1
+                  │   │       │   └── winit v0.30.13 (*)
+                  │   │       └── winit v0.30.13 (*)
+                  │   ├── smithay-client-toolkit v0.19.2 (*)
+                  │   └── winit v0.30.13 (*)
+                  ├── calloop-wayland-source v0.3.0 (*)
+                  ├── smithay-client-toolkit v0.19.2 (*)
+                  └── winit v0.30.13 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'windows_i686_gnu'
+    ┌─ /Users/user/emza/Cargo.lock:414:1
+    │  
+414 │ ╭ windows_i686_gnu 0.42.2 registry+https://github.com/rust-lang/crates.io-index
+415 │ │ windows_i686_gnu 0.52.6 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰─────────────────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ windows_i686_gnu v0.42.2
+      └── windows-targets v0.42.2
+          └── windows-sys v0.45.0
+              └── jni v0.21.1
+                  └── accesskit_android v0.9.1
+                      └── rune v0.0.1
+                          ├── emza-design-system v0.0.0
+                          │   └── emza-desktop v0.0.0
+                          └── emza-desktop v0.0.0 (*)
+    ├ windows_i686_gnu v0.52.6
+      └── windows-targets v0.52.6
+          ├── windows-sys v0.52.0
+          │   └── winit v0.30.13
+          │       └── rune v0.0.1
+          │           ├── emza-design-system v0.0.0
+          │           │   └── emza-desktop v0.0.0
+          │           └── emza-desktop v0.0.0 (*)
+          └── windows-sys v0.59.0
+              └── rustix v0.38.44
+                  ├── calloop v0.13.0
+                  │   ├── calloop-wayland-source v0.3.0
+                  │   │   └── smithay-client-toolkit v0.19.2
+                  │   │       ├── sctk-adwaita v0.10.1
+                  │   │       │   └── winit v0.30.13 (*)
+                  │   │       └── winit v0.30.13 (*)
+                  │   ├── smithay-client-toolkit v0.19.2 (*)
+                  │   └── winit v0.30.13 (*)
+                  ├── calloop-wayland-source v0.3.0 (*)
+                  ├── smithay-client-toolkit v0.19.2 (*)
+                  └── winit v0.30.13 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'windows_i686_msvc'
+    ┌─ /Users/user/emza/Cargo.lock:417:1
+    │  
+417 │ ╭ windows_i686_msvc 0.42.2 registry+https://github.com/rust-lang/crates.io-index
+418 │ │ windows_i686_msvc 0.52.6 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰──────────────────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ windows_i686_msvc v0.42.2
+      └── windows-targets v0.42.2
+          └── windows-sys v0.45.0
+              └── jni v0.21.1
+                  └── accesskit_android v0.9.1
+                      └── rune v0.0.1
+                          ├── emza-design-system v0.0.0
+                          │   └── emza-desktop v0.0.0
+                          └── emza-desktop v0.0.0 (*)
+    ├ windows_i686_msvc v0.52.6
+      └── windows-targets v0.52.6
+          ├── windows-sys v0.52.0
+          │   └── winit v0.30.13
+          │       └── rune v0.0.1
+          │           ├── emza-design-system v0.0.0
+          │           │   └── emza-desktop v0.0.0
+          │           └── emza-desktop v0.0.0 (*)
+          └── windows-sys v0.59.0
+              └── rustix v0.38.44
+                  ├── calloop v0.13.0
+                  │   ├── calloop-wayland-source v0.3.0
+                  │   │   └── smithay-client-toolkit v0.19.2
+                  │   │       ├── sctk-adwaita v0.10.1
+                  │   │       │   └── winit v0.30.13 (*)
+                  │   │       └── winit v0.30.13 (*)
+                  │   ├── smithay-client-toolkit v0.19.2 (*)
+                  │   └── winit v0.30.13 (*)
+                  ├── calloop-wayland-source v0.3.0 (*)
+                  ├── smithay-client-toolkit v0.19.2 (*)
+                  └── winit v0.30.13 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'windows_x86_64_gnu'
+    ┌─ /Users/user/emza/Cargo.lock:419:1
+    │  
+419 │ ╭ windows_x86_64_gnu 0.42.2 registry+https://github.com/rust-lang/crates.io-index
+420 │ │ windows_x86_64_gnu 0.52.6 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰───────────────────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ windows_x86_64_gnu v0.42.2
+      └── windows-targets v0.42.2
+          └── windows-sys v0.45.0
+              └── jni v0.21.1
+                  └── accesskit_android v0.9.1
+                      └── rune v0.0.1
+                          ├── emza-design-system v0.0.0
+                          │   └── emza-desktop v0.0.0
+                          └── emza-desktop v0.0.0 (*)
+    ├ windows_x86_64_gnu v0.52.6
+      └── windows-targets v0.52.6
+          ├── windows-sys v0.52.0
+          │   └── winit v0.30.13
+          │       └── rune v0.0.1
+          │           ├── emza-design-system v0.0.0
+          │           │   └── emza-desktop v0.0.0
+          │           └── emza-desktop v0.0.0 (*)
+          └── windows-sys v0.59.0
+              └── rustix v0.38.44
+                  ├── calloop v0.13.0
+                  │   ├── calloop-wayland-source v0.3.0
+                  │   │   └── smithay-client-toolkit v0.19.2
+                  │   │       ├── sctk-adwaita v0.10.1
+                  │   │       │   └── winit v0.30.13 (*)
+                  │   │       └── winit v0.30.13 (*)
+                  │   ├── smithay-client-toolkit v0.19.2 (*)
+                  │   └── winit v0.30.13 (*)
+                  ├── calloop-wayland-source v0.3.0 (*)
+                  ├── smithay-client-toolkit v0.19.2 (*)
+                  └── winit v0.30.13 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'windows_x86_64_gnullvm'
+    ┌─ /Users/user/emza/Cargo.lock:421:1
+    │  
+421 │ ╭ windows_x86_64_gnullvm 0.42.2 registry+https://github.com/rust-lang/crates.io-index
+422 │ │ windows_x86_64_gnullvm 0.52.6 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰───────────────────────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ windows_x86_64_gnullvm v0.42.2
+      └── windows-targets v0.42.2
+          └── windows-sys v0.45.0
+              └── jni v0.21.1
+                  └── accesskit_android v0.9.1
+                      └── rune v0.0.1
+                          ├── emza-design-system v0.0.0
+                          │   └── emza-desktop v0.0.0
+                          └── emza-desktop v0.0.0 (*)
+    ├ windows_x86_64_gnullvm v0.52.6
+      └── windows-targets v0.52.6
+          ├── windows-sys v0.52.0
+          │   └── winit v0.30.13
+          │       └── rune v0.0.1
+          │           ├── emza-design-system v0.0.0
+          │           │   └── emza-desktop v0.0.0
+          │           └── emza-desktop v0.0.0 (*)
+          └── windows-sys v0.59.0
+              └── rustix v0.38.44
+                  ├── calloop v0.13.0
+                  │   ├── calloop-wayland-source v0.3.0
+                  │   │   └── smithay-client-toolkit v0.19.2
+                  │   │       ├── sctk-adwaita v0.10.1
+                  │   │       │   └── winit v0.30.13 (*)
+                  │   │       └── winit v0.30.13 (*)
+                  │   ├── smithay-client-toolkit v0.19.2 (*)
+                  │   └── winit v0.30.13 (*)
+                  ├── calloop-wayland-source v0.3.0 (*)
+                  ├── smithay-client-toolkit v0.19.2 (*)
+                  └── winit v0.30.13 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'windows_x86_64_msvc'
+    ┌─ /Users/user/emza/Cargo.lock:423:1
+    │  
+423 │ ╭ windows_x86_64_msvc 0.42.2 registry+https://github.com/rust-lang/crates.io-index
+424 │ │ windows_x86_64_msvc 0.52.6 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰────────────────────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ windows_x86_64_msvc v0.42.2
+      └── windows-targets v0.42.2
+          └── windows-sys v0.45.0
+              └── jni v0.21.1
+                  └── accesskit_android v0.9.1
+                      └── rune v0.0.1
+                          ├── emza-design-system v0.0.0
+                          │   └── emza-desktop v0.0.0
+                          └── emza-desktop v0.0.0 (*)
+    ├ windows_x86_64_msvc v0.52.6
+      └── windows-targets v0.52.6
+          ├── windows-sys v0.52.0
+          │   └── winit v0.30.13
+          │       └── rune v0.0.1
+          │           ├── emza-design-system v0.0.0
+          │           │   └── emza-desktop v0.0.0
+          │           └── emza-desktop v0.0.0 (*)
+          └── windows-sys v0.59.0
+              └── rustix v0.38.44
+                  ├── calloop v0.13.0
+                  │   ├── calloop-wayland-source v0.3.0
+                  │   │   └── smithay-client-toolkit v0.19.2
+                  │   │       ├── sctk-adwaita v0.10.1
+                  │   │       │   └── winit v0.30.13 (*)
+                  │   │       └── winit v0.30.13 (*)
+                  │   ├── smithay-client-toolkit v0.19.2 (*)
+                  │   └── winit v0.30.13 (*)
+                  ├── calloop-wayland-source v0.3.0 (*)
+                  ├── smithay-client-toolkit v0.19.2 (*)
+                  └── winit v0.30.13 (*)
+
+advisories ok, bans ok, licenses ok, sources ok
+
+== summary (got/expected)
+fmt 1/0
+check 0/0
+clippy 0/0
+test 0/0
+doctest 0/0
+check-architecture 0/0
+arch-selftest 1/1
+check-graph 0/0
+graph-selftest 1/1
+cargo-deny 0/0
+CI-LOCAL: FAIL
+ci_local_exit=1

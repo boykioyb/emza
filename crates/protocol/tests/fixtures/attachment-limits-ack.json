@@ -1,0 +1,1 @@
+{"type":"ack","request_id":"q-1","result":{"attachment_limits":{"max_bytes":20971520,"max_per_message":10,"chunk_bytes":32768}}}

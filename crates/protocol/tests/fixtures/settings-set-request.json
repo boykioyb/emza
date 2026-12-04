@@ -1,0 +1,1 @@
+{"type":"settings.set","request_id":"s-2","key":"emza.core.locale","scope":{"scope":"user","id":"local"},"value":"ja","chain":[{"scope":"user","id":"local"}],"actor":"someone-else"}

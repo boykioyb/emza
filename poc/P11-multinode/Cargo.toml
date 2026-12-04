@@ -1,0 +1,32 @@
+[package]
+name = "p11-multinode"
+version = "0.0.0"
+edition = "2024"
+publish = false
+description = "Emza M1 POC P11: control plane + 2 node processes on one machine over mTLS loopback (PROVISIONAL, no real credentials)"
+
+autobins = false
+
+[[bin]]
+name = "p11-cp"
+path = "src/bin/p11-cp.rs"
+
+[[bin]]
+name = "p11-node"
+path = "src/bin/p11-node.rs"
+
+[[bin]]
+name = "p11-ctl"
+path = "src/bin/p11-ctl.rs"
+
+[workspace]
+
+[dependencies]
+# Same pins as P10 (version-candidates / P10.md); reuses P10 framing (newline JSON, 64 KiB cap).
+p10-daemon-ipc = { path = "../P10-daemon-ipc" }
+tokio = { version = "=1.54.1", features = ["rt-multi-thread", "net", "io-util", "time", "sync", "macros", "signal", "fs"] }
+rustls = { version = "=0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
+tokio-rustls = { version = "=0.26.4", default-features = false, features = ["ring", "tls12"] }
+rcgen = { version = "=0.14.10", default-features = false, features = ["ring", "pem", "crypto"] }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"

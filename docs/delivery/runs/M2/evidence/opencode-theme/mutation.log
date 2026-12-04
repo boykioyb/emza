@@ -1,0 +1,12 @@
+# mutate.py, ids L19/* (on 4e4b618)
+L19/kit-is-seeded-again: CAUGHT (test red) exit=101 first=theme::tests::kit_cache_is_per_scheme_and_contrast total_red=3
+L19/high-contrast-gets-the-themes-kit: CAUGHT (test red) exit=101 first=theme::tests::kit_cache_is_per_scheme_and_contrast total_red=1
+L19/palette-is-the-old-seed: CAUGHT (test red) exit=101 first=components::tests::lo19_the_connected_dot_is_the_success_colour total_red=2
+L19/aa-floor-dropped: CAUGHT (test red) exit=101 first=system_tests::t30_banner_state_colours_read_on_the_panel total_red=3
+L19/success-without-fallback: CAUGHT (test red) exit=101 first=tests::all_text_tokens_meet_aa_on_all_layers total_red=2
+L19/focus-ring-colour-lost: CAUGHT (test red) exit=101 first=theme::tests::the_kit_carries_emzas_focus_ring_colour total_red=1
+L19/avatar-own-palette: CAUGHT (test red) exit=101 first=components::avatar::tests::the_standard_tints_are_the_themes_avatar_tokens total_red=1
+L19/app-without-the-fonts: CAUGHT (test red) exit=101 first=shell::tests::lo19_the_app_loads_the_themes_fonts total_red=1
+L19/connected-dot-is-the-accent: CAUGHT (test red) exit=101 first=components::tests::lo19_the_connected_dot_is_the_success_colour total_red=1
+
+# result: 9/9 caught

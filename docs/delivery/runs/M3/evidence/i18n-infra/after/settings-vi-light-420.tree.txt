@@ -1,0 +1,3402 @@
+{
+  "accessibility": {
+    "bounds": [
+      0.0,
+      0.0,
+      420.0,
+      700.0
+    ],
+    "children": [
+      {
+        "bounds": [
+          0.0,
+          0.0,
+          420.0,
+          700.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              0.0,
+              0.0,
+              420.0,
+              700.0
+            ],
+            "children": [
+              {
+                "bounds": [
+                  0.0,
+                  0.0,
+                  420.0,
+                  700.0
+                ],
+                "children": [
+                  {
+                    "bounds": [
+                      0.0,
+                      0.0,
+                      420.0,
+                      700.0
+                    ],
+                    "children": [
+                      {
+                        "bounds": [
+                          0.0,
+                          8.0,
+                          420.0,
+                          692.0
+                        ],
+                        "children": [
+                          {
+                            "bounds": [
+                              0.0,
+                              8.0,
+                              420.0,
+                              692.0
+                            ],
+                            "children": [
+                              {
+                                "bounds": [
+                                  0.0,
+                                  8.0,
+                                  420.0,
+                                  692.0
+                                ],
+                                "children": [
+                                  {
+                                    "bounds": [
+                                      0.0,
+                                      8.0,
+                                      420.0,
+                                      48.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "bounds": [
+                                          0.0,
+                                          8.0,
+                                          420.0,
+                                          48.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "bounds": [
+                                              188.3,
+                                              22.0,
+                                              43.3,
+                                              20.0
+                                            ],
+                                            "key": "title",
+                                            "name": "Cài đặt",
+                                            "role": "label"
+                                          }
+                                        ],
+                                        "key": "center",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "bounds": [
+                                          84.0,
+                                          18.0,
+                                          60.0,
+                                          28.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "actions": [
+                                              "click",
+                                              "focus"
+                                            ],
+                                            "bounds": [
+                                              84.0,
+                                              18.0,
+                                              28.0,
+                                              28.0
+                                            ],
+                                            "description": "Mở thanh bên",
+                                            "key": "drawer-toggle",
+                                            "name": "Mở thanh bên",
+                                            "role": "button"
+                                          },
+                                          {
+                                            "actions": [
+                                              "click",
+                                              "focus"
+                                            ],
+                                            "bounds": [
+                                              116.0,
+                                              18.0,
+                                              28.0,
+                                              28.0
+                                            ],
+                                            "description": "Quay lại  Esc",
+                                            "key": "settings-back",
+                                            "name": "Quay lại",
+                                            "role": "button"
+                                          }
+                                        ],
+                                        "key": "leading",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "bounds": [
+                                          380.0,
+                                          18.0,
+                                          28.0,
+                                          28.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "bounds": [
+                                              380.0,
+                                              18.0,
+                                              28.0,
+                                              28.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "actions": [
+                                                  "click",
+                                                  "focus"
+                                                ],
+                                                "bounds": [
+                                                  380.0,
+                                                  18.0,
+                                                  28.0,
+                                                  28.0
+                                                ],
+                                                "description": "Inspector  ⌘⇧I",
+                                                "key": "inspector-toggle",
+                                                "name": "Inspector",
+                                                "role": "button",
+                                                "states": [
+                                                  "unchecked"
+                                                ]
+                                              }
+                                            ],
+                                            "key": "header-actions",
+                                            "role": "group"
+                                          }
+                                        ],
+                                        "key": "trailing",
+                                        "role": "group"
+                                      }
+                                    ],
+                                    "key": "toolbar",
+                                    "name": "Cài đặt",
+                                    "role": "toolbar"
+                                  },
+                                  {
+                                    "bounds": [
+                                      0.0,
+                                      56.0,
+                                      420.0,
+                                      644.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "bounds": [
+                                          8.0,
+                                          56.0,
+                                          404.0,
+                                          636.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "bounds": [
+                                              8.0,
+                                              56.0,
+                                              404.0,
+                                              636.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "bounds": [
+                                                  9.0,
+                                                  56.0,
+                                                  402.0,
+                                                  607.0
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "actions": [
+                                                      "scroll-up",
+                                                      "scroll-down",
+                                                      "set-scroll-offset"
+                                                    ],
+                                                    "bounds": [
+                                                      9.0,
+                                                      56.0,
+                                                      402.0,
+                                                      607.0
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "actions": [
+                                                          "scroll-into-view"
+                                                        ],
+                                                        "bounds": [
+                                                          33.0,
+                                                          80.0,
+                                                          354.0,
+                                                          511.0
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "actions": [
+                                                              "scroll-into-view"
+                                                            ],
+                                                            "bounds": [
+                                                              33.0,
+                                                              80.0,
+                                                              354.0,
+                                                              166.0
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "actions": [
+                                                                  "scroll-into-view"
+                                                                ],
+                                                                "bounds": [
+                                                                  45.0,
+                                                                  80.0,
+                                                                  342.0,
+                                                                  16.0
+                                                                ],
+                                                                "key": "title",
+                                                                "name": "Giao diện",
+                                                                "role": "heading"
+                                                              },
+                                                              {
+                                                                "actions": [
+                                                                  "scroll-into-view"
+                                                                ],
+                                                                "bounds": [
+                                                                  33.0,
+                                                                  104.0,
+                                                                  354.0,
+                                                                  142.0
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "actions": [
+                                                                      "scroll-into-view"
+                                                                    ],
+                                                                    "bounds": [
+                                                                      37.0,
+                                                                      108.0,
+                                                                      346.0,
+                                                                      44.0
+                                                                    ],
+                                                                    "children": [
+                                                                      {
+                                                                        "actions": [
+                                                                          "scroll-into-view"
+                                                                        ],
+                                                                        "bounds": [
+                                                                          143.7,
+                                                                          116.0,
+                                                                          227.4,
+                                                                          28.0
+                                                                        ],
+                                                                        "children": [
+                                                                          {
+                                                                            "actions": [
+                                                                              "click",
+                                                                              "focus",
+                                                                              "scroll-into-view"
+                                                                            ],
+                                                                            "bounds": [
+                                                                              145.7,
+                                                                              118.0,
+                                                                              74.5,
+                                                                              24.0
+                                                                            ],
+                                                                            "description": "Theo giao diện của hệ thống",
+                                                                            "key": "segment0",
+                                                                            "name": "Tự động",
+                                                                            "position": 1,
+                                                                            "role": "radio-button",
+                                                                            "states": [
+                                                                              "checked"
+                                                                            ]
+                                                                          },
+                                                                          {
+                                                                            "actions": [
+                                                                              "click",
+                                                                              "focus",
+                                                                              "scroll-into-view"
+                                                                            ],
+                                                                            "bounds": [
+                                                                              220.1,
+                                                                              118.0,
+                                                                              74.5,
+                                                                              24.0
+                                                                            ],
+                                                                            "key": "segment1",
+                                                                            "name": "Sáng",
+                                                                            "position": 2,
+                                                                            "role": "radio-button",
+                                                                            "states": [
+                                                                              "unchecked"
+                                                                            ]
+                                                                          },
+                                                                          {
+                                                                            "actions": [
+                                                                              "click",
+                                                                              "focus",
+                                                                              "scroll-into-view"
+                                                                            ],
+                                                                            "bounds": [
+                                                                              294.6,
+                                                                              118.0,
+                                                                              74.5,
+                                                                              24.0
+                                                                            ],
+                                                                            "key": "segment2",
+                                                                            "name": "Tối",
+                                                                            "position": 3,
+                                                                            "role": "radio-button",
+                                                                            "states": [
+                                                                              "unchecked"
+                                                                            ]
+                                                                          }
+                                                                        ],
+                                                                        "key": "settings-scheme",
+                                                                        "name": "Chủ đề",
+                                                                        "role": "radio-group",
+                                                                        "setSize": 3
+                                                                      }
+                                                                    ],
+                                                                    "key": "settings-theme",
+                                                                    "name": "Chủ đề",
+                                                                    "role": "group"
+                                                                  },
+                                                                  {
+                                                                    "actions": [
+                                                                      "scroll-into-view"
+                                                                    ],
+                                                                    "bounds": [
+                                                                      37.0,
+                                                                      153.0,
+                                                                      346.0,
+                                                                      44.0
+                                                                    ],
+                                                                    "children": [
+                                                                      {
+                                                                        "actions": [
+                                                                          "scroll-into-view"
+                                                                        ],
+                                                                        "bounds": [
+                                                                          199.3,
+                                                                          161.0,
+                                                                          171.7,
+                                                                          28.0
+                                                                        ],
+                                                                        "children": [
+                                                                          {
+                                                                            "actions": [
+                                                                              "click",
+                                                                              "focus",
+                                                                              "scroll-into-view"
+                                                                            ],
+                                                                            "bounds": [
+                                                                              201.3,
+                                                                              163.0,
+                                                                              83.9,
+                                                                              24.0
+                                                                            ],
+                                                                            "key": "segment0",
+                                                                            "name": "Thoải mái",
+                                                                            "position": 1,
+                                                                            "role": "radio-button",
+                                                                            "states": [
+                                                                              "checked"
+                                                                            ]
+                                                                          },
+                                                                          {
+                                                                            "actions": [
+                                                                              "click",
+                                                                              "focus",
+                                                                              "scroll-into-view"
+                                                                            ],
+                                                                            "bounds": [
+                                                                              285.2,
+                                                                              163.0,
+                                                                              83.9,
+                                                                              24.0
+                                                                            ],
+                                                                            "key": "segment1",
+                                                                            "name": "Gọn",
+                                                                            "position": 2,
+                                                                            "role": "radio-button",
+                                                                            "states": [
+                                                                              "unchecked"
+                                                                            ]
+                                                                          }
+                                                                        ],
+                                                                        "key": "settings-density",
+                                                                        "name": "Mật độ",
+                                                                        "role": "radio-group",
+                                                                        "setSize": 2
+                                                                      }
+                                                                    ],
+                                                                    "key": "settings-density-row",
+                                                                    "name": "Mật độ",
+                                                                    "role": "group"
+                                                                  },
+                                                                  {
+                                                                    "actions": [
+                                                                      "click",
+                                                                      "focus",
+                                                                      "scroll-into-view"
+                                                                    ],
+                                                                    "bounds": [
+                                                                      37.0,
+                                                                      198.0,
+                                                                      346.0,
+                                                                      44.0
+                                                                    ],
+                                                                    "key": "settings-contrast",
+                                                                    "name": "Tương phản cao",
+                                                                    "role": "switch",
+                                                                    "states": [
+                                                                      "unchecked"
+                                                                    ]
+                                                                  }
+                                                                ],
+                                                                "key": "card",
+                                                                "role": "group"
+                                                              }
+                                                            ],
+                                                            "key": "settings-appearance",
+                                                            "name": "Giao diện",
+                                                            "role": "group"
+                                                          },
+                                                          {
+                                                            "actions": [
+                                                              "scroll-into-view"
+                                                            ],
+                                                            "bounds": [
+                                                              33.0,
+                                                              270.0,
+                                                              354.0,
+                                                              76.0
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "actions": [
+                                                                  "scroll-into-view"
+                                                                ],
+                                                                "bounds": [
+                                                                  45.0,
+                                                                  270.0,
+                                                                  342.0,
+                                                                  16.0
+                                                                ],
+                                                                "key": "title",
+                                                                "name": "Ngôn ngữ",
+                                                                "role": "heading"
+                                                              },
+                                                              {
+                                                                "actions": [
+                                                                  "scroll-into-view"
+                                                                ],
+                                                                "bounds": [
+                                                                  33.0,
+                                                                  294.0,
+                                                                  354.0,
+                                                                  52.0
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "actions": [
+                                                                      "scroll-into-view"
+                                                                    ],
+                                                                    "bounds": [
+                                                                      37.0,
+                                                                      298.0,
+                                                                      346.0,
+                                                                      44.0
+                                                                    ],
+                                                                    "children": [
+                                                                      {
+                                                                        "actions": [
+                                                                          "scroll-into-view"
+                                                                        ],
+                                                                        "bounds": [
+                                                                          53.6,
+                                                                          306.0,
+                                                                          317.4,
+                                                                          28.0
+                                                                        ],
+                                                                        "children": [
+                                                                          {
+                                                                            "actions": [
+                                                                              "click",
+                                                                              "focus",
+                                                                              "scroll-into-view"
+                                                                            ],
+                                                                            "bounds": [
+                                                                              55.6,
+                                                                              308.0,
+                                                                              78.3,
+                                                                              24.0
+                                                                            ],
+                                                                            "description": "Theo ngôn ngữ của hệ thống",
+                                                                            "key": "segment0",
+                                                                            "name": "Tự động",
+                                                                            "position": 1,
+                                                                            "role": "radio-button",
+                                                                            "states": [
+                                                                              "unchecked"
+                                                                            ]
+                                                                          },
+                                                                          {
+                                                                            "actions": [
+                                                                              "click",
+                                                                              "focus",
+                                                                              "scroll-into-view"
+                                                                            ],
+                                                                            "bounds": [
+                                                                              134.0,
+                                                                              308.0,
+                                                                              78.3,
+                                                                              24.0
+                                                                            ],
+                                                                            "key": "segment1",
+                                                                            "name": "Tiếng Việt",
+                                                                            "position": 2,
+                                                                            "role": "radio-button",
+                                                                            "states": [
+                                                                              "checked"
+                                                                            ]
+                                                                          },
+                                                                          {
+                                                                            "actions": [
+                                                                              "click",
+                                                                              "focus",
+                                                                              "scroll-into-view"
+                                                                            ],
+                                                                            "bounds": [
+                                                                              212.3,
+                                                                              308.0,
+                                                                              78.3,
+                                                                              24.0
+                                                                            ],
+                                                                            "key": "segment2",
+                                                                            "name": "日本語",
+                                                                            "position": 3,
+                                                                            "role": "radio-button",
+                                                                            "states": [
+                                                                              "unchecked"
+                                                                            ]
+                                                                          },
+                                                                          {
+                                                                            "actions": [
+                                                                              "click",
+                                                                              "focus",
+                                                                              "scroll-into-view"
+                                                                            ],
+                                                                            "bounds": [
+                                                                              290.7,
+                                                                              308.0,
+                                                                              78.3,
+                                                                              24.0
+                                                                            ],
+                                                                            "key": "segment3",
+                                                                            "name": "English",
+                                                                            "position": 4,
+                                                                            "role": "radio-button",
+                                                                            "states": [
+                                                                              "unchecked"
+                                                                            ]
+                                                                          }
+                                                                        ],
+                                                                        "key": "settings-language",
+                                                                        "name": "Ngôn ngữ",
+                                                                        "role": "radio-group",
+                                                                        "setSize": 4
+                                                                      }
+                                                                    ],
+                                                                    "key": "settings-language-row",
+                                                                    "name": "Ngôn ngữ",
+                                                                    "role": "group"
+                                                                  }
+                                                                ],
+                                                                "key": "card",
+                                                                "role": "group"
+                                                              }
+                                                            ],
+                                                            "key": "settings-language-section",
+                                                            "name": "Ngôn ngữ",
+                                                            "role": "group"
+                                                          },
+                                                          {
+                                                            "actions": [
+                                                              "scroll-into-view"
+                                                            ],
+                                                            "bounds": [
+                                                              33.0,
+                                                              370.0,
+                                                              354.0,
+                                                              76.0
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "actions": [
+                                                                  "scroll-into-view"
+                                                                ],
+                                                                "bounds": [
+                                                                  45.0,
+                                                                  370.0,
+                                                                  342.0,
+                                                                  16.0
+                                                                ],
+                                                                "key": "title",
+                                                                "name": "Chuyển động",
+                                                                "role": "heading"
+                                                              },
+                                                              {
+                                                                "actions": [
+                                                                  "scroll-into-view"
+                                                                ],
+                                                                "bounds": [
+                                                                  33.0,
+                                                                  394.0,
+                                                                  354.0,
+                                                                  52.0
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "actions": [
+                                                                      "scroll-into-view"
+                                                                    ],
+                                                                    "bounds": [
+                                                                      37.0,
+                                                                      398.0,
+                                                                      346.0,
+                                                                      44.0
+                                                                    ],
+                                                                    "children": [
+                                                                      {
+                                                                        "actions": [
+                                                                          "scroll-into-view"
+                                                                        ],
+                                                                        "bounds": [
+                                                                          281.8,
+                                                                          410.0,
+                                                                          89.2,
+                                                                          20.0
+                                                                        ],
+                                                                        "key": "settings-motion",
+                                                                        "name": "Theo hệ thống",
+                                                                        "role": "label"
+                                                                      }
+                                                                    ],
+                                                                    "key": "settings-motion-row",
+                                                                    "name": "Giảm chuyển động",
+                                                                    "role": "group"
+                                                                  }
+                                                                ],
+                                                                "key": "card",
+                                                                "role": "group"
+                                                              }
+                                                            ],
+                                                            "key": "settings-motion-section",
+                                                            "name": "Chuyển động",
+                                                            "role": "group"
+                                                          },
+                                                          {
+                                                            "actions": [
+                                                              "scroll-into-view"
+                                                            ],
+                                                            "bounds": [
+                                                              33.0,
+                                                              470.0,
+                                                              354.0,
+                                                              121.0
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "actions": [
+                                                                  "scroll-into-view"
+                                                                ],
+                                                                "bounds": [
+                                                                  45.0,
+                                                                  470.0,
+                                                                  342.0,
+                                                                  16.0
+                                                                ],
+                                                                "key": "title",
+                                                                "name": "Kết nối",
+                                                                "role": "heading"
+                                                              },
+                                                              {
+                                                                "actions": [
+                                                                  "scroll-into-view"
+                                                                ],
+                                                                "bounds": [
+                                                                  33.0,
+                                                                  494.0,
+                                                                  354.0,
+                                                                  97.0
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "actions": [
+                                                                      "scroll-into-view"
+                                                                    ],
+                                                                    "bounds": [
+                                                                      37.0,
+                                                                      498.0,
+                                                                      346.0,
+                                                                      44.0
+                                                                    ],
+                                                                    "children": [
+                                                                      {
+                                                                        "actions": [
+                                                                          "scroll-into-view"
+                                                                        ],
+                                                                        "bounds": [
+                                                                          263.1,
+                                                                          510.0,
+                                                                          107.9,
+                                                                          20.0
+                                                                        ],
+                                                                        "key": "value",
+                                                                        "name": "Dữ liệu mô phỏng",
+                                                                        "role": "label"
+                                                                      }
+                                                                    ],
+                                                                    "key": "settings-runtime",
+                                                                    "name": "Runtime",
+                                                                    "role": "group"
+                                                                  },
+                                                                  {
+                                                                    "actions": [
+                                                                      "scroll-into-view"
+                                                                    ],
+                                                                    "bounds": [
+                                                                      37.0,
+                                                                      543.0,
+                                                                      346.0,
+                                                                      44.0
+                                                                    ],
+                                                                    "children": [
+                                                                      {
+                                                                        "actions": [
+                                                                          "scroll-into-view"
+                                                                        ],
+                                                                        "bounds": [
+                                                                          309.8,
+                                                                          555.0,
+                                                                          61.3,
+                                                                          20.0
+                                                                        ],
+                                                                        "key": "value",
+                                                                        "name": "Đã kết nối",
+                                                                        "role": "label"
+                                                                      }
+                                                                    ],
+                                                                    "key": "settings-link",
+                                                                    "name": "Trạng thái",
+                                                                    "role": "group"
+                                                                  }
+                                                                ],
+                                                                "key": "card",
+                                                                "role": "group"
+                                                              }
+                                                            ],
+                                                            "key": "settings-connection",
+                                                            "name": "Kết nối",
+                                                            "role": "group"
+                                                          }
+                                                        ],
+                                                        "key": "settings-column",
+                                                        "role": "group"
+                                                      }
+                                                    ],
+                                                    "key": "settings",
+                                                    "name": "Cài đặt",
+                                                    "role": "main",
+                                                    "scroll": [
+                                                      0.0,
+                                                      0.0,
+                                                      0.0
+                                                    ],
+                                                    "states": [
+                                                      "clips"
+                                                    ]
+                                                  }
+                                                ],
+                                                "key": "panel-body",
+                                                "role": "group"
+                                              },
+                                              {
+                                                "bounds": [
+                                                  9.0,
+                                                  663.0,
+                                                  402.0,
+                                                  28.0
+                                                ],
+                                                "key": "status-bar",
+                                                "name": "Đã kết nối",
+                                                "role": "status",
+                                                "states": [
+                                                  "live-polite"
+                                                ]
+                                              }
+                                            ],
+                                            "key": "panel",
+                                            "role": "group"
+                                          }
+                                        ],
+                                        "key": "main-pane",
+                                        "role": "main"
+                                      }
+                                    ],
+                                    "key": "main-row",
+                                    "role": "group"
+                                  }
+                                ],
+                                "key": "main-column",
+                                "role": "group"
+                              }
+                            ],
+                            "key": "split",
+                            "role": "group"
+                          }
+                        ],
+                        "key": "shell",
+                        "role": "group"
+                      }
+                    ],
+                    "key": "shell-frame",
+                    "role": "group"
+                  }
+                ],
+                "key": "shell-body",
+                "role": "group"
+              }
+            ],
+            "key": "shell-root",
+            "role": "group"
+          }
+        ],
+        "key": "kit-root",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "role": "status",
+        "states": [
+          "live-polite"
+        ]
+      }
+    ],
+    "name": "Emza",
+    "role": "window"
+  },
+  "anim_t": 1.9999999999999978,
+  "animating": false,
+  "dark_system": false,
+  "elements": [
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "kit-root",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        420.0,
+        700.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#fafafaff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "shell-root",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        420.0,
+        700.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#fafafaff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "shell-body",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        420.0,
+        700.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "titlebar-drag",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/titlebar-drag",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        420.0,
+        56.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "shell-frame",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        420.0,
+        700.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "titlebar-strip",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/titlebar-strip",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        420.0,
+        8.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        8.0,
+        420.0,
+        692.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#fafafaff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "shell",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        8.0,
+        420.0,
+        692.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "split",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        8.0,
+        420.0,
+        692.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "main-column",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        8.0,
+        420.0,
+        692.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "toolbar",
+      "label": "Cài đặt",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        8.0,
+        420.0,
+        48.0
+      ],
+      "role": "toolbar",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "center",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/center",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        8.0,
+        420.0,
+        48.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#161616ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/center/title",
+      "radius": 0.0,
+      "rect": [
+        188.33,
+        22.0,
+        43.34,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Cài đặt",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": -0.04,
+        "weight": 530.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "leading",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/leading",
+      "radius": 0.0,
+      "rect": [
+        84.0,
+        18.0,
+        60.0,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "description": "Mở thanh bên",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "help": "Mở thanh bên",
+      "inert": false,
+      "key": "drawer-toggle",
+      "label": "Mở thanh bên",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/leading/drawer-toggle",
+      "radius": 6.0,
+      "rect": [
+        84.0,
+        18.0,
+        28.0,
+        28.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#5c5c5cff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/leading/drawer-toggle/icon",
+      "radius": 0.0,
+      "rect": [
+        90.0,
+        24.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "description": "Quay lại  Esc",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "help": "Quay lại  Esc",
+      "inert": false,
+      "key": "settings-back",
+      "label": "Quay lại",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/leading/settings-back",
+      "radius": 6.0,
+      "rect": [
+        116.0,
+        18.0,
+        28.0,
+        28.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#5c5c5cff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/leading/settings-back/icon",
+      "radius": 0.0,
+      "rect": [
+        122.0,
+        24.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "spacer",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/spacer",
+      "radius": 0.0,
+      "rect": [
+        152.0,
+        32.0,
+        220.0,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "trailing",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/trailing",
+      "radius": 0.0,
+      "rect": [
+        380.0,
+        18.0,
+        28.0,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "header-actions",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/trailing/header-actions",
+      "radius": 0.0,
+      "rect": [
+        380.0,
+        18.0,
+        28.0,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "description": "Inspector  ⌘⇧I",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "help": "Inspector  ⌘⇧I",
+      "inert": false,
+      "key": "inspector-toggle",
+      "label": "Inspector",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/trailing/header-actions/inspector-toggle",
+      "radius": 6.0,
+      "rect": [
+        380.0,
+        18.0,
+        28.0,
+        28.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#5c5c5cff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/trailing/header-actions/inspector-toggle/icon",
+      "radius": 0.0,
+      "rect": [
+        386.0,
+        24.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "main-row",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        56.0,
+        420.0,
+        644.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#e5e5e5ff",
+      "fill": "#ffffffff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "main-pane",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane",
+      "radius": 12.0,
+      "rect": [
+        8.0,
+        56.0,
+        404.0,
+        636.0
+      ],
+      "role": "main",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "panel",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel",
+      "radius": 0.0,
+      "rect": [
+        8.0,
+        56.0,
+        404.0,
+        636.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "panel-body",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body",
+      "radius": 0.0,
+      "rect": [
+        9.0,
+        56.0,
+        402.0,
+        607.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#fafafaff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "settings",
+      "label": "Cài đặt",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings",
+      "radius": 0.0,
+      "rect": [
+        9.0,
+        56.0,
+        402.0,
+        607.0
+      ],
+      "role": "main",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "settings-column",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column",
+      "radius": 0.0,
+      "rect": [
+        33.0,
+        80.0,
+        354.0,
+        511.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "settings-appearance",
+      "label": "Giao diện",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-appearance",
+      "radius": 0.0,
+      "rect": [
+        33.0,
+        80.0,
+        354.0,
+        166.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#5c5c5cff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-appearance/title",
+      "radius": 0.0,
+      "rect": [
+        45.0,
+        80.0,
+        342.0,
+        16.0
+      ],
+      "role": "heading",
+      "scale": 1.0,
+      "text": "Giao diện",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.05,
+        "weight": 530.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#0000001a",
+      "fill": "#ffffffff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "card",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-appearance/card",
+      "radius": 12.0,
+      "rect": [
+        33.0,
+        104.0,
+        354.0,
+        142.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 2.0,
+          "color": "#0000000f",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "settings-theme",
+      "label": "Chủ đề",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-appearance/card/settings-theme",
+      "radius": 6.0,
+      "rect": [
+        37.0,
+        108.0,
+        346.0,
+        44.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#161616ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-appearance/card/settings-theme/label",
+      "radius": 0.0,
+      "rect": [
+        49.0,
+        120.0,
+        82.64,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Chủ đề",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": -0.04,
+        "weight": 440.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#eeeeeeff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "settings-scheme",
+      "label": "Chủ đề",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-appearance/card/settings-theme/settings-scheme",
+      "radius": 6.0,
+      "rect": [
+        143.64,
+        116.0,
+        227.36,
+        28.0
+      ],
+      "role": "radiogroup",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#0000001a",
+          "inset": false,
+          "spread": 0.5,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ffffffff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "indicator",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-appearance/card/settings-theme/settings-scheme/indicator",
+      "radius": 4.0,
+      "rect": [
+        145.64,
+        118.0,
+        74.45,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#00000033",
+          "inset": false,
+          "spread": 0.5,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "description": "Theo giao diện của hệ thống",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "help": "Theo giao diện của hệ thống",
+      "inert": false,
+      "itemSelected": true,
+      "key": "segment0",
+      "label": "Tự động",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-appearance/card/settings-theme/settings-scheme/segment0",
+      "radius": 4.0,
+      "rect": [
+        145.64,
+        118.0,
+        74.45,
+        24.0
+      ],
+      "role": "radio",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#161616ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-appearance/card/settings-theme/settings-scheme/segment0/label",
+      "radius": 0.0,
+      "rect": [
+        157.64,
+        123.5,
+        50.45,
+        13.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Tự động",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 13.0,
+        "size": 13.0,
+        "tracking": -0.04,
+        "weight": 440.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "segment1",
+      "label": "Sáng",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-appearance/card/settings-theme/settings-scheme/segment1",
+      "radius": 4.0,
+      "rect": [
+        220.09,
+        118.0,
+        74.45,
+        24.0
+      ],
+      "role": "radio",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#5c5c5cff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-appearance/card/settings-theme/settings-scheme/segment1/label",
+      "radius": 0.0,
+      "rect": [
+        241.69,
+        123.5,
+        31.28,
+        13.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Sáng",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 13.0,
+        "size": 13.0,
+        "tracking": -0.04,
+        "weight": 440.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "segment2",
+      "label": "Tối",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-appearance/card/settings-theme/settings-scheme/segment2",
+      "radius": 4.0,
+      "rect": [
+        294.55,
+        118.0,
+        74.45,
+        24.0
+      ],
+      "role": "radio",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#5c5c5cff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-appearance/card/settings-theme/settings-scheme/segment2/label",
+      "radius": 0.0,
+      "rect": [
+        322.61,
+        123.5,
+        18.33,
+        13.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Tối",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 13.0,
+        "size": 13.0,
+        "tracking": -0.04,
+        "weight": 440.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#0000001a",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sep0",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-appearance/card/sep0",
+      "radius": 0.0,
+      "rect": [
+        49.0,
+        152.0,
+        322.0,
+        1.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "settings-density-row",
+      "label": "Mật độ",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-appearance/card/settings-density-row",
+      "radius": 6.0,
+      "rect": [
+        37.0,
+        153.0,
+        346.0,
+        44.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#161616ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-appearance/card/settings-density-row/label",
+      "radius": 0.0,
+      "rect": [
+        49.0,
+        165.0,
+        138.28,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Mật độ",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": -0.04,
+        "weight": 440.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#eeeeeeff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "settings-density",
+      "label": "Mật độ",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-appearance/card/settings-density-row/settings-density",
+      "radius": 6.0,
+      "rect": [
+        199.28,
+        161.0,
+        171.72,
+        28.0
+      ],
+      "role": "radiogroup",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#0000001a",
+          "inset": false,
+          "spread": 0.5,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ffffffff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "indicator",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-appearance/card/settings-density-row/settings-density/indicator",
+      "radius": 4.0,
+      "rect": [
+        201.28,
+        163.0,
+        83.86,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#00000033",
+          "inset": false,
+          "spread": 0.5,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "itemSelected": true,
+      "key": "segment0",
+      "label": "Thoải mái",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-appearance/card/settings-density-row/settings-density/segment0",
+      "radius": 4.0,
+      "rect": [
+        201.28,
+        163.0,
+        83.86,
+        24.0
+      ],
+      "role": "radio",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#161616ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-appearance/card/settings-density-row/settings-density/segment0/label",
+      "radius": 0.0,
+      "rect": [
+        213.28,
+        168.5,
+        59.86,
+        13.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Thoải mái",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 13.0,
+        "size": 13.0,
+        "tracking": -0.04,
+        "weight": 440.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "segment1",
+      "label": "Gọn",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-appearance/card/settings-density-row/settings-density/segment1",
+      "radius": 4.0,
+      "rect": [
+        285.14,
+        163.0,
+        83.86,
+        24.0
+      ],
+      "role": "radio",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#5c5c5cff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-appearance/card/settings-density-row/settings-density/segment1/label",
+      "radius": 0.0,
+      "rect": [
+        314.5,
+        168.5,
+        25.16,
+        13.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Gọn",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 13.0,
+        "size": 13.0,
+        "tracking": -0.04,
+        "weight": 440.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#0000001a",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sep1",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-appearance/card/sep1",
+      "radius": 0.0,
+      "rect": [
+        49.0,
+        197.0,
+        322.0,
+        1.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "settings-contrast",
+      "label": "Tương phản cao",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-appearance/card/settings-contrast",
+      "radius": 6.0,
+      "rect": [
+        37.0,
+        198.0,
+        346.0,
+        44.0
+      ],
+      "role": "switch",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#161616ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-appearance/card/settings-contrast/label",
+      "radius": 0.0,
+      "rect": [
+        49.0,
+        212.0,
+        98.78,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Tương phản cao",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 13.0,
+        "tracking": -0.04,
+        "weight": 440.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#00000033",
+      "fill": "#dbdbdbff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "control",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-appearance/card/settings-contrast/control",
+      "radius": 10.0,
+      "rect": [
+        327.0,
+        210.0,
+        44.0,
+        20.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ffffffff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "thumb",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-appearance/card/settings-contrast/control/thumb",
+      "radius": 8.0,
+      "rect": [
+        329.0,
+        212.0,
+        26.0,
+        16.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "settings-language-section",
+      "label": "Ngôn ngữ",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-language-section",
+      "radius": 0.0,
+      "rect": [
+        33.0,
+        270.0,
+        354.0,
+        76.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#5c5c5cff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-language-section/title",
+      "radius": 0.0,
+      "rect": [
+        45.0,
+        270.0,
+        342.0,
+        16.0
+      ],
+      "role": "heading",
+      "scale": 1.0,
+      "text": "Ngôn ngữ",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.05,
+        "weight": 530.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#0000001a",
+      "fill": "#ffffffff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "card",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-language-section/card",
+      "radius": 12.0,
+      "rect": [
+        33.0,
+        294.0,
+        354.0,
+        52.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 2.0,
+          "color": "#0000000f",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "settings-language-row",
+      "label": "Ngôn ngữ",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-language-section/card/settings-language-row",
+      "radius": 6.0,
+      "rect": [
+        37.0,
+        298.0,
+        346.0,
+        44.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#eeeeeeff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "settings-language",
+      "label": "Ngôn ngữ",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-language-section/card/settings-language-row/settings-language",
+      "radius": 6.0,
+      "rect": [
+        53.63,
+        306.0,
+        317.38,
+        28.0
+      ],
+      "role": "radiogroup",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#0000001a",
+          "inset": false,
+          "spread": 0.5,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ffffffff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "indicator",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-language-section/card/settings-language-row/settings-language/indicator",
+      "radius": 4.0,
+      "rect": [
+        133.97,
+        308.0,
+        78.34,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#00000033",
+          "inset": false,
+          "spread": 0.5,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "description": "Theo ngôn ngữ của hệ thống",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "help": "Theo ngôn ngữ của hệ thống",
+      "inert": false,
+      "key": "segment0",
+      "label": "Tự động",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-language-section/card/settings-language-row/settings-language/segment0",
+      "radius": 4.0,
+      "rect": [
+        55.63,
+        308.0,
+        78.34,
+        24.0
+      ],
+      "role": "radio",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#5c5c5cff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-language-section/card/settings-language-row/settings-language/segment0/label",
+      "radius": 0.0,
+      "rect": [
+        69.58,
+        313.5,
+        50.45,
+        13.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Tự động",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 13.0,
+        "size": 13.0,
+        "tracking": -0.04,
+        "weight": 440.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "itemSelected": true,
+      "key": "segment1",
+      "label": "Tiếng Việt",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-language-section/card/settings-language-row/settings-language/segment1",
+      "radius": 4.0,
+      "rect": [
+        133.97,
+        308.0,
+        78.34,
+        24.0
+      ],
+      "role": "radio",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#161616ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-language-section/card/settings-language-row/settings-language/segment1/label",
+      "radius": 0.0,
+      "rect": [
+        141.97,
+        313.5,
+        62.34,
+        13.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Tiếng Việt",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 13.0,
+        "size": 13.0,
+        "tracking": -0.04,
+        "weight": 440.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "segment2",
+      "label": "日本語",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-language-section/card/settings-language-row/settings-language/segment2",
+      "radius": 4.0,
+      "rect": [
+        212.31,
+        308.0,
+        78.34,
+        24.0
+      ],
+      "role": "radio",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#5c5c5cff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-language-section/card/settings-language-row/settings-language/segment2/label",
+      "radius": 0.0,
+      "rect": [
+        232.05,
+        313.5,
+        38.89,
+        13.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "日本語",
+      "textStyle": {
+        "family": "Hiragino Sans GB",
+        "italic": false,
+        "lineHeight": 13.0,
+        "size": 13.0,
+        "tracking": -0.04,
+        "weight": 440.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "segment3",
+      "label": "English",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-language-section/card/settings-language-row/settings-language/segment3",
+      "radius": 4.0,
+      "rect": [
+        290.66,
+        308.0,
+        78.34,
+        24.0
+      ],
+      "role": "radio",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#5c5c5cff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-language-section/card/settings-language-row/settings-language/segment3/label",
+      "radius": 0.0,
+      "rect": [
+        307.66,
+        313.5,
+        44.36,
+        13.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "English",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 13.0,
+        "size": 13.0,
+        "tracking": -0.04,
+        "weight": 440.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "settings-motion-section",
+      "label": "Chuyển động",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-motion-section",
+      "radius": 0.0,
+      "rect": [
+        33.0,
+        370.0,
+        354.0,
+        76.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#5c5c5cff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-motion-section/title",
+      "radius": 0.0,
+      "rect": [
+        45.0,
+        370.0,
+        342.0,
+        16.0
+      ],
+      "role": "heading",
+      "scale": 1.0,
+      "text": "Chuyển động",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.05,
+        "weight": 530.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#0000001a",
+      "fill": "#ffffffff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "card",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-motion-section/card",
+      "radius": 12.0,
+      "rect": [
+        33.0,
+        394.0,
+        354.0,
+        52.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 2.0,
+          "color": "#0000000f",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "settings-motion-row",
+      "label": "Giảm chuyển động",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-motion-section/card/settings-motion-row",
+      "radius": 6.0,
+      "rect": [
+        37.0,
+        398.0,
+        346.0,
+        44.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#161616ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-motion-section/card/settings-motion-row/label",
+      "radius": 0.0,
+      "rect": [
+        49.0,
+        410.0,
+        220.78,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Giảm chuyển động",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": -0.04,
+        "weight": 440.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#5c5c5cff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "settings-motion",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-motion-section/card/settings-motion-row/settings-motion",
+      "radius": 0.0,
+      "rect": [
+        281.78,
+        410.0,
+        89.22,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Theo hệ thống",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": -0.04,
+        "weight": 440.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "settings-connection",
+      "label": "Kết nối",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-connection",
+      "radius": 0.0,
+      "rect": [
+        33.0,
+        470.0,
+        354.0,
+        121.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#5c5c5cff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-connection/title",
+      "radius": 0.0,
+      "rect": [
+        45.0,
+        470.0,
+        342.0,
+        16.0
+      ],
+      "role": "heading",
+      "scale": 1.0,
+      "text": "Kết nối",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.05,
+        "weight": 530.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#0000001a",
+      "fill": "#ffffffff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "card",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-connection/card",
+      "radius": 12.0,
+      "rect": [
+        33.0,
+        494.0,
+        354.0,
+        97.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 2.0,
+          "color": "#0000000f",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "settings-runtime",
+      "label": "Runtime",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-connection/card/settings-runtime",
+      "radius": 6.0,
+      "rect": [
+        37.0,
+        498.0,
+        346.0,
+        44.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#161616ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-connection/card/settings-runtime/label",
+      "radius": 0.0,
+      "rect": [
+        49.0,
+        510.0,
+        202.08,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Runtime",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": -0.04,
+        "weight": 440.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#5c5c5cff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "value",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-connection/card/settings-runtime/value",
+      "radius": 0.0,
+      "rect": [
+        263.08,
+        510.0,
+        107.92,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Dữ liệu mô phỏng",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": -0.04,
+        "weight": 440.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#0000001a",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sep0",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-connection/card/sep0",
+      "radius": 0.0,
+      "rect": [
+        49.0,
+        542.0,
+        322.0,
+        1.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "settings-link",
+      "label": "Trạng thái",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-connection/card/settings-link",
+      "radius": 6.0,
+      "rect": [
+        37.0,
+        543.0,
+        346.0,
+        44.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#161616ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-connection/card/settings-link/label",
+      "radius": 0.0,
+      "rect": [
+        49.0,
+        555.0,
+        248.73,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Trạng thái",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": -0.04,
+        "weight": 440.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#5c5c5cff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "value",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/settings/settings-column/settings-connection/card/settings-link/value",
+      "radius": 0.0,
+      "rect": [
+        309.73,
+        555.0,
+        61.27,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Đã kết nối",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": -0.04,
+        "weight": 440.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "status-bar",
+      "label": "Đã kết nối",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/status-bar",
+      "radius": 0.0,
+      "rect": [
+        9.0,
+        663.0,
+        402.0,
+        28.0
+      ],
+      "role": "status",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/status-bar/#0",
+      "radius": 0.0,
+      "rect": [
+        25.0,
+        677.0,
+        288.58,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "status-health",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/status-bar/status-health",
+      "radius": 0.0,
+      "rect": [
+        325.58,
+        669.0,
+        69.42,
+        16.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#047857ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/status-bar/status-health/#0",
+      "radius": 3.0,
+      "rect": [
+        325.58,
+        674.0,
+        6.0,
+        6.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#5c5c5cff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "status-health-word",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/status-bar/status-health/status-health-word",
+      "radius": 0.0,
+      "rect": [
+        337.58,
+        669.0,
+        57.42,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Đã kết nối",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.05,
+        "weight": 440.0
+      }
+    }
+  ],
+  "reduced_motion": false,
+  "scale": 1.0,
+  "t": 2.0,
+  "time_scale": 1.0,
+  "title": "Emza",
+  "viewport": [
+    420.0,
+    700.0
+  ],
+  "warnings": []
+}

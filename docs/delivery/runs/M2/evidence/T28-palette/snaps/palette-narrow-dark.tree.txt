@@ -1,0 +1,4465 @@
+{
+  "accessibility": {
+    "bounds": [
+      0.0,
+      0.0,
+      420.0,
+      800.0
+    ],
+    "children": [
+      {
+        "bounds": [
+          0.0,
+          0.0,
+          420.0,
+          800.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              0.0,
+              0.0,
+              420.0,
+              800.0
+            ],
+            "children": [
+              {
+                "bounds": [
+                  16.0,
+                  207.0,
+                  388.0,
+                  386.0
+                ],
+                "children": [
+                  {
+                    "bounds": [
+                      16.0,
+                      207.0,
+                      388.0,
+                      50.0
+                    ],
+                    "children": [
+                      {
+                        "bounds": [
+                          32.0,
+                          223.0,
+                          338.0,
+                          16.0
+                        ],
+                        "name": "Bảng lệnh",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "click",
+                          "focus"
+                        ],
+                        "bounds": [
+                          370.0,
+                          221.0,
+                          20.0,
+                          20.0
+                        ],
+                        "key": "close",
+                        "name": "Đóng",
+                        "role": "button",
+                        "states": [
+                          "focused"
+                        ]
+                      }
+                    ],
+                    "key": "header",
+                    "role": "group"
+                  },
+                  {
+                    "bounds": [
+                      16.0,
+                      257.0,
+                      388.0,
+                      336.0
+                    ],
+                    "children": [
+                      {
+                        "bounds": [
+                          16.0,
+                          257.0,
+                          388.0,
+                          336.0
+                        ],
+                        "children": [
+                          {
+                            "bounds": [
+                              32.0,
+                              257.0,
+                              356.0,
+                              28.0
+                            ],
+                            "children": [
+                              {
+                                "bounds": [
+                                  32.0,
+                                  257.0,
+                                  348.0,
+                                  28.0
+                                ],
+                                "children": [
+                                  {
+                                    "actions": [
+                                      "click",
+                                      "focus",
+                                      "set-value",
+                                      "replace-selected-text",
+                                      "set-text-selection"
+                                    ],
+                                    "bounds": [
+                                      62.0,
+                                      263.0,
+                                      318.0,
+                                      16.0
+                                    ],
+                                    "key": "input",
+                                    "name": "Lọc lệnh và thread",
+                                    "placeholder": "Gõ lệnh hoặc tên thread",
+                                    "role": "text-input",
+                                    "value": ""
+                                  }
+                                ],
+                                "key": "value",
+                                "role": "group"
+                              }
+                            ],
+                            "key": "palette-input",
+                            "role": "group"
+                          },
+                          {
+                            "bounds": [
+                              32.0,
+                              293.0,
+                              356.0,
+                              196.0
+                            ],
+                            "children": [
+                              {
+                                "bounds": [
+                                  32.0,
+                                  293.0,
+                                  356.0,
+                                  196.0
+                                ],
+                                "children": [
+                                  {
+                                    "actions": [
+                                      "scroll-up",
+                                      "scroll-down",
+                                      "set-scroll-offset"
+                                    ],
+                                    "bounds": [
+                                      32.0,
+                                      293.0,
+                                      356.0,
+                                      196.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "actions": [
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          32.0,
+                                          293.0,
+                                          356.0,
+                                          196.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "actions": [
+                                              "click",
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              32.0,
+                                              293.0,
+                                              356.0,
+                                              28.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  342.8,
+                                                  300.0,
+                                                  37.2,
+                                                  14.0
+                                                ],
+                                                "name": "⌘ N",
+                                                "role": "group"
+                                              }
+                                            ],
+                                            "key": "palette-list-option-new-thread",
+                                            "name": "Thread mới",
+                                            "position": 1,
+                                            "role": "list-box-option",
+                                            "states": [
+                                              "selected"
+                                            ]
+                                          },
+                                          {
+                                            "actions": [
+                                              "click",
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              32.0,
+                                              321.0,
+                                              356.0,
+                                              28.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  345.1,
+                                                  328.0,
+                                                  34.9,
+                                                  14.0
+                                                ],
+                                                "name": "⌘ ,",
+                                                "role": "group"
+                                              }
+                                            ],
+                                            "key": "palette-list-option-settings",
+                                            "name": "Mở cài đặt",
+                                            "position": 2,
+                                            "role": "list-box-option"
+                                          },
+                                          {
+                                            "actions": [
+                                              "click",
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              32.0,
+                                              349.0,
+                                              356.0,
+                                              28.0
+                                            ],
+                                            "key": "palette-list-option-switch-thread",
+                                            "name": "Tìm thread…",
+                                            "position": 3,
+                                            "role": "list-box-option"
+                                          },
+                                          {
+                                            "actions": [
+                                              "click",
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              32.0,
+                                              377.0,
+                                              356.0,
+                                              28.0
+                                            ],
+                                            "description": "Đang mở",
+                                            "key": "palette-list-option-thread-1",
+                                            "name": "Thiết kế shell",
+                                            "position": 4,
+                                            "role": "list-box-option"
+                                          },
+                                          {
+                                            "actions": [
+                                              "click",
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              32.0,
+                                              405.0,
+                                              356.0,
+                                              28.0
+                                            ],
+                                            "key": "palette-list-option-thread-3",
+                                            "name": "Báo cáo tuần",
+                                            "position": 5,
+                                            "role": "list-box-option"
+                                          },
+                                          {
+                                            "actions": [
+                                              "click",
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              32.0,
+                                              433.0,
+                                              356.0,
+                                              28.0
+                                            ],
+                                            "key": "palette-list-option-thread-2",
+                                            "name": "Kiểm tra kết nối",
+                                            "position": 6,
+                                            "role": "list-box-option"
+                                          },
+                                          {
+                                            "actions": [
+                                              "click",
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              32.0,
+                                              461.0,
+                                              356.0,
+                                              28.0
+                                            ],
+                                            "key": "palette-list-option-thread-4",
+                                            "name": "日本語のテスト",
+                                            "position": 7,
+                                            "role": "list-box-option"
+                                          }
+                                        ],
+                                        "key": "rows",
+                                        "role": "group",
+                                        "setSize": 7
+                                      }
+                                    ],
+                                    "key": "viewport",
+                                    "name": "Lệnh và thread",
+                                    "role": "list-box",
+                                    "scroll": [
+                                      0.0,
+                                      0.0,
+                                      0.0
+                                    ],
+                                    "states": [
+                                      "clips"
+                                    ]
+                                  }
+                                ],
+                                "key": "palette-list-scroll-area",
+                                "role": "group"
+                              }
+                            ],
+                            "key": "list",
+                            "role": "group"
+                          }
+                        ],
+                        "key": "palette",
+                        "role": "group"
+                      }
+                    ],
+                    "key": "body",
+                    "role": "group"
+                  }
+                ],
+                "key": "palette-dialog",
+                "name": "Bảng lệnh",
+                "role": "dialog",
+                "states": [
+                  "modal"
+                ]
+              }
+            ],
+            "key": "palette-layer",
+            "role": "group"
+          }
+        ],
+        "key": "kit-root",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "role": "status",
+        "states": [
+          "live-polite"
+        ]
+      }
+    ],
+    "name": "Emza",
+    "role": "window"
+  },
+  "anim_t": 1.9999999999999978,
+  "animating": false,
+  "dark_system": true,
+  "elements": [
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "kit-root",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        420.0,
+        800.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#0f1012ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "shell-root",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        420.0,
+        800.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#0f1012ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "shell-body",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        420.0,
+        800.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "titlebar-drag",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/titlebar-drag",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        420.0,
+        56.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "shell-frame",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        420.0,
+        800.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "titlebar-strip",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/titlebar-strip",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        420.0,
+        8.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        8.0,
+        420.0,
+        792.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#0f1012ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "shell",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        8.0,
+        420.0,
+        792.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "split",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        8.0,
+        420.0,
+        792.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "main-column",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        8.0,
+        420.0,
+        792.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "toolbar",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        8.0,
+        420.0,
+        48.0
+      ],
+      "role": "toolbar",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "leading",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/leading",
+      "radius": 0.0,
+      "rect": [
+        84.0,
+        18.0,
+        216.0,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "description": "Mở thanh bên",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "help": "Mở thanh bên",
+      "inert": true,
+      "key": "drawer-toggle",
+      "label": "Mở thanh bên",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/leading/drawer-toggle",
+      "radius": 6.0,
+      "rect": [
+        84.0,
+        18.0,
+        28.0,
+        28.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a6aab4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/leading/drawer-toggle/icon",
+      "radius": 0.0,
+      "rect": [
+        90.0,
+        24.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "thread-header",
+      "label": "Dự án mẫu / Thiết kế shell",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/leading/thread-header",
+      "radius": 0.0,
+      "rect": [
+        116.0,
+        18.0,
+        184.0,
+        28.0
+      ],
+      "role": "heading",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#fbbf2429",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/leading/thread-header/#0",
+      "radius": 6.0,
+      "rect": [
+        116.0,
+        22.0,
+        20.0,
+        20.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#fbbf24ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/leading/thread-header/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        122.03,
+        24.0,
+        7.95,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "D",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a6aab4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/leading/thread-header/#1",
+      "radius": 0.0,
+      "rect": [
+        144.0,
+        22.0,
+        60.32,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Dự án mẫu",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a6aab4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/leading/thread-header/#2",
+      "radius": 0.0,
+      "rect": [
+        212.32,
+        22.0,
+        4.69,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "/",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ecedf0ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/leading/thread-header/#3",
+      "radius": 0.0,
+      "rect": [
+        225.01,
+        22.0,
+        74.99,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Thiết kế shell",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "spacer",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/spacer",
+      "radius": 0.0,
+      "rect": [
+        308.0,
+        32.0,
+        0.0,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "trailing",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/trailing",
+      "radius": 0.0,
+      "rect": [
+        316.0,
+        18.0,
+        92.0,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "header-actions",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/trailing/header-actions",
+      "radius": 0.0,
+      "rect": [
+        316.0,
+        18.0,
+        92.0,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "description": "Bảng lệnh  ⌘K",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "help": "Bảng lệnh  ⌘K",
+      "inert": true,
+      "key": "palette-open",
+      "label": "Bảng lệnh",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/trailing/header-actions/palette-open",
+      "radius": 6.0,
+      "rect": [
+        316.0,
+        18.0,
+        28.0,
+        28.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a6aab4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/trailing/header-actions/palette-open/icon",
+      "radius": 0.0,
+      "rect": [
+        322.0,
+        24.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "description": "Inspector  ⌘⇧I",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "help": "Inspector  ⌘⇧I",
+      "inert": true,
+      "key": "inspector-toggle",
+      "label": "Inspector",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/trailing/header-actions/inspector-toggle",
+      "radius": 6.0,
+      "rect": [
+        348.0,
+        18.0,
+        28.0,
+        28.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a6aab4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/trailing/header-actions/inspector-toggle/icon",
+      "radius": 0.0,
+      "rect": [
+        354.0,
+        24.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "description": "Cài đặt  ⌘,",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "help": "Cài đặt  ⌘,",
+      "inert": true,
+      "key": "settings-open",
+      "label": "Cài đặt",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/trailing/header-actions/settings-open",
+      "radius": 6.0,
+      "rect": [
+        380.0,
+        18.0,
+        28.0,
+        28.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a6aab4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/toolbar/trailing/header-actions/settings-open/icon",
+      "radius": 0.0,
+      "rect": [
+        386.0,
+        24.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "main-row",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        56.0,
+        420.0,
+        744.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#2f3137ff",
+      "fill": "#151618ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "main-pane",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane",
+      "radius": 12.0,
+      "rect": [
+        8.0,
+        56.0,
+        404.0,
+        736.0
+      ],
+      "role": "main",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "panel",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel",
+      "radius": 0.0,
+      "rect": [
+        8.0,
+        56.0,
+        404.0,
+        736.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "thread-tabs-row",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/thread-tabs-row",
+      "radius": 0.0,
+      "rect": [
+        9.0,
+        56.0,
+        402.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1e1f21ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "thread-tabs",
+      "label": "Chế độ xem thread",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/thread-tabs-row/thread-tabs",
+      "radius": 6.0,
+      "rect": [
+        25.0,
+        56.0,
+        370.0,
+        28.0
+      ],
+      "role": "tablist",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#ecedf01c",
+          "inset": false,
+          "spread": 0.5,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#151618ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "itemSelected": true,
+      "key": "segment0",
+      "label": "Chat",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/thread-tabs-row/thread-tabs/segment0",
+      "radius": 6.0,
+      "rect": [
+        25.0,
+        56.0,
+        74.0,
+        28.0
+      ],
+      "role": "tab",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#ecedf033",
+          "inset": false,
+          "spread": 0.5,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ecedf0ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/thread-tabs-row/thread-tabs/segment0/label",
+      "radius": 0.0,
+      "rect": [
+        47.63,
+        63.5,
+        28.74,
+        13.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Chat",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 13.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "description": "Chưa có trong bản này",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "help": "Chưa có trong bản này",
+      "inert": true,
+      "key": "segment1",
+      "label": "Tasks",
+      "layerOpacity": 0.45,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/thread-tabs-row/thread-tabs/segment1",
+      "radius": 6.0,
+      "rect": [
+        99.0,
+        56.0,
+        74.0,
+        28.0
+      ],
+      "role": "tab",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a8aaadff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "label",
+      "layerOpacity": 0.45,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/thread-tabs-row/thread-tabs/segment1/label",
+      "radius": 0.0,
+      "rect": [
+        118.2,
+        63.5,
+        35.6,
+        13.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Tasks",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 13.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "description": "Chưa có trong bản này",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "help": "Chưa có trong bản này",
+      "inert": true,
+      "key": "segment2",
+      "label": "Changes",
+      "layerOpacity": 0.45,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/thread-tabs-row/thread-tabs/segment2",
+      "radius": 6.0,
+      "rect": [
+        173.0,
+        56.0,
+        74.0,
+        28.0
+      ],
+      "role": "tab",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a8aaadff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "label",
+      "layerOpacity": 0.45,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/thread-tabs-row/thread-tabs/segment2/label",
+      "radius": 0.0,
+      "rect": [
+        185.0,
+        63.5,
+        50.0,
+        13.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Changes",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 13.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "description": "Chưa có trong bản này",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "help": "Chưa có trong bản này",
+      "inert": true,
+      "key": "segment3",
+      "label": "Artifacts",
+      "layerOpacity": 0.45,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/thread-tabs-row/thread-tabs/segment3",
+      "radius": 6.0,
+      "rect": [
+        247.0,
+        56.0,
+        74.0,
+        28.0
+      ],
+      "role": "tab",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a8aaadff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "label",
+      "layerOpacity": 0.45,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/thread-tabs-row/thread-tabs/segment3/label",
+      "radius": 0.0,
+      "rect": [
+        259.0,
+        63.5,
+        50.0,
+        13.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Artifacts",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 13.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "description": "Chưa có trong bản này",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "help": "Chưa có trong bản này",
+      "inert": true,
+      "key": "segment4",
+      "label": "Members",
+      "layerOpacity": 0.45,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/thread-tabs-row/thread-tabs/segment4",
+      "radius": 6.0,
+      "rect": [
+        321.0,
+        56.0,
+        74.0,
+        28.0
+      ],
+      "role": "tab",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a8aaadff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "label",
+      "layerOpacity": 0.45,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/thread-tabs-row/thread-tabs/segment4/label",
+      "radius": 0.0,
+      "rect": [
+        333.0,
+        63.5,
+        50.0,
+        13.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Members",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 13.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "panel-body",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body",
+      "radius": 0.0,
+      "rect": [
+        9.0,
+        88.0,
+        402.0,
+        675.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#151618ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "main",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main",
+      "radius": 0.0,
+      "rect": [
+        9.0,
+        88.0,
+        402.0,
+        675.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "chat",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat",
+      "radius": 0.0,
+      "rect": [
+        9.0,
+        88.0,
+        402.0,
+        675.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "message-list",
+      "label": "Danh sách tin nhắn",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list",
+      "radius": 0.0,
+      "rect": [
+        9.0,
+        88.0,
+        402.0,
+        548.0
+      ],
+      "role": "log",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "chat-rows",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows",
+      "radius": 0.0,
+      "rect": [
+        9.0,
+        88.0,
+        402.0,
+        224.4
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "run-0",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0",
+      "radius": 0.0,
+      "rect": [
+        9.0,
+        88.0,
+        402.0,
+        224.4
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0",
+      "radius": 0.0,
+      "rect": [
+        25.0,
+        100.0,
+        370.0,
+        200.4
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "user-bubble-0",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/user-bubble-0",
+      "radius": 0.0,
+      "rect": [
+        25.0,
+        100.0,
+        370.0,
+        46.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/user-bubble-0/#0",
+      "radius": 0.0,
+      "rect": [
+        25.0,
+        100.0,
+        96.36,
+        46.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#2f3137ff",
+      "fill": "#1c1d21ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "label": "Bạn, 09:00",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/user-bubble-0/#1",
+      "radius": 12.0,
+      "rect": [
+        121.36,
+        100.0,
+        273.64,
+        46.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ecedf0ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/user-bubble-0/#1/#0",
+      "radius": 0.0,
+      "rect": [
+        133.36,
+        112.0,
+        249.64,
+        22.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Cho tôi xem tiến trình và kết quả mẫu.",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 22.0,
+        "size": 14.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "bot-bubble-0",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/bot-bubble-0",
+      "radius": 0.0,
+      "rect": [
+        25.0,
+        154.0,
+        370.0,
+        146.4
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "label": "Leader, 09:00",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/bot-bubble-0/#0",
+      "radius": 0.0,
+      "rect": [
+        25.0,
+        154.0,
+        289.34,
+        146.4
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/bot-bubble-0/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        29.0,
+        158.0,
+        281.34,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#60a5fa29",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/bot-bubble-0/#0/#0/#0",
+      "radius": 8.0,
+      "rect": [
+        29.0,
+        158.0,
+        24.0,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#60a5faff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/bot-bubble-0/#0/#0/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        37.89,
+        162.0,
+        6.23,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "L",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ecedf0ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/bot-bubble-0/#0/#0/#1",
+      "radius": 0.0,
+      "rect": [
+        61.0,
+        160.0,
+        43.2,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Leader",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a6aab4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/bot-bubble-0/#0/#0/#2",
+      "radius": 0.0,
+      "rect": [
+        112.2,
+        162.0,
+        30.81,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "09:00",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/bot-bubble-0/#0/#1",
+      "radius": 0.0,
+      "rect": [
+        29.0,
+        190.0,
+        281.34,
+        70.4
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "run-status-0",
+      "label": "Hoàn tất",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/bot-bubble-0/#0/#1/run-status-0",
+      "radius": 0.0,
+      "rect": [
+        29.0,
+        190.0,
+        0.0,
+        0.0
+      ],
+      "role": "status",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "run-text-0",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/bot-bubble-0/#0/#1/run-text-0",
+      "radius": 0.0,
+      "rect": [
+        29.0,
+        198.0,
+        281.34,
+        22.4
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ecedf0ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "b0",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/bot-bubble-0/#0/#1/run-text-0/b0",
+      "radius": 0.0,
+      "rect": [
+        29.0,
+        198.0,
+        281.34,
+        22.4
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Xin chào, đây là kết quả 日本語.",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 22.4,
+        "size": 14.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "run-tools-0",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/bot-bubble-0/#0/#1/run-tools-0",
+      "radius": 6.0,
+      "rect": [
+        29.0,
+        228.4,
+        281.34,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "expanded": false,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "trigger",
+      "label": "Đã dùng 1 công cụ",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/bot-bubble-0/#0/#1/run-tools-0/trigger",
+      "radius": 4.0,
+      "rect": [
+        29.0,
+        228.4,
+        281.34,
+        32.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/bot-bubble-0/#0/#1/run-tools-0/trigger/#0",
+      "radius": 0.0,
+      "rect": [
+        29.0,
+        232.4,
+        146.59,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ecedf0ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/bot-bubble-0/#0/#1/run-tools-0/trigger/#0/title",
+      "radius": 0.0,
+      "rect": [
+        29.0,
+        234.65,
+        114.59,
+        19.5
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Đã dùng 1 công cụ",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 19.5,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "arrow",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/bot-bubble-0/#0/#1/run-tools-0/trigger/#0/arrow",
+      "radius": 0.0,
+      "rect": [
+        151.59,
+        232.4,
+        24.0,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#808184ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/bot-bubble-0/#0/#1/run-tools-0/trigger/#0/arrow/#0",
+      "radius": 0.0,
+      "rect": [
+        156.59,
+        237.4,
+        14.0,
+        14.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/bot-bubble-0/#0/#2",
+      "radius": 0.0,
+      "rect": [
+        29.0,
+        268.4,
+        281.34,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "chat-run-footer-0",
+      "label": "Chi tiết run: 0.9s · tokens: 165 (observed) · 1 bước",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/bot-bubble-0/#0/#2/chat-run-footer-0",
+      "radius": 4.0,
+      "rect": [
+        29.0,
+        272.4,
+        213.34,
+        20.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a8aaadff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/bot-bubble-0/#0/#2/chat-run-footer-0/label",
+      "radius": 0.0,
+      "rect": [
+        39.0,
+        276.4,
+        193.34,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "0.9s · tokens: 165 (observed) · 1 bước",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 12.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "bot-actions-0",
+      "label": "Thao tác với câu trả lời",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/bot-bubble-0/#0/#2/bot-actions-0",
+      "radius": 0.0,
+      "rect": [
+        250.34,
+        268.4,
+        60.0,
+        28.0
+      ],
+      "role": "toolbar",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "description": "Sao chép",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "help": "Sao chép",
+      "inert": true,
+      "key": "copy-0",
+      "label": "Sao chép",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/bot-bubble-0/#0/#2/bot-actions-0/copy-0",
+      "radius": 6.0,
+      "rect": [
+        250.34,
+        268.4,
+        28.0,
+        28.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a6aab4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/bot-bubble-0/#0/#2/bot-actions-0/copy-0/icon",
+      "radius": 0.0,
+      "rect": [
+        256.34,
+        274.4,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "description": "Xem run trong Inspector",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "help": "Xem run trong Inspector",
+      "inert": true,
+      "key": "inspect-0",
+      "label": "Xem run trong Inspector",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/bot-bubble-0/#0/#2/bot-actions-0/inspect-0",
+      "radius": 6.0,
+      "rect": [
+        282.34,
+        268.4,
+        28.0,
+        28.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a6aab4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/message-list/chat-rows/run-0/#0/bot-bubble-0/#0/#2/bot-actions-0/inspect-0/icon",
+      "radius": 0.0,
+      "rect": [
+        288.34,
+        274.4,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "composer",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/composer",
+      "radius": 0.0,
+      "rect": [
+        9.0,
+        636.0,
+        402.0,
+        127.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#ecedf01c",
+      "fill": "#1e1f21ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "composer",
+      "label": "Soạn tin nhắn",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/composer/composer",
+      "radius": 16.0,
+      "rect": [
+        25.0,
+        640.0,
+        370.0,
+        107.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "help": "Enter gửi · Shift+Enter xuống dòng",
+      "inert": true,
+      "key": "composer-input",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/composer/composer/composer-input",
+      "radius": 0.0,
+      "rect": [
+        33.0,
+        652.0,
+        354.0,
+        51.0
+      ],
+      "role": "textbox",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "scroll",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/composer/composer/composer-input/scroll",
+      "radius": 0.0,
+      "rect": [
+        41.0,
+        660.0,
+        338.0,
+        35.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ecedf0ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "input",
+      "label": "Nhập tin nhắn",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/composer/composer/composer-input/scroll/input",
+      "radius": 0.0,
+      "rect": [
+        41.0,
+        660.0,
+        338.0,
+        17.5
+      ],
+      "role": "textbox",
+      "scale": 1.0,
+      "text": "",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 17.5,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "composer-toolbar",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/composer/composer/composer-toolbar",
+      "radius": 0.0,
+      "rect": [
+        33.0,
+        711.0,
+        354.0,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "description": "Đính kèm — Chưa có trong bản này",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "help": "Đính kèm — Chưa có trong bản này",
+      "inert": true,
+      "key": "composer-attach",
+      "label": "Đính kèm",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/composer/composer/composer-toolbar/composer-attach",
+      "radius": 6.0,
+      "rect": [
+        33.0,
+        711.0,
+        28.0,
+        28.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a6aab4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/composer/composer/composer-toolbar/composer-attach/icon",
+      "radius": 0.0,
+      "rect": [
+        39.0,
+        717.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#2d2e30ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "help": "Provider này không báo mức dùng context.",
+      "inert": true,
+      "key": "composer-context",
+      "label": "Context: Unknown",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/composer/composer/composer-toolbar/composer-context",
+      "radius": 2.0,
+      "rect": [
+        65.0,
+        717.0,
+        105.25,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Context: Unknown"
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a6aab4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/composer/composer/composer-toolbar/composer-context/#0",
+      "radius": 0.0,
+      "rect": [
+        69.0,
+        719.5,
+        97.25,
+        11.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Context: Unknown",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 11.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/composer/composer/composer-toolbar/#2",
+      "radius": 0.0,
+      "rect": [
+        174.25,
+        725.0,
+        180.75,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "description": "Gửi — Nhập nội dung để gửi  Enter",
+      "fill": "#252629ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "help": "Gửi — Nhập nội dung để gửi  Enter",
+      "inert": true,
+      "key": "composer-send",
+      "label": "Gửi",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/composer/composer/composer-toolbar/composer-send",
+      "radius": 6.0,
+      "rect": [
+        359.0,
+        711.0,
+        28.0,
+        28.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a6aab4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/panel-body/main/chat/composer/composer/composer-toolbar/composer-send/icon",
+      "radius": 0.0,
+      "rect": [
+        365.0,
+        717.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "status-bar",
+      "label": "Dự án mẫu, Đã kết nối",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/status-bar",
+      "radius": 0.0,
+      "rect": [
+        9.0,
+        763.0,
+        402.0,
+        28.0
+      ],
+      "role": "status",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a6aab4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "status-folder",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/status-bar/status-folder",
+      "radius": 0.0,
+      "rect": [
+        25.0,
+        769.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a6aab4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/status-bar/#1",
+      "radius": 0.0,
+      "rect": [
+        53.0,
+        769.0,
+        162.4,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Dự án mẫu",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a6aab4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "fixture-note",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/status-bar/fixture-note",
+      "radius": 0.0,
+      "rect": [
+        227.4,
+        769.0,
+        91.59,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Dữ liệu mô phỏng",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/status-bar/#3",
+      "radius": 0.0,
+      "rect": [
+        330.99,
+        769.0,
+        64.01,
+        16.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#34d399ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/status-bar/#3/#0",
+      "radius": 3.0,
+      "rect": [
+        330.99,
+        774.0,
+        6.0,
+        6.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a6aab4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/shell-root/shell-body/shell-frame/#1/shell/split/main-column/main-row/main-pane/panel/status-bar/#3/#1",
+      "radius": 0.0,
+      "rect": [
+        342.99,
+        769.0,
+        52.01,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Đã kết nối",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#0000004d",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "palette-scrim",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-scrim",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        420.0,
+        800.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "palette-layer",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        420.0,
+        800.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1e1f21ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "palette-dialog",
+      "label": "Bảng lệnh",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog",
+      "radius": 6.0,
+      "rect": [
+        16.0,
+        207.0,
+        388.0,
+        386.0
+      ],
+      "role": "dialog",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#ecedf01c",
+          "inset": false,
+          "spread": 0.5,
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "blur": 16.0,
+          "color": "#0000004d",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 8.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "header",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/header",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        207.0,
+        388.0,
+        50.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/header/#0",
+      "radius": 0.0,
+      "rect": [
+        32.0,
+        223.0,
+        338.0,
+        16.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ecedf0ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/header/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        32.0,
+        223.0,
+        338.0,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Bảng lệnh",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": true,
+      "inert": false,
+      "key": "close",
+      "label": "Đóng",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/header/close",
+      "radius": 6.0,
+      "rect": [
+        370.0,
+        221.0,
+        20.0,
+        20.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ecedf0ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/header/close/icon",
+      "radius": 0.0,
+      "rect": [
+        372.0,
+        223.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "body",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        257.0,
+        388.0,
+        336.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "palette",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        257.0,
+        388.0,
+        336.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#151618ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "palette-input",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/palette-input",
+      "radius": 6.0,
+      "rect": [
+        32.0,
+        257.0,
+        356.0,
+        28.0
+      ],
+      "role": "textbox",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#ecedf01c",
+          "inset": false,
+          "spread": 0.5,
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "blur": 1.5,
+          "color": "#0000004d",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "value",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/palette-input/value",
+      "radius": 0.0,
+      "rect": [
+        32.0,
+        257.0,
+        348.0,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "leading",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/palette-input/value/leading",
+      "radius": 0.0,
+      "rect": [
+        32.0,
+        263.0,
+        24.0,
+        16.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a8aaadff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/palette-input/value/leading/#0",
+      "radius": 0.0,
+      "rect": [
+        40.0,
+        263.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ecedf0ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "input",
+      "label": "Lọc lệnh và thread",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/palette-input/value/input",
+      "radius": 0.0,
+      "rect": [
+        62.0,
+        263.0,
+        318.0,
+        16.0
+      ],
+      "role": "textbox",
+      "scale": 1.0,
+      "text": "",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "list",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list",
+      "radius": 0.0,
+      "rect": [
+        32.0,
+        293.0,
+        356.0,
+        196.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "palette-list-scroll-area",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area",
+      "radius": 0.0,
+      "rect": [
+        32.0,
+        293.0,
+        356.0,
+        196.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "viewport",
+      "label": "Lệnh và thread",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport",
+      "radius": 0.0,
+      "rect": [
+        32.0,
+        293.0,
+        356.0,
+        196.0
+      ],
+      "role": "listbox",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "rows",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows",
+      "radius": 0.0,
+      "rect": [
+        32.0,
+        293.0,
+        356.0,
+        196.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ecedf00f",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "itemSelected": true,
+      "key": "palette-list-option-new-thread",
+      "label": "Thread mới",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-new-thread",
+      "radius": 4.0,
+      "rect": [
+        32.0,
+        293.0,
+        356.0,
+        28.0
+      ],
+      "role": "option",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a6aab4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-new-thread/#0",
+      "radius": 0.0,
+      "rect": [
+        40.0,
+        299.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ecedf0ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-new-thread/#1",
+      "radius": 0.0,
+      "rect": [
+        64.0,
+        299.0,
+        270.78,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Thread mới",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "label": "⌘ N",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-new-thread/#2",
+      "radius": 0.0,
+      "rect": [
+        342.78,
+        300.0,
+        37.22,
+        14.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#2d2e30ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "key0",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-new-thread/#2/key0",
+      "radius": 2.0,
+      "rect": [
+        342.78,
+        300.0,
+        18.9,
+        14.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a6aab4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-new-thread/#2/key0/#0",
+      "radius": 0.0,
+      "rect": [
+        346.78,
+        301.5,
+        10.9,
+        11.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "⌘",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 11.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#2d2e30ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "key1",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-new-thread/#2/key1",
+      "radius": 2.0,
+      "rect": [
+        363.68,
+        300.0,
+        16.32,
+        14.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a6aab4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-new-thread/#2/key1/#0",
+      "radius": 0.0,
+      "rect": [
+        367.68,
+        301.5,
+        8.32,
+        11.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "N",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 11.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "palette-list-option-settings",
+      "label": "Mở cài đặt",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-settings",
+      "radius": 4.0,
+      "rect": [
+        32.0,
+        321.0,
+        356.0,
+        28.0
+      ],
+      "role": "option",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a6aab4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-settings/#0",
+      "radius": 0.0,
+      "rect": [
+        40.0,
+        327.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ecedf0ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-settings/#1",
+      "radius": 0.0,
+      "rect": [
+        64.0,
+        327.0,
+        273.1,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Mở cài đặt",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "label": "⌘ ,",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-settings/#2",
+      "radius": 0.0,
+      "rect": [
+        345.1,
+        328.0,
+        34.9,
+        14.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#2d2e30ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "key0",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-settings/#2/key0",
+      "radius": 2.0,
+      "rect": [
+        345.1,
+        328.0,
+        18.9,
+        14.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a6aab4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-settings/#2/key0/#0",
+      "radius": 0.0,
+      "rect": [
+        349.1,
+        329.5,
+        10.9,
+        11.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "⌘",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 11.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#2d2e30ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "key1",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-settings/#2/key1",
+      "radius": 2.0,
+      "rect": [
+        366.0,
+        328.0,
+        14.0,
+        14.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a6aab4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-settings/#2/key1/#0",
+      "radius": 0.0,
+      "rect": [
+        371.34,
+        329.5,
+        3.34,
+        11.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": ",",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 11.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "palette-list-option-switch-thread",
+      "label": "Tìm thread…",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-switch-thread",
+      "radius": 4.0,
+      "rect": [
+        32.0,
+        349.0,
+        356.0,
+        28.0
+      ],
+      "role": "option",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a6aab4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-switch-thread/#0",
+      "radius": 0.0,
+      "rect": [
+        40.0,
+        355.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ecedf0ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-switch-thread/#1",
+      "radius": 0.0,
+      "rect": [
+        64.0,
+        355.0,
+        316.0,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Tìm thread…",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "description": "Đang mở",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "palette-list-option-thread-1",
+      "label": "Thiết kế shell",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-thread-1",
+      "radius": 4.0,
+      "rect": [
+        32.0,
+        377.0,
+        356.0,
+        28.0
+      ],
+      "role": "option",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a6aab4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-thread-1/#0",
+      "radius": 0.0,
+      "rect": [
+        40.0,
+        383.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ecedf0ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-thread-1/#1",
+      "radius": 0.0,
+      "rect": [
+        64.0,
+        383.0,
+        81.22,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Thiết kế shell",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a8aaadff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "description",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-thread-1/description",
+      "radius": 0.0,
+      "rect": [
+        153.22,
+        383.0,
+        226.78,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Đang mở",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "palette-list-option-thread-3",
+      "label": "Báo cáo tuần",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-thread-3",
+      "radius": 4.0,
+      "rect": [
+        32.0,
+        405.0,
+        356.0,
+        28.0
+      ],
+      "role": "option",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a6aab4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-thread-3/#0",
+      "radius": 0.0,
+      "rect": [
+        40.0,
+        411.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ecedf0ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-thread-3/#1",
+      "radius": 0.0,
+      "rect": [
+        64.0,
+        411.0,
+        316.0,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Báo cáo tuần",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "palette-list-option-thread-2",
+      "label": "Kiểm tra kết nối",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-thread-2",
+      "radius": 4.0,
+      "rect": [
+        32.0,
+        433.0,
+        356.0,
+        28.0
+      ],
+      "role": "option",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a6aab4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-thread-2/#0",
+      "radius": 0.0,
+      "rect": [
+        40.0,
+        439.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ecedf0ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-thread-2/#1",
+      "radius": 0.0,
+      "rect": [
+        64.0,
+        439.0,
+        316.0,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Kiểm tra kết nối",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "palette-list-option-thread-4",
+      "label": "日本語のテスト",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-thread-4",
+      "radius": 4.0,
+      "rect": [
+        32.0,
+        461.0,
+        356.0,
+        28.0
+      ],
+      "role": "option",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a6aab4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-thread-4/#0",
+      "radius": 0.0,
+      "rect": [
+        40.0,
+        467.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ecedf0ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/viewport/rows/palette-list-option-thread-4/#1",
+      "radius": 0.0,
+      "rect": [
+        64.0,
+        467.0,
+        316.0,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "日本語のテスト",
+      "textStyle": {
+        "family": "Hiragino Sans",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "scroll-bar",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/scroll-bar",
+      "radius": 0.0,
+      "rect": [
+        374.0,
+        295.0,
+        14.0,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "target": [
+        32.0,
+        293.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "thumb-slot",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/scroll-bar/thumb-slot",
+      "radius": 0.0,
+      "rect": [
+        376.0,
+        295.0,
+        10.0,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "target": [
+        32.0,
+        293.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ecedf01c",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "thumb",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/palette-list-scroll-area/scroll-bar/thumb-slot/thumb",
+      "radius": 5.0,
+      "rect": [
+        380.0,
+        295.0,
+        6.0,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "target": [
+        32.0,
+        293.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "empty",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/empty",
+      "radius": 0.0,
+      "rect": [
+        32.0,
+        489.0,
+        356.0,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#a8aaadff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/palette-layer/palette-dialog/body/palette/list/empty/#0",
+      "radius": 0.0,
+      "rect": [
+        40.0,
+        481.0,
+        191.7,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Không có lệnh hay thread khớp",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    }
+  ],
+  "reduced_motion": false,
+  "scale": 2.0,
+  "t": 2.0,
+  "time_scale": 1.0,
+  "title": "Emza",
+  "viewport": [
+    420.0,
+    800.0
+  ],
+  "warnings": []
+}

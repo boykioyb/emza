@@ -1,0 +1,21 @@
+[package]
+name = "emza-p15-lifecycle"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99.1"
+publish = false
+
+[workspace]
+
+# No third-party crates: std + the system `ps`, `kill` and `git` only.
+[lib]
+name = "p15"
+path = "src/lib.rs"
+
+[[bin]]
+name = "p15"
+path = "src/bin/p15.rs"
+
+[[bin]]
+name = "p15-worker"
+path = "src/bin/p15-worker.rs"

@@ -1,0 +1,15 @@
+[
+  {"type":"error","request_id":"q-2","error":{"code":"invalid_request","message":"attachment too large","retryable":false}},
+  {"type":"error","request_id":"q-2","error":{"code":"invalid_request","message":"attachment is empty","retryable":false}},
+  {"type":"error","request_id":"q-2","error":{"code":"invalid_request","message":"invalid attachment name","retryable":false}},
+  {"type":"error","request_id":"q-2","error":{"code":"invalid_request","message":"too many uploads","retryable":false}},
+  {"type":"error","request_id":"q-4","error":{"code":"invalid_request","message":"invalid upload","retryable":false}},
+  {"type":"error","request_id":"q-4","error":{"code":"invalid_request","message":"invalid upload offset","retryable":false}},
+  {"type":"error","request_id":"q-4","error":{"code":"invalid_request","message":"invalid upload data","retryable":false}},
+  {"type":"error","request_id":"q-4","error":{"code":"invalid_request","message":"upload exceeds its declared size","retryable":false}},
+  {"type":"error","request_id":"q-5","error":{"code":"invalid_request","message":"upload is incomplete","retryable":false}},
+  {"type":"error","request_id":"q-5","error":{"code":"invalid_request","message":"attachment checksum mismatch","retryable":false}},
+  {"type":"error","request_id":"q-7","error":{"code":"invalid_request","message":"invalid attachment","retryable":false}},
+  {"type":"error","request_id":"q-7","error":{"code":"invalid_request","message":"too many attachments","retryable":false}},
+  {"type":"error","request_id":"q-7","error":{"code":"invalid_request","message":"the provider cannot take attachments","retryable":false}}
+]

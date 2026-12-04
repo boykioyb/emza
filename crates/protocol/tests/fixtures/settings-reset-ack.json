@@ -1,0 +1,1 @@
+{"type":"ack","request_id":"s-3","result":{"setting":{"key":"emza.core.locale","value":"vi","source":{"kind":"default","scopes":[]},"reason":"default","reset":{"clear":[]},"layers":[],"changed":true,"apply":"applied"}}}

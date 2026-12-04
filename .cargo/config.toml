@@ -1,0 +1,3 @@
+# Portable aliases only; no secrets, no absolute paths.
+[alias]
+xtask = "run --quiet --package xtask --"

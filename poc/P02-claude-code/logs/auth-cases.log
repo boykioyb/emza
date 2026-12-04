@@ -1,0 +1,66 @@
+isolated dir: /tmp/p02-9zOVsh (HOME=/tmp/p02-9zOVsh/home CLAUDE_CONFIG_DIR=/tmp/p02-9zOVsh/cfg), env scrubbed (env -i), no ANTHROPIC_* vars
+##### CASE (a): metadata, not logged in
+=== [a_version] claude --version | exit=0 secs=0
+--- stdout (first 1200B, redacted)
+2.1.322 (Claude Code)
+--- stderr (first 600B, redacted)
+=== [a_help] claude --help | exit=0 secs=0
+--- stdout (first 1200B, redacted)
+Usage: claude [options] [command] [prompt]
+
+Claude Code - starts an interactive session by default, use -p/--print for
+non-interactive output
+
+Arguments:
+  prompt                                Your prompt
+
+Options:
+  --add-dir <directories...>            Additional directories to allow tool
+                                        access to
+  --agent <agent>                       Agent for the current session. Overrides
+                                        the 'agent' setting.
+  --agents <json-or-file>               JSON object defining custom agents, or
+                                        with --print the path to a file that
+                                        holds one (e.g. '{"reviewer":
+                                        {"description": "Reviews code",
+                                        "prompt": "You are a code reviewer"}}')
+  --allow-dangerously-skip-permissions  Enable bypassing all permission checks
+                                        as an option, without it being enabled
+                                        by default. Recommended only for
+                                        sandboxes with no internet access.
+  --allowedTools, --allowed-too--- stderr (first 600B, redacted)
+=== [a_authstatus] claude auth status | exit=1 secs=0
+--- stdout (first 1200B, redacted)
+{
+  "loggedIn": false,
+  "authMethod": "none",
+  "apiProvider": "firstParty",
+  "analyticsDisabled": false,
+  "projectsDirectory": "/tmp/p02-9zOVsh/cfg/projects",
+  "configDirectory": "/tmp/p02-9zOVsh/cfg",
+  "loginExpiresAt": null
+}
+--- stderr (first 600B, redacted)
+##### CASE (b): account-requiring operations, not logged in
+=== [b_stream] claude -p hello --output-format stream-json --verbose | exit=1 secs=2
+--- stdout (first 1200B, redacted)
+{"type":"system","subtype":"init","cwd":"/private/tmp/p02-9zOVsh/work","session_id":"4bda95d3-c870-4c34-a593-cf6cf41d6a96","tools":["Task","Bash","CronCreate","CronDelete","CronList","DesignSync","Edit","EnterWorktree","ExitWorktree","ListAgents","Monitor","NotebookEdit","Read","ReportFindings","ScheduleWakeup","SendMessage","Skill","TaskStop","ToolSearch","WebFetch","WebSearch","Workflow","Write"],"mcp_servers":[],"model":"claude-opus-5-5","permissionMode":"default","slash_commands":["deep-research","design","design-sync","dataviz","update-config","verify","debug","code-review","simplify","batch","fewer-permission-prompts","doctor","loop","claude-api","workflow-authoring","run","run-skill-generator","plugin-authoring","agents","auto-mode-setup","autocompact","clear","color","compact","config","output-style","context","effort","fast","focus","heapdump","init","mcp","model","__remote-workflow","workflow-launch-exec","reload-plugins","reload-skills","rename","security-review","usage","insights","recap","goal","design-consent","design-revoke","list-agents","team-onboarding"],"terminal_slash_commands":["doctor","color","focus","reload-plugins"],"apiKeySource":"none","claude_code_versio--- stderr (first 600B, redacted)
+=== [b_json] claude -p hello --output-format json | exit=1 secs=2
+--- stdout (first 1200B, redacted)
+{"duration_api_ms":0,"stop_reason":"stop_sequence","session_id":"24e6d9a4-8890-4223-9061-db34e49551fc","total_cost_usd":0,"usage":{"output_tokens_details":{"thinking_tokens":0},"input_tokens":0,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":0,"server_tool_use":{"web_search_requests":0,"web_fetch_requests":0},"service_tier":"standard","cache_creation":{"ephemeral_1h_input_tokens":0,"ephemeral_5m_input_tokens":0},"inference_geo":"","iterations":[],"speed":"standard","fallback_credit":null},"modelUsage":{},"permission_denials":[],"terminal_reason":"api_error","fast_mode_state":"off","fast_mode_disabled_reason":"sdk_opt_in_required","subagent_stats":{"spawned":0,"requested":{"background":0,"foreground":0,"unset":0},"started_in_background":0,"max_depth":0,"spawned_by_subagents":0,"completed":0,"failed":0,"killed":{"parent":0,"user":0,"system":0},"refused":{"depth_limit":0,"concurrency_limit":0,"budget":0},"by_type":{}},"safety_stops":0,"is_error":true,"num_turns":1,"subtype":"success","api_error_status":null,"result":"Not logged in · Please run /login","type":"result","duration_ms":58,"uuid":"8b3967b7-0f5d-4891-b36b-2d3098bcee36","queued_turn_count":0,"resu--- stderr (first 600B, redacted)
+=== [b_resume] claude -p again --resume 00000000-0000-4000-8000-000000000000 --output-format json | exit=1 secs=3
+--- stdout (first 1200B, redacted)
+--- stderr (first 600B, redacted)
+No conversation found with session ID: 00000000-0000-4000-8000-000000000000
+=== [b_compact] claude -p /compact --output-format json | exit=0 secs=2
+--- stdout (first 1200B, redacted)
+{"is_error":false,"duration_api_ms":0,"num_turns":0,"stop_reason":null,"session_id":"a4202d62-3d13-4865-a14c-dc1d4823dd64","total_cost_usd":0,"usage":{"output_tokens_details":{"thinking_tokens":0},"input_tokens":0,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":0,"server_tool_use":{"web_search_requests":0,"web_fetch_requests":0},"service_tier":"standard","cache_creation":{"ephemeral_1h_input_tokens":0,"ephemeral_5m_input_tokens":0},"inference_geo":"","iterations":[],"speed":"standard","fallback_credit":null},"modelUsage":{},"permission_denials":[],"fast_mode_state":"off","fast_mode_disabled_reason":"sdk_opt_in_required","subagent_stats":{"spawned":0,"requested":{"background":0,"foreground":0,"unset":0},"started_in_background":0,"max_depth":0,"spawned_by_subagents":0,"completed":0,"failed":0,"killed":{"parent":0,"user":0,"system":0},"refused":{"depth_limit":0,"concurrency_limit":0,"budget":0},"by_type":{}},"safety_stops":0,"subtype":"success","result":"","local_command":"compact","type":"result","duration_ms":41,"uuid":"8eb6137d-71d8-4520-9aac-7e03af3718ea","queued_turn_count":0,"result_index":0}
+--- stderr (first 600B, redacted)
+##### leftovers in isolated cfg:
+.claude.json
+.claude.json.lock
+backups
+plugins
+projects
+sessions
+S=/tmp/p02-9zOVsh

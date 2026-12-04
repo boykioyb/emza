@@ -1,0 +1,19 @@
+   Compiling emza-desktop v0.0.0 (/Users/user/emza/apps/desktop)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.99s
+     Running unittests src/main.rs (target/debug/deps/emza_desktop-101834164b2adc6e)
+
+running 9 tests
+test chat::tests::all_seven_protocol_fixtures_project_into_headless_chat ... ok
+test chat::tests::s3_10_two_thousand_messages_mount_only_a_window_of_rows ... ok
+test chat::tests::s3_11_and_s3_12_stream_and_status_have_accessible_text_and_no_reasoning_ui ... ok
+test chat::tests::s3_1_user_and_starting_show_at_first_frame_then_first_delta ... ok
+test chat::tests::s3_2_and_s3_3_streaming_growth_keeps_scroll_and_jump_resumes_follow ... 20 headless update+frame samples: p95=49.055542ms, max=51.82375ms
+ok
+test chat::tests::s3_4_stop_shows_pending_and_ack_freezes_partial ... ok
+test chat::tests::s3_5_unconfirmed_stop_stays_unconfirmed_until_fixture_ack ... ok
+test chat::tests::s3_6_retry_keeps_error_and_starts_a_separate_row ... ok
+test chat::tests::s3_9_code_copies_and_wide_table_scrolls_inside_reply ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 35 filtered out; finished in 1.37s
+
+headless_exit=0

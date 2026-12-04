@@ -1,0 +1,15 @@
+[package]
+name = "emza-providers-codex"
+description = "Codex provider package: speaks the SDK over stdio and drives `codex app-server` over JSON-RPC. First-party, built-in (publisher emza)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+emza-sdk.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

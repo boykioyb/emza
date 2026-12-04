@@ -1,0 +1,26 @@
+id = "org.fixture.reader"
+publisher = "fixture"
+version = "0.1.0"
+sdk = 1
+entrypoint = "guest.wat"
+
+[[permissions]]
+tool = 7
+resource = 11
+scope = "vault-a"
+
+[[settings]]
+slot = 4
+key = "page-size"
+min = 1
+max = 40
+default = 10
+apply_mode = "instant"
+
+[[settings]]
+slot = 9
+key = "max-items"
+min = 1
+max = 100
+default = 20
+apply_mode = "next_request"

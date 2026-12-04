@@ -1,0 +1,8 @@
+[
+  {"event_id":"e-1","run_id":"r-3","seq":1,"occurred_at":"2026-12-01T09:00:00.000Z","type":"provider.capabilities","interrupt":true},
+  {"event_id":"e-2","run_id":"r-3","seq":2,"occurred_at":"2026-12-01T09:00:00.010Z","type":"run.started","thread_id":"t-1"},
+  {"event_id":"e-3","run_id":"r-3","seq":3,"occurred_at":"2026-12-01T09:00:00.200Z","type":"message.delta","text":"Đang xử lý…"},
+  {"event_id":"e-4","run_id":"r-3","seq":4,"occurred_at":"2026-12-01T09:00:00.500Z","type":"tool.started","tool_call_id":"c-1","name":"run_tests"},
+  {"event_id":"e-5","run_id":"r-3","seq":5,"occurred_at":"2026-12-01T09:00:00.900Z","type":"tool.finished","tool_call_id":"c-1","name":"run_tests","ok":false},
+  {"event_id":"e-6","run_id":"r-3","seq":6,"occurred_at":"2026-12-01T09:00:01.000Z","type":"run.failed","error":{"code":"provider_failed","message":"Provider thoát với lỗi.","retryable":true}}
+]

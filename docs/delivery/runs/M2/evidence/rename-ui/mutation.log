@@ -1,0 +1,10 @@
+# mutate.py, ids L15/* (on 15fbf2c)
+L143/rename-sends-title-as-id: CAUGHT (test red) exit=101 first=chat::tests_projects::renaming_the_project_on_screen_asks_the_daemon_and_shows_the_new_name_everywhere total_red=1
+L143/unsupported-rename-says-the-generic-sentence: CAUGHT (test red) exit=101 first=chat::tests_projects::a_daemon_that_cannot_rename_says_so_and_nothing_changes total_red=1
+L143/rename-counts-as-activity: CAUGHT (test red) exit=101 first=workspace::tests_state::a_rename_dialog_needs_a_project_on_screen_and_a_rename_changes_the_title_only total_red=1
+L143/same-name-is-sent: CAUGHT (test red) exit=101 first=chat::tests_projects::a_blank_name_or_the_same_name_asks_the_daemon_for_nothing total_red=1
+L143/rename-never-times-out: CAUGHT (test red) exit=101 first=chat::tests_projects::a_rename_that_is_never_answered_times_out total_red=1
+L143/rename-dialog-starts-empty: CAUGHT (test red) exit=101 first=chat::tests_projects::renaming_the_project_on_screen_asks_the_daemon_and_shows_the_new_name_everywhere total_red=3
+L143/gone-project-not-relisted: CAUGHT (test red) exit=101 first=chat::tests_projects::a_refused_new_name_and_a_project_that_is_gone_each_get_their_own_sentence total_red=1
+
+# result: 7/7 caught

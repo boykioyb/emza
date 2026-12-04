@@ -1,0 +1,567 @@
+{
+  "version": "codex-cli 0.173.0",
+  "version_exit": 0,
+  "config_toml": "cli_auth_credentials_store = \"file\"\n\n[analytics]\nenabled = false\n",
+  "login_status": {
+    "exit": 1,
+    "output": "Not logged in"
+  },
+  "cases": [
+    {
+      "case": "pkg-direct",
+      "env_names": [
+        "CODEX_HOME",
+        "LANG",
+        "PATH",
+        "TMPDIR"
+      ],
+      "proxy_mode": null,
+      "initialize": {
+        "keys": [
+          "codexHome",
+          "platformFamily",
+          "platformOs",
+          "userAgent"
+        ],
+        "codexHome_is_profile": true,
+        "platformFamily": "unix",
+        "platformOs": "macos",
+        "userAgent_product": "emza/0.173.0",
+        "error": null
+      },
+      "account_read": {
+        "result_keys": [
+          "account",
+          "requiresOpenaiAuth",
+          "userId",
+          "workspaceRouting"
+        ],
+        "account_is_null": true,
+        "requiresOpenaiAuth": true,
+        "userId": null,
+        "workspaceRouting": null,
+        "error": null
+      },
+      "rate_limits_read": {
+        "error": {
+          "code": -32600,
+          "message": "codex account authentication required to read rate limits"
+        },
+        "has_result": false
+      },
+      "rate_limits_read_no_params": {
+        "error": {
+          "code": -32600,
+          "message": "codex account authentication required to read rate limits"
+        },
+        "has_result": false
+      },
+      "model_list": {
+        "count": 11,
+        "ids": [
+          "gpt-6.2-sol",
+          "gpt-6.2-astra",
+          "gpt-6.1-terra",
+          "gpt-6.1-sol",
+          "gpt-6-astra",
+          "gpt-6-sol",
+          "gpt-6-luna",
+          "gpt-5.6-sol",
+          "gpt-5.6-terra",
+          "gpt-5.6-luna",
+          "gpt-5.5"
+        ],
+        "nextCursor": null,
+        "error": null
+      },
+      "capabilities_read": {
+        "result": {
+          "imageGeneration": true,
+          "webSearch": true
+        },
+        "error": null
+      },
+      "capabilities_read_no_params": {
+        "result": null,
+        "error": {
+          "code": -32600,
+          "message": "Invalid request: missing field `params`"
+        }
+      },
+      "exit": 0,
+      "ok": true,
+      "frames_total": 8,
+      "frames_with_jsonrpc_field": 0,
+      "notifications": [
+        {
+          "method": "remoteControl/status/changed",
+          "params": {
+            "status": "disabled",
+            "serverName": "str",
+            "installationId": "str",
+            "environmentId": null
+          }
+        }
+      ],
+      "server_requests": [],
+      "direct_tcp": [
+        "20.6.7.17:443 ESTABLISHED",
+        "20.6.7.17:443 SYN_SENT"
+      ],
+      "stderr_lines": 0,
+      "stderr_redacted": [],
+      "installation_id": {
+        "type": "str"
+      },
+      "profile_after": {
+        "files": 93,
+        "top_level": [
+          ".tmp/.staging.lock",
+          ".tmp/plugins-clone-*",
+          ".tmp/plugins.sync.lock",
+          "config.toml",
+          "goals_1.sqlite",
+          "goals_1.sqlite-shm",
+          "goals_1.sqlite-wal",
+          "installation_id",
+          "logs_2.sqlite",
+          "logs_2.sqlite-shm",
+          "logs_2.sqlite-wal",
+          "memories_1.sqlite",
+          "memories_1.sqlite-shm",
+          "memories_1.sqlite-wal",
+          "queue_1.sqlite",
+          "queue_1.sqlite-shm",
+          "queue_1.sqlite-wal",
+          "skills",
+          "state_5.sqlite",
+          "state_5.sqlite-shm",
+          "state_5.sqlite-wal"
+        ],
+        "skills_files": 53,
+        "plugin_clone_dirs": 1
+      },
+      "home_files_after": 0
+    },
+    {
+      "case": "pkg-log",
+      "env_names": [
+        "CODEX_HOME",
+        "HTTPS_PROXY",
+        "HTTP_PROXY",
+        "LANG",
+        "PATH",
+        "TMPDIR"
+      ],
+      "proxy_mode": "log",
+      "initialize": {
+        "keys": [
+          "codexHome",
+          "platformFamily",
+          "platformOs",
+          "userAgent"
+        ],
+        "codexHome_is_profile": true,
+        "platformFamily": "unix",
+        "platformOs": "macos",
+        "userAgent_product": "emza/0.173.0",
+        "error": null
+      },
+      "account_read": {
+        "result_keys": [
+          "account",
+          "requiresOpenaiAuth",
+          "userId",
+          "workspaceRouting"
+        ],
+        "account_is_null": true,
+        "requiresOpenaiAuth": true,
+        "userId": null,
+        "workspaceRouting": null,
+        "error": null
+      },
+      "rate_limits_read": {
+        "error": {
+          "code": -32600,
+          "message": "codex account authentication required to read rate limits"
+        },
+        "has_result": false
+      },
+      "rate_limits_read_no_params": {
+        "error": {
+          "code": -32600,
+          "message": "codex account authentication required to read rate limits"
+        },
+        "has_result": false
+      },
+      "model_list": {
+        "count": 11,
+        "ids": [
+          "gpt-6.2-sol",
+          "gpt-6.2-astra",
+          "gpt-6.1-terra",
+          "gpt-6.1-sol",
+          "gpt-6-astra",
+          "gpt-6-sol",
+          "gpt-6-luna",
+          "gpt-5.6-sol",
+          "gpt-5.6-terra",
+          "gpt-5.6-luna",
+          "gpt-5.5"
+        ],
+        "nextCursor": null,
+        "error": null
+      },
+      "capabilities_read": {
+        "result": {
+          "imageGeneration": true,
+          "webSearch": true
+        },
+        "error": null
+      },
+      "capabilities_read_no_params": {
+        "result": null,
+        "error": {
+          "code": -32600,
+          "message": "Invalid request: missing field `params`"
+        }
+      },
+      "exit": 0,
+      "ok": true,
+      "frames_total": 8,
+      "frames_with_jsonrpc_field": 0,
+      "notifications": [
+        {
+          "method": "remoteControl/status/changed",
+          "params": {
+            "status": "disabled",
+            "serverName": "str",
+            "installationId": "str",
+            "environmentId": null
+          }
+        }
+      ],
+      "server_requests": [],
+      "direct_tcp": [
+        "127.0.0.1:18911 ESTABLISHED"
+      ],
+      "proxy_connects": [
+        "github.com:443 allow",
+        "github.com:443 allow"
+      ],
+      "stderr_lines": 0,
+      "stderr_redacted": [],
+      "installation_id": {
+        "type": "str"
+      },
+      "profile_after": {
+        "files": 92,
+        "top_level": [
+          ".tmp/.staging.lock",
+          ".tmp/plugins-clone-*",
+          ".tmp/plugins.sync.lock",
+          "config.toml",
+          "goals_1.sqlite",
+          "goals_1.sqlite-shm",
+          "goals_1.sqlite-wal",
+          "installation_id",
+          "logs_2.sqlite",
+          "logs_2.sqlite-shm",
+          "logs_2.sqlite-wal",
+          "memories_1.sqlite",
+          "memories_1.sqlite-shm",
+          "memories_1.sqlite-wal",
+          "queue_1.sqlite",
+          "queue_1.sqlite-shm",
+          "queue_1.sqlite-wal",
+          "skills",
+          "state_5.sqlite",
+          "state_5.sqlite-shm",
+          "state_5.sqlite-wal"
+        ],
+        "skills_files": 53,
+        "plugin_clone_dirs": 1
+      },
+      "home_files_after": 0
+    },
+    {
+      "case": "pkg-deny",
+      "env_names": [
+        "CODEX_HOME",
+        "HTTPS_PROXY",
+        "HTTP_PROXY",
+        "LANG",
+        "PATH",
+        "TMPDIR"
+      ],
+      "proxy_mode": "deny-all",
+      "initialize": {
+        "keys": [
+          "codexHome",
+          "platformFamily",
+          "platformOs",
+          "userAgent"
+        ],
+        "codexHome_is_profile": true,
+        "platformFamily": "unix",
+        "platformOs": "macos",
+        "userAgent_product": "emza/0.173.0",
+        "error": null
+      },
+      "account_read": {
+        "result_keys": [
+          "account",
+          "requiresOpenaiAuth",
+          "userId",
+          "workspaceRouting"
+        ],
+        "account_is_null": true,
+        "requiresOpenaiAuth": true,
+        "userId": null,
+        "workspaceRouting": null,
+        "error": null
+      },
+      "rate_limits_read": {
+        "error": {
+          "code": -32600,
+          "message": "codex account authentication required to read rate limits"
+        },
+        "has_result": false
+      },
+      "rate_limits_read_no_params": {
+        "error": {
+          "code": -32600,
+          "message": "codex account authentication required to read rate limits"
+        },
+        "has_result": false
+      },
+      "model_list": {
+        "count": 11,
+        "ids": [
+          "gpt-6.2-sol",
+          "gpt-6.2-astra",
+          "gpt-6.1-terra",
+          "gpt-6.1-sol",
+          "gpt-6-astra",
+          "gpt-6-sol",
+          "gpt-6-luna",
+          "gpt-5.6-sol",
+          "gpt-5.6-terra",
+          "gpt-5.6-luna",
+          "gpt-5.5"
+        ],
+        "nextCursor": null,
+        "error": null
+      },
+      "capabilities_read": {
+        "result": {
+          "imageGeneration": true,
+          "webSearch": true
+        },
+        "error": null
+      },
+      "capabilities_read_no_params": {
+        "result": null,
+        "error": {
+          "code": -32600,
+          "message": "Invalid request: missing field `params`"
+        }
+      },
+      "exit": 0,
+      "ok": true,
+      "frames_total": 8,
+      "frames_with_jsonrpc_field": 0,
+      "notifications": [
+        {
+          "method": "remoteControl/status/changed",
+          "params": {
+            "status": "disabled",
+            "serverName": "str",
+            "installationId": "str",
+            "environmentId": null
+          }
+        }
+      ],
+      "server_requests": [],
+      "direct_tcp": [],
+      "proxy_connects": [
+        "github.com:443 deny",
+        "api.github.com:443 deny",
+        "chatgpt.com:443 deny"
+      ],
+      "stderr_lines": 0,
+      "stderr_redacted": [],
+      "installation_id": {
+        "type": "str"
+      },
+      "profile_after": {
+        "files": 70,
+        "top_level": [
+          ".tmp/.staging.lock",
+          ".tmp/plugins.sync.lock",
+          "config.toml",
+          "goals_1.sqlite",
+          "goals_1.sqlite-shm",
+          "goals_1.sqlite-wal",
+          "installation_id",
+          "logs_2.sqlite",
+          "memories_1.sqlite",
+          "memories_1.sqlite-shm",
+          "memories_1.sqlite-wal",
+          "queue_1.sqlite",
+          "queue_1.sqlite-shm",
+          "queue_1.sqlite-wal",
+          "skills",
+          "state_5.sqlite",
+          "state_5.sqlite-shm",
+          "state_5.sqlite-wal"
+        ],
+        "skills_files": 53,
+        "plugin_clone_dirs": 0
+      },
+      "home_files_after": 0
+    },
+    {
+      "case": "p03-home-log",
+      "env_names": [
+        "CODEX_HOME",
+        "HOME",
+        "HTTPS_PROXY",
+        "HTTP_PROXY",
+        "LANG",
+        "PATH",
+        "TMPDIR"
+      ],
+      "proxy_mode": "log",
+      "initialize": {
+        "keys": [
+          "codexHome",
+          "platformFamily",
+          "platformOs",
+          "userAgent"
+        ],
+        "codexHome_is_profile": true,
+        "platformFamily": "unix",
+        "platformOs": "macos",
+        "userAgent_product": "emza/0.173.0",
+        "error": null
+      },
+      "account_read": {
+        "result_keys": [
+          "account",
+          "requiresOpenaiAuth",
+          "userId",
+          "workspaceRouting"
+        ],
+        "account_is_null": true,
+        "requiresOpenaiAuth": true,
+        "userId": null,
+        "workspaceRouting": null,
+        "error": null
+      },
+      "rate_limits_read": {
+        "error": {
+          "code": -32600,
+          "message": "codex account authentication required to read rate limits"
+        },
+        "has_result": false
+      },
+      "rate_limits_read_no_params": {
+        "error": {
+          "code": -32600,
+          "message": "codex account authentication required to read rate limits"
+        },
+        "has_result": false
+      },
+      "model_list": {
+        "count": 11,
+        "ids": [
+          "gpt-6.2-sol",
+          "gpt-6.2-astra",
+          "gpt-6.1-terra",
+          "gpt-6.1-sol",
+          "gpt-6-astra",
+          "gpt-6-sol",
+          "gpt-6-luna",
+          "gpt-5.6-sol",
+          "gpt-5.6-terra",
+          "gpt-5.6-luna",
+          "gpt-5.5"
+        ],
+        "nextCursor": null,
+        "error": null
+      },
+      "capabilities_read": {
+        "result": {
+          "imageGeneration": true,
+          "webSearch": true
+        },
+        "error": null
+      },
+      "capabilities_read_no_params": {
+        "result": null,
+        "error": {
+          "code": -32600,
+          "message": "Invalid request: missing field `params`"
+        }
+      },
+      "exit": 0,
+      "ok": true,
+      "frames_total": 8,
+      "frames_with_jsonrpc_field": 0,
+      "notifications": [
+        {
+          "method": "remoteControl/status/changed",
+          "params": {
+            "status": "disabled",
+            "serverName": "str",
+            "installationId": "str",
+            "environmentId": null
+          }
+        }
+      ],
+      "server_requests": [],
+      "direct_tcp": [
+        "127.0.0.1:18913 ESTABLISHED"
+      ],
+      "proxy_connects": [
+        "github.com:443 allow",
+        "github.com:443 allow"
+      ],
+      "stderr_lines": 0,
+      "stderr_redacted": [],
+      "installation_id": {
+        "type": "str"
+      },
+      "profile_after": {
+        "files": 93,
+        "top_level": [
+          ".tmp/.staging.lock",
+          ".tmp/plugins-clone-*",
+          ".tmp/plugins.sync.lock",
+          "config.toml",
+          "goals_1.sqlite",
+          "goals_1.sqlite-shm",
+          "goals_1.sqlite-wal",
+          "installation_id",
+          "logs_2.sqlite",
+          "logs_2.sqlite-shm",
+          "logs_2.sqlite-wal",
+          "memories_1.sqlite",
+          "memories_1.sqlite-shm",
+          "memories_1.sqlite-wal",
+          "queue_1.sqlite",
+          "queue_1.sqlite-shm",
+          "queue_1.sqlite-wal",
+          "skills",
+          "state_5.sqlite",
+          "state_5.sqlite-shm",
+          "state_5.sqlite-wal"
+        ],
+        "skills_files": 53,
+        "plugin_clone_dirs": 1
+      },
+      "home_files_after": 0
+    }
+  ]
+}

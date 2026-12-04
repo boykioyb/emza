@@ -1,0 +1,22 @@
+# mutate.py, ids L21* (on f227219)
+L21/opening-shown-while-older-runs-may-come: CAUGHT (test red) exit=101 first=chat::rows::tests::a_card_older_than_the_oldest_run_waits_while_older_runs_may_come total_red=4
+L21/no-opening-row: CAUGHT (test red) exit=101 first=chat::rows::tests::a_card_older_than_every_run_goes_first_once_no_older_run_can_come total_red=17
+L21/cards-are-not-grouped: CAUGHT (test red) exit=101 first=chat::rows::tests::a_thread_with_no_runs_lists_its_cards_once_the_history_is_in total_red=4
+L21/cards-row-key-by-nothing-it-follows: CAUGHT (test red) exit=101 first=chat::rows::tests::cards_that_follow_one_another_are_one_row_keyed_by_what_they_follow total_red=3
+L21/opening-without-the-time: CAUGHT (test red) exit=101 first=chat::head::tests::the_opening_line_says_when_and_stops_at_this_without_a_time total_red=2
+L21/unknown-messages-as-none-yet: CAUGHT (test red) exit=101 first=chat::head::tests::the_line_says_only_what_the_summary_told total_red=2
+L21/update-claimed-without-messages: CAUGHT (test red) exit=101 first=chat::head::tests::the_line_says_when_a_thread_with_messages_last_had_news total_red=3
+L21/chip-says-zero-replies: CAUGHT (test red) exit=101 first=chat::tests_form::lo21_child_threads_are_a_list_of_flat_links_each_a_button_in_time_order total_red=2
+L21/placeholder-always-a-reply: CAUGHT (test red) exit=101 first=chat::tests_form::lo21_the_composer_says_what_the_thread_needs_and_is_640_wide_at_the_bottom total_red=1
+L21/composer-follows-the-content: CAUGHT (test red) exit=101 first=chat::tests_composer::s4_2_composer_grows_to_eight_lines_then_scrolls_inside total_red=4
+L21/status-note-at-the-right: CAUGHT (test red) exit=101 first=shell::tests_t20::lo21_the_frame_has_the_mockups_sidebar_label_and_status_line total_red=1
+L21/group-label-renamed: CAUGHT (test red) exit=101 first=shell::tests_t20::lo21_the_frame_has_the_mockups_sidebar_label_and_status_line total_red=1
+L21/footer-keeps-the-old-wording: CAUGHT (test red) exit=101 first=components::run_footer::tests::no_usage_prints_unknown_not_zero total_red=3
+L21/path-keeps-the-threads-title: CAUGHT (test red) exit=101 first=chat::tests_t20::t20_type_scale_reading_ui_caption total_red=2
+L21/link-keeps-a-border: CAUGHT (test red) exit=101 first=chat::tests_form::lo21_child_threads_are_a_list_of_flat_links_each_a_button_in_time_order total_red=2
+L21/link-title-not-bold: CAUGHT (test red) exit=101 first=workspace::tests_screens::a_child_thread_in_a_chat_is_a_flat_link_with_a_hook_and_no_chevron total_red=1
+L21/link-without-the-last-time: CAUGHT (test red) exit=101 first=workspace::card::tests::a_child_threads_line_says_what_it_holds_and_leaves_out_what_is_not_known total_red=1
+L21/links-spread-out: CAUGHT (test red) exit=101 first=chat::tests_form::lo21_child_threads_are_a_list_of_flat_links_each_a_button_in_time_order total_red=1
+L21/link-is-taller: CAUGHT (test red) exit=101 first=chat::tests_form::lo21_child_threads_are_a_list_of_flat_links_each_a_button_in_time_order total_red=3
+
+# result: 19/19 caught

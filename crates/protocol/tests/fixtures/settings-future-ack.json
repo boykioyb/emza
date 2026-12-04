@@ -1,0 +1,1 @@
+{"type":"ack","request_id":"s-5","result":{"setting":{"key":"emza.core.locale","value":"vi","source":{"kind":"remote","scopes":["org"]},"reason":"by_policy","reset":{"clear":[]},"layers":[{"scope":"org","outcome":"quarantined"}],"apply":"after_review","added_later":true}}}

@@ -1,0 +1,8 @@
+[
+  {"type":"attachment.limits","request_id":"q-1"},
+  {"type":"attachment.begin","request_id":"q-2","name":"báo cáo.pdf","size":1048576,"media_type":"application/pdf"},
+  {"type":"attachment.begin","request_id":"q-3","name":"ảnh dán","size":5},
+  {"type":"attachment.chunk","request_id":"q-4","upload_id":"u-5d2c9f0a41b84c7e9a3f6b1d0e8c7a52","offset":0,"data":"aGVsbG8="},
+  {"type":"attachment.finish","request_id":"q-5","upload_id":"u-5d2c9f0a41b84c7e9a3f6b1d0e8c7a52","sha256":"2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"},
+  {"type":"attachment.cancel","request_id":"q-6","upload_id":"u-5d2c9f0a41b84c7e9a3f6b1d0e8c7a52"}
+]

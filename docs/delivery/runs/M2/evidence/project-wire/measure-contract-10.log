@@ -1,0 +1,201 @@
+# command: cargo test --locked -p emza-storage --test feed --release -- --ignored --nocapture   (6 runs, the contract 10 shapes, AFTER the partial indexes of v4)
+# commit:  bc7b63bb66a3bbd6ad5e1ff0cb217a0301dd430a
+# uptime is the machine's load when each run started: other sessions share this machine
+## run 1
+# uptime: 5.69 7.34 6.93
+group.list, 201 groups / 45 000 threads, limit 100: 3 pages, 1.993209ms total, 664.403µs per page, 1.276167ms slowest page
+roots of one group, 20 000 roots, limit 50: 401 pages, 30.200952ms total, 75.314µs per page, 201.875µs slowest page
+children of one parent, 5 000 children, limit 50: 100 pages, 7.420084ms total, 74.2µs per page, 139.333µs slowest page
+plan (roots, first page): SEARCH t USING INDEX thread_roots_by_created (group_id=?)
+plan (roots, first page): CORRELATED SCALAR SUBQUERY 1
+plan (roots, first page): SEARCH r USING COVERING INDEX run_by_thread (thread_id=?)
+plan (roots, first page): CORRELATED SCALAR SUBQUERY 2
+plan (roots, first page): SEARCH c USING COVERING INDEX thread_children_by_created (parent_id=?)
+plan (roots, first page): CORRELATED SCALAR SUBQUERY 3
+plan (roots, first page): SEARCH r USING INDEX run_by_thread_created (thread_id=?)
+plan (roots, page after a cursor): SEARCH t USING INDEX thread_roots_by_created (group_id=? AND (created_ms,id)<(?,?))
+plan (roots, page after a cursor): CORRELATED SCALAR SUBQUERY 1
+plan (roots, page after a cursor): SEARCH r USING COVERING INDEX run_by_thread (thread_id=?)
+plan (roots, page after a cursor): CORRELATED SCALAR SUBQUERY 2
+plan (roots, page after a cursor): SEARCH c USING COVERING INDEX thread_children_by_created (parent_id=?)
+plan (roots, page after a cursor): CORRELATED SCALAR SUBQUERY 3
+plan (roots, page after a cursor): SEARCH r USING INDEX run_by_thread_created (thread_id=?)
+plan (children, first page): SEARCH t USING INDEX thread_children_by_created (parent_id=?)
+plan (children, first page): CORRELATED SCALAR SUBQUERY 1
+plan (children, first page): SEARCH r USING COVERING INDEX run_by_thread (thread_id=?)
+plan (children, first page): CORRELATED SCALAR SUBQUERY 2
+plan (children, first page): SEARCH c USING COVERING INDEX thread_children_by_created (parent_id=?)
+plan (children, first page): CORRELATED SCALAR SUBQUERY 3
+plan (children, first page): SEARCH r USING INDEX run_by_thread_created (thread_id=?)
+plan (children, page after a cursor): SEARCH t USING INDEX thread_children_by_created (parent_id=? AND (created_ms,id)<(?,?))
+plan (children, page after a cursor): CORRELATED SCALAR SUBQUERY 1
+plan (children, page after a cursor): SEARCH r USING COVERING INDEX run_by_thread (thread_id=?)
+plan (children, page after a cursor): CORRELATED SCALAR SUBQUERY 2
+plan (children, page after a cursor): SEARCH c USING COVERING INDEX thread_children_by_created (parent_id=?)
+plan (children, page after a cursor): CORRELATED SCALAR SUBQUERY 3
+plan (children, page after a cursor): SEARCH r USING INDEX run_by_thread_created (thread_id=?)
+## run 2
+# uptime: 5.63 7.30 6.91
+group.list, 201 groups / 45 000 threads, limit 100: 3 pages, 1.998917ms total, 666.305µs per page, 1.288709ms slowest page
+roots of one group, 20 000 roots, limit 50: 401 pages, 30.711538ms total, 76.587µs per page, 204.417µs slowest page
+children of one parent, 5 000 children, limit 50: 100 pages, 7.364708ms total, 73.647µs per page, 84.917µs slowest page
+plan (roots, first page): SEARCH t USING INDEX thread_roots_by_created (group_id=?)
+plan (roots, first page): CORRELATED SCALAR SUBQUERY 1
+plan (roots, first page): SEARCH r USING COVERING INDEX run_by_thread (thread_id=?)
+plan (roots, first page): CORRELATED SCALAR SUBQUERY 2
+plan (roots, first page): SEARCH c USING COVERING INDEX thread_children_by_created (parent_id=?)
+plan (roots, first page): CORRELATED SCALAR SUBQUERY 3
+plan (roots, first page): SEARCH r USING INDEX run_by_thread_created (thread_id=?)
+plan (roots, page after a cursor): SEARCH t USING INDEX thread_roots_by_created (group_id=? AND (created_ms,id)<(?,?))
+plan (roots, page after a cursor): CORRELATED SCALAR SUBQUERY 1
+plan (roots, page after a cursor): SEARCH r USING COVERING INDEX run_by_thread (thread_id=?)
+plan (roots, page after a cursor): CORRELATED SCALAR SUBQUERY 2
+plan (roots, page after a cursor): SEARCH c USING COVERING INDEX thread_children_by_created (parent_id=?)
+plan (roots, page after a cursor): CORRELATED SCALAR SUBQUERY 3
+plan (roots, page after a cursor): SEARCH r USING INDEX run_by_thread_created (thread_id=?)
+plan (children, first page): SEARCH t USING INDEX thread_children_by_created (parent_id=?)
+plan (children, first page): CORRELATED SCALAR SUBQUERY 1
+plan (children, first page): SEARCH r USING COVERING INDEX run_by_thread (thread_id=?)
+plan (children, first page): CORRELATED SCALAR SUBQUERY 2
+plan (children, first page): SEARCH c USING COVERING INDEX thread_children_by_created (parent_id=?)
+plan (children, first page): CORRELATED SCALAR SUBQUERY 3
+plan (children, first page): SEARCH r USING INDEX run_by_thread_created (thread_id=?)
+plan (children, page after a cursor): SEARCH t USING INDEX thread_children_by_created (parent_id=? AND (created_ms,id)<(?,?))
+plan (children, page after a cursor): CORRELATED SCALAR SUBQUERY 1
+plan (children, page after a cursor): SEARCH r USING COVERING INDEX run_by_thread (thread_id=?)
+plan (children, page after a cursor): CORRELATED SCALAR SUBQUERY 2
+plan (children, page after a cursor): SEARCH c USING COVERING INDEX thread_children_by_created (parent_id=?)
+plan (children, page after a cursor): CORRELATED SCALAR SUBQUERY 3
+plan (children, page after a cursor): SEARCH r USING INDEX run_by_thread_created (thread_id=?)
+## run 3
+# uptime: 5.42 7.23 6.89
+group.list, 201 groups / 45 000 threads, limit 100: 3 pages, 1.995875ms total, 665.291µs per page, 1.288834ms slowest page
+roots of one group, 20 000 roots, limit 50: 401 pages, 30.822166ms total, 76.863µs per page, 211.375µs slowest page
+children of one parent, 5 000 children, limit 50: 100 pages, 7.466669ms total, 74.666µs per page, 87.917µs slowest page
+plan (roots, first page): SEARCH t USING INDEX thread_roots_by_created (group_id=?)
+plan (roots, first page): CORRELATED SCALAR SUBQUERY 1
+plan (roots, first page): SEARCH r USING COVERING INDEX run_by_thread (thread_id=?)
+plan (roots, first page): CORRELATED SCALAR SUBQUERY 2
+plan (roots, first page): SEARCH c USING COVERING INDEX thread_children_by_created (parent_id=?)
+plan (roots, first page): CORRELATED SCALAR SUBQUERY 3
+plan (roots, first page): SEARCH r USING INDEX run_by_thread_created (thread_id=?)
+plan (roots, page after a cursor): SEARCH t USING INDEX thread_roots_by_created (group_id=? AND (created_ms,id)<(?,?))
+plan (roots, page after a cursor): CORRELATED SCALAR SUBQUERY 1
+plan (roots, page after a cursor): SEARCH r USING COVERING INDEX run_by_thread (thread_id=?)
+plan (roots, page after a cursor): CORRELATED SCALAR SUBQUERY 2
+plan (roots, page after a cursor): SEARCH c USING COVERING INDEX thread_children_by_created (parent_id=?)
+plan (roots, page after a cursor): CORRELATED SCALAR SUBQUERY 3
+plan (roots, page after a cursor): SEARCH r USING INDEX run_by_thread_created (thread_id=?)
+plan (children, first page): SEARCH t USING INDEX thread_children_by_created (parent_id=?)
+plan (children, first page): CORRELATED SCALAR SUBQUERY 1
+plan (children, first page): SEARCH r USING COVERING INDEX run_by_thread (thread_id=?)
+plan (children, first page): CORRELATED SCALAR SUBQUERY 2
+plan (children, first page): SEARCH c USING COVERING INDEX thread_children_by_created (parent_id=?)
+plan (children, first page): CORRELATED SCALAR SUBQUERY 3
+plan (children, first page): SEARCH r USING INDEX run_by_thread_created (thread_id=?)
+plan (children, page after a cursor): SEARCH t USING INDEX thread_children_by_created (parent_id=? AND (created_ms,id)<(?,?))
+plan (children, page after a cursor): CORRELATED SCALAR SUBQUERY 1
+plan (children, page after a cursor): SEARCH r USING COVERING INDEX run_by_thread (thread_id=?)
+plan (children, page after a cursor): CORRELATED SCALAR SUBQUERY 2
+plan (children, page after a cursor): SEARCH c USING COVERING INDEX thread_children_by_created (parent_id=?)
+plan (children, page after a cursor): CORRELATED SCALAR SUBQUERY 3
+plan (children, page after a cursor): SEARCH r USING INDEX run_by_thread_created (thread_id=?)
+## run 4
+# uptime: 5.07 7.12 6.86
+group.list, 201 groups / 45 000 threads, limit 100: 3 pages, 2.036958ms total, 678.986µs per page, 1.32025ms slowest page
+roots of one group, 20 000 roots, limit 50: 401 pages, 30.635452ms total, 76.397µs per page, 201µs slowest page
+children of one parent, 5 000 children, limit 50: 100 pages, 7.485956ms total, 74.859µs per page, 131.416µs slowest page
+plan (roots, first page): SEARCH t USING INDEX thread_roots_by_created (group_id=?)
+plan (roots, first page): CORRELATED SCALAR SUBQUERY 1
+plan (roots, first page): SEARCH r USING COVERING INDEX run_by_thread (thread_id=?)
+plan (roots, first page): CORRELATED SCALAR SUBQUERY 2
+plan (roots, first page): SEARCH c USING COVERING INDEX thread_children_by_created (parent_id=?)
+plan (roots, first page): CORRELATED SCALAR SUBQUERY 3
+plan (roots, first page): SEARCH r USING INDEX run_by_thread_created (thread_id=?)
+plan (roots, page after a cursor): SEARCH t USING INDEX thread_roots_by_created (group_id=? AND (created_ms,id)<(?,?))
+plan (roots, page after a cursor): CORRELATED SCALAR SUBQUERY 1
+plan (roots, page after a cursor): SEARCH r USING COVERING INDEX run_by_thread (thread_id=?)
+plan (roots, page after a cursor): CORRELATED SCALAR SUBQUERY 2
+plan (roots, page after a cursor): SEARCH c USING COVERING INDEX thread_children_by_created (parent_id=?)
+plan (roots, page after a cursor): CORRELATED SCALAR SUBQUERY 3
+plan (roots, page after a cursor): SEARCH r USING INDEX run_by_thread_created (thread_id=?)
+plan (children, first page): SEARCH t USING INDEX thread_children_by_created (parent_id=?)
+plan (children, first page): CORRELATED SCALAR SUBQUERY 1
+plan (children, first page): SEARCH r USING COVERING INDEX run_by_thread (thread_id=?)
+plan (children, first page): CORRELATED SCALAR SUBQUERY 2
+plan (children, first page): SEARCH c USING COVERING INDEX thread_children_by_created (parent_id=?)
+plan (children, first page): CORRELATED SCALAR SUBQUERY 3
+plan (children, first page): SEARCH r USING INDEX run_by_thread_created (thread_id=?)
+plan (children, page after a cursor): SEARCH t USING INDEX thread_children_by_created (parent_id=? AND (created_ms,id)<(?,?))
+plan (children, page after a cursor): CORRELATED SCALAR SUBQUERY 1
+plan (children, page after a cursor): SEARCH r USING COVERING INDEX run_by_thread (thread_id=?)
+plan (children, page after a cursor): CORRELATED SCALAR SUBQUERY 2
+plan (children, page after a cursor): SEARCH c USING COVERING INDEX thread_children_by_created (parent_id=?)
+plan (children, page after a cursor): CORRELATED SCALAR SUBQUERY 3
+plan (children, page after a cursor): SEARCH r USING INDEX run_by_thread_created (thread_id=?)
+## run 5
+# uptime: 4.82 7.04 6.83
+group.list, 201 groups / 45 000 threads, limit 100: 3 pages, 1.974041ms total, 658.013µs per page, 1.278667ms slowest page
+roots of one group, 20 000 roots, limit 50: 401 pages, 29.764239ms total, 74.225µs per page, 202.292µs slowest page
+children of one parent, 5 000 children, limit 50: 100 pages, 7.201746ms total, 72.017µs per page, 81.416µs slowest page
+plan (roots, first page): SEARCH t USING INDEX thread_roots_by_created (group_id=?)
+plan (roots, first page): CORRELATED SCALAR SUBQUERY 1
+plan (roots, first page): SEARCH r USING COVERING INDEX run_by_thread (thread_id=?)
+plan (roots, first page): CORRELATED SCALAR SUBQUERY 2
+plan (roots, first page): SEARCH c USING COVERING INDEX thread_children_by_created (parent_id=?)
+plan (roots, first page): CORRELATED SCALAR SUBQUERY 3
+plan (roots, first page): SEARCH r USING INDEX run_by_thread_created (thread_id=?)
+plan (roots, page after a cursor): SEARCH t USING INDEX thread_roots_by_created (group_id=? AND (created_ms,id)<(?,?))
+plan (roots, page after a cursor): CORRELATED SCALAR SUBQUERY 1
+plan (roots, page after a cursor): SEARCH r USING COVERING INDEX run_by_thread (thread_id=?)
+plan (roots, page after a cursor): CORRELATED SCALAR SUBQUERY 2
+plan (roots, page after a cursor): SEARCH c USING COVERING INDEX thread_children_by_created (parent_id=?)
+plan (roots, page after a cursor): CORRELATED SCALAR SUBQUERY 3
+plan (roots, page after a cursor): SEARCH r USING INDEX run_by_thread_created (thread_id=?)
+plan (children, first page): SEARCH t USING INDEX thread_children_by_created (parent_id=?)
+plan (children, first page): CORRELATED SCALAR SUBQUERY 1
+plan (children, first page): SEARCH r USING COVERING INDEX run_by_thread (thread_id=?)
+plan (children, first page): CORRELATED SCALAR SUBQUERY 2
+plan (children, first page): SEARCH c USING COVERING INDEX thread_children_by_created (parent_id=?)
+plan (children, first page): CORRELATED SCALAR SUBQUERY 3
+plan (children, first page): SEARCH r USING INDEX run_by_thread_created (thread_id=?)
+plan (children, page after a cursor): SEARCH t USING INDEX thread_children_by_created (parent_id=? AND (created_ms,id)<(?,?))
+plan (children, page after a cursor): CORRELATED SCALAR SUBQUERY 1
+plan (children, page after a cursor): SEARCH r USING COVERING INDEX run_by_thread (thread_id=?)
+plan (children, page after a cursor): CORRELATED SCALAR SUBQUERY 2
+plan (children, page after a cursor): SEARCH c USING COVERING INDEX thread_children_by_created (parent_id=?)
+plan (children, page after a cursor): CORRELATED SCALAR SUBQUERY 3
+plan (children, page after a cursor): SEARCH r USING INDEX run_by_thread_created (thread_id=?)
+## run 6
+# uptime: 4.59 6.95 6.80
+group.list, 201 groups / 45 000 threads, limit 100: 3 pages, 2.005875ms total, 668.625µs per page, 1.294417ms slowest page
+roots of one group, 20 000 roots, limit 50: 401 pages, 30.179666ms total, 75.261µs per page, 202.25µs slowest page
+children of one parent, 5 000 children, limit 50: 100 pages, 7.285626ms total, 72.856µs per page, 84.166µs slowest page
+plan (roots, first page): SEARCH t USING INDEX thread_roots_by_created (group_id=?)
+plan (roots, first page): CORRELATED SCALAR SUBQUERY 1
+plan (roots, first page): SEARCH r USING COVERING INDEX run_by_thread (thread_id=?)
+plan (roots, first page): CORRELATED SCALAR SUBQUERY 2
+plan (roots, first page): SEARCH c USING COVERING INDEX thread_children_by_created (parent_id=?)
+plan (roots, first page): CORRELATED SCALAR SUBQUERY 3
+plan (roots, first page): SEARCH r USING INDEX run_by_thread_created (thread_id=?)
+plan (roots, page after a cursor): SEARCH t USING INDEX thread_roots_by_created (group_id=? AND (created_ms,id)<(?,?))
+plan (roots, page after a cursor): CORRELATED SCALAR SUBQUERY 1
+plan (roots, page after a cursor): SEARCH r USING COVERING INDEX run_by_thread (thread_id=?)
+plan (roots, page after a cursor): CORRELATED SCALAR SUBQUERY 2
+plan (roots, page after a cursor): SEARCH c USING COVERING INDEX thread_children_by_created (parent_id=?)
+plan (roots, page after a cursor): CORRELATED SCALAR SUBQUERY 3
+plan (roots, page after a cursor): SEARCH r USING INDEX run_by_thread_created (thread_id=?)
+plan (children, first page): SEARCH t USING INDEX thread_children_by_created (parent_id=?)
+plan (children, first page): CORRELATED SCALAR SUBQUERY 1
+plan (children, first page): SEARCH r USING COVERING INDEX run_by_thread (thread_id=?)
+plan (children, first page): CORRELATED SCALAR SUBQUERY 2
+plan (children, first page): SEARCH c USING COVERING INDEX thread_children_by_created (parent_id=?)
+plan (children, first page): CORRELATED SCALAR SUBQUERY 3
+plan (children, first page): SEARCH r USING INDEX run_by_thread_created (thread_id=?)
+plan (children, page after a cursor): SEARCH t USING INDEX thread_children_by_created (parent_id=? AND (created_ms,id)<(?,?))
+plan (children, page after a cursor): CORRELATED SCALAR SUBQUERY 1
+plan (children, page after a cursor): SEARCH r USING COVERING INDEX run_by_thread (thread_id=?)
+plan (children, page after a cursor): CORRELATED SCALAR SUBQUERY 2
+plan (children, page after a cursor): SEARCH c USING COVERING INDEX thread_children_by_created (parent_id=?)
+plan (children, page after a cursor): CORRELATED SCALAR SUBQUERY 3
+plan (children, page after a cursor): SEARCH r USING INDEX run_by_thread_created (thread_id=?)

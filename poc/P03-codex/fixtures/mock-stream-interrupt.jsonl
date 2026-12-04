@@ -1,0 +1,6 @@
+{"receive":{"method":"turn/started","params":{"threadId":"thread-fixture","turn":{"id":"turn-fixture","items":[],"status":"inProgress"}}}}
+{"receive":{"method":"item/agentMessage/delta","params":{"threadId":"thread-fixture","turnId":"turn-fixture","itemId":"item-fixture","delta":"Xin "}}}
+{"receive":{"method":"item/agentMessage/delta","params":{"threadId":"thread-fixture","turnId":"turn-fixture","itemId":"item-fixture","delta":"chào"}}}
+{"send":{"id":10,"method":"turn/interrupt","params":{"threadId":"thread-fixture","turnId":"turn-fixture"}}}
+{"receive":{"id":10,"result":{}}}
+{"receive":{"method":"turn/completed","params":{"threadId":"thread-fixture","turn":{"id":"turn-fixture","items":[],"status":"interrupted"}}}}

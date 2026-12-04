@@ -1,0 +1,23 @@
+# Template of the first-party package `emza/mock-provider` (M2-R2-44, ADR-0021 section 4).
+#
+# NOT a package you can install: the SHA-256 of the binary below is a placeholder (64 zeros) because the
+# binary changes with every build. The daemon reads this text (compiled in), swaps the placeholder for the
+# real hash of the `emza-providers-mock` binary it finds beside itself, writes the result next to a copy of the
+# binary in a private directory and installs it as a built-in package (publisher `emza` is reserved for that
+# path and cannot be installed through the wire). It is seeded on the `dev` and `test` channels only.
+manifest_version = 1
+id = "emza/mock-provider"
+version = "0.0.0"
+sdk = "^1"
+type = "provider"
+# What the process announces in its `hello.provider`; the daemon accepts the session only when it is equal.
+provider_name = "mock"
+# A second condition after the build/profile gate (ADR-0015 #7), never a replacement for it.
+channels = ["dev", "test"]
+entrypoint = "emza-providers-mock"
+description = "Dev/test provider that replays recorded fixtures. Never a production fallback."
+capabilities = ["provider.run"]
+
+[[files]]
+path = "emza-providers-mock"
+sha256 = "0000000000000000000000000000000000000000000000000000000000000000"

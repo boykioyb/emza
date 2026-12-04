@@ -1,0 +1,83 @@
+# Emza CI workflow (M2-R2-50). DISABLED ON PURPOSE: this file lives outside .github/workflows/,
+# so nothing runs it. See ci/gha/README.md for how the owner enables it (R2-52, BLOCKED-USER).
+# Keep it in step with scripts/ci-local.sh (the macos-ui job runs that script verbatim).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:          # never pull_request_target
+    branches: [main]
+
+permissions:
+  contents: read         # no write scopes, no secrets used anywhere
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: never
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  # Full local gate, identical to what the pre-push hook runs. Needs the network for `cargo deny`
+  # (RustSec DB) and for fetching crates, so offline mode is switched off here.
+  macos-ui:
+    # Runner label is an assumption: the GitHub pricing page does not list macOS arm64 labels
+    # (plan 5.6, Unknown). Confirm the label (for example macos-14 or macos-15) when enabling.
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4   # TODO(pin): replace v4 with the full 40-char commit SHA (no network when this was written)
+        with:
+          persist-credentials: false
+      # rust-toolchain.toml pins the channel (1.99.1) and components; rustup installs it on first cargo call.
+      - name: Install cargo-deny
+        run: cargo install cargo-deny --locked   # TODO(pin): pin a cargo-deny version (--version X.Y.Z) once checked upstream
+      - uses: actions/cache@v4      # TODO(pin): full commit SHA
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: macos-ui-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+          restore-keys: macos-ui-${{ runner.os }}-
+      - name: ci-local (the full gate)
+        env:
+          CARGO_NET_OFFLINE: "false"
+        run: scripts/ci-local.sh
+
+  # Headless subset: packages that do not depend on Rune. Whether this builds on Linux is UNKNOWN
+  # (system libraries of Rune/winit/wgpu are excluded, but peer-uid code in transport/plugin-host
+  # uses OS-specific APIs). R2-51 is meant to turn this Unknown into a result; until then this job
+  # may fail for reasons that are not regressions. Do not make it a required check before R2-51.
+  linux-headless:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4   # TODO(pin): full commit SHA
+        with:
+          persist-credentials: false
+      - name: Install cargo-deny
+        run: cargo install cargo-deny --locked   # TODO(pin): version
+      - uses: actions/cache@v4      # TODO(pin): full commit SHA
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: linux-headless-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+          restore-keys: linux-headless-${{ runner.os }}-
+      - name: fmt
+        run: cargo fmt --all -- --check
+      - name: check
+        run: cargo check --workspace --exclude emza-desktop --exclude emza-design-system --all-targets --locked
+      - name: clippy
+        run: cargo clippy --workspace --exclude emza-desktop --exclude emza-design-system --all-targets --locked -- -D warnings
+      - name: test
+        run: cargo test --workspace --exclude emza-desktop --exclude emza-design-system --locked
+      - name: architecture
+        run: cargo run --quiet --locked -p xtask -- check-architecture
+      - name: deny
+        run: cargo deny check

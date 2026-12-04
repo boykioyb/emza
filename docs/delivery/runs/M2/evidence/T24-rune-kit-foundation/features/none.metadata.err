@@ -1,0 +1,35 @@
+warning: patch `accesskit_atspi_common v0.21.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)` was not used in the crate graph
+warning: patch `accesskit_macos v0.27.2 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)` was not used in the crate graph
+warning: patch `accesskit_unix v0.24.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)` was not used in the crate graph
+warning: patch `accesskit_windows v0.35.2 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+ Downloading crates ...
+  Downloaded naga-types v30.0.2
+  Downloaded pollster v1.0.3
+  Downloaded wgpu-naga-bridge v30.0.2
+  Downloaded wgpu-core-deps-apple v30.0.2
+  Downloaded icu_locale_fallback_data v2.4.0
+  Downloaded constant_time_eq v0.6.2
+  Downloaded zune-core v0.5.4
+  Downloaded ordered-float v5.5.1
+  Downloaded icu_locale_fallback v2.4.0
+  Downloaded yazi v0.2.2
+  Downloaded litrs v1.1.0
+  Downloaded allocator-api2 v0.2.22
+  Downloaded image-webp v0.2.5
+  Downloaded crc32fast v1.5.6
+  Downloaded uuid v1.29.3
+  Downloaded flate2 v1.1.11
+  Downloaded wgpu-types v30.0.2
+  Downloaded zerocopy-derive v0.8.66
+  Downloaded blake3 v1.8.9
+  Downloaded zlib-rs v0.6.9
+  Downloaded wgpu v30.0.2
+  Downloaded taffy v0.15.1
+  Downloaded zerocopy v0.8.66
+  Downloaded wgpu-core v30.0.2
+  Downloaded icu_segmenter_data v2.4.0
+  Downloaded icu_segmenter v2.4.0

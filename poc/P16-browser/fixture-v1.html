@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; form-action 'none'">
+<title>Emza P16 — Ghi chú thử</title>
+<main>
+  <h1>Ghi chú thử</h1>
+  <label for="note">Nội dung ghi chú</label>
+  <input id="note" type="text" autocomplete="off">
+  <button id="save" type="button">Lưu bản nháp</button>
+  <p role="status" aria-label="Trạng thái bản nháp">Chưa lưu</p>
+</main>
+<script>
+  const note = document.getElementById("note");
+  const status = document.querySelector('[role="status"]');
+  document.getElementById("save").addEventListener("click", () => {
+    status.textContent = "Đã lưu: " + note.value;
+  });
+</script>
+</html>

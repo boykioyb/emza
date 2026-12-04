@@ -1,0 +1,15 @@
+[package]
+name = "emza-p06-worktrees"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99.1"
+publish = false
+
+[workspace]
+
+[dev-dependencies]
+tempfile = "=3.27.0"
+
+[[test]]
+name = "p06"
+path = "tests/p06.rs"

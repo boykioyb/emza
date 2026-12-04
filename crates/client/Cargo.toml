@@ -1,0 +1,16 @@
+[package]
+name = "emza-client"
+description = "Client library for desktop/CLI: cursor, gap detection, reconnect state; protocol only."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+emza-protocol.workspace = true
+nix.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

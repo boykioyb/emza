@@ -1,0 +1,132 @@
+# commit: 0521d1c7ad1dc40a2ec33702c85d38cd84665001 (the tests named by contract 9, each crate on its own)
+
+## cargo test --locked -p emza-storage --test thread_page
+     Running tests/thread_page.rs (target/debug/deps/thread_page-9a432e557a0b4a8a)
+test measure_one_page_over_many_threads ... ignored, measurement for docs/delivery/runs/M2/evidence/thread-list-paging
+test a_new_thread_does_not_shift_the_pages_that_follow ... ok
+test a_thread_that_moves_while_paging_is_missed_at_worst_never_listed_twice ... ok
+test every_bad_cursor_is_the_same_error_with_the_same_message ... ok
+test more_is_exact_at_the_page_boundary ... ok
+test ties_are_ordered_activity_then_root_before_child_then_id ... ok
+test a_parent_is_never_after_its_child_in_the_order_or_on_a_later_page ... ok
+test pages_concatenate_to_the_whole_order_for_every_limit ... ok
+test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.19s
+# exit=0
+
+## cargo test --locked -p emza-protocol --test fixtures paged_thread_list
+     Running tests/fixtures.rs (target/debug/deps/fixtures-7bf787c040adb648)
+test paged_thread_list::the_default_page_is_what_the_daemon_always_served_and_the_cap_never_below_it ... ok
+test paged_thread_list::an_old_client_reads_the_first_page_of_a_new_list_and_ignores_the_cursor ... ok
+test paged_thread_list::a_pre_paging_request_decodes_to_the_first_page ... ok
+test paged_thread_list::a_new_client_reads_an_old_daemons_list_as_one_page ... ok
+test paged_thread_list::requests_decode_and_absent_paging_fields_are_not_serialized ... ok
+test paged_thread_list::a_page_carries_next_before_and_the_last_page_does_not ... ok
+test paged_thread_list::errors_are_plain_invalid_request_replies ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.00s
+# exit=0
+
+## cargo test --locked -p emza-transport
+     Running unittests src/lib.rs (target/debug/deps/emza_transport-69ee3e2b0ce3ac4c)
+test error_map::tests::every_mapped_code_lands_in_the_protocol_set ... ok
+test error_map::tests::runtime_and_storage_codes_map_as_documented ... ok
+test error_map::tests::unknown_code_becomes_internal_without_leaking_the_message ... ok
+test server::thread_list::tests::an_empty_page_has_no_cursor_even_when_the_backend_claims_more ... ok
+test server::thread_list::tests::a_page_that_fits_is_sent_whole_and_the_cursor_follows_the_backend ... ok
+test tests::rejects_frame_over_limit ... ok
+test server::thread_list::tests::a_single_thread_that_cannot_fit_is_an_error_not_a_cut_title ... ok
+test server::thread_list::tests::a_page_over_the_budget_is_trimmed_and_resumes_after_the_last_thread_kept ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/uds.rs (target/debug/deps/uds-9de6cf430a4d9260)
+test frame_of_exactly_64_kib_is_accepted ... ok
+test a_peer_of_another_uid_is_refused_and_the_daemon_keeps_serving ... ok
+test a_backend_without_history_answers_invalid_request ... ok
+test bad_json_and_unknown_type_get_errors_and_connection_survives ... ok
+test a_bad_cursor_is_an_invalid_request_and_the_connection_stays_up ... ok
+test child_threads_over_the_wire_list_flat_and_every_wrong_parent_reads_the_same ... ok
+test an_event_that_fails_validation_is_never_sent ... ok
+test history_errors_stay_errors_and_the_last_page_has_no_cursor ... ok
+test list_pages_follow_the_frame_budget_and_cover_every_thread_once ... ok
+test history_limit_is_defaulted_and_capped_and_small_pages_are_not_trimmed ... ok
+test list_limit_defaults_to_the_old_ceiling_and_is_capped ... ok
+test refuses_a_directory_open_to_group_or_other ... ok
+test list_with_a_small_limit_gives_a_cursor_and_the_last_page_gives_none ... ok
+test many_idle_clients_do_not_block_a_new_one ... ok
+test socket_is_0600_in_a_0700_dir ... ok
+test history_text_never_reaches_the_daemon_log ... ok
+test oversized_frame_is_rejected_and_connection_closed ... ok
+test second_daemon_on_a_live_socket_is_refused_and_stale_socket_is_replaced ... ok
+test subscribe_with_cursor_from_the_future_is_an_error_not_caught_up ... ok
+test unterminated_flood_is_cut_off_without_unbounded_buffering ... ok
+test a_temporary_backend_error_keeps_the_subscription_alive ... ok
+test history_pages_follow_the_frame_budget_and_cover_every_run_once ... ok
+test run_start_streams_ordered_events_ending_in_completed ... ok
+test subscribe_with_cursor_is_exclusive_and_replays_the_rest ... ok
+test a_finished_run_resubscribed_at_its_cursor_stops_being_polled ... ok
+test a_lost_run_replays_its_events_then_gets_an_error_reply_and_no_invented_event ... ok
+test interrupt_yields_run_interrupted_and_no_events_after ... ok
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+# exit=0
+
+## cargo test --locked -p emza-server thread
+     Running unittests src/main.rs (target/debug/deps/emza_server-6093251d00b02d30)
+test wiring::thread_cursor::tests::the_refusal_is_one_fixed_sentence ... ok
+test wiring::thread_cursor::tests::every_malformed_cursor_is_refused ... ok
+test wiring::thread_cursor::tests::a_cursor_round_trips ... ok
+test wiring::tests::thread_list::every_bad_cursor_is_byte_identical ... ok
+test wiring::tests::t16c::child_threads_are_created_listed_and_refused_with_one_and_the_same_error ... ok
+test wiring::tests::thread_list::the_limit_is_honoured_and_floored_at_one ... ok
+test wiring::tests::t16c::each_thread_chats_on_its_own_and_a_childs_run_lifts_its_parent ... ok
+test wiring::tests::t16c::history_pages_by_cursor_inside_one_thread_and_returns_whole_text ... ok
+test wiring::tests::thread_list::pages_of_any_size_concatenate_to_the_same_order_with_parents_first ... ok
+test wiring::tests::thread_list::more_than_256_threads_page_instead_of_failing ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.24s
+     Running tests/db_lock.rs (target/debug/deps/db_lock-cd637ad906c7cacc)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+# exit=0
+
+## cargo test --locked -p emza-client
+     Running unittests src/lib.rs (target/debug/deps/emza_client-47a0c7bbf3dfb0b0)
+test tests::nothing_follows_u64_max ... ok
+test tests::applies_in_order_drops_duplicates_and_flags_gaps ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/client.rs (target/debug/deps/client-267dab8ad77d0879)
+test backoff_caps_at_15s_and_retry_now_resets ... ok
+test create_thread_in_sends_the_parent_and_a_matching_ack_passes_through ... ok
+test a_refusal_of_a_child_create_passes_through_and_forgets_the_request ... ok
+test a_subscribe_the_server_refuses_ends_the_run_as_lost ... ok
+test an_old_daemon_that_made_a_root_instead_of_the_child_is_reported_as_unsupported ... ok
+test a_refusal_that_arrives_after_the_subscribe_ack_still_ends_the_run_as_lost ... ok
+test duplicates_are_dropped ... ok
+test a_finished_run_is_not_resubscribed_after_a_reconnect ... ok
+test disconnect_backoff_then_resume_with_since_seq ... ok
+test gap_resubscribes_once_and_does_not_apply_out_of_order ... ok
+test normal_run_applies_in_order ... ok
+test the_subscribe_sent_on_reconnect_can_also_end_the_run_as_lost ... ok
+test thread_history_sends_one_command_with_its_cursor_and_limit ... ok
+test persistent_gap_ends_as_run_lost ... ok
+test invalid_envelopes_are_dropped_and_counted ... ok
+test unknown_event_is_applied_and_keeps_cursor ... ok
+test the_ack_of_run_start_starts_tracking_its_run ... ok
+test subscribing_with_an_older_cursor_does_not_apply_events_twice ... ok
+test a_lost_run_stays_lost_until_the_ui_subscribes_again ... ok
+test poll_is_bounded_per_call ... ok
+test events_of_an_unsubscribed_run_are_ignored_and_make_no_cursor ... ok
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/thread_pager.rs (target/debug/deps/thread_pager-ce8b7ec9fa15f0e7)
+test an_empty_list_is_done_and_an_ack_without_threads_is_an_empty_page ... ok
+test an_old_daemons_refusal_is_an_error_reply_and_nothing_is_retried ... ok
+test a_client_follows_every_page_with_the_cursor_it_was_given ... ok
+test a_list_without_a_cursor_is_one_page_as_an_old_daemon_answers ... ok
+test pages_are_collected_in_order_until_there_is_no_cursor ... ok
+test a_cursor_with_nothing_new_stops_instead_of_looping ... ok
+test a_daemon_that_never_finishes_is_cut_at_the_page_bound ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/uds.rs (target/debug/deps/uds-1b62e03c1441ea78)
+test peer_close_is_reported_and_commands_are_locked_while_down ... ok
+test a_list_page_is_sent_with_before_and_limit_and_the_first_page_is_the_old_frame ... ok
+test thread_commands_are_sent_in_the_protocol_shape ... ok
+test replies_reach_the_ui_and_never_look_like_events ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+# exit=0

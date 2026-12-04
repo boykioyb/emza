@@ -1,0 +1,36 @@
+# mutate.py, ids LAC* (on 23120a6)
+LAC/card-is-wider: CAUGHT (test red) exit=101 first=components::tests::a_long_name_or_reason_is_cut_and_the_tooltip_says_it_whole total_red=6
+LAC/card-is-taller: CAUGHT (test red) exit=101 first=components::tests::a_long_name_or_reason_is_cut_and_the_tooltip_says_it_whole total_red=6
+LAC/icon-cell-is-bigger: CAUGHT (test red) exit=101 first=components::tests::the_icon_cell_is_sunk_and_shows_the_file_or_the_warning total_red=1
+LAC/icon-cell-is-not-sunk: CAUGHT (test red) exit=101 first=components::tests::the_icon_cell_is_sunk_and_shows_the_file_or_the_warning total_red=1
+LAC/card-is-the-grey-layer: CAUGHT (test red) exit=101 first=components::tests::a_card_is_196_by_44_with_the_same_neutral_edge_in_every_state total_red=1
+LAC/red-card-keeps-the-file-icon: CAUGHT (test red) exit=101 first=components::tests::the_icon_cell_is_sunk_and_shows_the_file_or_the_warning total_red=2
+LAC/refusal-keeps-the-loi-prefix: CAUGHT (test red) exit=101 first=components::tests::a_long_name_or_reason_is_cut_and_the_tooltip_says_it_whole total_red=4
+LAC/second-line-never-red: CAUGHT (test red) exit=101 first=components::tests::chip_status_words_are_readable_text_in_every_state total_red=2
+LAC/second-line-in-the-edge-colour: CAUGHT (test red) exit=101 first=components::tests::chip_status_words_are_readable_text_in_every_state total_red=2
+LAC/name-in-the-body-grey: CAUGHT (test red) exit=101 first=components::tests::chip_status_words_are_readable_text_in_every_state total_red=1
+LAC/name-not-semibold: CAUGHT (test red) exit=101 first=components::tests::chip_status_words_are_readable_text_in_every_state total_red=1
+LAC/red-card-has-a-red-edge: CAUGHT (test red) exit=101 first=components::tests::a_card_is_196_by_44_with_the_same_neutral_edge_in_every_state total_red=2
+LAC/no-tooltip: CAUGHT (test red) exit=101 first=components::tests::a_long_name_or_reason_is_cut_and_the_tooltip_says_it_whole total_red=1
+LAC/size-said-twice-in-the-name: CAUGHT (test red) exit=101 first=components::tests::the_second_line_and_the_accessible_name_say_the_state total_red=1
+LAC/name-wraps-instead-of-a-cut: CAUGHT (test red) exit=101 first=components::tests::a_long_name_or_reason_is_cut_and_the_tooltip_says_it_whole total_red=1
+LAC/second-line-wraps-instead-of-a-cut: CAUGHT (test red) exit=101 first=components::tests::a_long_name_or_reason_is_cut_and_the_tooltip_says_it_whole total_red=1
+LAC/lines-push-the-remove-out: CAUGHT (test red) exit=101 first=components::tests::a_long_name_or_reason_is_cut_and_the_tooltip_says_it_whole total_red=1
+LAC/remove-is-the-big-button: CAUGHT (test red) exit=101 first=components::tests::the_remove_button_is_24_points_always_shown_and_named total_red=2
+LAC/compact-is-still-28: CAUGHT (test red) exit=101 first=components::tests::the_remove_button_is_24_points_always_shown_and_named total_red=2
+LAC/inset-is-the-card-fill: CAUGHT (test red) exit=101 first=components::tests::the_icon_cell_is_sunk_and_shows_the_file_or_the_warning total_red=1
+LAC/dark-edge-is-the-weak-one: CAUGHT (test red) exit=101 first=components::tests::the_cards_edge_is_weak_in_light_and_visible_in_dark_and_high_contrast total_red=1
+LAC/high-contrast-edge-is-thin: CAUGHT (test red) exit=101 first=components::tests::the_cards_edge_is_weak_in_light_and_visible_in_dark_and_high_contrast total_red=1
+LAC/cards-are-4-apart: CAUGHT (test red) exit=101 first=chat::tests_attach::cards::the_feed_composer_wraps_its_cards_too_and_says_the_provider_line_once total_red=3
+LAC/provider-line-always: CAUGHT (test red) exit=101 first=chat::tests_attach::the_provider_line_shows_once_under_the_cards_until_the_provider_says_it_can total_red=1
+LAC/provider-line-too-low: CAUGHT (test red) exit=101 first=chat::tests_attach::cards::at_the_owners_window_the_five_demo_cards_are_three_and_two_and_the_sent_cards_two total_red=2
+LAC/provider-line-not-in-warning: CAUGHT (test red) exit=101 first=chat::tests_attach::cards::the_provider_line_is_one_row_of_twelve_between_the_cards_and_the_field total_red=1
+LAC/provider-icon-is-16: CAUGHT (test red) exit=101 first=chat::tests_attach::cards::the_provider_line_is_one_row_of_twelve_between_the_cards_and_the_field total_red=1
+LAC/line-owed-after-the-provider-said-yes: CAUGHT (test red) exit=101 first=attach::tests::a_stored_file_is_a_plain_card_and_the_provider_line_is_owed_once_while_it_never_said total_red=2
+LAC/line-owed-for-a-file-not-stored: CAUGHT (test red) exit=101 first=attach::tests::the_provider_line_waits_for_a_stored_file_and_is_never_owed_for_one_that_is_not total_red=2
+LAC/too-large-in-the-old-words: CAUGHT (test red) exit=101 first=attach::tests::a_file_over_the_limit_is_red_at_once_and_is_never_read total_red=4
+LAC/reason-starts-lowercase: CAUGHT (test red) exit=101 first=attach::tests::an_empty_file_and_a_file_that_is_not_there_are_red_with_their_reason total_red=1
+LAC/sent-cards-too-close-to-the-words: CAUGHT (test red) exit=101 first=chat::tests_attach::cards::the_cards_under_a_sent_message_are_the_same_with_the_size_alone_six_below_its_words total_red=1
+LAC/sent-cards-4-apart: CAUGHT (test red) exit=101 first=chat::tests_attach::cards::at_the_owners_window_the_five_demo_cards_are_three_and_two_and_the_sent_cards_two total_red=2
+
+# result: 33/33 caught

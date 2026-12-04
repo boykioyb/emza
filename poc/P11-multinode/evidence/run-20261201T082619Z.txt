@@ -1,0 +1,93 @@
+# P11 local run 20261201T082619Z host=Darwin 27.0.0 arm64 rustc=rustc 1.99.1 (58cf8f9c3 2026-10-13) hb_timeout_ms=2000 hb_ms=400 rounds=5
+# certs/keys in /tmp/p11.fIvaah (0700, removed on exit)
+# control plane pid=5058
+PASS  node exit: bad arguments (= 64)
+PASS  node exit: unreadable CA file (= 78)
+PASS  node exit: CA file is not a certificate (= 78)
+  probe none -> {"probe":"none","result":"rejected","detail":"Io(Custom { kind: InvalidData, error: AlertReceived(CertificateRequired) })"}
+PASS  mTLS probe 'none' rejected (p11-ctl exit) (= 0)
+  probe rogue -> {"probe":"rogue","result":"rejected","detail":"Io(Custom { kind: InvalidData, error: AlertReceived(DecryptError) })"}
+PASS  mTLS probe 'rogue' rejected (p11-ctl exit) (= 0)
+PASS  mTLS: 0 application requests served (requests_total==0)
+PASS  mTLS: >=2 handshakes rejected
+  wrong token -> {"enroll":"rejected","code":"token_invalid"}
+PASS  enroll wrong token: code (= token_invalid)
+PASS  enroll wrong token: p11-ctl exit (= 1)
+  expired token -> {"enroll":"rejected","code":"token_expired"}
+PASS  enroll expired token: code (= token_expired)
+PASS  node exit: enroll refused (token_invalid) (= 65)
+PASS  node exit: protocol mismatch (= 76)
+PASS  enrollment: 2 nodes enrolled, both online
+  reused token -> {"enroll":"rejected","code":"token_used"}
+PASS  enroll reused token: code (= token_used)
+PASS  enroll counters: ok==2, rejected==5 (wrong token, expired, node exit-65, node exit-76, reused)
+PASS  node key mode 0600 (node1) (= 600)
+PASS  node key mode 0600 (node2) (= 600)
+PASS  heartbeat: last_hb_age < 2x interval + 300ms for both nodes
+PASS  heartbeat: each node sent >=4 heartbeats
+  assign gpu -> {"t":"assigned","node":"node1","created":true} ; tpu -> {"t":"no_node","reason":"no_node_with_capability"} ; mac -> {"t":"assigned","node":"node2","created":true} ; mac -> {"t":"assigned","node":"node1","created":true}
+PASS  capability gpu -> node1 only (= node1)
+PASS  assign gpu: p11-ctl exit (= 0)
+PASS  unsatisfiable capability -> no node (= no_node)
+PASS  assign tpu: p11-ctl exit (no node) (= 1)
+  jobs.log node1: j-gpu|j-mac2| node2: j-mac1|
+PASS  jobs.log: node1 ran j-gpu exactly once (= 1)
+PASS  jobs.log: node2 never ran j-gpu (= 0)
+PASS  jobs ran across nodes (j-gpu+j-mac1+j-mac2, each exactly once) (= 3)
+PASS  mac jobs: node2 ran >=1 (least-assigned spread)
+PASS  quota: acctA == 30 + 12 + 12 = 54
+PASS  quota: unchanged after more heartbeats (no double counting)
+PASS  quota: one more job of 8 units => 62
+PASS  jobs reported done by nodes
+# liveness: hb_timeout_ms=2000 hb_ms=400 (expected detection ~ timeout - age_of_last_hb + sweep 25ms)
+PASS  round 1: killed node real exit code (SIGKILL=137) (= 137)
+  round 1: kill_ms=1796113589499 unavailable_ms=1796113591300 detect_ms=1801
+PASS  round 1: detection 1801ms within [1500,2300]ms
+PASS  round 1: node2 state is 'unavailable'
+PASS  round 1: job avoids dead node2 (= node1)
+PASS  round 1: node2 online again after restart
+PASS  round 2: killed node real exit code (SIGKILL=137) (= 137)
+  round 2: kill_ms=1796113591967 unavailable_ms=1796113593952 detect_ms=1985
+PASS  round 2: detection 1985ms within [1500,2300]ms
+PASS  round 2: node2 state is 'unavailable'
+PASS  round 2: job avoids dead node2 (= node1)
+PASS  round 2: node2 online again after restart
+PASS  round 3: killed node real exit code (SIGKILL=137) (= 137)
+  round 3: kill_ms=1796113594694 unavailable_ms=1796113596293 detect_ms=1599
+PASS  round 3: detection 1599ms within [1500,2300]ms
+PASS  round 3: node2 state is 'unavailable'
+PASS  round 3: job avoids dead node2 (= node1)
+PASS  round 3: node2 online again after restart
+PASS  round 4: killed node real exit code (SIGKILL=137) (= 137)
+  round 4: kill_ms=1796113597019 unavailable_ms=1796113598989 detect_ms=1970
+PASS  round 4: detection 1970ms within [1500,2300]ms
+PASS  round 4: node2 state is 'unavailable'
+PASS  round 4: job avoids dead node2 (= node1)
+PASS  round 4: node2 online again after restart
+PASS  round 5: killed node real exit code (SIGKILL=137) (= 137)
+  round 5: kill_ms=1796113599685 unavailable_ms=1796113601263 detect_ms=1578
+PASS  round 5: detection 1578ms within [1500,2300]ms
+PASS  round 5: node2 state is 'unavailable'
+PASS  round 5: job avoids dead node2 (= node1)
+PASS  round 5: node2 online again after restart
+DETECTION n=5 min=1578ms median=1801ms max=1985ms (timeout=2000 hb=400 window=[1500,2300])
+PASS  detection samples collected (gates the window check) (= 5)
+INFO  node SIGTERM real exit code = 143 (no SIGTERM handler: killed by signal, 143; contract 'exit 0 clean stop' is NOT implemented)
+  revoke -> {"t":"revoked","revoke_ts_ns":1796113602116457000}
+PASS  revoke: p11-ctl exit (= 0)
+PASS  revoke: node1 process real exit code (= 77)
+  revoke_ns=1796113602116457000 first_reject_after_revoke_ns=1796113602182938000 delta=66ms
+PASS  revoke: first rejection 66ms after revoke (<= hb 400ms + 300)
+PASS  revoke: node1 state == revoked
+PASS  revoked node gets no jobs (= no_node)
+PASS  revoked node restarted: real exit code (no reconnect forever) (= 77)
+PASS  revoked node restart: process is gone
+PASS  revoke: node1 hb_count unchanged by the restart (no heartbeat accepted: 52)
+PASS  control plane down 3s: node2 still running (no exit)
+# summary: checks=66 failures=0
+PASS  temp dir removed (/tmp/p11.fIvaah)
+PASS  no .der/.pem/.key files in poc/P11-multinode source tree (target/ excluded)
+PASS  no 'BEGIN .. PRIVATE' text in poc/P11-multinode (rune-upstream vendor tree not scanned: its test has a FAKE key string)
+PASS  no leftover /tmp/p11.* dirs
+# summary: checks=70 failures=0  evidence=/Users/user/emza/poc/P11-multinode/evidence/run-20261201T082619Z.txt
+RESULT PASS (local, PROVISIONAL)

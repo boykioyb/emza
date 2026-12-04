@@ -1,0 +1,44 @@
+== cargo fmt --check
+== cargo clippy --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (target/debug/deps/p15-e77c226fb982af52)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/p15.rs (target/debug/deps/p15-a963fda3dcbf2466)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/p15-worker.rs (target/debug/deps/p15_worker-ad799bff954ed3eb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/p15.rs (target/debug/deps/p15-e5a6d53c0d082d75)
+
+running 6 tests
+test orphan_worker_exits_when_supervisor_is_killed ... ok
+test idle_session_is_suspended_rss_drops_and_state_resumes ... ok
+test bounded_queue_rejects_or_evicts_and_memory_stays_flat ... ok
+test lru_cache_respects_byte_limit_and_keeps_recently_used ... ok
+test leaked_worker_is_killed_by_registry_sweep_but_pid_reuse_is_guarded ... ok
+test worktree_gc_dry_run_authorize_verify_and_never_deletes_protected ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.94s
+
+   Doc-tests p15
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS no p15 process left
+PASS no p15-* temp dirs left
+PASS no key/cert files in tree

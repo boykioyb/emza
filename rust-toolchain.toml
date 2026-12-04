@@ -1,0 +1,5 @@
+# M1-07 pin (docs/poc/results/M1-07-toolchain.md). Bump = ADR + rerun P01.
+[toolchain]
+channel = "1.99.1"
+components = ["clippy", "rustfmt"]
+profile = "minimal"

@@ -1,0 +1,6 @@
+kit-mermaid 0.0.0
+pulldown-cmark 0.13.6
+rune-highlights 0.0.1
+rune-mermaid 0.0.1
+unicase 2.10.0
+wasmparser 0.245.1

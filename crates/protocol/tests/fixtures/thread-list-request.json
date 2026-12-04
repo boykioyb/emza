@@ -1,0 +1,4 @@
+[
+  {"type":"thread.list","request_id":"q-1"},
+  {"type":"thread.list","request_id":"q-2","group_id":"g-1","before":"1764633600000:0:t-day","limit":100}
+]

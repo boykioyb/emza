@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# pre-merge-commit: ci-local must pass before a merge commit is created (M2-R2-53, ADR-0016/0028).
+# Does NOT run for fast-forward merges nor for `git commit` after a conflicted merge: set
+# `git config merge.ff false`. `--no-verify` skips this gate. Not a substitute for independent CI.
+set -uo pipefail
+root="$(git rev-parse --show-toplevel)"
+cd "$root" || exit 1
+echo "pre-merge-commit: merge-gate"
+scripts/merge-gate.sh || { echo "pre-merge-commit: BLOCKED by merge gate" >&2; exit 1; }

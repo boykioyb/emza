@@ -1,0 +1,18 @@
+[package]
+name = "emza-p13-plugin"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+semver = "=1.0.28"
+serde = { version = "=1.0.229", features = ["derive"] }
+toml = { version = "=0.9.8", default-features = false, features = ["std", "parse", "serde"] }
+# Use the loop dispatcher in both debug and release builds.
+wasmi = { version = "=2.0.4", default-features = false, features = ["stable", "std", "validate", "wat", "deterministic", "portable-dispatch"] }
+
+[dev-dependencies]
+rusqlite = { version = "=0.43.0", features = ["bundled"] }
+tempfile = "=3.23.0"

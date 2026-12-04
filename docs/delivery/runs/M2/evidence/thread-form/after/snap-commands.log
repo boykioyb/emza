@@ -1,0 +1,60 @@
+$ env EMZA_PREFS_DIR=/tmp/emza-lo21-snap-after/prefs EMZA_DEV_ROUTE=thread EMZA_DEV_FIXTURE=owner-empty target/debug/emza-desktop --theme light --size 1108x716 --scale 1 --at 2.0 --snap docs/delivery/runs/M2/evidence/thread-form/after/a-empty-light-1x.png --tree docs/delivery/runs/M2/evidence/thread-form/after/a-empty-light-1x.tree.txt
+rune: 121 frames at 60 fps, gpu init 43.0 ms, first frame 55.00 ms, frame cpu mean 1.057 ms p50 1.017 p95 1.143 max 55.003, 247 instances
+rune: frame cpu p99 3.178 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.017 p95 1.142 ms), layout nodes 128, glyphs 195
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-lo21-snap-after/prefs EMZA_DEV_ROUTE=thread EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_REPLY_MD_FILE=docs/delivery/runs/M2/evidence/thread-form/scripts/b-reply.md target/debug/emza-desktop --theme light --size 1108x716 --scale 1 --at 2.0 --snap docs/delivery/runs/M2/evidence/thread-form/after/b-content-light-1x.png --tree docs/delivery/runs/M2/evidence/thread-form/after/b-content-light-1x.tree.txt
+rune: 121 frames at 60 fps, gpu init 6.4 ms, first frame 113.61 ms, frame cpu mean 1.478 ms p50 1.441 p95 1.532 max 113.611, 531 instances
+rune: frame cpu p99 4.217 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.441 p95 1.514 ms), layout nodes 192, glyphs 482
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-lo21-snap-after/prefs EMZA_DEV_ROUTE=thread EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_REPLY_MD_FILE=docs/delivery/runs/M2/evidence/thread-form/scripts/c-long-reply.md target/debug/emza-desktop --theme light --size 1108x716 --scale 1 --at 2.0 --snap docs/delivery/runs/M2/evidence/thread-form/after/c-long-light-1x.png --tree docs/delivery/runs/M2/evidence/thread-form/after/c-long-light-1x.tree.txt
+rune: 121 frames at 60 fps, gpu init 6.0 ms, first frame 85.46 ms, frame cpu mean 1.405 ms p50 1.366 p95 1.510 max 85.459, 532 instances
+rune: frame cpu p99 4.280 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.366 p95 1.463 ms), layout nodes 194, glyphs 488
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-lo21-snap-after/prefs EMZA_DEV_ROUTE=thread EMZA_DEV_FIXTURE=owner-empty target/debug/emza-desktop --theme light --size 1108x716 --scale 2 --at 2.0 --snap docs/delivery/runs/M2/evidence/thread-form/after/a-empty-light-2x.png --tree docs/delivery/runs/M2/evidence/thread-form/after/a-empty-light-2x.tree.txt
+rune: 121 frames at 60 fps, gpu init 6.3 ms, first frame 36.29 ms, frame cpu mean 1.093 ms p50 1.071 p95 1.187 max 36.295, 247 instances
+rune: frame cpu p99 3.357 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.071 p95 1.186 ms), layout nodes 128, glyphs 195
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-lo21-snap-after/prefs EMZA_DEV_ROUTE=thread EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_REPLY_MD_FILE=docs/delivery/runs/M2/evidence/thread-form/scripts/b-reply.md target/debug/emza-desktop --theme light --size 1108x716 --scale 2 --at 2.0 --snap docs/delivery/runs/M2/evidence/thread-form/after/b-content-light-2x.png --tree docs/delivery/runs/M2/evidence/thread-form/after/b-content-light-2x.tree.txt
+rune: 121 frames at 60 fps, gpu init 6.2 ms, first frame 73.75 ms, frame cpu mean 1.469 ms p50 1.434 p95 1.577 max 73.746, 531 instances
+rune: frame cpu p99 4.216 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.434 p95 1.514 ms), layout nodes 192, glyphs 482
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-lo21-snap-after/prefs EMZA_DEV_ROUTE=thread EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_REPLY_MD_FILE=docs/delivery/runs/M2/evidence/thread-form/scripts/c-long-reply.md target/debug/emza-desktop --theme light --size 1108x716 --scale 2 --at 2.0 --snap docs/delivery/runs/M2/evidence/thread-form/after/c-long-light-2x.png --tree docs/delivery/runs/M2/evidence/thread-form/after/c-long-light-2x.tree.txt
+rune: 121 frames at 60 fps, gpu init 7.0 ms, first frame 84.07 ms, frame cpu mean 1.456 ms p50 1.410 p95 1.565 max 84.074, 532 instances
+rune: frame cpu p99 4.642 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.410 p95 1.545 ms), layout nodes 194, glyphs 488
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-lo21-snap-after/prefs EMZA_DEV_ROUTE=thread EMZA_DEV_FIXTURE=owner-empty target/debug/emza-desktop --theme dark --size 1108x716 --scale 1 --at 2.0 --snap docs/delivery/runs/M2/evidence/thread-form/after/a-empty-dark-1x.png --tree docs/delivery/runs/M2/evidence/thread-form/after/a-empty-dark-1x.tree.txt
+rune: 121 frames at 60 fps, gpu init 6.1 ms, first frame 38.58 ms, frame cpu mean 0.998 ms p50 0.963 p95 1.196 max 38.584, 247 instances
+rune: frame cpu p99 2.704 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 0.963 p95 1.190 ms), layout nodes 128, glyphs 195
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-lo21-snap-after/prefs EMZA_DEV_ROUTE=thread EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_REPLY_MD_FILE=docs/delivery/runs/M2/evidence/thread-form/scripts/b-reply.md target/debug/emza-desktop --theme dark --size 1108x716 --scale 1 --at 2.0 --snap docs/delivery/runs/M2/evidence/thread-form/after/b-content-dark-1x.png --tree docs/delivery/runs/M2/evidence/thread-form/after/b-content-dark-1x.tree.txt
+rune: 121 frames at 60 fps, gpu init 10.5 ms, first frame 113.21 ms, frame cpu mean 1.732 ms p50 1.617 p95 2.371 max 113.207, 531 instances
+rune: frame cpu p99 4.581 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.617 p95 2.366 ms), layout nodes 192, glyphs 482
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-lo21-snap-after/prefs EMZA_DEV_ROUTE=thread EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_REPLY_MD_FILE=docs/delivery/runs/M2/evidence/thread-form/scripts/c-long-reply.md target/debug/emza-desktop --theme dark --size 1108x716 --scale 1 --at 2.0 --snap docs/delivery/runs/M2/evidence/thread-form/after/c-long-dark-1x.png --tree docs/delivery/runs/M2/evidence/thread-form/after/c-long-dark-1x.tree.txt
+rune: 121 frames at 60 fps, gpu init 6.1 ms, first frame 88.66 ms, frame cpu mean 1.470 ms p50 1.427 p95 1.572 max 88.658, 532 instances
+rune: frame cpu p99 4.395 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.427 p95 1.558 ms), layout nodes 194, glyphs 488
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-lo21-snap-after/prefs EMZA_DEV_ROUTE=thread EMZA_DEV_FIXTURE=owner-empty target/debug/emza-desktop --theme dark --size 1108x716 --scale 2 --at 2.0 --snap docs/delivery/runs/M2/evidence/thread-form/after/a-empty-dark-2x.png --tree docs/delivery/runs/M2/evidence/thread-form/after/a-empty-dark-2x.tree.txt
+rune: 121 frames at 60 fps, gpu init 6.2 ms, first frame 36.04 ms, frame cpu mean 1.082 ms p50 1.063 p95 1.187 max 36.035, 247 instances
+rune: frame cpu p99 3.305 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.063 p95 1.179 ms), layout nodes 128, glyphs 195
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-lo21-snap-after/prefs EMZA_DEV_ROUTE=thread EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_REPLY_MD_FILE=docs/delivery/runs/M2/evidence/thread-form/scripts/b-reply.md target/debug/emza-desktop --theme dark --size 1108x716 --scale 2 --at 2.0 --snap docs/delivery/runs/M2/evidence/thread-form/after/b-content-dark-2x.png --tree docs/delivery/runs/M2/evidence/thread-form/after/b-content-dark-2x.tree.txt
+rune: 121 frames at 60 fps, gpu init 6.2 ms, first frame 79.62 ms, frame cpu mean 1.732 ms p50 1.486 p95 3.184 max 79.624, 531 instances
+rune: frame cpu p99 8.243 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.486 p95 2.223 ms), layout nodes 192, glyphs 482
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-lo21-snap-after/prefs EMZA_DEV_ROUTE=thread EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_REPLY_MD_FILE=docs/delivery/runs/M2/evidence/thread-form/scripts/c-long-reply.md target/debug/emza-desktop --theme dark --size 1108x716 --scale 2 --at 2.0 --snap docs/delivery/runs/M2/evidence/thread-form/after/c-long-dark-2x.png --tree docs/delivery/runs/M2/evidence/thread-form/after/c-long-dark-2x.tree.txt
+rune: 121 frames at 60 fps, gpu init 6.2 ms, first frame 77.36 ms, frame cpu mean 1.448 ms p50 1.397 p95 1.525 max 77.362, 532 instances
+rune: frame cpu p99 4.437 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.397 p95 1.524 ms), layout nodes 194, glyphs 488
+exit=0

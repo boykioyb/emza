@@ -1,0 +1,4 @@
+[
+  {"type":"thread.history","request_id":"q-1","thread_id":"t-1"},
+  {"type":"thread.history","request_id":"q-2","thread_id":"t-1","before":"t-1:r-3","limit":20}
+]

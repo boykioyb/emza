@@ -1,0 +1,25 @@
+$ env EMZA_PREFS_DIR=/tmp/emza-t29-snap/prefs-d EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_SETTINGS=1 target/debug/emza-desktop --theme dark --size 1440x900 --scale 2 --at 2.0 --snap docs/delivery/runs/M2/evidence/T29-settings/snaps/settings-dark.png --tree docs/delivery/runs/M2/evidence/T29-settings/snaps/settings-dark.tree.txt
+rune: 121 frames at 60 fps, gpu init 42.4 ms, first frame 44.72 ms, frame cpu mean 1.803 ms p50 1.705 p95 2.078 max 44.716, 339 instances
+rune: frame cpu p99 7.331 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.705 p95 2.074 ms), layout nodes 166, glyphs 275
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-t29-snap/prefs-l EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_SETTINGS=1 target/debug/emza-desktop --theme light --size 1440x900 --scale 2 --at 2.0 --snap docs/delivery/runs/M2/evidence/T29-settings/snaps/settings-light.png --tree docs/delivery/runs/M2/evidence/T29-settings/snaps/settings-light.tree.txt
+rune: 121 frames at 60 fps, gpu init 5.6 ms, first frame 31.27 ms, frame cpu mean 1.931 ms p50 2.045 p95 2.218 max 31.273, 348 instances
+rune: frame cpu p99 5.141 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 2.045 p95 2.216 ms), layout nodes 166, glyphs 275
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-t29-snap/prefs-h EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_SETTINGS=1 target/debug/emza-desktop --theme dark --size 1440x900 --scale 2 --at 2.0 --snap docs/delivery/runs/M2/evidence/T29-settings/snaps/settings-hc.png --tree docs/delivery/runs/M2/evidence/T29-settings/snaps/settings-hc.tree.txt
+rune: 121 frames at 60 fps, gpu init 5.7 ms, first frame 32.44 ms, frame cpu mean 1.881 ms p50 1.917 p95 2.070 max 32.436, 339 instances
+rune: frame cpu p99 4.744 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.917 p95 2.070 ms), layout nodes 166, glyphs 275
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-t29-snap/prefs-h2 EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_SETTINGS=1 target/debug/emza-desktop --theme light --size 1440x900 --scale 2 --at 2.0 --snap docs/delivery/runs/M2/evidence/T29-settings/snaps/settings-hc-on-light.png --tree docs/delivery/runs/M2/evidence/T29-settings/snaps/settings-hc-on-light.tree.txt
+rune: 121 frames at 60 fps, gpu init 5.8 ms, first frame 32.05 ms, frame cpu mean 1.869 ms p50 1.903 p95 2.085 max 32.047, 339 instances
+rune: frame cpu p99 5.241 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 1.903 p95 2.077 ms), layout nodes 166, glyphs 275
+exit=0
+$ env EMZA_PREFS_DIR=/tmp/emza-t29-snap/prefs-n EMZA_CHAT_SCENARIO=normal EMZA_CHAT_AT_MS=10000 EMZA_DEV_SETTINGS=1 target/debug/emza-desktop --theme dark --size 420x800 --scale 2 --at 2.0 --snap docs/delivery/runs/M2/evidence/T29-settings/snaps/settings-narrow-dark.png --tree docs/delivery/runs/M2/evidence/T29-settings/snaps/settings-narrow-dark.tree.txt
+rune: 121 frames at 60 fps, gpu init 6.0 ms, first frame 28.10 ms, frame cpu mean 0.753 ms p50 0.723 p95 0.915 max 28.102, 197 instances
+rune: frame cpu p99 1.568 ms, over budget 0 of 120 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 120 (the window draws none; forced cpu p50 0.723 p95 0.901 ms), layout nodes 83, glyphs 166
+exit=0

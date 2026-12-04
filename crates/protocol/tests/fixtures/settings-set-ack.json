@@ -1,0 +1,1 @@
+{"type":"ack","request_id":"s-2","result":{"setting":{"key":"emza.core.locale","value":"ja","source":{"kind":"scope","scopes":["user"]},"reason":"most_specific","reset":{"clear":["user"]},"layers":[{"scope":"user","outcome":"used"}],"version":1,"changed":true,"apply":"applied"}}}

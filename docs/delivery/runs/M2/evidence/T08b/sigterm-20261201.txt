@@ -1,0 +1,8 @@
+PASS  socket mode (600)
+PASS  exit code after SIGTERM (0)
+PASS  socket removed (removed)
+PASS  provider reaped (0)
+PASS  stable without provider: exit (78)
+PASS  stable without provider: names EMZA_PROVIDER (ok)
+PASS  mock on stable: exit (78)
+DAEMON-SIGTERM-CHECK: PASS

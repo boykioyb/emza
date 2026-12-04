@@ -1,0 +1,15 @@
+crate: 30 node, 89 cạnh, 13 rule cấm, max depth 3
+delivery: 64 node, 171 cạnh (6 mềm)
+POC đợt 1: P01 P08 P10 P14
+POC đợt 2: P02 P03 P09 P11 P13
+POC đợt 3: P04 P06 P15 P16
+POC đợt 4: P05 P07
+POC đợt 5: P12
+Nhánh tài nguyên user: P02.real P03.real P04.real P05.real P07.real P11.remote P12.remote
+USER-accounts-spend: gate khai báo M3, milestone sớm nhất phụ thuộc cứng = M3
+USER-hardware-p11: gate khai báo M5, milestone sớm nhất phụ thuộc cứng = M5
+Cạnh mềm: M1->~P02.real M1->~P03.real M1->~P04.real M1->~P05.real M1->~P11.remote M1->~P12.remote
+Cạnh bắt buộc: 7 node gate, 57 cạnh trực tiếp; M1 cứng tới 16 POC cơ sở
+QA order 1..16 là topological order hợp lệ
+RESULT: PASS (không cycle, không cạnh bị cấm, tên đều đã khai báo, policy gate USER đúng, đủ cạnh bắt buộc theo gate)
+exit=0

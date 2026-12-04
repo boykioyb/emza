@@ -1,0 +1,4 @@
+[
+  {"type":"thread.list","request_id":"q-1","group_id":"g-1","kind":"roots","limit":50},
+  {"type":"thread.list","request_id":"q-2","kind":"children","parent_id":"t-day","before":"1764633600000:t-a"}
+]

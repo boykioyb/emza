@@ -1,0 +1,2 @@
+0  python3 -I probe.py <codex 0.173.0> log-proxy.py result-default.json
+0  python3 -I probe.py <codex 0.173.0> log-proxy.py result-features-off.json --cases pkg-direct,pkg-log,pkg-deny --features-off

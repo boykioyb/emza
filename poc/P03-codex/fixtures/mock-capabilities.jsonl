@@ -1,0 +1,3 @@
+{"send":{"id":5,"method":"modelProvider/capabilities/read","params":{}}}
+{"receive":{"method":"remoteControl/status/changed","params":{"installationId":"fixture-installation","serverName":"fixture-server","status":"disabled"}}}
+{"receive":{"id":5,"result":{"imageGeneration":false,"webSearch":true}}}

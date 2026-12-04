@@ -1,0 +1,30 @@
+# Package manifest of the first-party Codex provider (ADR-0021, manifest_version 1; M3-T13).
+# Publisher `emza` is reserved for first-party packages loaded from the built-in directory.
+# M3-T14 seeds this package into the registry and owns the two decisions below.
+
+manifest_version = 1
+id = "emza/codex"
+version = "0.0.0"
+sdk = "^1"
+type = "provider"
+# Must equal `hello.provider` (`PROVIDER_NAME` in src/adapter.rs).
+provider_name = "codex"
+description = "Codex (OpenAI) provider through `codex app-server`. Not run against a real account yet."
+
+# DECISION FOR M3-T14 (Q4, needs Quan's review): channels. Fail-closed until then: no `stable`.
+# The mock-only-in-dev/test gate of ADR-0015 #7 is a separate condition and is not touched here.
+channels = ["dev", "test"]
+
+entrypoint = "bin/emza-providers-codex"
+
+# What the host grants: run a provider session. Meaning is defined by the host from M3 on.
+capabilities = ["provider.run"]
+
+# The binary the package ships is `emza-providers-codex` (this crate). The `codex` CLI itself is
+# NOT shipped: the host passes its absolute path as `--codex-bin` (see README).
+[[files]]
+path = "bin/emza-providers-codex"
+# PLACEHOLDER, not a real digest. M3-T14 computes the SHA-256 of the built binary at seed time
+# (ADR-0021 section 2). Sixty-four zeros never match a real file, so until it is seeded the
+# package fails the hash check instead of running unverified.
+sha256 = "0000000000000000000000000000000000000000000000000000000000000000"

@@ -1,0 +1,18 @@
+[package]
+name = "emza-sdk"
+description = "Provider/plugin SDK contract: capabilities and stdio protocol types. No Tokio, no anyhow."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+base64.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

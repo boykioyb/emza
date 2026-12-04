@@ -1,0 +1,4 @@
+# Engineering standards — normative baseline v1.1
+Các quy định MUST là bắt buộc; SHOULD được phép ngoại lệ có ADR; MAY tùy chọn. Đây là chuẩn đề xuất để triển khai, không phải kết quả POC. M0 xác minh dependency, M1 kiểm chứng khả năng nền tảng; M2 thực thi bằng CI. Không tạo crate rỗng chỉ để khớp sơ đồ. Thay đổi ranh giới hoặc chuẩn MUST cần ADR và review; thay đổi mục tiêu, stack chính, quyền hoặc chi phí cần user approval.
+
+Thứ tự đọc: repository-layout → architecture-rules → rust-conventions → persistence → protocol-events → runtime-concurrency → ui-conventions → plugin-conventions → security-observability → testing-ci → git-delivery → review-checklist. Các chuẩn này bổ sung, không thay thế product requirements. Adaptive Execution vẫn là mặc định; không bắt buộc ngân sách token cứng mỗi task.

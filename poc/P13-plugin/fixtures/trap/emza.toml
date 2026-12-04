@@ -1,0 +1,5 @@
+id = "org.fixture.trap"
+publisher = "fixture"
+version = "0.1.0"
+sdk = 1
+entrypoint = "guest.wat"

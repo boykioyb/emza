@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emza mẫu 1x</title>
+<style>
+@font-face { font-family: "InterV"; src: url(data:font/ttf;base64,__INTER__) format("truetype"); font-weight: 100 900; } /* secret-scan:allow: InterVariable font data (OFL), not a key */
+@font-face { font-family: "PlexMono"; src: url(data:font/ttf;base64,__PLEX__) format("truetype"); font-weight: 400; } /* secret-scan:allow: IBM Plex Mono font data (OFL), not a key */
+/* Chỉ dùng token sáng của rune-theme-opencode (theme.json) và font của nó. */
+:root {
+  --bg-base: #f8f8f8;        /* background-base */
+  --surface: #ffffff;        /* surface-strong */
+  --raised: #f3f3f3;         /* surface-raised-base */
+  --inset: #ebebeb;          /* surface-inset-base */
+  --hover: #ededed;          /* background-weak */
+  --selected: #e8e8e8;       /* border-weaker-base, dùng làm nền hàng chọn */
+  --text-strong: #171717;    /* text-strong */
+  --text-base: #6f6f6f;      /* text-base */
+  --text-weak: #8f8f8f;      /* text-weak */
+  --icon: #8f8f8f;           /* icon-base */
+  --border-weak: #dbdbdb;    /* border-weak-base */
+  --border-weaker: #e8e8e8;  /* border-weaker-base */
+  --primary: #1d1917;        /* button-primary-base */
+  --interactive: #034cff;    /* cobalt-light-9 */
+  --success: #0abe00;        /* icon-success-base */
+  --warning: #92400e;        /* theme.warning của app (lấy từ ảnh Lô 18, sau fallback AA) */
+  --danger: #b82d35;         /* theme.danger của app (lấy từ ảnh Lô 18) */
+  --code-ink: #166c11;       /* markdown-code */
+  --pink: #cd1d8d; --cyan: #0894b3; --purple: #8445bc; --orange: #ed5f00; --mint: #147d6f; --lime: #5d770d; /* avatar-text-* */
+  --shadow-xs: 0 1px 2px -0.5px #0000000a, 0 0.5px 1.5px 0 #00000006, 0 1px 3px 0 #0000000d;
+  --page: #d9d9d9;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--page); color: var(--text-strong); }
+body { font-family: "InterV", -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased; font-size: 14px; }
+.page { padding: 24px 16px 48px; }
+.intro { max-width: 1108px; margin: 0 auto 20px; font-size: 14px; line-height: 22px; color: #2b2b2b; }
+.intro h1 { font-size: 20px; line-height: 28px; margin: 0 0 6px; font-weight: 650; }
+.intro p { margin: 0 0 6px; }
+.controls { max-width: 1108px; margin: 0 auto 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+.controls button { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 6px; border: 1px solid #c1c0c0; background: #fff; color: #171717; cursor: pointer; }
+.controls button[aria-pressed="true"] { background: #171717; color: #fff; border-color: #171717; }
+.shot { margin: 0 auto 28px; width: max-content; }
+.label { font-size: 13px; font-weight: 600; color: #3b3b3b; margin: 0 0 8px; }
+.label span { font-weight: 400; color: #6f6f6f; }
+.scroller { overflow-x: auto; max-width: 100%; }
+.fit .frame-wrap { zoom: var(--fit, 1); }
+.pair { display: flex; gap: 24px; align-items: flex-start; }
+img.before { width: 1108px; height: 716px; display: block; border-radius: 10px; box-shadow: 0 10px 30px #0000002a; }
+
+/* Cửa sổ app 1108×716 ở 1x */
+.win { width: 1108px; height: 716px; background: var(--bg-base); border-radius: 10px; position: relative; overflow: hidden; box-shadow: 0 10px 30px #0000002a, 0 0 0 0.5px #00000040; display: flex; }
+.lights { position: absolute; left: 18px; top: 18px; display: flex; gap: 8px; }
+.lights i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+.lights i:nth-child(1) { background: #ff5f57; } .lights i:nth-child(2) { background: #febc2e; } .lights i:nth-child(3) { background: #28c840; }
+svg.ic { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+.side { width: 248px; flex: none; padding: 48px 8px 10px; display: flex; flex-direction: column; }
+.side .toggle { position: absolute; left: 216px; top: 15px; color: var(--icon); }
+.proj { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 8px; border-radius: 6px; font-weight: 600; font-size: 14px; }
+.proj .chev { margin-left: auto; color: var(--icon); }
+.nav { margin-top: 6px; }
+.row { display: flex; align-items: center; gap: 10px; height: 30px; padding: 0 8px; border-radius: 6px; font-size: 14px; color: var(--text-strong); }
+.row .ic { color: var(--icon); }
+.row .kbd { margin-left: auto; font-size: 12px; color: var(--text-weak); }
+.row.sel { background: var(--selected); font-weight: 500; }
+.row .dot { margin-left: auto; width: 7px; height: 7px; border-radius: 50%; background: var(--interactive); }
+.sec { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--text-weak); padding: 18px 8px 6px; }
+.badge { width: 18px; height: 18px; border-radius: 5px; color: #fff; font-size: 11px; font-weight: 650; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.badge.lg { width: 20px; height: 20px; font-size: 12px; }
+.side .foot { margin-top: auto; }
+
+.panel { position: absolute; left: 256px; top: 8px; right: 8px; bottom: 8px; background: var(--surface); border: 1px solid var(--border-weaker); border-radius: 10px; box-shadow: var(--shadow-xs); display: flex; flex-direction: column; overflow: hidden; }
+.bar { height: 44px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 18px; }
+.crumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-base); }
+.crumb .sep { color: #c7c7c7; }
+.crumb .badge { width: 16px; height: 16px; font-size: 10px; border-radius: 4px; }
+.bar .grow { flex: 1; }
+.ghost { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 6px; font-size: 13px; color: var(--text-strong); }
+.ghost .ic { color: var(--icon); width: 15px; height: 15px; }
+.ghost.hov { background: var(--hover); }
+.iconbtn { width: 28px; height: 28px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; color: var(--icon); }
+
+.scroll { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+.col { width: 640px; margin: 0 auto; }
+.head { padding: 18px 0 16px; }
+.head h2 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 650; letter-spacing: -0.01em; }
+.head .meta { margin-top: 4px; font-size: 13px; color: var(--text-base); }
+
+
+.composer-wrap { flex: none; padding: 0 0 10px; margin-top: 14px; }
+.msg .txt.dim { color: var(--text-base); }
+.chips { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin-top: 2px; }
+.chips .chip { margin-top: 0; }
+.chips.ind { margin: 2px 0 0 40px; }
+.fill { flex: 1; }
+.event { display: flex; align-items: center; gap: 12px; font-size: 13px; line-height: 20px; color: var(--text-base); padding: 6px 0 0; }
+.event .evi { width: 28px; height: 20px; display: inline-flex; align-items: center; justify-content: center; color: var(--icon); flex: none; }
+.event .evi .ic { width: 14px; height: 14px; }
+.lead { display: flex; align-items: center; gap: 12px; padding: 8px 0 0; font-size: 14px; line-height: 20px; color: var(--text-base); }
+.lead .badge { width: 28px; height: 28px; border-radius: 7px; font-size: 13px; }
+.lead b { font-weight: 600; color: var(--text-strong); }
+.composer { background: var(--surface); border: 1px solid var(--border-weak); border-radius: 12px; box-shadow: var(--shadow-xs); padding: 12px 12px 8px 14px; }
+.composer .ph { font-size: 14px; line-height: 22px; color: var(--text-weak); height: 44px; }
+.composer .tools { display: flex; align-items: center; gap: 8px; }
+.composer .tools .iconbtn { margin-left: -6px; }
+.composer .ctx { font-size: 12px; color: var(--text-weak); }
+.composer .send { margin-left: auto; width: 28px; height: 28px; border-radius: 8px; background: var(--hover); color: #c7c7c7; display: inline-flex; align-items: center; justify-content: center; }
+.composer .send.on { background: var(--primary); color: #fff; }
+.status { flex: none; height: 28px; display: flex; align-items: center; padding: 0 16px; font-size: 12px; color: var(--text-weak); }
+.status .ok { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.status .ok i { width: 6px; height: 6px; border-radius: 50%; background: var(--success); display: block; }
+
+/* Tin kiểu Slack */
+.msgs { padding-top: 2px; }
+.msg { display: flex; gap: 12px; padding: 8px 0; }
+.msg .badge { width: 28px; height: 28px; border-radius: 7px; font-size: 13px; margin-top: 1px; }
+.msg .body { flex: 1; min-width: 0; }
+.msg .who { font-size: 14px; font-weight: 600; line-height: 20px; }
+.msg .who span { font-weight: 400; font-size: 12px; color: var(--text-weak); margin-left: 6px; }
+.msg .txt { font-size: 14px; line-height: 22px; margin-top: 1px; }
+.msg .txt p { margin: 0 0 6px; }
+.msg .txt ol { margin: 0 0 6px; padding-left: 20px; }
+.msg .txt li { margin: 1px 0; }
+.msg code { font-family: "PlexMono", ui-monospace, monospace; font-size: 12.5px; background: var(--inset); border-radius: 4px; padding: 1px 5px; }
+.msg pre { font-family: "PlexMono", ui-monospace, monospace; font-size: 12.5px; line-height: 19px; background: var(--bg-base); border: 1px solid var(--border-weaker); border-radius: 8px; padding: 10px 12px; margin: 4px 0 8px; color: #2b2b2b; }
+.msg .tools-line { font-size: 13px; color: var(--text-weak); display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; }
+.msg .tools-line .ic { width: 13px; height: 13px; }
+.msg .runmeta { font-size: 12px; color: var(--text-weak); margin-top: 4px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 6px; margin: 4px 0 0 -6px; border-radius: 6px; font-size: 13px; }
+.chip.hov { background: var(--hover); }
+.chip .ic { color: var(--interactive); width: 14px; height: 14px; }
+.chip b { font-weight: 600; color: var(--interactive); }
+.chip .m { color: var(--text-weak); margin-left: 2px; }
+.chip .go { color: var(--text-base); margin-left: 6px; display: inline-flex; align-items: center; gap: 2px; }
+.chip .go .ic { color: var(--icon); }
+/* Tệp đính kèm: thẻ hai dòng xếp ngang (owner chốt 2026-12-03) */
+.files { display: flex; flex-wrap: wrap; gap: 8px; }
+.msg .files { margin-top: 6px; }
+.file { display: flex; align-items: center; gap: 8px; width: 196px; height: 44px; padding: 0 4px 0 8px; border: 1px solid var(--border-weak); border-radius: 8px; background: var(--surface); }
+.file .fi { width: 28px; height: 28px; border-radius: 6px; background: var(--inset); display: inline-flex; align-items: center; justify-content: center; color: var(--icon); flex: none; }
+.file .fi .ic { width: 14px; height: 14px; }
+.file.bad .fi { color: var(--danger); }
+.file .tx { min-width: 0; flex: 1; }
+.file .nm { font-size: 13px; font-weight: 600; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.file .sub { font-size: 12px; line-height: 16px; color: var(--text-base); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.file.bad .sub { color: var(--danger); }
+.file .x { width: 24px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; color: var(--icon); flex: none; }
+.file .x .ic { width: 14px; height: 14px; }
+.composer .files { margin-bottom: 8px; }
+.composer .note { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: var(--warning); margin: -2px 0 8px; }
+.composer .note .ic { width: 13px; height: 13px; }
+.daysep { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-weak); margin: 2px 0 4px; }
+.daysep::before, .daysep::after { content: ""; flex: 1; height: 1px; background: var(--border-weaker); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="intro">
+    <h1>Mẫu giao diện Emza ở đúng màn của bạn</h1>
+    <p>Cửa sổ 1108×716, giao diện sáng, màn 1x. Mẫu chỉ dùng thứ Rune đang có: token sáng của theme OpenCode (<code>theme.json</code>) và font Inter, IBM Plex Mono. Khác bản hiện tại ở bố cục và thứ bậc chữ, không ở màu hay font.</p>
+    <p><b>Bỏ thread con</b> (owner chốt 2026-12-03): group theo ngày thay cho thread theo ngày. Thanh trên không còn nút "Thread con", dòng thời gian không còn liên kết thread con, không đâu đếm "N thread con". "Group mới" điền sẵn ngày hôm nay.</p>
+    <p><b>Leader nhận thread</b> (owner chốt 2026-12-03): ngay sau dòng "Bạn tạo thread này", avatar của bot và chữ "Leader nhận thread này", ở mọi thread. Đây là cách hiển thị: M2 có một bot trả lời mọi thread, chưa có dữ liệu giao việc (Leader thật của project ở M3).</p>
+    <p><b>Một khuôn cho mọi thread</b>, trống hay dài: tiêu đề lớn và dòng phụ; rồi dòng thời gian (dòng sự kiện "Bạn tạo thread", hàng Leader, rồi các tin theo thứ tự thời gian); rồi composer. Thread trống chỉ là dòng thời gian mới có một hàng.</p>
+    <p><b>Neo top, composer ghim đáy</b> (owner chốt 2026-12-03): tiêu đề và dòng thời gian bắt đầu từ trên; composer luôn ở đáy khung. Thread ngắn thì khoảng trống nằm giữa hàng cuối và composer; nội dung dài thì cuộn phía trên composer.</p>
+    <p><b>Tệp đính kèm xếp ngang</b> (owner chốt 2026-12-03, màn 3): mỗi tệp là một thẻ hai dòng rộng 196, viền xám nhạt như nhau ở mọi trạng thái; dòng dưới là cỡ tệp hoặc trạng thái, chữ đỏ khi tệp không gửi được. Cảnh báo provider chỉ một dòng cho cả composer.</p>
+    <p>Giữ từ bản trước: bỏ icon trùng; huy hiệu nền đặc chữ trắng; chữ đọc 14 px, chữ phụ đậm hơn.</p>
+  </div>
+  <div class="controls" role="group" aria-label="Cách xem">
+    <button type="button" id="b-real" aria-pressed="true">Kích thước thật (1x)</button>
+    <button type="button" id="b-fit" aria-pressed="false">Vừa khung</button>
+  </div>
+  <div id="frames">
+
+  <div class="shot">
+    <div class="label">1. Thread trống vừa tạo trong group theo ngày <span>(cùng khuôn với màn 2; neo top, composer ghim đáy; hàng Leader ngay sau dòng tạo)</span></div>
+    <div class="scroller"><div class="frame-wrap"><div class="pair">
+      <div>
+        <div class="label"><span>Mẫu</span></div>
+        <div class="win">
+          <div class="lights"><i></i><i></i><i></i></div>
+          <aside class="side">
+            <span class="toggle"><svg class="ic" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></span>
+            <div class="proj"><span class="badge lg" style="background:var(--pink)">E</span>Emza<svg class="ic chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+            <div class="nav">
+              <div class="row"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Tìm<span class="kbd">⌘K</span></div>
+              <div class="row"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Group mới</div>
+            </div>
+            <div class="sec">Group</div>
+            <div class="row sel"><span class="badge" style="background:var(--cyan)">0</span>03-12-2026</div>
+            <div class="row"><span class="badge" style="background:var(--purple)">1</span>123123</div>
+            <div class="foot"><div class="row"><svg class="ic" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>Cài đặt<span class="kbd">⌘,</span></div></div>
+          </aside>
+          <section class="panel">
+            <div class="bar">
+              <div class="crumb"><span class="badge" style="background:var(--pink)">E</span>Emza<span class="sep">/</span><span class="badge" style="background:var(--cyan)">0</span>03-12-2026</div>
+              <div class="grow"></div>
+              <span class="iconbtn"><svg class="ic" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg></span>
+            </div>
+            <div class="scroll">
+                            <div class="col head">
+                <h2>13123</h2>
+                <div class="meta">Trong 03-12-2026 · chưa có tin</div>
+              </div>
+              <div class="col msgs">
+                <div class="event"><span class="evi"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg></span>Bạn tạo thread này hôm nay lúc 14:02</div>
+                <div class="lead"><span class="badge" style="background:var(--orange)">L</span><span><b>Leader</b> nhận thread này</span></div>
+              </div>
+              <div class="fill"></div>
+              <div class="col composer-wrap">
+                <div class="composer">
+                  <div class="ph">Gửi tin đầu tiên vào 13123…</div>
+                  <div class="tools">
+                    <span class="iconbtn"><svg class="ic" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></span>
+                    <span class="ctx">Ngữ cảnh: chưa rõ</span>
+                    <span class="send"><svg class="ic" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="status">Dữ liệu mô phỏng<span class="ok"><i></i>Đã kết nối</span></div>
+          </section>
+        </div>
+      </div>
+      <div>
+        <div class="label"><span>Hiện tại (ảnh bạn gửi, lúc còn thread con)</span></div>
+        <img class="before" src="data:image/png;base64,__BEFORE__" alt="Bản hiện tại: thread trống có hai thread con">
+      </div>
+    </div></div></div>
+  </div>
+
+    <div class="shot">
+    <div class="label">2. Thread có nội dung <span>(dòng tạo, hàng Leader, rồi tin kiểu Slack và markdown)</span></div>
+    <div class="scroller"><div class="frame-wrap">
+      <div class="win">
+        <div class="lights"><i></i><i></i><i></i></div>
+        <aside class="side">
+          <span class="toggle"><svg class="ic" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></span>
+          <div class="proj"><span class="badge lg" style="background:var(--pink)">E</span>Emza<svg class="ic chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+          <div class="nav">
+            <div class="row"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Tìm<span class="kbd">⌘K</span></div>
+            <div class="row"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Group mới</div>
+          </div>
+          <div class="sec">Group</div>
+          <div class="row sel"><span class="badge" style="background:var(--cyan)">T</span>Thiết kế shell</div>
+          <div class="row"><span class="badge" style="background:var(--orange)">B</span>Báo cáo tuần<span class="dot"></span></div>
+          <div class="row"><span class="badge" style="background:var(--purple)">日</span>日本語のテスト</div>
+          <div class="foot"><div class="row"><svg class="ic" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>Cài đặt<span class="kbd">⌘,</span></div></div>
+        </aside>
+        <section class="panel">
+          <div class="bar">
+            <div class="crumb"><span class="badge" style="background:var(--pink)">E</span>Emza<span class="sep">/</span><span class="badge" style="background:var(--cyan)">T</span>Thiết kế shell</div>
+            <div class="grow"></div>
+            <span class="iconbtn"><svg class="ic" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg></span>
+          </div>
+          <div class="scroll">
+                        <div class="col head">
+              <h2>Dựng khung cho workspace</h2>
+              <div class="meta">Trong Thiết kế shell · 3 tin · cập nhật 09:04</div>
+            </div>
+            <div class="col msgs">
+              <div class="event"><span class="evi"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg></span>Bạn tạo thread này hôm nay lúc 08:58</div>
+              <div class="lead"><span class="badge" style="background:var(--orange)">L</span><span><b>Leader</b> nhận thread này</span></div>
+              <div class="msg">
+                <span class="badge" style="background:var(--primary)">B</span>
+                <div class="body">
+                  <div class="who">Bạn<span>09:00</span></div>
+                  <div class="txt">Dựng khung cho workspace: sidebar, feed của group và màn thread. Ưu tiên chạy ổn ở màn 1x.</div>
+                </div>
+              </div>
+              <div class="msg">
+                <span class="badge" style="background:var(--orange)">L</span>
+                <div class="body">
+                  <div class="who">Leader<span>09:01</span></div>
+                  <div class="txt">
+                    <p>Mình chia làm ba phần:</p>
+                    <ol>
+                      <li><b>Sidebar</b>: bộ chuyển dự án và danh sách group.</li>
+                      <li><b>Feed</b>: thread theo ngày, nạp thêm bằng <code>ThreadPager</code>.</li>
+                      <li><b>Thread</b>: tin kiểu Slack, composer ghim đáy.</li>
+                    </ol>
+<pre>let page = client.list_threads_page(group, None, 50)?;</pre>
+                  </div>
+                  <span class="tools-line">Đã dùng 2 công cụ<svg class="ic" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
+                  <div class="runmeta">0,9 s · 165 token (đo được) · 2 bước</div>
+                </div>
+              </div>
+              <div class="msg">
+                <span class="badge" style="background:var(--primary)">B</span>
+                <div class="body">
+                  <div class="who">Bạn<span>09:04</span></div>
+                  <div class="txt">Ok, làm phần feed trước.</div>
+                </div>
+              </div>
+            </div>
+            <div class="fill"></div>
+            <div class="col composer-wrap">
+              <div class="composer">
+                <div class="ph">Trả lời trong thread…</div>
+                <div class="tools">
+                  <span class="iconbtn"><svg class="ic" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></span>
+                  <span class="ctx">Ngữ cảnh: chưa rõ</span>
+                  <span class="send"><svg class="ic" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="status">Dữ liệu mô phỏng<span class="ok"><i></i>Đã kết nối</span></div>
+        </section>
+      </div>
+    </div></div>
+  </div>
+
+
+  <div class="shot">
+    <div class="label">3. Tệp đính kèm xếp ngang <span>(thẻ hai dòng dưới tin đã gửi và trong composer; đủ các trạng thái: đã lưu, đang tải, quá lớn, lỗi)</span></div>
+    <div class="scroller"><div class="frame-wrap">
+      <div class="win">
+        <div class="lights"><i></i><i></i><i></i></div>
+        <aside class="side">
+          <span class="toggle"><svg class="ic" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></span>
+          <div class="proj"><span class="badge lg" style="background:var(--pink)">E</span>Emza<svg class="ic chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+          <div class="nav">
+            <div class="row"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Tìm<span class="kbd">⌘K</span></div>
+            <div class="row"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Group mới</div>
+          </div>
+          <div class="sec">Group</div>
+          <div class="row sel"><span class="badge" style="background:var(--cyan)">0</span>03-12-2026</div>
+          <div class="row"><span class="badge" style="background:var(--purple)">1</span>123123</div>
+          <div class="foot"><div class="row"><svg class="ic" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>Cài đặt<span class="kbd">⌘,</span></div></div>
+        </aside>
+        <section class="panel">
+          <div class="bar">
+            <div class="crumb"><span class="badge" style="background:var(--pink)">E</span>Emza<span class="sep">/</span><span class="badge" style="background:var(--cyan)">0</span>03-12-2026</div>
+            <div class="grow"></div>
+            <span class="iconbtn"><svg class="ic" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg></span>
+          </div>
+          <div class="scroll">
+            <div class="col head">
+              <h2>Báo cáo quý 3</h2>
+              <div class="meta">Trong 03-12-2026 · 1 tin · cập nhật 10:03</div>
+            </div>
+            <div class="col msgs">
+              <div class="event"><span class="evi"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg></span>Bạn tạo thread này hôm nay lúc 10:02</div>
+              <div class="lead"><span class="badge" style="background:var(--orange)">L</span><span><b>Leader</b> nhận thread này</span></div>
+              <div class="msg">
+                <span class="badge" style="background:var(--primary)">B</span>
+                <div class="body">
+                  <div class="who">Bạn<span>10:03</span></div>
+                  <div class="txt">Tóm tắt giúp mình báo cáo này, kèm ảnh bảng số liệu.</div>
+                  <div class="files"><div class="file"><span class="fi"><svg class="ic" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span><div class="tx"><div class="nm">Báo cáo quý 3.pdf</div><div class="sub">1,2 MB</div></div></div><div class="file"><span class="fi"><svg class="ic" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span><div class="tx"><div class="nm">ảnh-chụp-màn-hình.png</div><div class="sub">340 KB</div></div></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="fill"></div>
+            <div class="col composer-wrap">
+              <div class="composer">
+                <div class="files"><div class="file"><span class="fi"><svg class="ic" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span><div class="tx"><div class="nm">Báo cáo quý 3.pdf</div><div class="sub">1,2 MB</div></div><span class="x"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span></div><div class="file"><span class="fi"><svg class="ic" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span><div class="tx"><div class="nm">ảnh-chụp-màn-hình.png</div><div class="sub">340 KB</div></div><span class="x"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span></div><div class="file"><span class="fi"><svg class="ic" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span><div class="tx"><div class="nm">doanh-thu-thang-12.xlsx</div><div class="sub">Đang tải 37%</div></div><span class="x"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span></div><div class="file bad"><span class="fi"><svg class="ic" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><div class="tx"><div class="nm">video-hop-nhom.mov</div><div class="sub">25 MB, quá 20 MB</div></div><span class="x"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span></div><div class="file bad"><span class="fi"><svg class="ic" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><div class="tx"><div class="nm">ghi-chu.txt</div><div class="sub">Không tìm thấy tệp</div></div><span class="x"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span></div></div>
+                <div class="note"><svg class="ic" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>Provider có thể không đọc được tệp đính kèm</div>
+                <div class="ph">Trả lời trong thread…</div>
+                <div class="tools">
+                  <span class="iconbtn"><svg class="ic" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></span>
+                  <span class="ctx">Ngữ cảnh: chưa rõ</span>
+                  <span class="send"><svg class="ic" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="status">Dữ liệu mô phỏng<span class="ok"><i></i>Đã kết nối</span></div>
+        </section>
+      </div>
+    </div></div>
+  </div>
+
+  </div>
+</div>
+<script>
+(function () {
+  var real = document.getElementById("b-real"), fit = document.getElementById("b-fit"), frames = document.getElementById("frames");
+  function apply(isFit) {
+    real.setAttribute("aria-pressed", String(!isFit));
+    fit.setAttribute("aria-pressed", String(isFit));
+    frames.classList.toggle("fit", isFit);
+    if (isFit) {
+      document.querySelectorAll(".frame-wrap").forEach(function (w) {
+        w.style.zoom = 1;
+        var need = w.scrollWidth, have = w.parentElement.clientWidth;
+        w.style.zoom = Math.min(1, have / need);
+      });
+    } else {
+      document.querySelectorAll(".frame-wrap").forEach(function (w) { w.style.zoom = 1; });
+    }
+  }
+  real.addEventListener("click", function () { apply(false); });
+  fit.addEventListener("click", function () { apply(true); });
+  window.addEventListener("resize", function () { if (frames.classList.contains("fit")) apply(true); });
+})();
+</script>
+</body>
+</html>

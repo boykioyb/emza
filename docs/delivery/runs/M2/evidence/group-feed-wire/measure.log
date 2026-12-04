@@ -1,0 +1,44 @@
+# command: cargo test --locked -p emza-storage --test feed --release -- --ignored --nocapture
+# commit:  d0a9b85154bfe9016177883689caf0607e65a504
+     Running tests/feed.rs (target/release/deps/feed-63cf500ff804ac58)
+
+running 1 test
+group.list, 201 groups / 45 000 threads, limit 100: 3 pages, 6.729959ms total, 2.243319ms per page, 4.570542ms slowest page
+roots of one group, 20 000 roots, limit 50: 401 pages, 1.018123101s total, 2.53896ms per page, 8.865667ms slowest page
+children of one parent, 5 000 children, limit 50: 100 pages, 57.325914ms total, 573.259µs per page, 651.5µs slowest page
+plan (roots): SEARCH t USING INDEX thread_by_group (group_id=?)
+plan (roots): CORRELATED SCALAR SUBQUERY 1
+plan (roots): SEARCH r USING COVERING INDEX run_by_thread (thread_id=?)
+plan (roots): CORRELATED SCALAR SUBQUERY 2
+plan (roots): SEARCH c USING COVERING INDEX thread_by_parent (parent_id=?)
+plan (roots): CORRELATED SCALAR SUBQUERY 3
+plan (roots): SEARCH r USING INDEX run_by_thread_created (thread_id=?)
+plan (roots): USE TEMP B-TREE FOR ORDER BY
+plan (children): SEARCH t USING INDEX thread_by_parent (parent_id=?)
+plan (children): CORRELATED SCALAR SUBQUERY 1
+plan (children): SEARCH r USING COVERING INDEX run_by_thread (thread_id=?)
+plan (children): CORRELATED SCALAR SUBQUERY 2
+plan (children): SEARCH c USING COVERING INDEX thread_by_parent (parent_id=?)
+plan (children): CORRELATED SCALAR SUBQUERY 3
+plan (children): SEARCH r USING INDEX run_by_thread_created (thread_id=?)
+plan (children): USE TEMP B-TREE FOR ORDER BY
+plan (groups): CO-ROUTINE p
+plan (groups): SCAN g
+plan (groups): CORRELATED SCALAR SUBQUERY 1
+plan (groups): SEARCH t USING COVERING INDEX thread_by_group (group_id=?)
+plan (groups): CORRELATED SCALAR SUBQUERY 1
+plan (groups): SEARCH t USING COVERING INDEX thread_by_group (group_id=?)
+plan (groups): CORRELATED SCALAR SUBQUERY 1
+plan (groups): SEARCH t USING COVERING INDEX thread_by_group (group_id=?)
+plan (groups): USE TEMP B-TREE FOR ORDER BY
+plan (groups): SCAN p
+plan (groups): SEARCH g USING INDEX sqlite_autoindex_grp_1 (id=?)
+plan (groups): CORRELATED SCALAR SUBQUERY 3
+plan (groups): SEARCH t USING INDEX thread_by_group (group_id=?)
+plan (groups): CORRELATED SCALAR SUBQUERY 4
+plan (groups): SEARCH t USING INDEX thread_by_group (group_id=?)
+test measure_the_pages_over_20000_threads ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 4.43s
+
+# exit=0

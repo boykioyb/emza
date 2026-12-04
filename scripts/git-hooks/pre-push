@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# pre-push: secret scan + local CI gate must pass before anything leaves this machine (M2-T01c, ADR-0016).
+# Bypass is deliberate and visible: git push --no-verify (do not use for shared branches).
+set -uo pipefail
+root="$(git rev-parse --show-toplevel)"
+cd "$root" || exit 1
+echo "pre-push: secret-scan"
+scripts/secret-scan.sh || { echo "pre-push: BLOCKED by secret scan" >&2; exit 1; }
+echo "pre-push: ci-local"
+scripts/ci-local.sh || { echo "pre-push: BLOCKED by ci-local" >&2; exit 1; }

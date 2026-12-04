@@ -1,0 +1,19 @@
+[package]
+name = "emza-p09-pty"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99.1"
+publish = false
+
+[workspace]
+
+[dependencies]
+nix = { version = "=0.28.0", features = ["fs", "signal", "user"] }
+portable-pty = "=0.9.0"
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+tokio = { version = "=1.54.1", features = ["rt", "macros", "net", "io-util", "signal", "sync", "time"] }
+vt100 = "=0.18.1"
+
+[dev-dependencies]
+tempfile = "=3.27.0"

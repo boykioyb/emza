@@ -1,0 +1,17 @@
+[package]
+name = "emza-supervisor"
+description = "Parent process of the local daemon: health polling, restart by exit code, crash-loop breaker."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+emza-client.workspace = true
+emza-protocol.workspace = true
+emza-telemetry.workspace = true
+nix.workspace = true
+
+[lints]
+workspace = true

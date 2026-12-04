@@ -1,0 +1,6 @@
+# check-mutate.py (on 41e4c63): scripts/dev-desktop.sh --check must FAIL on each
+R143/ui-ignores-the-ack: CAUGHT (--check FAIL, 3 of 3 scenarios) thread 'chat::tests_live_daemon::t16c_real_daemon_round_trip_through_the_composer' (18238413) panicked at apps/desktop/src/chat/tests_live_daemon.rs:428:13:
+R143/rename-sent-with-swapped-arguments: CAUGHT (--check FAIL, 3 of 3 scenarios) thread 'chat::tests_live_daemon::t16c_real_daemon_round_trip_through_the_composer' (18240067) panicked at apps/desktop/src/chat/tests_live_daemon.rs:421:13:
+R143/name-shown-is-not-the-daemons: CAUGHT (--check FAIL, 3 of 3 scenarios) thread 'chat::tests_live_daemon::t16c_real_daemon_round_trip_through_the_composer' (18241692) panicked at apps/desktop/src/chat/tests_live_daemon.rs:333:5:
+
+# result: 3/3 caught

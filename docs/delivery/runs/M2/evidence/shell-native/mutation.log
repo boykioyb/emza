@@ -1,0 +1,39 @@
+# mutate.py, ids L15/* (on 36e96d7)
+L15/avatar-tint-from-name: CAUGHT (test red) exit=101 first=components::avatar::tests::a_keyed_tint_follows_the_key_not_the_name total_red=3
+L15/avatar-two-tints: CAUGHT (test red) exit=101 first=components::avatar::tests::a_keyed_tint_follows_the_key_not_the_name total_red=2
+L15/avatar-letter-in-ink: CAUGHT (test red) exit=101 first=workspace::tests_screens::a_group_badge_keeps_its_tint_when_the_group_is_renamed total_red=1
+L15/avatar-ink-repeats: CAUGHT (test red) exit=101 first=components::avatar::tests::every_tint_reads_on_the_layers_and_the_letter_reads_on_its_tile total_red=2
+L15/find-row-does-nothing: CAUGHT (test red) exit=101 first=shell::tests_t28::t28_the_sidebar_find_row_opens_the_palette_on_its_field total_red=1
+L15/find-row-leaves-drawer-open: CAUGHT (test red) exit=101 first=shell::tests_t28::t28_the_sidebar_find_row_opens_the_palette_on_its_field total_red=1
+L15/badge-keyed-by-title: CAUGHT (test red) exit=101 first=workspace::tests_screens::a_group_badge_keeps_its_tint_when_the_group_is_renamed total_red=1
+L15/group-row-folder-icon: SURVIVED exit=0   # EQUIVALENT: the kit draws the avatar when both an avatar and an icon are given, so adding the icon changes nothing visible; replaced by L15/group-row-second-line (re-run below)
+L15/crumb-without-project: CAUGHT (test red) exit=101 first=chat::tests::t16c_fixture_chat_has_breadcrumb_header_and_unknown_status_bar total_red=5
+L15/crumb-last-step-not-bold: CAUGHT (test red) exit=101 first=shell::tests_t19::t19_thread_header_is_one_breadcrumb_with_the_project_first_and_no_tabs total_red=1
+L15/heading-on-every-row: CAUGHT (test red) exit=101 first=workspace::card::tests::a_heading_is_for_the_first_row_of_a_day_only total_red=4
+L15/right-time-is-creation: CAUGHT (test red) exit=101 first=workspace::card::tests::the_name_says_what_the_row_shows_and_when_it_was_made total_red=2
+L15/child-link-no-surface: CAUGHT (test red) exit=101 first=workspace::tests_screens::a_child_thread_in_a_chat_is_a_link_row_with_a_hook_and_a_chevron total_red=1
+L15/yesterday-as-days: CAUGHT (test red) exit=101 first=workspace::time::tests::ago_reads_minutes_hours_yesterday_days_then_the_date total_red=1
+L15/hours-as-half-hours: CAUGHT (test red) exit=101 first=workspace::card::tests::the_name_says_what_the_row_shows_and_when_it_was_made total_red=4
+L15/times-never-tick: MUTATION DOES NOT APPLY (0 matches)   # the anchor changed with the wall-clock tick (36e96d7); re-run below
+L15/bot-header-without-name: CAUGHT (test red) exit=101 first=components::message_bubble::tests::labels total_red=2
+L15/observed-in-english: CAUGHT (test red) exit=101 first=components::unknown::tests::observed_has_source_label total_red=5
+L15/unknown-context-as-number: CAUGHT (test red) exit=101 first=components::tests::t21_context_chip_is_one_dim_caption_line_saying_chua_ro total_red=3
+L15/meta-not-aligned: CAUGHT (test red) exit=101 first=chat::tests::lo15_bot_reply_has_a_one_line_dim_header_aligned_meta_and_dim_tools total_red=1
+L15/tools-line-bright: CAUGHT (test red) exit=101 first=chat::tests::lo15_bot_reply_has_a_one_line_dim_header_aligned_meta_and_dim_tools total_red=1
+
+# result: 19/20 caught
+
+# re-run of L15/times*
+# mutate.py, ids L15/* (on 36e96d7)
+L15/times-never-tick: CAUGHT (test red) exit=101 first=workspace::tests_screens::the_times_on_screen_move_on_each_minute_without_any_other_change total_red=1
+
+# result: 1/1 caught
+
+# re-run of L15/group-row*
+# mutate.py, ids L15/* (on 36e96d7)
+L15/group-row-second-line: CAUGHT (test red) exit=101 first=workspace::tests_screens::a_group_is_one_line_with_a_letter_badge total_red=1
+
+# result: 1/1 caught
+
+# final: 21 real mutants, 21 caught (19 in the first run + L15/times-never-tick and L15/group-row-second-line re-run),
+# 1 equivalent mutant replaced (L15/group-row-folder-icon), 0 survivors.

@@ -1,0 +1,20 @@
+$ env EMZA_GALLERY_REDUCED=0 target/debug/examples/gallery --theme dark --size 1280x1700 --scale 2 --snap docs/delivery/runs/M2/evidence/T31-ds-cleanup/snaps/gallery-dark.png --tree docs/delivery/runs/M2/evidence/T31-ds-cleanup/snaps/gallery-dark.tree.txt
+rune: 1 frames at 60 fps, gpu init 22.5 ms, first frame 115.82 ms, frame cpu mean 115.822 ms p50 115.822 p95 115.822 max 115.822, 1770 instances
+rune: frame cpu p99 115.822 ms, over budget 0 of 0 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 0 (the window draws none; forced cpu p50 0.000 p95 0.000 ms), layout nodes 419, glyphs 1578
+exit=0
+$ env EMZA_GALLERY_REDUCED=0 target/debug/examples/gallery --theme light --size 1280x1700 --scale 2 --snap docs/delivery/runs/M2/evidence/T31-ds-cleanup/snaps/gallery-light.png --tree docs/delivery/runs/M2/evidence/T31-ds-cleanup/snaps/gallery-light.tree.txt
+rune: 1 frames at 60 fps, gpu init 12.8 ms, first frame 101.81 ms, frame cpu mean 101.810 ms p50 101.810 p95 101.810 max 101.810, 1770 instances
+rune: frame cpu p99 101.810 ms, over budget 0 of 0 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 0 (the window draws none; forced cpu p50 0.000 p95 0.000 ms), layout nodes 419, glyphs 1578
+exit=0
+$ env EMZA_GALLERY_CONTRAST=high target/debug/examples/gallery --theme dark --size 1280x1700 --scale 2 --snap docs/delivery/runs/M2/evidence/T31-ds-cleanup/snaps/gallery-hc.png --tree docs/delivery/runs/M2/evidence/T31-ds-cleanup/snaps/gallery-hc.tree.txt
+rune: 1 frames at 60 fps, gpu init 12.9 ms, first frame 102.43 ms, frame cpu mean 102.426 ms p50 102.426 p95 102.426 max 102.426, 1773 instances
+rune: frame cpu p99 102.426 ms, over budget 0 of 0 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 0 (the window draws none; forced cpu p50 0.000 p95 0.000 ms), layout nodes 419, glyphs 1580
+exit=0
+$ env EMZA_GALLERY_DENSITY=compact target/debug/examples/gallery --theme light --size 1280x1700 --scale 2 --snap docs/delivery/runs/M2/evidence/T31-ds-cleanup/snaps/gallery-compact.png --tree docs/delivery/runs/M2/evidence/T31-ds-cleanup/snaps/gallery-compact.tree.txt
+rune: 1 frames at 60 fps, gpu init 12.9 ms, first frame 104.72 ms, frame cpu mean 104.723 ms p50 104.723 p95 104.723 max 104.723, 1766 instances
+rune: frame cpu p99 104.723 ms, over budget 0 of 0 frames after the first (16.67 ms a frame at 60 fps)
+rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 0 (the window draws none; forced cpu p50 0.000 p95 0.000 ms), layout nodes 419, glyphs 1574
+exit=0

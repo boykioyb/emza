@@ -1,0 +1,11 @@
+kit-math 0.0.0
+pulldown-cmark 0.13.6
+rune-highlights 0.0.1
+spin 0.9.9
+unicase 2.10.0
+wasmi 1.1.0
+wasmi_collections 1.1.0
+wasmi_core 1.1.0
+wasmi_ir 1.1.0
+wasmparser 0.239.0
+wasmparser 0.245.1

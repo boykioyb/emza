@@ -1,0 +1,24 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/main.rs (target/debug/deps/emza_desktop-5ca6cc3f829654a1)
+
+running 10 tests
+rune: a focusable button has no name a screen reader can say (give it El::label or El::labelled_by): shell/split/main-column/main-row/main-pane/poc-main/poc-insp-toggle (debug builds only; RUNE_A11Y_WARN=0 silences)
+rune: a focusable button has no name a screen reader can say (give it El::label or El::labelled_by): poc-root/poc-split-slot/shell/split/main-column/main-row/main-pane/poc-main/poc-insp-toggle (debug builds only; RUNE_A11Y_WARN=0 silences)
+grip at (257, 450) rect [254.0, 0.0, 6.0, 900.0]; under the pointer: [Some("sidebar-grip"), Some("poc-sidebar"), Some("pane-body"), Some("pane-content"), Some("sidebar-pane"), Some("split"), Some("shell")]
+test shell::tests_t25_poc::poc_narrow_window_puts_the_band_on_the_window_background ... ok
+test shell::tests_t25_poc::poc_peek_is_hover_only ... ok
+test shell::tests_t25_poc::poc_grip_is_a_tab_stop_with_arrow_steps ... ok
+POC row 8 dark=true Standard: card radius 12, border colour Some(Color { r: 0.028426038, g: 0.03071344, b: 0.038204364, a: 1.0 }); Emza border width 1 (kit card: 1)
+test shell::tests_t25_poc::poc_rail_beside_a_sidebarless_split_view_keeps_the_lights_clear ... ok
+test shell::tests_t25_poc::poc_titlebar_inset_tracks_the_chrome_insets ... ok
+test shell::tests_t25_poc::poc_pane_state_maps_the_prefs_ranges_and_collapses_on_a_deep_drag ... ok
+test shell::tests_t25_poc::poc_inspector_opens_through_pane_state ... ok
+test shell::tests_t25_poc::poc_docked_split_view_keeps_the_lights_clear ... ok
+test shell::tests_t25_poc::poc_band_drags_and_double_clicks ... ok
+POC row 8 dark=false Standard: card radius 12, border colour Some(Color { r: 0.701102, g: 0.72305524, b: 0.7681513, a: 1.0 }); Emza border width 1 (kit card: 1)
+POC row 8 dark=true High: card radius 12, border colour Some(Color { r: 1.0, g: 1.0, b: 1.0, a: 1.0 }); Emza border width 2 (kit card: 1)
+test shell::tests_t25_poc::poc_visuals_match_emza_except_the_hc_edge_width ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 154 filtered out; finished in 0.14s
+
+exit=0

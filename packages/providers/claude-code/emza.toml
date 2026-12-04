@@ -1,0 +1,20 @@
+# Manifest of the first-party package emza/claude-code (schema v1, ADR-0021, R2-41).
+# `[[files]]` (with SHA-256 of the entrypoint) is written when the package is seeded (M3-T14); until then
+# this file does not pass the host parser (`files` must list the entrypoint), on purpose: no placeholder hash.
+manifest_version = 1
+id = "emza/claude-code"
+version = "0.1.0"
+sdk = "^1"
+type = "provider"
+# Equals `hello.provider` (emza-providers-claude-code, PROVIDER_NAME).
+provider_name = "claude-code"
+# The channel decision is M3-T14 (plan Q4, needs owner approval). The build/profile gate of
+# ADR-0015 #7 still applies first; these are only the package's own claim.
+channels = ["dev", "test", "stable"]
+entrypoint = "emza-providers-claude-code"
+description = "Claude Code CLI (headless, stream-json) as an Emza provider. Needs the claude binary path and an account profile directory from the host."
+capabilities = ["provider.run"]
+
+# [[files]]
+# path = "emza-providers-claude-code"
+# sha256 = "<filled at seed, M3-T14>"

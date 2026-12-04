@@ -1,0 +1,4 @@
+{"expect":"initialize","result":{"codexHome":"<TMP_CODEX_HOME>","platformFamily":"unix","platformOs":"macos","userAgent":"fixture-client/0.173.0"}}
+{"expect":"initialized"}
+{"expect":"modelProvider/capabilities/read","result":{"imageGeneration":true,"webSearch":true}}
+{"expect":"thread/resume","error":{"code":-32600,"message":"thread not found: thread-gone"}}

@@ -1,0 +1,16 @@
+[package]
+name = "emza-providers-mock"
+description = "Dev/test mock provider replaying P02/P03 fixtures. Never a production fallback."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+emza-protocol.workspace = true
+emza-sdk.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

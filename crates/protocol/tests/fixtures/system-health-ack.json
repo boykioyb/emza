@@ -1,0 +1,1 @@
+{"type":"ack","request_id":"h-1","result":{"health":{"protocol":"emza.v1","daemon_version":"0.0.0","schema_version":5,"phase":"ready","admitting":true,"provider":"up","queue_depth":1,"queue_capacity":32,"last_tick_age_ms":7,"uptime_ms":86400123}}}

@@ -1,0 +1,27 @@
+# Visual direction rev 2 (M2-T10 polish, 2026-12-01)
+
+Mục tiêu: ngang mức demo opencode của Rune (`demo/opencode/session-light.png`, `rune-kit`). Dark là mặc định, light theo hệ điều hành. Token nằm ở `crates/design-system` (`Palette`, `Theme`, `Fonts`); view không hardcode hex. Component kit (Spinner, Badge, glyph, elevation, shadow) lấy từ `rune-kit` (MIT, cùng rev Rune `71add23`, `default-features = false`) qua `Theme::kit()`.
+
+**Lớp nền (tối → sáng ở dark):** sidebar `#0F1012` · window `#151618` · surface `#1C1D21` (composer, bubble user) · elevated `#26282D` (hàng đang chọn) · border `#2F3137`. Light: sidebar `#F3F4F6` · window `#FFFFFF` · surface `#F6F7F9` · elevated `#ECEEF1` · border `#DADDE3`.
+**Chữ:** dark text `#ECEDF0`, secondary `#A6AAB4`, accent_text `#34D399`; light text `#1A1B1E`, secondary `#565B69`, accent_text `#047857`. Accent fill dark `#10B981` (ink `#04140D`), light `#047857` (ink trắng). Trạng thái dark: warning `#FBBF24`, danger `#F87171`, info `#60A5FA`, AI `#B7A3FC`; light: `#92400E`, `#B91C1C`, `#1D4ED8`, `#6D3FD1`.
+**Contrast:** mọi token chữ ≥ 4.5:1 trên cả 4 lớp, cả hai theme (test `all_text_tokens_meet_aa_on_all_layers`). Sửa finding F01/T10 (accent trên surface light 3,33:1 → `accent_text` 5,5:1+; hành động banner dùng text token).
+**Typography (từ `Kit.ty`):** reading 14/22 (nội dung chat) · UI 13/20 · UI medium (tên, tiêu đề hàng) · caption 12/16 (giờ, footer; từ Lô 13, trước là 11/16: màn hình 1x của owner vẽ chữ 11 px mềm và đậm) · mono 12/18. Inter + fallback Việt/Nhật.
+**Spacing/radius/size:** 4 px grid (4/8/12/16/24/32). Radius 4/6/8/12/16 (composer 16, bubble user 12, hàng 8, avatar 6/8). Header 48 (bằng dải toolbar cố định của kit Rune; quyết tạm 2026-12-02, chờ Design duyệt hình; trước đây 44), status bar 28, cột chat tối đa 760, bubble user tối đa 560. Hàng thread cao 34.
+**Mẫu:**
+- Sidebar: hàng thread có avatar chữ cái (màu theo tên, ổn định), tiêu đề đậm khi chọn/chưa đọc, Spinner khi chạy, ✓ khi xong, ⚠ khi lỗi, chấm accent unread, badge "Ghim", hover nền nhẹ.
+- Chat: bubble user bên phải nền surface + viền hairline; bot phẳng trên canvas, header avatar + tên + giờ; footer run caption.
+- Composer: khung bo 16, viền hairline (accent khi focus), bóng nâng nhẹ.
+- Header: `Breadcrumb` avatar project / tiêu đề thread + slot phải. Footer: `StatusBar` (đường dẫn trái, trạng thái kết nối chữ + chấm phải; Unknown là một trạng thái riêng).
+- Banner: nền tint 9–14% theo loại + viền 45%, chữ luôn kèm icon.
+**Chưa áp (thuộc `apps/desktop`, ngoài phạm vi polish này):** dùng `Breadcrumb`/`StatusBar`/`Avatar` trong shell, sidebar dùng `Sidebar`/`SidebarRow` của rune-kit, nút icon thay nút chữ ở titlebar, composer toolbar. TL/Dev-8/Dev-7 áp khi hết T13/T16c.
+**Tương thích API:** component cũ giữ nguyên chữ ký. Thêm: `Avatar`, `Breadcrumb`, `StatusBar`/`Health`, `Theme::kit()`, `Theme::fonts()`, `Palette.accent_text/accent_fg`, `size::*`, `radius::XXL`, `space::XXL`. `ThreadRow` thêm avatar; `InspectorTab` bỏ viền accent. Bot bubble cần `padding(XS)` bên trong, nếu bỏ thì hit-test footer trong Rune bị lỗi (đã gặp ở test S5).
+
+# Rev 3 (M2-T18, 2026-12-02)
+Thêm: Lucide icon + `IconButton` (tên truy cập bắt buộc), density, high contrast (AAA), reduced motion, focus ring token, re-export rune-kit (`kit`), gallery. Chi tiết, bảng yêu cầu và API cho app: `docs/ui/design-system-audit.md`. Palette giữ rev 2 (lý do ở mục 2 của audit). HC-light accent `#004D33`.
+
+# Workspace and design system
+Native minimal high-density Graphite/Emerald, dark/light. Dark window #141517 sidebar #1B1C1F surface #202226 elevated #282A2F border #303238 text #E8E9ED secondary #A1A4AE accent #10B981; light #FFFFFF/#F6F7F8/#F0F1F3/#DDE0E5/#202124/#626773/#059669. Warning #F59E0B danger #EF4444 info #60A5FA AI #A78BFA. Inter/JetBrains Mono candidates, Vietnamese/Japanese fallback, 4px spacing, 4/6/8/12 radius, density modes, Lucide, keyboard/a11y/reduced motion. Shared design-system gallery.
+
+Sidebar Personal Inbox/My Work/Calendar; workspace project switcher/groups/files/DM; management settings/resources/marketplace. Group thread list root/author/time/mentions/participants/replies/last reply/status/unread/pin/search. Thread Chat default, Tasks/Changes/Artifacts/Members tabs. Leader-only default proposed, expand internal activity; direct/team modes. No default inspector or terminal clutter. Message footer duration/token/steps clickable. Goal summary and acceptance inside thread, optional detail dashboard. My Work action/wait/done vs Inbox unread vs agent tasks; calendar/reminders durable jobs. Integration plugin WorkItem provider normalizes dedup PR review/mentions/approvals etc. No bundled Slack/GitHub/Sheets. Command palette Cmd K, file Cmd P, new thread Cmd N, settings Cmd comma; conflicts configurable.
+
+Dynamic layout tree split/tabs/view, min/preferred sizes, dock/resize/collapse/detach/fullscreen, presets Conversation/Artifact/Developer/Inspector/Focus. Host resolves constraints, plugin contributes layout metadata. Width breakpoints illustrative 1440/1100/800/560; actual panel constraints decide. Sidebar rail, overflow menus, narrow single pane, preserve active content. No clipping composer, tables scroll internally, code wrap/scroll, diagrams zoom/pan, terminal resize. Persist per project/device; geometry device-local. Preserve draft, scroll, editor state, terminal and streaming when moving view. Resize/detach never starts LLM. Rune multiwindow/docking/IME/Retina POC.

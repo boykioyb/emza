@@ -1,0 +1,5 @@
+{"expect":"initialize","result":{"codexHome":"<TMP_CODEX_HOME>","platformFamily":"unix","platformOs":"macos","userAgent":"fixture-client/0.173.0"}}
+{"expect":"initialized"}
+{"expect":"modelProvider/capabilities/read","result":{"imageGeneration":true,"webSearch":true}}
+{"expect":"model/list","result":{"data":[{"id":"fixture-model-1","model":"fixture-model-1","displayName":"Fixture 1","description":"fixture","hidden":false,"isDefault":true,"defaultReasoningEffort":"medium","supportedReasoningEfforts":[{"description":"fixture","reasoningEffort":"medium"}]},{"id":"fixture-model-2","model":"fixture-model-2","displayName":"Fixture 2","description":"fixture","hidden":true,"isDefault":false,"defaultReasoningEffort":"medium","supportedReasoningEfforts":[{"description":"fixture","reasoningEffort":"medium"}]}],"nextCursor":"page-2"}}
+{"expect":"model/list","result":{"data":[{"id":"fixture-model-3","model":"fixture-model-3","displayName":"Fixture 3","description":"fixture","hidden":false,"isDefault":false,"defaultReasoningEffort":"medium","supportedReasoningEfforts":[{"description":"fixture","reasoningEffort":"medium"}]}],"nextCursor":null}}

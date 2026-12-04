@@ -1,0 +1,41 @@
+# Build output
+/target/
+**/target/
+# POC artefacts that are not source
+/poc/rune-upstream/
+/poc/out/
+/poc/**/out/
+__pycache__/
+*.pyc
+# Runtime data, never commit (repository-layout.md)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.der
+*.pem
+*.key
+*.p12
+*.keychain-db
+.env
+.env.*
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+# Per-POC build output and temp evidence (M2-T01c)
+poc/**/target/
+poc/**/tmp/
+poc/**/.tmp/
+poc/**/node_modules/
+poc/**/*.log.tmp
+poc/**/*.pid
+*.profraw
+*.orig
+*.rej
+/tmp/
+.claude/
+.worktrees/

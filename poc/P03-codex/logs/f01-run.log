@@ -1,0 +1,24 @@
+binary=/Users/user/.openmausbot/tools/npm/lib/node_modules/@openai/codex/node_modules/@openai/codex-darwin-arm64/vendor/aarch64-apple-darwin/bin/codex
+--- F01-log (no otel config, proxy=log) ---
+env: otel_none=False proxy_mode=log HTTPS_PROXY=127.0.0.1:18901
+rpc_result: {"ok": true, "error": null, "exit": 0, "model_count": 9, "account_is_none": true, "auth_error": "codex account authentication required to read rate limits"}
+proxy_connect_count=2
+  CONNECT host=chatgpt.com port=443 mode=log decision=allow
+  CONNECT host=github.com port=443 mode=log decision=allow
+--- F01-denyall (no otel config, proxy=deny-all) ---
+env: otel_none=False proxy_mode=deny-all HTTPS_PROXY=127.0.0.1:18902
+rpc_result: {"ok": true, "error": null, "exit": 0, "model_count": 9, "account_is_none": true, "auth_error": "codex account authentication required to read rate limits"}
+proxy_connect_count=2
+  CONNECT host=chatgpt.com port=443 mode=deny-all decision=deny
+  CONNECT host=github.com port=443 mode=deny-all decision=deny
+--- F01-otel-none (otel exporter=none, proxy=log) ---
+env: otel_none=True proxy_mode=log HTTPS_PROXY=127.0.0.1:18903
+rpc_result: {"ok": true, "error": null, "exit": 0, "model_count": 9, "account_is_none": true, "auth_error": "codex account authentication required to read rate limits"}
+proxy_connect_count=2
+  CONNECT host=chatgpt.com port=443 mode=log decision=allow
+  CONNECT host=github.com port=443 mode=log decision=allow
+
+=== summary ===
+F01-log (no otel config, proxy=log): connects=2 hosts=['chatgpt.com', 'github.com'] rpc_ok=True rpc_exit=0 auth_error=codex account authentication required to read rate limits
+F01-denyall (no otel config, proxy=deny-all): connects=2 hosts=['chatgpt.com', 'github.com'] rpc_ok=True rpc_exit=0 auth_error=codex account authentication required to read rate limits
+F01-otel-none (otel exporter=none, proxy=log): connects=2 hosts=['chatgpt.com', 'github.com'] rpc_ok=True rpc_exit=0 auth_error=codex account authentication required to read rate limits

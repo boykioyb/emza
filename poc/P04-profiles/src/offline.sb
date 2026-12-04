@@ -1,0 +1,17 @@
+(version 1)
+(deny default)
+(allow process-exec (literal (param "CLI")))
+(allow sysctl-read)
+(allow file-read-metadata)
+; P08 runtime baseline, with no network, process-fork or Mach lookup grants.
+(allow file-read*
+  (literal "/")
+  (subpath "/usr/lib")
+  (subpath "/System")
+  (literal "/dev/null")
+  (literal "/dev/dtracehelper")
+  (literal (param "CLI"))
+  (literal (param "FIXTURE"))
+  (subpath (param "PROFILE_CONFIG")))
+(allow file-read* file-write* (subpath (param "PROFILE_HOME")))
+(allow file-write-data (literal "/dev/null"))

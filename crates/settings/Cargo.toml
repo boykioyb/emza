@@ -1,0 +1,15 @@
+[package]
+name = "emza-settings"
+description = "Settings registry and resolver (ADR-0011): declarations, validation, precedence, locks. Pure, no IO."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+emza-application.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

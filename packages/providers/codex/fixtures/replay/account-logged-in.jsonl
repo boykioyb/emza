@@ -1,0 +1,5 @@
+{"expect":"initialize","result":{"codexHome":"<TMP_CODEX_HOME>","platformFamily":"unix","platformOs":"macos","userAgent":"fixture-client/0.173.0"}}
+{"expect":"initialized"}
+{"expect":"modelProvider/capabilities/read","result":{"imageGeneration":true,"webSearch":true}}
+{"expect":"account/read","result":{"account":{"type":"chatgpt","email":"fixture@example.invalid","planType":"plus"},"requiresOpenaiAuth":true}}
+{"expect":"account/rateLimits/read","result":{"rateLimits":{"primary":{"usedPercent":12,"windowDurationMins":300,"resetsAt":1700000000},"secondary":null}}}

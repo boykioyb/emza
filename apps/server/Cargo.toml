@@ -1,0 +1,25 @@
+[package]
+name = "emza-server"
+description = "Local daemon composition root: wires ports to adapters."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+emza-application.workspace = true
+emza-domain.workspace = true
+emza-plugin-host.workspace = true
+emza-protocol.workspace = true
+emza-runtime.workspace = true
+emza-settings.workspace = true
+emza-storage.workspace = true
+emza-telemetry.workspace = true
+emza-transport.workspace = true
+serde_json.workspace = true
+nix.workspace = true
+unicode-normalization.workspace = true
+
+[lints]
+workspace = true

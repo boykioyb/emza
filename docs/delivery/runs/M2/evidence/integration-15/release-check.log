@@ -1,0 +1,9 @@
+    Checking pin-project-lite v0.2.19
+    Checking tracing v0.1.44
+    Checking winit v0.30.13 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
+    Checking rune v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
+    Checking rune-kit v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
+    Checking rune-theme-opencode v0.0.1 (https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03#71add23e)
+    Checking emza-design-system v0.0.0 (/Users/user/emza/.worktrees/m2-integration/crates/design-system)
+    Checking emza-desktop v0.0.0 (/Users/user/emza/.worktrees/m2-integration/apps/desktop)
+    Finished `release` profile [optimized] target(s) in 12.43s

@@ -1,0 +1,5 @@
+[
+  {"event_id":"r-1:1","run_id":"t-1:r-1","seq":1,"occurred_at":"2026-12-03T10:00:00.000Z","type":"provider.capabilities","interrupt":true,"steer":false,"queue":false,"resume":false,"attachments":true},
+  {"event_id":"r-2:1","run_id":"t-1:r-2","seq":1,"occurred_at":"2026-12-03T10:01:00.000Z","type":"provider.capabilities","interrupt":true,"steer":false,"queue":false,"resume":false,"attachments":false},
+  {"event_id":"r-3:1","run_id":"t-1:r-3","seq":1,"occurred_at":"2026-12-03T10:02:00.000Z","type":"provider.capabilities","interrupt":true,"steer":false,"queue":false,"resume":false}
+]

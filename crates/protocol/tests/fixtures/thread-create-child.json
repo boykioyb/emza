@@ -1,0 +1,4 @@
+[
+  {"type":"thread.create","request_id":"q-1","group_id":"g-1","title":"Việc trong ngày"},
+  {"type":"thread.create","request_id":"q-2","group_id":"g-1","title":"Sửa lỗi login","parent_id":"t-day"}
+]

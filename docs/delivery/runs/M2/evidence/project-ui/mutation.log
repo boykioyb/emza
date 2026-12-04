@@ -1,0 +1,71 @@
+# mutate.py, ids L15/* (on 8be2859)
+L142/list-ignores-project: CAUGHT (test red) exit=101 first=chat::tests_projects::a_stale_cursor_lists_the_projects_and_the_groups_again_from_the_first_page total_red=7
+L142/create-ignores-project: CAUGHT (test red) exit=101 first=chat::tests_projects::a_late_group_answer_goes_to_its_own_project total_red=2
+L142/switcher-for-an-old-daemon: CAUGHT (test red) exit=101 first=chat::tests_projects::a_daemon_downgraded_under_the_user_loses_the_switcher_and_the_in_calls total_red=3
+L142/pending-groups-kept-on-switch: SURVIVED exit=0   # first run; test added (the_next_projects_groups_are_asked_for_without_waiting_for_the_one_left), CAUGHT in the re-run below
+L142/switch-keeps-the-route: CAUGHT (test red) exit=101 first=chat::tests_projects::a_late_group_answer_goes_to_its_own_project total_red=5
+L142/groups-of-the-project-left-lost: MUTATION DOES NOT APPLY (0 matches)   # rustfmt split the anchor line; re-run below
+L142/saved-project-ignored: CAUGHT (test red) exit=101 first=chat::tests_projects::the_project_of_last_time_is_chosen_while_it_is_listed_else_the_most_recent total_red=2
+L142/menu-without-a-tick: CAUGHT (test red) exit=101 first=chat::tests_projects::a_project_is_picked_from_the_keyboard_with_the_arrows_and_enter total_red=2
+L142/trigger-not-pressed-by-enter: CAUGHT (test red) exit=101 first=chat::tests_projects::a_project_is_picked_from_the_keyboard_with_the_arrows_and_enter total_red=2
+L142/pick-closes-the-drawer: MUTATION DOES NOT APPLY (2 matches)   # anchor not unique; re-run below
+L142/late-group-into-the-screen: CAUGHT (test red) exit=101 first=chat::tests_projects::a_late_group_answer_goes_to_its_own_project total_red=1
+L142/late-project-moves-the-user: CAUGHT (test red) exit=101 first=chat::tests_projects::a_late_project_answer_adds_the_project_without_moving_the_user total_red=1
+L142/stale-cursor-retried-for-ever: CAUGHT (test red) exit=101 first=chat::tests_projects::a_stale_cursor_lists_the_projects_and_the_groups_again_from_the_first_page total_red=1
+L142/late-groups-into-the-next-project: CAUGHT (test red) exit=101 first=chat::tests_projects::groups_still_being_listed_for_a_project_left_are_not_shown_in_the_next_one total_red=1
+L142/menu-is-not-an-overlay: MUTATION DOES NOT APPLY (0 matches)   # rustfmt joined the anchor lines; re-run below
+L142/project-create-never-times-out: CAUGHT (test red) exit=101 first=chat::tests_projects::a_project_that_is_never_answered_times_out_like_a_group total_red=1
+L142/in-calls-without-a-listed-project: SURVIVED exit=0   # first run; the state is unreachable by the UI, so a test on Live::listed_project was added; CAUGHT in the re-run below
+L142/relist-keeps-the-old-screen: CAUGHT (test red) exit=101 first=workspace::tests_state::a_relist_without_the_project_on_screen_clears_the_screen_like_a_switch total_red=1
+L142/fixture-overwrites-the-saved-project: CAUGHT (test red) exit=101 first=chat::tests_projects::a_run_without_a_daemon_does_not_overwrite_the_saved_project total_red=1
+L142/unsafe-project-id-kept: CAUGHT (test red) exit=101 first=shell::prefs::tests::the_last_project_is_kept_only_when_it_is_a_safe_id total_red=1
+
+# result: 15/17 caught
+
+# re-run of L142/pending-groups*
+# mutate.py, ids L15/* (on 1283b99)
+L142/pending-groups-kept-on-switch: CAUGHT (test red) exit=101 first=chat::tests_projects::the_next_projects_groups_are_asked_for_without_waiting_for_the_one_left total_red=1
+
+# result: 1/1 caught
+
+# re-run of L142/in-calls*
+# mutate.py, ids L15/* (on 1283b99)
+L142/in-calls-without-a-listed-project: CAUGHT (test red) exit=101 first=chat::tests_projects::a_project_is_named_to_the_daemon_only_while_the_daemon_has_listed_projects total_red=1
+
+# result: 1/1 caught
+
+# re-run of L142/groups-of*
+# mutate.py, ids L15/* (on 1283b99)
+L142/groups-of-the-project-left-lost: CAUGHT (test red) exit=101 first=chat::tests_projects::picking_another_project_swaps_the_groups_and_an_answer_for_the_one_left_is_ignored total_red=3
+
+# result: 1/1 caught
+
+# re-run of L142/pick-closes*
+# mutate.py, ids L15/* (on 1283b99)
+L142/pick-closes-the-drawer: CAUGHT (test red) exit=101 first=workspace::tests_screens::in_the_drawer_the_menu_opens_over_it_and_a_pick_keeps_the_drawer total_red=1
+
+# result: 1/1 caught
+
+# re-run of L142/menu-is*
+# mutate.py, ids L15/* (on 1283b99)
+L142/menu-is-not-an-overlay: SURVIVED exit=0
+
+# result: 0/1 caught
+
+# re-run of L142/menu-is*
+# mutate.py, ids L15/* (on 3f4a00e)
+L142/menu-is-not-an-overlay: SURVIVED exit=0
+
+# result: 0/1 caught
+
+# re-run of L142/menu-is*
+# mutate.py, ids L15/* (on 4f08b64)
+L142/menu-is-not-an-overlay: CAUGHT (test red) exit=101 first=chat::tests_projects::escape_belongs_to_the_open_menu_not_to_the_screens_behind_it total_red=1
+
+# result: 1/1 caught
+
+# re-run of L142/menu-is* (after the Esc test was rewritten: the headless runtime has no on_key_capture, so it calls the window's handler directly)
+L142/menu-is-not-an-overlay: CAUGHT (test red) exit=101 first=chat::tests_projects::escape_belongs_to_the_open_menu_not_to_the_screens_behind_it total_red=1
+
+# final: 20 real mutants L142/*, 20 caught (15 in the first run + 5 re-runs: pending-groups-kept-on-switch, in-calls-without-a-listed-project,
+# groups-of-the-project-left-lost, pick-closes-the-drawer, menu-is-not-an-overlay); 0 survivors, 0 equivalents.

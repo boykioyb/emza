@@ -1,0 +1,4 @@
+{"expect":"initialize","result":{"codexHome":"<TMP_CODEX_HOME>","platformFamily":"unix","platformOs":"macos","userAgent":"fixture-client/0.173.0"}}
+{"expect":"initialized"}
+{"expect":"modelProvider/capabilities/read","result":{"imageGeneration":true,"webSearch":true}}
+{"expect":"account/read","result":{"account":null,"requiresOpenaiAuth":true}}

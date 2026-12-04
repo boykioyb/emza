@@ -1,0 +1,58 @@
+# cargo-deny policy for the Emza workspace (M2-T01b). Owner: DevOps, reviewer: Security.
+# Scope: product workspace only. `poc/` is excluded from the workspace (ADR-0015 #3).
+# Every exception below MUST carry owner, reason and expiry date (YYYY-MM-DD); review on expiry.
+
+[graph]
+all-features = true
+
+[advisories]
+# Advisory DB is the public RustSec one (fetched over the network, no cost, no credential).
+version = 2
+yanked = "deny"
+ignore = [
+    # Template: { id = "RUSTSEC-YYYY-NNNN", reason = "owner=<who>; <why>; expires=YYYY-MM-DD" },
+]
+
+[licenses]
+version = 2
+confidence-threshold = 0.9
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+    "0BSD",
+    "CC0-1.0",
+    "MPL-2.0",
+]
+# Workspace crates are `publish = false` / `UNLICENSED` (private product code).
+private = { ignore = true }
+exceptions = [
+    # owner=DevOps; reason=Boost Software License is permissive; transitive Windows-only clipboard chain
+    # from rune -> arboard; reviewer Security/Legal to confirm; expires=2027-03-01
+    { allow = ["BSL-1.0"], crate = "clipboard-win" },
+    { allow = ["BSL-1.0"], crate = "error-code" },
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true # workspace path deps carry no version
+deny = [
+    # ADR (version-candidates.md): bincode is unmaintained/not allowed; use postcard/serde formats.
+    { crate = "bincode", reason = "not allowed by version-candidates.md; owner=DevOps; expires=2027-06-01" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+# Rune is a pre-release git dependency: allowed only at the pinned rev in Cargo.toml (also in Cargo.lock).
+allow-git = ["https://github.com/anomalyco/rune?rev=71add23e500d76f4fc62802b5b8203ed111c6c03"]
+
+[sources.allow-org]
+github = []

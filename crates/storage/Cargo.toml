@@ -1,0 +1,17 @@
+[package]
+name = "emza-storage"
+description = "SQLite adapter for application repository ports (P14 migrations)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+emza-application.workspace = true
+emza-domain.workspace = true
+rusqlite.workspace = true
+sha2.workspace = true
+
+[lints]
+workspace = true

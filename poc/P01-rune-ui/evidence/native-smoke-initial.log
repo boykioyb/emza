@@ -1,0 +1,140 @@
+created id=A mac_window=Some(30049)
+geometry id=A pixels=(1360, 880) scale=2 on_display=true
+focus_request id=A
+field id=A key=draft-left focused=true
+drawn id=A size=680x440 field=Some("draft-left") own_fixture=true controls_fit=true
+created id=B mac_window=Some(30050)
+geometry id=B pixels=(480, 360) scale=1 on_display=true
+drawn id=B size=480x360 field=None own_fixture=true controls_fit=true
+resize_request step=1 size=(480.0, 360.0)
+native_focus id=A focused=false
+native_focus id=B focused=false
+native_focus id=B focused=true
+resize_request step=2 size=(880.0, 600.0)
+drawn id=A size=480x360 field=Some("draft-left") own_fixture=true controls_fit=true
+present_missing id=A run=1 token=1
+field id=B key=draft-right focused=true
+drawn id=B size=480x360 field=Some("draft-right") own_fixture=true controls_fit=true
+geometry id=A pixels=(960, 720) scale=2 on_display=true
+rune: first frame took 5878 ms (setup 1856 ms, init 0 ms, first view 30 ms, window and GPU 3992 ms); the slowest is setup in `main` before `run`: start slow work from `on_ready`. (debug builds only; RUNE_PERF_WARN=0 silences)
+native_focus id=B focused=false
+native_focus id=A focused=true
+resize_request step=3 size=(480.0, 360.0)
+drawn id=A size=880x600 field=Some("draft-left") own_fixture=true controls_fit=true
+present_missing id=A run=1 token=2
+resize_request step=4 size=(880.0, 600.0)
+drawn id=A size=480x360 field=Some("draft-left") own_fixture=true controls_fit=true
+present_missing id=A run=1 token=3
+resize_request step=5 size=(480.0, 360.0)
+drawn id=A size=880x600 field=Some("draft-left") own_fixture=true controls_fit=true
+present_missing id=A run=1 token=4
+geometry id=A pixels=(1760, 1200) scale=2 on_display=true
+resize_request step=6 size=(880.0, 600.0)
+drawn id=A size=480x360 field=Some("draft-left") own_fixture=true controls_fit=true
+present_missing id=A run=1 token=5
+resize_request step=7 size=(480.0, 360.0)
+drawn id=A size=880x600 field=Some("draft-left") own_fixture=true controls_fit=true
+present_missing id=A run=1 token=6
+resize_request step=8 size=(880.0, 600.0)
+drawn id=A size=480x360 field=Some("draft-left") own_fixture=true controls_fit=true
+present_missing id=A run=1 token=7
+geometry id=A pixels=(960, 720) scale=2 on_display=true
+resize_request step=9 size=(480.0, 360.0)
+drawn id=A size=880x600 field=Some("draft-left") own_fixture=true controls_fit=true
+present_missing id=A run=1 token=8
+drawn id=A size=480x360 field=Some("draft-left") own_fixture=true controls_fit=true
+present_missing id=A run=1 token=9
+present id=A run=1 token=10 frame=10 latency_ms=37.923
+present id=A run=1 token=11 frame=11 latency_ms=36.057
+present id=A run=1 token=12 frame=12 latency_ms=27.354
+present id=A run=1 token=13 frame=13 latency_ms=58.536
+present id=A run=1 token=14 frame=14 latency_ms=35.261
+present id=A run=1 token=15 frame=15 latency_ms=36.518
+present id=A run=1 token=16 frame=16 latency_ms=28.709
+resize_request step=10 size=(880.0, 600.0)
+present id=A run=1 token=17 frame=17 latency_ms=27.768
+present id=A run=1 token=18 frame=18 latency_ms=28.529
+drawn id=A size=880x600 field=Some("draft-left") own_fixture=true controls_fit=true
+present_missing id=A run=1 token=19
+geometry id=A pixels=(1760, 1200) scale=2 on_display=true
+present_missing id=A run=1 token=20
+present_missing id=A run=1 token=21
+present id=A run=1 token=22 frame=22 latency_ms=24.763
+present id=A run=1 token=23 frame=23 latency_ms=36.248
+present id=A run=1 token=24 frame=24 latency_ms=28.422
+focus_request id=B
+present id=A run=1 token=25 frame=25 latency_ms=36.557
+close_request id=B
+closed id=B
+present id=A run=1 token=26 frame=26 latency_ms=33.087
+present id=A run=1 token=27 frame=27 latency_ms=66.605
+native_focus id=A focused=false
+native_focus id=A focused=true
+present id=A run=1 token=28 frame=28 latency_ms=31.681
+present id=A run=1 token=29 frame=29 latency_ms=26.994
+present id=A run=1 token=30 frame=30 latency_ms=27.758
+present id=A run=1 token=31 frame=31 latency_ms=27.890
+present id=A run=1 token=32 frame=32 latency_ms=65.151
+present id=A run=1 token=33 frame=33 latency_ms=65.469
+present id=A run=1 token=34 frame=34 latency_ms=33.157
+present id=A run=1 token=35 frame=35 latency_ms=28.609
+present id=A run=1 token=36 frame=36 latency_ms=28.781
+present id=A run=1 token=37 frame=37 latency_ms=28.492
+after_close id=A
+focus_request id=A
+present id=A run=1 token=38 frame=38 latency_ms=28.597
+drawn id=A size=680x440 field=Some("draft-left") own_fixture=true controls_fit=true
+present_missing id=A run=1 token=39
+geometry id=A pixels=(1360, 880) scale=2 on_display=true
+present id=A run=1 token=40 frame=40 latency_ms=40.384
+present id=A run=1 token=41 frame=41 latency_ms=35.481
+present id=A run=1 token=42 frame=42 latency_ms=27.502
+present id=A run=1 token=43 frame=43 latency_ms=32.732
+present id=A run=1 token=44 frame=44 latency_ms=35.560
+present id=A run=1 token=45 frame=45 latency_ms=29.850
+present id=A run=1 token=46 frame=46 latency_ms=36.411
+present id=A run=1 token=47 frame=47 latency_ms=36.573
+present id=A run=1 token=48 frame=48 latency_ms=36.588
+present id=A run=1 token=49 frame=49 latency_ms=36.652
+present id=A run=1 token=50 frame=50 latency_ms=36.800
+present id=A run=1 token=51 frame=51 latency_ms=28.406
+present id=A run=1 token=52 frame=52 latency_ms=28.413
+present id=A run=1 token=53 frame=53 latency_ms=36.926
+present id=A run=1 token=54 frame=54 latency_ms=36.636
+present id=A run=1 token=55 frame=55 latency_ms=36.858
+present id=A run=1 token=56 frame=56 latency_ms=35.926
+present id=A run=1 token=57 frame=57 latency_ms=36.843
+present id=A run=1 token=58 frame=58 latency_ms=36.998
+present id=A run=1 token=59 frame=59 latency_ms=36.845
+present id=A run=1 token=60 frame=60 latency_ms=28.163
+present id=A run=1 token=61 frame=61 latency_ms=28.186
+present id=A run=1 token=62 frame=62 latency_ms=35.988
+present id=A run=1 token=63 frame=63 latency_ms=28.279
+present id=A run=1 token=64 frame=64 latency_ms=27.754
+present id=A run=1 token=65 frame=65 latency_ms=28.424
+present id=A run=1 token=66 frame=66 latency_ms=36.472
+present id=A run=1 token=67 frame=67 latency_ms=36.648
+present id=A run=1 token=68 frame=68 latency_ms=36.812
+present id=A run=1 token=69 frame=69 latency_ms=36.721
+present id=A run=1 token=70 frame=70 latency_ms=36.358
+present id=A run=1 token=71 frame=71 latency_ms=36.666
+present id=A run=1 token=72 frame=72 latency_ms=36.573
+present id=A run=1 token=73 frame=73 latency_ms=36.699
+present id=A run=1 token=74 frame=74 latency_ms=36.819
+present id=A run=1 token=75 frame=75 latency_ms=28.347
+present id=A run=1 token=76 frame=76 latency_ms=27.959
+present id=A run=1 token=77 frame=77 latency_ms=37.144
+present id=A run=1 token=78 frame=78 latency_ms=36.803
+present id=A run=1 token=79 frame=79 latency_ms=36.896
+present id=A run=1 token=80 frame=80 latency_ms=36.891
+present id=A run=1 token=81 frame=81 latency_ms=37.042
+present id=A run=1 token=82 frame=82 latency_ms=36.429
+present id=A run=1 token=83 frame=83 latency_ms=36.824
+present id=A run=1 token=84 frame=84 latency_ms=36.114
+present id=A run=1 token=85 frame=85 latency_ms=36.891
+present id=A run=1 token=86 frame=86 latency_ms=36.881
+smoke_end tokens=87
+closed id=A
+present id=A run=1 token=87 frame=87 latency_ms=36.067
+native_focus id=A focused=false
+exit=0

@@ -1,0 +1,4 @@
+pkg-direct: ok=True exit=0 abort=None err=None
+pkg-log: ok=True exit=0 abort=None err=None
+pkg-deny: ok=True exit=0 abort=None err=None
+p03-home-log: ok=True exit=0 abort=None err=None

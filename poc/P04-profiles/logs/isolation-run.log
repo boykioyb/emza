@@ -1,0 +1,25 @@
+## 1. Config-file isolation (env-scoped, same OS user — functional isolation, not a hard permission barrier)
+--- 1a. Read profile A's own config via CLAUDE_CONFIG_DIR=A ---
+{"provider": "emza-poc", "profile": "A", "fake_secret": "emza-poc-fake-secret-A-7f3c1e9b"}
+exit=0
+--- 1b. Read profile B's own config via CLAUDE_CONFIG_DIR=B ---
+{"provider": "emza-poc", "profile": "B", "fake_secret": "emza-poc-fake-secret-B-2a88d04f"}
+exit=0
+--- 1c. Negative control: if a provider CLI ignored CLAUDE_CONFIG_DIR and fell back to a *shared* default dir, A and B would collide. We do NOT run a shared-default case here (would require writing outside poc/P04-profiles/); documented as the reason CLAUDE_CONFIG_DIR/CODEX_HOME MUST always be set per profile — see P04.md Chưa kiểm chứng.
+
+## 2. Keychain isolation (explicit keychain-file argument, search list untouched)
+--- 2a. Lookup WITHOUT explicit keychain path (default search list) — should NOT find either profile secret, proving throwaway keychains are invisible unless explicitly opened ---
+security: SecKeychainSearchCopyNext: The specified item could not be found in the keychain.
+exit=44 (nonzero/not-found expected — item not in default search list)
+--- 2b. Lookup profile A secret via explicit A keychain path ---
+exit=0 value=emza-poc-fake-secret-A-7f3c1e9b
+--- 2c. Lookup profile B secret via explicit B keychain path ---
+exit=0 value=emza-poc-fake-secret-B-2a88d04f
+--- 2d. Cross-check: does A's keychain ALSO contain B's secret value anywhere (string search), or vice versa? (must be NO) ---
+OK: A's value != B's value, A's value != expected-B-string
+
+## 3. Config cross-check (string compare, no secrets printed beyond the fake strings)
+profile_a_config_contains_B_secret=0
+profile_b_config_contains_A_secret=0
+
+RESULT: PASS — no cross-profile secret/credential observed in the other profile's context.
