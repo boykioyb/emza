@@ -1202,3 +1202,9 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 - `docs/delivery/runs/M2/review.md` was translated with machine assistance after the parallel documentation worker ran out of quota, then scanned and corrected for leftover Vietnamese prose.
 - Commands: `git diff --check 89a0c91..HEAD` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings); Vietnamese-letter scan found only intentional exact strings; focused scan for common unaccented Vietnamese prose found 13 lines in 11 files, each an exact fixture/output/test identifier or embedded script diagnostic.
 - Docs-only change after the already validated UI localization merge; no Rust source or behavior changed in this branch.
+
+## Settings storage acceptance tests (M2-R2-33 partial) (2026-12-04)
+**SUBMITTED**, partial test-phase evidence only. Service/wire settings behavior and process-kill recovery remain pending.
+- Added storage integration tests for settings compare-and-swap (`E_STALE_VERSION` leaves the value unchanged), scope isolation and layer order, audit rows written with a change, secret-looking audit payloads aborting the whole write without a value or audit row, rollback from audited `before_json` with a new version and audit row, clear CAS/`E_NOT_FOUND`, and ordered bounded pagination.
+- Commands: `cargo test -p emza-storage --test settings --locked` exit 0 (5 passed); `cargo clippy -p emza-storage --test settings --locked -- -D warnings` exit 0; `cargo fmt --all -- --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings).
+- Not covered here: mid-transaction process kill, service apply modes, wire actor binding, queue bounds, UI inspector, or independent Security review; affected SET rows must not be treated as fully accepted until the run-2 gate evaluation maps this evidence.
