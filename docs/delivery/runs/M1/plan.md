@@ -1,37 +1,37 @@
 # M1 — Technical POC: plan
-Owner: PO · Bắt đầu: 2026-12-01 · Status: IN PROGRESS (lập plan; chưa chạy POC)
+Owner: PO · Started: 2026-12-01 · Status: IN PROGRESS (planning; POCs not run yet)
 
-## Mục tiêu
-Chạy P01–P16 theo đúng thứ tự dependency để có kết quả tái lập được cho từng POC, đóng hoặc đổi hướng các ADR cần POC, và pin toolchain trước khi M2 dựng workspace.
+## Goal
+Run P01–P16 in dependency order to get reproducible results for each POC, close or redirect the ADRs that need POCs, and pin the toolchain before M2 sets up the workspace.
 
-## Phạm vi
-- Trong: M1-01..M1-06 (16 POC, gom theo work package trong backlog.md) + **M1-07** (pin Rust/Rune toolchain, ghi lệnh lint/test/platform thật). Code POC là code bỏ đi, đặt ở `poc/Pnn-<slug>/` ở root, **không** phải crate của workspace, không được crate sản phẩm import. Kết quả ghi ở `docs/poc/results/Pnn.md`.
-- Ngoài: Rust workspace/CI/xtask (M2-01, M2-01a, M2-01b), UI sản phẩm, provider thật cần account/chi tiêu (`P02.real`–`P05.real`, `P07.real` → BLOCKED-USER tới M3), 2 Mac Mini thật (`P11.remote`, `P12.remote` → BLOCKED-USER tới M5), mọi external write, git init/push (đầu M2).
+## Scope
+- In: M1-01..M1-06 (16 POCs, grouped by work package in backlog.md) + **M1-07** (pin the Rust/Rune toolchain, record the real lint/test/platform commands). POC code is throwaway code under `poc/Pnn-<slug>/` at the root, **not** a workspace crate, never imported by product crates. Results are recorded in `docs/poc/results/Pnn.md`.
+- Out: Rust workspace/CI/xtask (M2-01, M2-01a, M2-01b), product UI, real providers needing accounts/spend (`P02.real`–`P05.real`, `P07.real` → BLOCKED-USER until M3), 2 real Mac Minis (`P11.remote`, `P12.remote` → BLOCKED-USER until M5), any external write, git init/push (start of M2).
 
-## Nguồn (DoR — đã có, M0 PASS có điều kiện 2026-12-01)
-- Acceptance + thứ tự chạy: `docs/delivery/runs/M0/test-checklist.md` (nguồn duy nhất cho tiêu chí chấm), fixture: `docs/poc/fixtures.md`, dependency: `docs/architecture/dependency-graph.md` §2.4–§2.5 (script check-graph §3), threat: `docs/architecture/threat-model.md`, version: `docs/delivery/runs/M0/version-candidates.md`, phần cứng: `runs/M0/test-hardware.md`, ADR: `docs/adr/`.
-- Follow-up M0 đã xong và PO kiểm trên đĩa (STATUS.md 2026-12-01 ~15:00).
+## Sources (DoR — available, M0 conditionally PASSED 2026-12-01)
+- Acceptance + run order: `docs/delivery/runs/M0/test-checklist.md` (the single source for scoring criteria), fixtures: `docs/poc/fixtures.md`, dependencies: `docs/architecture/dependency-graph.md` §2.4–§2.5 (check-graph script §3), threats: `docs/architecture/threat-model.md`, versions: `docs/delivery/runs/M0/version-candidates.md`, hardware: `runs/M0/test-hardware.md`, ADRs: `docs/adr/`.
+- M0 follow-ups are done and checked on disk by the PO (STATUS.md 2026-12-01 ~15:00).
 
-## Exit gate (milestones.md + quyết định PO F10)
-1. 16/16 POC có kết quả ghi lại, tái lập được (lệnh, OS/hardware/version, log đã redact, expected/actual): PASS / PARTIAL / FAIL / BLOCKED-USER / PROVISIONAL-mock.
-2. POC critical (P01 P02 P03 P04 P05 P08 P10 P11 P12): chỉ **PASS** hoặc **BLOCKED-USER + mitigation** (khi thiếu tài nguyên chỉ user cấp). PARTIAL không đủ.
-3. POC non-critical FAIL/PARTIAL/PROVISIONAL-mock/BLOCKED-USER: không chặn, nhưng có cập nhật ADR hoặc backlog follow-up và capability không được bật.
-4. Engineering gate M1: Rust/Rune/toolchain pinned (M1-07); lint/test/platform matrix và sandbox đã kiểm; lệnh thật được ghi.
-5. Không có capability không an toàn được bật; không credential thật trong fixture/log.
-6. Script check-graph exit 0 trên graph cuối M1; review độc lập (QA-2) PASS.
+## Exit gate (milestones.md + PO decision F10)
+1. 16/16 POCs have recorded, reproducible results (commands, OS/hardware/versions, redacted logs, expected/actual): PASS / PARTIAL / FAIL / BLOCKED-USER / PROVISIONAL-mock.
+2. Critical POCs (P01 P02 P03 P04 P05 P08 P10 P11 P12): only **PASS** or **BLOCKED-USER + mitigation** (when missing resources only the user can provide). PARTIAL is not enough.
+3. Non-critical POCs FAIL/PARTIAL/PROVISIONAL-mock/BLOCKED-USER: not blocking, but with an ADR update or backlog follow-up, and the capability stays off.
+4. M1 engineering gate: Rust/Rune/toolchain pinned (M1-07); lint/test/platform matrix and sandbox checked; real commands recorded.
+5. No unsafe capability enabled; no real credentials in fixtures/logs.
+6. The check-graph script exits 0 on the final M1 graph; the independent review (QA-2) PASSES.
 
-## Quy tắc chạy
-- Thứ tự theo đợt (test-checklist M0): **Đợt 0** M1-07 toolchain · **Đợt 1** P01 P08 P10 P14 · **Đợt 2** P02 P03 P09 P13 P11 · **Đợt 3** P04 P06 P15 P16 · **Đợt 4** P05 P07 · **Đợt 5** P12. Một POC chỉ bắt đầu khi mọi POC nó phụ thuộc đã có kết quả ghi lại.
-- Mock luôn là PROVISIONAL, không đóng ADR. Không tuyên bố hard token cap, sandbox, resume, quota, zero spend khi chưa đo; chưa biết ghi UNKNOWN.
-- POC thất bại: ghi ADR (đổi trạng thái/đề xuất phương án), không âm thầm thay Rust/Rune bằng Electron/web stack.
-- Không cài phần mềm trả phí, không chi tiêu, không dùng account thật. Cài toolchain miễn phí (rustup) được phép.
+## Run rules
+- Order by wave (M0 test-checklist): **Wave 0** M1-07 toolchain · **Wave 1** P01 P08 P10 P14 · **Wave 2** P02 P03 P09 P13 P11 · **Wave 3** P04 P06 P15 P16 · **Wave 4** P05 P07 · **Wave 5** P12. A POC only starts once every POC it depends on has recorded results.
+- Mocks are always PROVISIONAL and never close ADRs. No claims of hard token caps, sandbox, resume, quota or zero spend without measurement; unknowns are recorded as UNKNOWN.
+- Failed POCs: record an ADR (change status/propose alternatives), never silently replace Rust/Rune with Electron/a web stack.
+- No paid software, no spend, no real accounts. Installing free toolchains (rustup) is allowed.
 
-## Mặc định đang áp dụng cho 8 quyết định chờ user
-Theo danh sách đã gửi; ảnh hưởng M1: #2 không có account test/chi tiêu → `.real` BLOCKED-USER; #3 chưa có 2 Mac Mini → P11/P12 chạy 2 process trên 1 máy, nhãn PROVISIONAL cho phần remote; #8 runner → chạy trên máy dev macOS, ghi env.
+## Defaults applied to the 8 decisions awaiting the user
+Per the list already sent; M1 impact: #2 no test accounts/spend → `.real` BLOCKED-USER; #3 no 2 Mac Minis yet → P11/P12 run 2 processes on 1 machine, the remote part labelled PROVISIONAL; #8 runner → runs on the macOS dev machine, environment recorded.
 
 ## DoD
-- break-task.md: mọi task có evidence (đường dẫn `docs/poc/results/Pnn.md` + lệnh + exit code).
-- test-checklist.md (M1) điền trạng thái 16/16 + M1-07.
-- ADR liên quan cập nhật trạng thái theo kết quả; `docs/adr/decisions.md` khớp.
-- review.md có review độc lập; STATUS.md ghi lệnh, exit code, file thay đổi, blocker.
-- Ước lượng M2–M8 lập sau M1 (milestones.md), không trước.
+- break-task.md: every task has evidence (`docs/poc/results/Pnn.md` path + command + exit code).
+- test-checklist.md (M1) filled in for 16/16 + M1-07.
+- Related ADRs update their status from the results; `docs/adr/decisions.md` matches.
+- review.md has an independent review; STATUS.md records commands, exit codes, changed files, blockers.
+- M2–M8 estimates are made after M1 (milestones.md), not before.
