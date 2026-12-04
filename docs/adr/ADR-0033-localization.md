@@ -1,63 +1,63 @@
-# ADR-0033: Localization (VI nguồn, JA bản dịch, EN dự phòng)
+# ADR-0033: Localization (VI source, JA translation, EN fallback)
 
-- **Status:** proposed (chờ owner; mặc định Q8 và Q9 của `docs/delivery/runs/M3/plan.md` mục 10.2 áp dụng khi owner chưa trả lời: locale theo OS nếu là `vi`/`ja`, nếu không thì `vi`; chuỗi thiếu dùng `en`; bản JA ghi "dịch máy chưa duyệt" nếu không có người bản ngữ; chữ hiện tại là catalog VI nguồn). Chưa có dòng code nào theo ADR này.
-- **Owner:** TL · người quyết: owner, qua session cha
-- **Ngày:** 2026-12-03
-- **Nguồn:** `docs/delivery/runs/M3/plan.md` mục 3 (M3-07), 5.5, 8.1 (G3-9), 10.1 (R9, R10), 10.3; task M3-T21, T22, T23 trong `break-task.md`; `docs/poc/results/P01.md` (IME).
-- **Liên quan:** [ADR-0011](ADR-0011-settings-precedence.md), [ADR-0017](ADR-0017-rune-kit-ui-foundation.md) (kit-first, không vá kit vendored), [ADR-0032](ADR-0032-solo-leader-membership.md) (tên bot từ dữ liệu), R2-22 trong `runs/M2/run2/` (settings wire).
-- **Không đổi:** mã Rune và kit vendored; cách xử lý IME và NFC của composer (T13, T23).
+- **Status:** proposed (pending the owner; until the owner answers, defaults Q8 and Q9 in `docs/delivery/runs/M3/plan.md` section 10.2 apply: use the OS locale if it is `vi`/`ja`, otherwise use `vi`; use `en` for missing strings; mark JA as "machine-translated, unreviewed" if no native speaker is available; current copy is the VI source catalog). Implementation under this ADR has yet to begin.
+- **Owner:** TL · decision maker: owner, via the parent session
+- **Date:** 2026-12-03
+- **Sources:** `docs/delivery/runs/M3/plan.md` sections 3 (M3-07), 5.5, 8.1 (G3-9), 10.1 (R9, R10), 10.3; tasks M3-T21, T22, T23 in `break-task.md`; `docs/poc/results/P01.md` (IME).
+- **Related:** [ADR-0011](ADR-0011-settings-precedence.md), [ADR-0017](ADR-0017-rune-kit-ui-foundation.md) (kit-first, no patching the vendored kit), [ADR-0032](ADR-0032-solo-leader-membership.md) (bot names come from data), R2-22 in `runs/M2/run2/` (settings wire).
+- **Existing behavior:** Rune and vendored kit code, plus the composer's handling of IME and NFC (T13, T23), stay the same.
 
 ## Context
-- Toàn bộ chữ tiếng Việt hiện viết thẳng trong mã (`rg -il "i18n|locale|l10n"` không thấy hạ tầng locale; lúc lập plan). Nhãn a11y trong `crates/design-system` bằng tiếng Việt. Nhãn của kit bằng tiếng Anh (`GAP-07`: ToastRegion, SplitView) chưa xử lý.
-- M3-07 yêu cầu localization VI/JA và IME trên các ô nhập chính.
-- UI đã nhiều (1018 test) và mọi chuỗi viết cứng: chuyển khóa sinh nhiều diff, dễ hồi quy (R10).
-- Test IME headless giả lập preedit đã có; IME Telex/VNI/Hiragana trên máy thật chưa kiểm (BLOCKED-USER, `P01.md` PARTIAL).
-- Phông và ngắt dòng tiếng Nhật trong Rune: **Unknown** (R9).
+- All Vietnamese copy is currently hardcoded (`rg -il "i18n|locale|l10n"` found no locale infrastructure at planning time). A11y labels in `crates/design-system` are Vietnamese. English labels from the kit (`GAP-07`: ToastRegion, SplitView) have not yet been addressed.
+- M3-07 calls for VI/JA localization and IME support in the main input fields.
+- The UI is already large (1018 tests), and every string is hardcoded. Moving to keys creates a large diff and makes regressions more likely (R10).
+- Headless IME tests that simulate preedit already exist. Telex/VNI/Hiragana IME on a real machine remains unverified (BLOCKED-USER, `P01.md` PARTIAL).
+- Japanese fonts and line breaking in Rune: **Unknown** (R9).
 
-## Phương án
+## Options
 
-| # | Phương án | Ưu | Nhược |
+| # | Option | Pros | Cons |
 |---|---|---|---|
-| A | **Khóa tài nguyên** `<khu>.<màn>.<nội dung>`; catalog VI là nguồn, JA là bản dịch, EN là dự phòng; locale là setting | Mọi chuỗi mới có chỗ ở ngay; test kiểm đủ khóa; khớp luật không hardcode | Chuyển chuỗi cũ sang khóa là một đợt diff lớn (M3-T22) |
-| B | Chỉ thêm bản JA cho chuỗi đang có, không có khóa (dịch theo nội dung tiếng Việt) | Ít diff | Không kiểm được thiếu chuỗi; đổi câu VI là mất bản JA; không dự phòng EN |
-| C | Dùng thư viện i18n ngoài (ví dụ Fluent) | Plural, định dạng sẵn | Thêm dependency chưa kiểm với Rune; phải hỏi session cha (tên, version, giấy phép, lý do); M3 chưa cần plural phức tạp |
+| A | **Resource keys** `<area>.<screen>.<content>`. VI is the source catalog, JA is a translation, EN is a fallback, and locale is a setting | Every new string has a home, tests can check key coverage, and this follows the rule against hardcoding | Moving existing strings to keys is a large diff (M3-T22) |
+| B | Add JA translations for existing strings without keys (look up translations by Vietnamese text) | Small diff | Missing strings cannot be checked, edits to VI break JA mappings, and there is no EN fallback |
+| C | Use an external i18n library (e.g., Fluent) | Built-in plurals and formatting | Adds a dependency not verified with Rune and requires asking the parent session (name, version, license, rationale). M3 does not need complex plurals |
 
-## Quyết định
-Chọn **A**, không thêm dependency. Nếu sau này cần plural hay định dạng phức tạp, mở ADR riêng.
-1. **Khóa** dạng `<khu>.<màn>.<nội dung>` (ví dụ khu `chat`, `shell`, `account`). Mỗi khóa có đúng một chuỗi trong mỗi catalog.
-2. **Catalog VI là nguồn:** mọi chữ hiển thị hiện nay (Q9 mặc định: giữ nguyên chữ hiện tại). **JA là bản dịch.** **EN là dự phòng** cho chuỗi thiếu ở locale đang chọn; thiếu cả EN thì hiện khóa và ghi lỗi test, không panic.
-3. **Tên kỹ thuật không dịch:** Leader (khi là tên kỹ thuật/role), model, provider, id, tên lệnh.
-4. **Locale là setting** (key theo quy ước `<publisher>.<name>.<key>`) lưu và đọc qua settings wire của R2-22; **giá trị cụ thể của key chốt ở M3-T21**. Mặc định: theo OS nếu là `vi` hoặc `ja`, nếu không thì `vi`. Nếu R2-22 chưa gộp thì tạm lưu trong `prefs` của desktop như theme hôm nay và ghi rõ là tạm.
-5. **Mọi chuỗi mới của M3 đi qua khóa ngay từ đầu.** Chuỗi cũ chuyển khóa ở M3-T22, chạy một làn riêng, snapshot hình trước/sau theo cùng `snap.sh`; test cũ nào đổi assert thì ghi lý do vào `review.md`.
-6. **Nhãn kit tiếng Anh (`GAP-07`):** **không vá kit vendored** (ADR-0017). Ghi nhận trong gap audit; chỉ bọc ở `crates/design-system` nếu kit cho tham số nhãn. Phần không bọc được vẫn tiếng Anh và được liệt kê.
-7. **Phông và ngắt dòng tiếng Nhật:** **Unknown**, đo ở M3-T23 trước khi hứa. Không hứa JA đẹp, chỉ hiển thị đúng và không cắt chữ. Nếu Rune không có glyph dự phòng thì cần một phông (tài nguyên, không nhất thiết crate): quyết định riêng, chưa kiểm.
-8. **Bản JA do ai duyệt:** nếu không có người bản ngữ thì ghi "dịch máy chưa duyệt" (Q8). Không tuyên bố bản JA đã duyệt.
-9. **Test:** đủ khóa ở cả ba catalog (VI và JA đủ, EN đủ hoặc có chủ ý thiếu), IME headless Telex/VNI/Hiragana giả lập preedit; A-IME-1…4 trên máy thật do owner chạy (BLOCKED-USER). Không tuyên bố IME thật đã đạt.
+## Decision
+Choose **A** without adding a dependency. Open a separate ADR if complex plurals or formatting are needed later.
+1. **Keys** follow `<area>.<screen>.<content>` (example areas: `chat`, `shell`, `account`). Each key has exactly one string per catalog.
+2. **The VI catalog is the source:** all current display copy (Q9 default: preserve the existing copy). **JA is a translation.** **EN is the fallback** for missing strings in the chosen locale. If EN has no entry either, display the key and record a test failure without panicking.
+3. **Technical names stay untranslated:** Leader (when used as a technical term or role), models, providers, IDs, and command names.
+4. **Locale is a setting** (key convention `<publisher>.<name>.<key>`) read and written through the R2-22 settings wire. **M3-T21 finalizes the exact key.** Default: follow the OS if its locale is `vi` or `ja`, otherwise use `vi`. If R2-22 has not merged, temporarily use desktop `prefs` as the theme does today and document the temporary arrangement.
+5. **All new M3 strings use keys from the start.** M3-T22 moves existing strings to keys in a separate workstream, capturing before/after screenshots with the same `snap.sh`. Record the reason for any changed assertions in existing tests in `review.md`.
+6. **English kit labels (`GAP-07`):** **leave the vendored kit untouched** (ADR-0017). Record them in the gap audit and wrap them in `crates/design-system` only if the kit accepts a label parameter. List the parts that cannot be wrapped and remain in English.
+7. **Japanese fonts and line breaking:** **Unknown**, to be measured in M3-T23 before making a commitment. The goal is correct display without clipping, with no promise about JA typography. If Rune lacks glyph fallback, a font will be needed (an asset, not necessarily a crate). That is a separate, unverified decision.
+8. **JA review:** if no native speaker is available, mark the translation "machine-translated, unreviewed" (Q8). Do not claim that the JA translation has been reviewed.
+9. **Tests:** key coverage across all three catalogs (VI and JA complete, EN complete or intentionally missing keys), with headless Telex/VNI/Hiragana IME tests that simulate preedit. The owner runs A-IME-1…4 on a real machine (BLOCKED-USER). Real IME acceptance remains unverified.
 
-## Hệ quả
-- **Code:** M3-T21 (hạ tầng khóa và locale trong làn UI), M3-T22 (chuyển chuỗi), M3-T23 (catalog JA, đo phông), M3-T27/T46 (IME). Làn UI chạy tuần tự một người một lúc.
-- **Migration:** **không có.** Locale là setting (qua R2-22), không phải cột DB. Nếu R2-22 chưa gộp thì không có thay đổi lưu trữ phía daemon.
-- **Wire:** chỉ nếu R2-22 chưa có key này; khi có lệnh mới thì kèm fixture round-trip cùng commit.
-- **Dependency:** không thêm. Có thể cần (chưa quyết, chưa kiểm): crate đọc locale hệ thống macOS (hoặc mã có sẵn của Rune, chưa kiểm Rune có không); phông có glyph tiếng Nhật.
-- **Rủi ro:** R9 (phông JA), R10 (diff chuyển khóa lớn), A-IME máy thật chưa kiểm.
-- **Non-goals:** ngôn ngữ khác ngoài VI/JA/EN; plural và định dạng số/ngày phức tạp; RTL; vá kit vendored; dịch tên kỹ thuật.
+## Consequences
+- **Code:** M3-T21 (key and locale infrastructure in the UI workstream), M3-T22 (string migration), M3-T23 (JA catalog, font measurements), M3-T27/T46 (IME). The UI workstream runs sequentially, one person at a time.
+- **Migration:** **none.** Locale is a setting (through R2-22), with no DB column. If R2-22 has not merged, there are no daemon-side storage changes.
+- **Wire:** changes only if R2-22 lacks this key. Any new command includes a round-trip fixture in the same commit.
+- **Dependencies:** none added. Possible needs (undecided, unverified) include a crate for reading the macOS system locale (or built-in Rune code, whose existence has not been checked) and a font with Japanese glyphs.
+- **Risks:** R9 (JA fonts), R10 (large key migration diff), and A-IME on a real machine remains unverified.
+- **Non-goals:** languages beyond VI/JA/EN; plurals and complex number/date formatting; RTL; patching the vendored kit; translating technical names.
 
-## Ghi chú triển khai (M3-T22, 2026-12-04)
-- **Chuỗi tra:** ngôn ngữ chọn, rồi `en`, rồi `vi` (nguồn: mọi khóa đều có), rồi chính khóa. Quyết định 2 ghi "thiếu cả EN thì hiện khóa"; khi EN và JA còn gần như trống thì khóa thô sẽ hiện ở mọi màn chưa dịch, nên VI chen vào trước khóa (khớp dòng M3-T23: "chuỗi không dịch được hiện en rồi VI").
-- **Nhãn của `crates/design-system`:** phần tra khóa (`Locale`, ngôn ngữ hiện tại, `Translator`, lỗ `{tên}`, `t`, `t_args`) nằm trong DS (`emza_design_system::i18n`); khóa của component có tiền tố `ds.`. App giữ catalog (một tệp một vùng ở `apps/desktop/src/i18n/vi/`) và việc chọn ngôn ngữ. Lý do và so sánh với phương án "truyền chuỗi qua tham số" ở `runs/M3/review.md` (M3-T22).
-- **Câu có số hoặc tên** là mẫu câu có lỗ đặt tên (`"Xoá {name}"`), không ghép mảnh: ngôn ngữ khác đặt chữ theo thứ tự khác. Số, ngày, giờ và đơn vị vẫn do mã định dạng (non-goal: định dạng số và ngày).
-- **Chữ lưu trong state:** chữ cố định lưu dưới dạng khóa và vẽ bằng `t(..)`; chỗ còn đóng băng theo ngôn ngữ lúc lưu ghi ở `runs/M3/review.md` (J-2).
+## Implementation notes (M3-T22, 2026-12-04)
+- **Lookup chain:** chosen language, then `en`, then `vi` (the source, with all keys), and then the key itself. Decision 2 says "display the key if EN has no entry either". With EN and JA still nearly empty, raw keys would appear on every untranslated screen, so VI precedes the key (consistent with the M3-T23 line "show untranslated strings in en, then VI").
+- **Labels in `crates/design-system`:** lookup (`Locale`, current language, `Translator`, named slots such as `{name}`, `t`, `t_args`) lives in DS (`emza_design_system::i18n`). Component keys have the `ds.` prefix. The app owns the catalog (one file per area in `apps/desktop/src/i18n/vi/`) and language selection. The rationale and comparison with passing strings as parameters are in `runs/M3/review.md` (M3-T22).
+- **Strings containing a number or name** use templates with named placeholders (the VI catalog uses `"Xoá {name}"`) because languages can order words differently. Code still formats numbers, dates, times, and units (number and date formatting is a non-goal).
+- **Copy stored in state:** store static copy as keys and render it with `t(..)`. Cases that still retain the language from the time of storage are recorded in `runs/M3/review.md` (J-2).
 
 ## Rollback
-Locale mặc định `vi` và catalog VI là nguồn nên đặt locale về `vi` đưa giao diện về như trước. Revert M3-T22 trả chuỗi về dạng viết thẳng; M3-T21 và T23 độc lập, revert không đụng dữ liệu.
+With the default locale set to `vi` and VI as the source catalog, setting the locale to `vi` restores the previous interface. Reverting M3-T22 restores hardcoded strings. M3-T21 and T23 are independent, and reverting leaves data untouched.
 
-## Chưa biết
-- Rune có glyph tiếng Nhật và ngắt dòng đúng hay không; có cần phông riêng: **chưa kiểm** (R9).
-- Rune có sẵn cách đọc locale hệ thống macOS không, hay cần crate ngoài: **có** (M3-T21): `Cx::locale()` / `Cx::system_languages()` (`NSLocale.preferredLanguages` trên macOS), không cần crate ngoài.
-- Tên key locale cụ thể và việc R2-22 có nhận key của desktop hay không: M3-T21 lưu `locale=system|vi|ja|en` ở `prefs` của desktop (tạm; `system` = theo OS nếu `vi`/`ja`, không thì `vi`; `en` chỉ khi chọn). Session cha chốt (lần tích hợp 20): key là **`emza.core.locale`**, do composition root của daemon khai báo ở R2-22, kiểu `Choice{vi, ja, en}`, scope `User`, mặc định `vi`, `override`. "Tự động" **không phải một giá trị**: nghĩa là scope `User` chưa đặt (resolver trả nguồn `Default`), và desktop khi đó theo ngôn ngữ hệ thống như hiện tại. Chọn "Tự động" là `settings.reset`. Khi R2-22 gộp, desktop chuyển từ `prefs` sang key này.
-- `GAP-07`: kit có tham số nhãn để bọc không: chưa kiểm.
-- IME Telex/VNI/Hiragana trên máy thật: BLOCKED-USER (`P01.md` PARTIAL).
-- Ai duyệt bản JA (Q8) và bảng câu chữ Lô 13 (Q9): owner chưa trả lời.
+## Unknowns
+- Whether Rune has Japanese glyphs and breaks lines correctly, and whether a separate font is needed: **unverified** (R9).
+- Whether Rune can read the macOS system locale or needs an external crate: **yes, Rune can read it** (M3-T21) through `Cx::locale()` / `Cx::system_languages()` (`NSLocale.preferredLanguages` on macOS), so no external crate is needed.
+- Exact locale key and whether R2-22 accepts desktop's key: M3-T21 stores `locale=system|vi|ja|en` in desktop `prefs` (temporary; `system` = OS language if `vi`/`ja`, otherwise `vi`; `en` only if selected). The parent session decided (integration 20) that the key is **`emza.core.locale`**, declared by the daemon composition root in R2-22, with type `Choice{vi, ja, en}`, scope `User`, default `vi`, and `override`. The "Auto" setting **has no stored value**. It means `User` scope is unset (the resolver reports `Default` as the source), and desktop follows the system language as before. Selecting "Auto" calls `settings.reset`. When R2-22 merges, desktop moves from `prefs` to this key.
+- `GAP-07`: whether the kit exposes label parameters for wrapping is unverified.
+- Telex/VNI/Hiragana IME on a real machine: BLOCKED-USER (`P01.md` PARTIAL).
+- Who reviews the JA translation (Q8) and the Batch 13 copy table (Q9): awaiting the owner's response.
 
 ## Amendment 2026-12-04 (owner): English is the source
 The owner chose English as the default and the source language; Vietnamese and Japanese stay selectable. This replaces decision 2, the lookup chain, the default locale and the rollback above:
