@@ -1,127 +1,127 @@
-# ADR-0021: Package registry và manifest `emza.toml` v1
+# ADR-0021: Package registry and the `emza.toml` v1 manifest
 
-- **Status:** proposed (chờ Security duyệt qua `review.md`; Q6, Q12, Q15 lấy mặc định của kế hoạch, owner duyệt run 2 ngày 2026-12-03)
-- **Owner:** TL · người thực thi: Dev-2 · người duyệt: Security
-- **Ngày:** 2026-12-03
-- **Nguồn:**
-  - `docs/delivery/runs/M2/run2/plan.md` mục 5.4, 5.5 và 12 (Q6, Q12, Q15); `break-task.md` dòng R2-40 đến R2-45.
-  - [ADR-0008](ADR-0008-plugin-isolation-wasm-vs-process.md) (process hay WASM), [ADR-0015](ADR-0015-m0-convention-resolutions.md) #4, #7, #9, #13, [ADR-0016](ADR-0016-delivery-priority-exception-ui-slice.md) #4.
+- **Status:** proposed (awaiting Security approval through `review.md`; Q6, Q12, Q15 take the plan's defaults, the owner approved run 2 on 2026-12-03)
+- **Owner:** TL · implementer: Dev-2 · reviewer: Security
+- **Date:** 2026-12-03
+- **Sources:**
+  - `docs/delivery/runs/M2/run2/plan.md` sections 5.4, 5.5 and 12 (Q6, Q12, Q15); `break-task.md` rows R2-40 to R2-45.
+  - [ADR-0008](ADR-0008-plugin-isolation-wasm-vs-process.md) (process or WASM), [ADR-0015](ADR-0015-m0-convention-resolutions.md) #4, #7, #9, #13, [ADR-0016](ADR-0016-delivery-priority-exception-ui-slice.md) #4.
   - `docs/engineering/plugin-conventions.md`, `docs/architecture/threat-model.md` (T02, T16), `docs/poc/results/P13.md`.
-- **Không đổi:** ADR-0008 vẫn mở: mô hình cách ly (process hay WASM) chưa chốt. ADR này chỉ định nghĩa gói và vòng đời, không đặt sandbox.
-- **Chưa có trong ADR này (có chủ ý):** kiểm chữ ký, marketplace, import archive, rollback gói, gán gói cho bot/project (M4), mô hình remote (M5).
+- **Unchanged:** ADR-0008 stays open: the isolation model (process or WASM) is not settled. This ADR only defines packages and their lifecycle, it does not set up a sandbox.
+- **Not in this ADR (on purpose):** signature checks, a marketplace, archive import, package rollback, binding packages to bots/projects (M4), the remote model (M5).
 
 ## Context
-- M2 cần cài, bật, tắt, cập nhật, gỡ một gói provider, và để daemon chọn provider theo gói thay vì so chuỗi `"mock"` đang viết cứng (`apps/server/src/wiring.rs`).
-- P13 đã chứng minh mô hình manifest, grant tách khỏi cài đặt, deny mặc định và quarantine khi gói lỗi. P13 là guest WASM; gói M2 là **process** (provider chạy qua SDK stdio). Mô hình manifest được chép có chọn lọc, phần runtime thì không.
-- Gói process chạy với quyền của người dùng. P08 (sandbox) vẫn Unknown. Vì vậy cài một gói **là** cho phép chạy mã của gói với quyền người dùng; ADR này không giả vờ khác.
-- Plugin không truy cập DB trực tiếp (ADR-0015, `plugin-conventions.md`). Với gói process việc này **chưa chặn được** ở mức hệ điều hành (cùng uid đọc được file SQLite): Unknown, ghi rõ ở mục "Chưa biết".
+- M2 needs to install, enable, disable, update and remove a provider package, and let the daemon choose the provider by package instead of the hardcoded `"mock"` string comparison (`apps/server/src/wiring.rs`).
+- P13 proved the manifest model, grants separate from installation, default deny and quarantine for faulty packages. P13 is a WASM guest; M2 packages are **processes** (providers running over the stdio SDK). The manifest model is copied selectively, the runtime part is not.
+- Process packages run with the user's permissions. P08 (sandbox) is still Unknown. So installing a package **is** permission to run its code with the user's permissions; this ADR does not pretend otherwise.
+- Plugins have no direct DB access (ADR-0015, `plugin-conventions.md`). For process packages this **cannot yet be enforced** at the OS level (the same uid can read the SQLite file): Unknown, stated in "Unknown".
 
-## Phương án
+## Options
 
-### Chỗ đặt registry
-| # | Phương án | Ưu | Nhược |
+### Where the registry lives
+| # | Option | Pros | Cons |
 |---|---|---|---|
-| A | Manifest, staging và vòng đời trong `plugin-host`; trạng thái lưu qua port `PackageRegistry` (adapter ở `storage`) | Đúng ADR-0015 #4, #13 và luật "plugin-host không phụ thuộc storage"; P13 đã thử mô hình | `plugin-host` lớn thêm |
-| B | Crate `registry` riêng | Tách rõ | Crate gần như rỗng; thêm node và cạnh vào graph |
-| C | Danh sách đường dẫn trong cấu hình | Rẻ nhất | Không có hash, grant, vòng đời |
+| A | Manifest, staging and lifecycle in `plugin-host`; state stored through a `PackageRegistry` port (adapter in `storage`) | Matches ADR-0015 #4, #13 and the "plugin-host does not depend on storage" rule; P13 already tried the model | `plugin-host` grows |
+| B | A separate `registry` crate | Clear separation | An almost empty crate; one more graph node and edge |
+| C | A list of paths in configuration | Cheapest | No hashes, grants or lifecycle |
 
-**Chọn A.**
+**Choose A.**
 
-### Định dạng và danh tính
-| Chủ đề | Chọn | Bỏ | Lý do |
+### Format and identity
+| Topic | Chosen | Dropped | Reason |
 |---|---|---|---|
-| Định dạng manifest | TOML (`emza.toml`, như P13 và `plugin-conventions.md`) | JSON | Người viết tay được; có chú thích; thư viện đã kiểm offline |
-| `id` | `<publisher>/<name>`, mỗi nhãn kebab-case 1 đến 32 byte | reverse-domain (`org.fixture.reader` của P13) | Chốt "chọn canonical ở M0" của `plugin-conventions.md`; ngắn, dùng làm namespace settings được |
-| Khoảng SDK | khoảng SemVer (`semver::VersionReq`) so với số SDK của host | số nguyên đơn (P13: `sdk = 1`) | Cho phép host và gói lệch nhau có kiểm soát |
-| Cập nhật tăng quyền | **fail-closed**: gói sang `pending_approval`, không chạy | giữ bản cũ chạy tới khi duyệt | Một bản cũ còn chạy khi bản mới chờ duyệt cần hai thư mục sống và hai bộ grant; lỗi ở đó là lỗi leo quyền |
+| Manifest format | TOML (`emza.toml`, as in P13 and `plugin-conventions.md`) | JSON | Hand-writable; comments; the library was checked offline |
+| `id` | `<publisher>/<name>`, each label kebab-case, 1 to 32 bytes | reverse-domain (P13's `org.fixture.reader`) | Settles `plugin-conventions.md`'s "choose the canonical form in M0"; short, usable as a settings namespace |
+| SDK range | a SemVer range (`semver::VersionReq`) compared with the host's SDK number | a single integer (P13: `sdk = 1`) | Allows controlled host/package skew |
+| Permission-raising updates | **fail-closed**: the package moves to `pending_approval` and does not run | keep the old version running until approval | An old version running while the new one awaits approval needs two live directories and two grant sets; a bug there is a privilege escalation bug |
 
-## Quyết định
+## Decision
 
-### 1. Manifest `emza.toml`, `manifest_version = 1`
-Parser nằm ở `crates/plugin-host/src/package/manifest.rs`. Văn bản manifest là dữ liệu **chưa ký, không tin cậy**: parse chỉ trả lời "đây có phải manifest v1 hợp lệ mà host hiểu không".
+### 1. The `emza.toml` manifest, `manifest_version = 1`
+The parser lives in `crates/plugin-host/src/package/manifest.rs`. Manifest text is **unsigned, untrusted** data: parsing only answers "is this a valid v1 manifest the host understands".
 
-| Trường | Bắt buộc | Quy tắc |
+| Field | Required | Rules |
 |---|---|---|
-| `manifest_version` | có | số nguyên, đúng `1`; số khác → `manifest_version_unsupported` |
-| `id` | có | `<publisher>/<name>`; mỗi nhãn `[a-z][a-z0-9-]*`, không `--`, không kết thúc bằng `-`, ≤ 32 byte. Publisher `emza` dành riêng cho gói first-party nạp từ thư mục built-in (mục 5) |
-| `version` | có | SemVer đầy đủ, ≤ 64 byte |
-| `sdk` | có | khoảng SemVer phải **chứa** số SDK của host (`SDK_PROTOCOL_VERSION`, hiểu là `N.0.0`), nếu không → `sdk_incompatible`; khoảng không giới hạn (`*`) bị từ chối |
-| `type` | có | nhãn kebab-case; chỉ `provider` chạy được ở M2, loại hợp lệ khác → `type_unsupported` (không giả hỗ trợ) |
-| `provider_name` | có khi `type = "provider"` | nhãn kebab-case: tên process công bố ở `hello.provider`. Daemon chỉ nhận phiên khi hai chuỗi bằng nhau; đây là ánh xạ id gói ↔ `hello.provider` mà R2-44 cần, thay cho so chuỗi cấu hình |
-| `channels` | có | mảng không rỗng, giá trị `dev`, `test`, `stable`, không trùng. Là điều kiện **thứ hai** (AND) sau cổng build/profile (ADR-0015 #7); không bao giờ thay cổng đó |
-| `entrypoint` | có | đường dẫn tương đối trong gói; phải có trong `files` |
-| `description` | không | ≤ 500 byte, không ký tự điều khiển |
-| `capabilities` | không | mảng tên chấm-phân-cách chữ thường (ví dụ `provider.run`), ≤ 64 mục, ≤ 64 byte mỗi mục, không trùng. Danh mục capability có nghĩa gì do host định nghĩa ở M3 trở đi; M2 chỉ so tập hợp để phát hiện tăng quyền |
-| `settings` | không | mảng bảng, ≤ 64 mục, `key` duy nhất. Mỗi mục: `key`, `kind` (`integer` với `min`/`max`/`default`, `boolean` với `default`, `text` với `max_len` ≤ 4096 và `default`), `apply_mode` (`instant`, `next_request`, `next_run`, `restart`), `description` tùy chọn. `plugin-host` chỉ parse thành struct riêng; chuyển thành khai báo của `crates/settings` do composition root làm (capability crate không phụ thuộc nhau, ADR-0015 #9). Khóa được host gắn tiền tố `<id>/` |
-| `files` | có | mảng `{ path, sha256 }`, 1 đến 256 mục, `path` duy nhất, `sha256` là 64 chữ hex thường. Không chứa chính `emza.toml` |
-| `signature` | không | `{ algorithm, key_id, value }`: **chỉ parse và chặn kích thước, không kiểm** (M10-01). Có chữ ký không làm gói đáng tin hơn ở M2 |
+| `manifest_version` | yes | an integer, exactly `1`; other numbers → `manifest_version_unsupported` |
+| `id` | yes | `<publisher>/<name>`; each label `[a-z][a-z0-9-]*`, no `--`, not ending in `-`, ≤ 32 bytes. The `emza` publisher is reserved for first-party packages loaded from the built-in directory (section 5) |
+| `version` | yes | full SemVer, ≤ 64 bytes |
+| `sdk` | yes | the SemVer range must **contain** the host's SDK number (`SDK_PROTOCOL_VERSION`, read as `N.0.0`), otherwise → `sdk_incompatible`; unbounded ranges (`*`) are refused |
+| `type` | yes | a kebab-case label; only `provider` can run in M2, other valid kinds → `type_unsupported` (no pretend support) |
+| `provider_name` | yes when `type = "provider"` | a kebab-case label: the name the process announces in `hello.provider`. The daemon only accepts the session when the two strings are equal; this is the package id ↔ `hello.provider` mapping R2-44 needs, replacing configuration string comparison |
+| `channels` | yes | a non-empty array of `dev`, `test`, `stable`, no duplicates. A **second** condition (AND) after the build/profile gate (ADR-0015 #7); it never replaces that gate |
+| `entrypoint` | yes | a relative path inside the package; must be listed in `files` |
+| `description` | no | ≤ 500 bytes, no control characters |
+| `capabilities` | no | an array of lowercase dot-separated names (e.g. `provider.run`), ≤ 64 entries, ≤ 64 bytes each, no duplicates. What a capability means is defined by the host from M3 onwards; M2 only compares sets to detect permission increases |
+| `settings` | no | an array of tables, ≤ 64 entries, unique `key`. Each entry: `key`, `kind` (`integer` with `min`/`max`/`default`, `boolean` with `default`, `text` with `max_len` ≤ 4096 and `default`), `apply_mode` (`instant`, `next_request`, `next_run`, `restart`), an optional `description`. `plugin-host` only parses them into its own struct; converting them into `crates/settings` declarations is done by the composition root (capability crates do not depend on each other, ADR-0015 #9). The host prefixes keys with `<id>/` |
+| `files` | yes | an array of `{ path, sha256 }`, 1 to 256 entries, unique `path`, `sha256` as 64 lowercase hex digits. Does not include `emza.toml` itself |
+| `signature` | no | `{ algorithm, key_id, value }`: **parsed and size-limited only, not verified** (M10-01). A signature does not make a package more trusted in M2 |
 
-- **Đường dẫn tương đối** (`entrypoint`, `files[].path`): dấu `/`, mỗi thành phần không rỗng, không `.`/`..`, không bắt đầu bằng `/`, không chứa `\`, `:`, NUL hay ký tự điều khiển, ≤ 255 byte. Symlink là câu hỏi của hệ thống file, do staging kiểm (R2-43), không quyết được từ văn bản.
-- **Khóa lạ** ở mọi bảng đã biết không làm hỏng parse mà **trả về dưới dạng cảnh báo** (`UnknownKey(đường dẫn)`, tối đa 32 mục rồi `WarningsTruncated`), để không im lặng. Đây là hướng tiến hóa: trường mới thêm vào v1 không phá host cũ.
-- **Giới hạn:** manifest ≤ 64 KiB (PROVISIONAL, chưa đo). Độ sâu lồng do bộ parse TOML giới hạn. Mọi lỗi có mã ổn định (`manifest_too_large`, `manifest_not_utf8`, `manifest_syntax`, `manifest_missing_field`, `manifest_invalid_field`, `manifest_version_unsupported`, `type_unsupported`, `sdk_incompatible`) và thông điệp không chép nội dung manifest.
+- **Relative paths** (`entrypoint`, `files[].path`): `/` separators, every component non-empty, no `.`/`..`, not starting with `/`, no `\`, `:`, NUL or control characters, ≤ 255 bytes. Symlinks are a file system question, checked by staging (R2-43), and cannot be decided from the text.
+- **Unknown keys** in any known table do not fail parsing but are **returned as warnings** (`UnknownKey(path)`, at most 32 entries then `WarningsTruncated`), so nothing is silent. This is the evolution path: new fields added to v1 do not break old hosts.
+- **Limits:** manifests ≤ 64 KiB (PROVISIONAL, not measured). Nesting depth is limited by the TOML parser. Every error has a stable code (`manifest_too_large`, `manifest_not_utf8`, `manifest_syntax`, `manifest_missing_field`, `manifest_invalid_field`, `manifest_version_unsupported`, `type_unsupported`, `sdk_incompatible`) and messages never copy manifest content.
 
-### 2. Toàn vẹn và băm
-- `files[].sha256` là SHA-256 từng file. **Digest gói** = SHA-256 của chuỗi UTF-8:
-  - dòng `emza-package-v1`;
-  - dòng `manifest <sha256 của byte emza.toml>`;
-  - với mỗi file sắp theo `path` (so byte): dòng `<path> <sha256>`.
-- Mỗi dòng kết thúc bằng `\n`. Thư mục cài là `packages/<digest>`; tên thư mục là nội dung.
-- Staging (R2-43) copy vào vùng 0700, tính hash **sau** khi copy, đổi tên nguyên tử sang thư mục băm, và chạy từ thư mục đã băm (chống TOCTOU). Hash chỉ là **toàn vẹn**, không phải tin cậy (`security.md`: "signatures integrity not trust").
+### 2. Integrity and hashing
+- `files[].sha256` is each file's SHA-256. The **package digest** = SHA-256 of the UTF-8 string:
+  - the line `emza-package-v1`;
+  - the line `manifest <sha256 of the emza.toml bytes>`;
+  - for each file sorted by `path` (byte order): the line `<path> <sha256>`.
+- Each line ends with `\n`. The install directory is `packages/<digest>`; the directory name is the content.
+- Staging (R2-43) copies into a 0700 area, computes hashes **after** copying, renames atomically into the hashed directory, and runs from the hashed directory (against TOCTOU). Hashes are only **integrity**, not trust (`security.md`: "signatures integrity not trust").
 
-### 3. Máy trạng thái vòng đời
-Trạng thái của một gói: `installed`, `enabled`, `disabled`, `pending_approval`, `quarantined`; `uninstalled` là trạng thái cuối (dòng và thư mục bị xóa, không còn hàng).
+### 3. Lifecycle state machine
+A package's states: `installed`, `enabled`, `disabled`, `pending_approval`, `quarantined`; `uninstalled` is terminal (row and directory deleted, nothing left).
 
-| Trạng thái | Sự kiện → trạng thái mới |
+| State | Event → new state |
 |---|---|
-| (chưa có) | `install` hợp lệ → `installed` |
-| `installed` | `enable` kèm grant của người dùng → `enabled`; `uninstall` → `uninstalled` |
-| `enabled` | `disable` → `disabled`; `update` không thêm capability → `enabled` (bản mới thay bản cũ); `update` thêm capability → `pending_approval`; `quarantine` (N lỗi liên tiếp) → `quarantined`; `uninstall` → `uninstalled` |
-| `disabled` | `enable` (grant vẫn đúng) → `enabled`; `update` thêm capability → `pending_approval`, không thêm → `disabled`; `uninstall` → `uninstalled` |
-| `pending_approval` | `approve` bởi người dùng → trạng thái trước khi cập nhật (`enabled` hoặc `disabled`) cùng grant mới; `reject` → bản cũ, trạng thái trước; `uninstall` → `uninstalled` |
-| `quarantined` | `release` bởi người dùng → `disabled` (rồi `enable` tường minh); `uninstall` → `uninstalled`. **Không tự bật lại** |
+| (none) | valid `install` → `installed` |
+| `installed` | `enable` with a user grant → `enabled`; `uninstall` → `uninstalled` |
+| `enabled` | `disable` → `disabled`; `update` adding no capability → `enabled` (the new version replaces the old); `update` adding capabilities → `pending_approval`; `quarantine` (N consecutive failures) → `quarantined`; `uninstall` → `uninstalled` |
+| `disabled` | `enable` (grant still valid) → `enabled`; `update` adding capabilities → `pending_approval`, adding none → `disabled`; `uninstall` → `uninstalled` |
+| `pending_approval` | user `approve` → the pre-update state (`enabled` or `disabled`) with the new grant; `reject` → the old version, previous state; `uninstall` → `uninstalled` |
+| `quarantined` | user `release` → `disabled` (then an explicit `enable`); `uninstall` → `uninstalled`. **Never re-enabled automatically** |
 
-- Mọi cặp (trạng thái, sự kiện) ngoài bảng bị từ chối với lỗi rõ, không đổi gì. Máy trạng thái là enum ở domain/application (không cờ boolean tổ hợp); R2-42 cài đặt và kiểm vét cạn ở pha test.
-- **Installed ≠ authorized.** `enable` cần grant do **người dùng** cấp; gói không tự cấp, không tự duyệt và không đổi trạng thái của chính nó: provider không có lệnh nào trong `HostCommand`/`ProviderEvent` chạm registry (kiểm ở R2-45).
-- **Tăng quyền (`pending_approval`):** "tăng" nghĩa là tập `capabilities` mới **không là tập con** của tập đã được duyệt (hàm `added_capabilities` của parser). Cập nhật tăng quyền **không chạy** cho tới khi người dùng duyệt (fail-closed, mục Phương án). Bản cũ được giữ trong thư mục của nó cho `reject`. Khi người dùng duyệt, grant ghi lại đúng tập capability đã hiển thị cho họ.
-- **Quarantine:** N lỗi provider liên tiếp (ngưỡng PROVISIONAL, đặt ở R2-43; bộ đếm lưu bền qua restart daemon ở R2-42) → `quarantined`.
-- **Gỡ:** xóa thư mục và dòng của gói; settings của namespace gói được **giữ** và đánh dấu mồ côi, không xóa im lặng (`plugin-conventions.md`).
+- Every (state, event) pair outside the table is refused with a clear error and changes nothing. The state machine is an enum in domain/application (no combined boolean flags); R2-42 implements it and tests it exhaustively in the test phase.
+- **Installed ≠ authorized.** `enable` needs a grant given by **the user**; packages never grant, approve or change their own state: providers have no `HostCommand`/`ProviderEvent` touching the registry (checked in R2-45).
+- **Permission increases (`pending_approval`):** "increase" means the new `capabilities` set is **not a subset** of the approved set (the parser's `added_capabilities` function). A permission-raising update **does not run** until the user approves (fail-closed, see Options). The old version is kept in its directory for `reject`. On approval, the grant records exactly the capability set shown to the user.
+- **Quarantine:** N consecutive provider failures (PROVISIONAL threshold, set in R2-43; the counter persists across daemon restarts in R2-42) → `quarantined`.
+- **Removal:** deletes the package's directory and row; settings in the package namespace are **kept** and marked orphaned, never silently deleted (`plugin-conventions.md`).
 
-### 4. Mô hình tin cậy ở M2
-- **Gói process = mã tin cậy ngang người dùng** cho tới khi có sandbox (ADR-0008 #1; P08 Unknown). Không tuyên bố cách ly.
-- **Kênh (Q6, mặc định):** chỉ cài và chạy gói ở kênh `dev`/`test`. Kênh `stable` **từ chối** `package.install` cho tới M10-01 (chữ ký và đánh giá quyền). Hệ quả: trên `stable` daemon **giữ đường env hiện có** (`EMZA_PROVIDER` + `EMZA_PROVIDER_PROGRAM`) vì mọi gói M2 đều không ký (Q15); R2-44 làm phần này.
-- **Cổng build/profile** "mock chỉ ở dev/test" (ADR-0015 #7) **không được nới**: `channels` của manifest chỉ là điều kiện AND thứ hai, vì manifest là dữ liệu chưa ký.
-- **Publisher `emza`** dành riêng: chỉ nạp từ thư mục built-in do binary xác định (seed lúc build/khởi chạy dev, vì hash binary đổi mỗi lần build); **không** cài được qua wire.
-- **Authority cài qua wire:** người gọi là **peer cùng uid** trên UDS (`package.list | install{path} | enable | disable | uninstall`). Đường dẫn do client chọn chỉ hợp lệ trong mô hình local một người dùng. **Mô hình remote (mTLS, nhiều người dùng, node khác) phải xét lại ở M5**: đường dẫn trên máy client không có nghĩa trên daemon từ xa, và authority không còn là uid. Ghi nhận ở đây, chưa thiết kế.
-- **Người duyệt** (enable, approve, release) là người dùng đã xác thực qua kết nối, không phải gói.
-- **Chữ ký:** parse, không kiểm. M10-01 mới quyết "ai được tin".
+### 4. The M2 trust model
+- **Process packages = code trusted at the user's level** until a sandbox exists (ADR-0008 #1; P08 Unknown). No isolation is claimed.
+- **Channels (Q6, default):** packages are only installed and run on the `dev`/`test` channels. The `stable` channel **refuses** `package.install` until M10-01 (signatures and permission review). Consequence: on `stable` the daemon **keeps the existing env path** (`EMZA_PROVIDER` + `EMZA_PROVIDER_PROGRAM`) because every M2 package is unsigned (Q15); R2-44 does this.
+- **The build/profile gate** "mock only on dev/test" (ADR-0015 #7) is **not relaxed**: the manifest's `channels` is only a second AND condition, since the manifest is unsigned data.
+- **The `emza` publisher** is reserved: only loaded from the built-in directory determined by the binary (seeded at build/dev startup, since the binary hash changes every build); it **cannot** be installed over the wire.
+- **Install authority over the wire:** the caller is a **same-uid peer** on the UDS (`package.list | install{path} | enable | disable | uninstall`). Client-chosen paths are only valid in the local single-user model. **The remote model (mTLS, multiple users, other nodes) must be revisited in M5**: a path on the client machine means nothing on a remote daemon, and authority is no longer a uid. Recorded here, not designed yet.
+- **Approvers** (enable, approve, release) are the user authenticated through the connection, never the package.
+- **Signatures:** parsed, not verified. M10-01 decides "who is trusted".
 
-### 4a. Chọn provider qua registry và wire `package.*` (R2-44, quyết định thực hiện)
-- **Kênh.** `dev`/`test`: `EMZA_PROVIDER` là **id gói** (mặc định là gói built-in đánh dấu `dev_default`, hiện là `emza/mock-provider`); daemon seed gói built-in, gọi `PackageService::launch_spec` **một lần** lúc khởi động (nó băm lại tới 256 MiB) và chạy entrypoint từ thư mục đã băm `<db>.packages/packages/<digest>/`. `stable`: giữ đường env (`EMZA_PROVIDER` + `EMZA_PROVIDER_PROGRAM`), không đọc registry. `EMZA_PROVIDER_PROGRAM`/`EMZA_PROVIDER_ARGS` bị từ chối ở dev/test (một cách nói "chạy gì" là đủ). Kênh nào ngoài `dev`/`test` đều coi là `stable`.
-- **Cổng "dev/test only" không nới.** Cổng là **kênh của daemon** (giá trị `EMZA_CHANNEL` lúc khởi động, như trước R2-44); `channels` của manifest chỉ là điều kiện AND thứ hai. Trên `stable`, `EMZA_PROVIDER` trùng id hoặc `provider_name` của một gói built-in đánh dấu `dev_test_only` bị từ chối (`provider_disabled`, thoát 78); danh sách lấy từ bảng built-in, không so chuỗi cứng. Binary mock vẫn tự từ chối khi `EMZA_CHANNEL` không phải dev/test (lớp thứ hai). **Chưa có cổng lúc build** (cargo feature/profile): kênh là giá trị runtime, như trước; ghi là Unknown nếu cần cổng mạnh hơn.
-- **Ánh xạ id gói ↔ `hello.provider` (chốt).** Id gói (`<publisher>/<name>`) là danh tính trong registry; `provider_name` trong manifest là chuỗi tiến trình công bố ở `hello.provider`. Daemon lấy `provider_name` từ `launch_spec` (đọc từ **thư mục đã băm**, không từ cấu hình) và chấp nhận phiên chỉ khi `hello.provider` bằng đúng chuỗi đó, nếu không thoát 78 `provider identity differs from configuration`. Hai gói không bị cấm trùng `provider_name`; danh tính ở mọi chỗ khác là id gói. Trên `stable`, `EMZA_PROVIDER` vẫn là chuỗi so với `hello.provider` như trước.
-- **Mock là gói first-party `emza/mock-provider`.** Template `packages/providers/mock/emza.toml` (hash là 64 số 0) được biên dịch vào daemon (`include_str!`); lúc khởi động dev/test daemon đọc binary mock, thay hash thật (từ chính các byte sẽ ghi), dựng thư mục nguồn tạm 0700 `<db>.packages/seed-*` (manifest + bản sao binary), và gọi `PackageService::install(.., Origin::BuiltIn, ..)`; thư mục tạm bị xóa sau đó (và quét lúc mở nếu crash). Danh sách `BUILT_INS` là chỗ duy nhất liệt kê gói built-in: M3 thêm `emza/claude-code`, `emza/codex` bằng một dòng. Publisher `emza` chỉ vào bằng đường này; `package.install` qua wire từ chối `package_reserved_publisher`.
-- **Seed idempotent theo digest và ghi nhận trạng thái người dùng để lại.** Chưa có: install rồi enable với grant = `capabilities` của manifest; audit `actor = builtin:daemon`, `correlation_id = builtin-dev-test` (đây là chỗ ghi "grant built-in, dev/test"; `PackageAudit` chỉ có hai trường). Có ở `installed` (crash giữa install và enable): gỡ rồi làm lại. Có ở `enabled`/`disabled`: `update` lên binary mới (cùng digest thì `E_ALREADY_EXISTS` được coi là đã seed), thư mục của phiên bản cũ bị xóa nếu không có pin; **gói `disabled` được bật lại** (grant = capability của manifest, cùng audit built-in): một `package.disable` lên gói built-in chỉ kéo dài tới lần khởi động kế, vì daemon thoát 78 thì không còn ai để bật lại và DB dev mặc định (`~/.emza/emza.sqlite`) chứa cả thread và run. Gói người dùng cài qua wire không bị seed đụng tới: `disabled` thì giữ `disabled` và, nếu được chọn làm provider, daemon thoát 78 "not enabled". Có ở `quarantined` hoặc `pending_approval`: không đụng, daemon thoát 78 với lý do. Hệ quả: khi mẫu manifest đổi capability, bản build mới rơi vào `pending_approval` và cần người dùng duyệt; wire chưa có `package.approve` nên cách thoát duy nhất là xóa DB dev. Điểm này Security cần quyết (tự duyệt capability của gói built-in cùng build có chấp nhận được không).
-- **Wire (hợp đồng 15).** `package.list|install|enable|disable|uninstall`; actor là `uid:<peer uid>` đọc từ socket (không có trên wire). `list` tối đa 50 gói (mặc định 20) và bị cắt cho vừa frame 64 KiB (cursor là id gói cuối còn giữ). `install` chỉ nhận `path` tuyệt đối ≤ 1024 byte ở dev/test (stable: `package_install_disabled`, kiểm trước khi nhìn path). Lỗi: một câu cố định cho mỗi mã `package_error::*`, không bao giờ chép `Display` của `InstallError`/`PortError` (chúng có thể chứa đường dẫn tương đối của gói hay chữ của hệ điều hành). `enable` có `grant` (rỗng = giữ grant hiện có). Chưa có `update`, `approve`, `reject`, `release` trên wire.
-- **Settings của gói.** Khóa luôn là `<publisher>.<name>.<key của manifest>` do host dựng, nên gói **không thể** khai báo khóa ngoài namespace của mình; `SettingDecl::validate` còn kiểm `OwnerMismatch`. Ánh xạ: `integer` thành `Int{min,max}`, `boolean` thành `Bool`, `text` thành `Text{min_chars:0, max_chars:max_len}` (`max_len` của manifest tính byte, `max_chars` tính ký tự: mặc định dài hơn bị manifest từ chối trước); scope `[User]`, `DeviceOnly`, `Normal`, `Override`, không khóa; `restart` thành `SessionRestart` (lưu, trả `not_applied`). Đăng ký **tất cả hoặc không** (một khai báo hỏng thì gói không khai báo gì, có log cảnh báo, gói vẫn chạy). Đăng ký khi `enable` và, lúc khởi động, cho mọi gói `enabled` (đọc manifest từ thư mục băm bằng `read_manifest`, không băm lại). **Gỡ hoặc tắt gói bỏ khai báo khỏi registry nhưng giữ giá trị đã lưu (mồ côi): `settings.get_effective` lúc đó trả `setting_unknown`; bật hoặc cài lại gói thì giá trị cũ hiện lại.** `approve`/cập nhật chưa có trên wire nên chưa phải đăng ký lại sau cập nhật.
-- **Authority qua wire** là peer cùng uid (như mục 4); mô hình remote vẫn để M5.
-- **`EMZA_MOCK_SCENARIO`** ra khỏi allowlist production (`ALLOWED_ENV`); chỉ qua `allowlisted_for(true, ..)` khi kênh là dev/test (`DEV_TEST_ENV`). Mock đọc nó như scenario mặc định (cờ `--scenario` thắng; không có thì `usage`), nên daemon không còn chuỗi `usage` hay `mock` nào trong đường chọn (test quét G10).
-- **Chưa làm / Unknown.** `launch_spec` tới `exec` vẫn có cửa sổ TOCTOU với tiến trình cùng uid (không sandbox, ADR-0008). Daemon chưa gọi `report_provider_failure/success` nên quarantine chưa kích hoạt từ runtime. `SpawnSpec` chưa có working directory (`LaunchSpec::dir` chưa dùng). Thư mục `retired` của gói người dùng chưa có GC.
+### 4a. Choosing the provider through the registry and the `package.*` wire (R2-44, implementation decisions)
+- **Channels.** `dev`/`test`: `EMZA_PROVIDER` is a **package id** (default: the built-in package marked `dev_default`, currently `emza/mock-provider`); the daemon seeds built-in packages, calls `PackageService::launch_spec` **once** at startup (it rehashes up to 256 MiB) and runs the entrypoint from the hashed directory `<db>.packages/packages/<digest>/`. `stable`: keeps the env path (`EMZA_PROVIDER` + `EMZA_PROVIDER_PROGRAM`), does not read the registry. `EMZA_PROVIDER_PROGRAM`/`EMZA_PROVIDER_ARGS` are refused on dev/test (one way of saying "what to run" is enough). Any channel other than `dev`/`test` counts as `stable`.
+- **The "dev/test only" gate is not relaxed.** The gate is the **daemon's channel** (the `EMZA_CHANNEL` value at startup, as before R2-44); the manifest's `channels` is only a second AND condition. On `stable`, an `EMZA_PROVIDER` equal to the id or `provider_name` of a built-in package marked `dev_test_only` is refused (`provider_disabled`, exit 78); the list comes from the built-in table, not hardcoded string comparisons. The mock binary still refuses on its own when `EMZA_CHANNEL` is not dev/test (a second layer). **There is no build-time gate yet** (cargo feature/profile): the channel is a runtime value, as before; recorded as Unknown if a stronger gate is needed.
+- **Package id ↔ `hello.provider` mapping (settled).** The package id (`<publisher>/<name>`) is the identity in the registry; the manifest's `provider_name` is the string the process announces in `hello.provider`. The daemon takes `provider_name` from `launch_spec` (read from the **hashed directory**, not from configuration) and accepts the session only when `hello.provider` equals exactly that string, otherwise exits 78 `provider identity differs from configuration`. Two packages are not forbidden from sharing a `provider_name`; identity everywhere else is the package id. On `stable`, `EMZA_PROVIDER` is still the string compared with `hello.provider`, as before.
+- **The mock is the first-party package `emza/mock-provider`.** The template `packages/providers/mock/emza.toml` (hashes of 64 zeros) is compiled into the daemon (`include_str!`); at dev/test startup the daemon reads the mock binary, fills in the real hash (from the exact bytes to be written), builds a temporary 0700 source directory `<db>.packages/seed-*` (manifest + a copy of the binary), and calls `PackageService::install(.., Origin::BuiltIn, ..)`; the temporary directory is deleted afterwards (and swept on open after a crash). The `BUILT_INS` list is the only place listing built-in packages: M3 adds `emza/claude-code`, `emza/codex` with one line each. The `emza` publisher only enters this way; `package.install` over the wire refuses with `package_reserved_publisher`.
+- **Seeding is idempotent by digest and respects state the user left.** Absent: install then enable with grant = the manifest's `capabilities`; audit `actor = builtin:daemon`, `correlation_id = builtin-dev-test` (this is where "built-in grant, dev/test" is recorded; `PackageAudit` only has two fields). Present in `installed` (crash between install and enable): remove and redo. Present in `enabled`/`disabled`: `update` to the new binary (`E_ALREADY_EXISTS` for the same digest counts as already seeded), the old version's directory is deleted if unpinned; **a `disabled` package is re-enabled** (grant = the manifest's capabilities, same built-in audit): a `package.disable` on a built-in package only lasts until the next startup, because once the daemon exits 78 nobody is left to re-enable it and the default dev DB (`~/.emza/emza.sqlite`) holds both threads and runs. User packages installed over the wire are untouched by seeding: `disabled` stays `disabled` and, if chosen as the provider, the daemon exits 78 "not enabled". Present in `quarantined` or `pending_approval`: untouched, the daemon exits 78 with the reason. Consequence: when the manifest template changes capabilities, the new build lands in `pending_approval` and needs user approval; the wire has no `package.approve` yet, so the only way out is deleting the dev DB. Security must decide this point (whether auto-approving capabilities of a same-build built-in package is acceptable).
+- **Wire (contract 15).** `package.list|install|enable|disable|uninstall`; the actor is `uid:<peer uid>` read from the socket (not on the wire). `list` returns at most 50 packages (default 20) and is truncated to fit a 64 KiB frame (the cursor is the last kept package id). `install` only accepts an absolute `path` ≤ 1024 bytes on dev/test (stable: `package_install_disabled`, checked before looking at the path). Errors: one fixed sentence per `package_error::*` code, never copying the `Display` of `InstallError`/`PortError` (they may contain package-relative paths or OS text). `enable` has a `grant` (empty = keep the current grant). No `update`, `approve`, `reject`, `release` on the wire yet.
+- **Package settings.** Keys are always `<publisher>.<name>.<manifest key>`, built by the host, so a package **cannot** declare keys outside its namespace; `SettingDecl::validate` also checks `OwnerMismatch`. Mapping: `integer` to `Int{min,max}`, `boolean` to `Bool`, `text` to `Text{min_chars:0, max_chars:max_len}` (the manifest's `max_len` counts bytes, `max_chars` counts characters: longer defaults are refused by the manifest first); scope `[User]`, `DeviceOnly`, `Normal`, `Override`, not locked; `restart` to `SessionRestart` (stored, returns `not_applied`). Registration is **all or nothing** (one broken declaration means the package declares nothing, with a warning log, and the package still runs). Registered on `enable` and, at startup, for every `enabled` package (reading the manifest from the hashed directory with `read_manifest`, without rehashing). **Removing or disabling a package drops its declarations from the registry but keeps stored values (orphaned): `settings.get_effective` then returns `setting_unknown`; enabling or reinstalling the package brings the old values back.** `approve`/updates are not on the wire yet, so re-registration after updates is not needed yet.
+- **Authority over the wire** is a same-uid peer (as in section 4); the remote model is still left to M5.
+- **`EMZA_MOCK_SCENARIO`** leaves the production allowlist (`ALLOWED_ENV`); it only passes through `allowlisted_for(true, ..)` when the channel is dev/test (`DEV_TEST_ENV`). The mock reads it as the default scenario (the `--scenario` flag wins; otherwise `usage`), so the daemon no longer has any `usage` or `mock` string in the selection path (the G10 scan test).
+- **Not done / Unknown.** `launch_spec` to `exec` still has a TOCTOU window against same-uid processes (no sandbox, ADR-0008). The daemon does not call `report_provider_failure/success` yet, so quarantine is not triggered from the runtime. `SpawnSpec` has no working directory yet (`LaunchSpec::dir` unused). The `retired` directory of user packages has no GC yet.
 
-### 5. Việc để lại cho các bước sau
-| Bước | Việc |
+### 5. Work left for later steps
+| Step | Work |
 |---|---|
-| R2-42 | bảng `package`, `package_version`, `package_grant`, `package_pin`; port `PackageRegistry`; CAS theo `version`; audit; migration v9 |
-| R2-43 | staging, cài, bật/tắt, cập nhật, gỡ, quarantine, dọn staging dở |
-| R2-44 | daemon chọn provider theo gói ở dev/test; wire `package.*`; seed gói `emza/mock-provider`; đăng ký settings của gói; đưa `EMZA_MOCK_SCENARIO` ra khỏi allowlist production (**đã làm**, xem mục 4a) |
-| R2-45 | test bảo mật SEC-P-01 đến P-12 |
+| R2-42 | tables `package`, `package_version`, `package_grant`, `package_pin`; the `PackageRegistry` port; CAS by `version`; audit; migration v9 |
+| R2-43 | staging, install, enable/disable, update, remove, quarantine, cleanup of half-finished staging |
+| R2-44 | the daemon chooses the provider by package on dev/test; the `package.*` wire; seeding the `emza/mock-provider` package; registering package settings; removing `EMZA_MOCK_SCENARIO` from the production allowlist (**done**, see section 4a) |
+| R2-45 | security tests SEC-P-01 to P-12 |
 
-## Hệ quả
-- `plugin-host` thêm hai dependency: `toml` 0.9.8 (tắt `display`/`preserve_order`) và `semver` 1.0.28, ghi trong khối `deps external` của `dependency-graph.md`. `sha2` cho `plugin-host` chưa thêm: staging (R2-43) mới cần.
-- Manifest v1 có thêm hai trường so với kế hoạch gốc: `provider_name` (ánh xạ `hello.provider`) và `manifest_version` (đường tiến hóa).
-- `docs/engineering/plugin-conventions.md` được thỏa: id canonical `<publisher>/<name>`, namespace settings theo id, không xóa dữ liệu người dùng im lặng.
+## Consequences
+- `plugin-host` gains two dependencies: `toml` 0.9.8 (with `display`/`preserve_order` off) and `semver` 1.0.28, recorded in the `deps external` block of `dependency-graph.md`. `sha2` for `plugin-host` is not added yet: only staging (R2-43) needs it.
+- Manifest v1 has two more fields than the original plan: `provider_name` (the `hello.provider` mapping) and `manifest_version` (the evolution path).
+- `docs/engineering/plugin-conventions.md` is satisfied: canonical `<publisher>/<name>` ids, settings namespaced by id, no silent deletion of user data.
 
-## Chưa biết (không tuyên bố)
-- **Ngăn plugin đọc DB trực tiếp:** với process cùng uid chưa chặn được khi chưa có sandbox. Unknown.
-- **Ngưỡng quarantine, trần số file và kích thước file:** PROVISIONAL, chưa có số đo.
-- **Hành vi bộ parse TOML với input rất lồng hoặc rất lớn trong giới hạn 64 KiB:** chưa kiểm bằng bảng ca bẩn; làm ở pha test (R2-41).
-- **Quản lý khóa chữ ký, thu hồi, typosquat (T16):** M10-01.
+## Unknown (no claims)
+- **Preventing plugins from reading the DB directly:** cannot be blocked for same-uid processes without a sandbox. Unknown.
+- **Quarantine threshold, file count and file size ceilings:** PROVISIONAL, no measurements.
+- **TOML parser behaviour on deeply nested or very large input within the 64 KiB limit:** not checked with a dirty-case table; done in the test phase (R2-41).
+- **Signing key management, revocation, typosquatting (T16):** M10-01.
