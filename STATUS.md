@@ -1202,3 +1202,9 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 - `docs/delivery/runs/M2/review.md` was translated with machine assistance after the parallel documentation worker ran out of quota, then scanned and corrected for leftover Vietnamese prose.
 - Commands: `git diff --check 89a0c91..HEAD` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings); Vietnamese-letter scan found only intentional exact strings; focused scan for common unaccented Vietnamese prose found 13 lines in 11 files, each an exact fixture/output/test identifier or embedded script diagnostic.
 - Docs-only change after the already validated UI localization merge; no Rust source or behavior changed in this branch.
+
+## Audit storage acceptance tests (M2-R2-02 partial) (2026-12-04)
+**SUBMITTED**, partial test-phase evidence only. Mid-transaction process-kill recovery and the full audit/security evaluation remain pending.
+- Added storage integration tests for audit append/list ordering, newest-first bounded pagination across pages, scope isolation, empty scope and page-cap refusal, SQL-layer `UPDATE`/`DELETE` trigger rejection preserving the row, and atomic refusal of over-limit or secret-looking payloads without writing an event.
+- Commands: `cargo test -p emza-storage --test audit --locked` exit 0 (4 passed); `cargo clippy -p emza-storage --test audit --locked -- -D warnings` exit 0; `cargo fmt --all -- --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings).
+- Not covered here: audit behavior under process kill, corruption, disk-full, concurrent writers, cross-capability event volume, or independent Security review; affected AUD rows must not be treated as fully accepted until the run-2 gate evaluation maps this evidence.
