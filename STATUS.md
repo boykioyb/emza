@@ -1202,3 +1202,9 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 - `docs/delivery/runs/M2/review.md` was translated with machine assistance after the parallel documentation worker ran out of quota, then scanned and corrected for leftover Vietnamese prose.
 - Commands: `git diff --check 89a0c91..HEAD` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings); Vietnamese-letter scan found only intentional exact strings; focused scan for common unaccented Vietnamese prose found 13 lines in 11 files, each an exact fixture/output/test identifier or embedded script diagnostic.
 - Docs-only change after the already validated UI localization merge; no Rust source or behavior changed in this branch.
+
+## M2 run-2 checklist evidence remap (partial) (2026-12-04)
+**SUBMITTED**, documentation/evidence mapping only. This does not close the M2 gate.
+- Re-ran existing main-branch test suites and updated run-2 checklist rows that already had executable evidence: migration fresh/upgrade/rollback/newer-schema/schema-ledger cases, settings wire fixtures, and pure vault ACL default-deny/deny-precedence/unknown-layer cases.
+- Commands: `LIBRARY_PATH=target/syslib cargo test -p emza-storage --locked` exit 0; `LIBRARY_PATH=target/syslib cargo test -p emza-protocol --test settings --locked` exit 0 (8 passed); `LIBRARY_PATH=target/syslib cargo test -p emza-vault --locked` exit 0 (7 passed); `git diff --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings).
+- Rows left `NOT RUN` are not evidence of missing implementation by themselves; they still need implementation, a correct command mapping, or gate-time execution.
