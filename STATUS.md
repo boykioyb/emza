@@ -1202,3 +1202,9 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 - `docs/delivery/runs/M2/review.md` was translated with machine assistance after the parallel documentation worker ran out of quota, then scanned and corrected for leftover Vietnamese prose.
 - Commands: `git diff --check 89a0c91..HEAD` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings); Vietnamese-letter scan found only intentional exact strings; focused scan for common unaccented Vietnamese prose found 13 lines in 11 files, each an exact fixture/output/test identifier or embedded script diagnostic.
 - Docs-only change after the already validated UI localization merge; no Rust source or behavior changed in this branch.
+
+## Settings resolver and declaration tests (M2-R2-33 partial) (2026-12-04)
+**SUBMITTED**, partial test-phase evidence only. Storage/service/wire settings acceptance rows remain pending.
+- Added deterministic pure tests for the settings resolver and declarations: override precedence across the chain (including the implicit default), Membership over TeamInstance, `intersect` narrowing, `union_deny` union, lock behavior with inspector/reset data, rejection of security/spend `override`, secret-reference validation, invalid namespace/type/range/length, and the separate device dimension.
+- Commands: `cargo test -p emza-settings --locked` exit 0 (10 passed); `cargo clippy -p emza-settings --all-targets --locked -- -D warnings` exit 0; `cargo fmt --all -- --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings).
+- Not covered here: persisted CAS/rollback/audit behavior, service apply modes, wire commands, queue bounds, process-kill recovery, or independent Security review; affected SET rows must not be treated as fully accepted until the run-2 gate evaluation maps this evidence.
