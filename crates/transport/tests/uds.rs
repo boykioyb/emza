@@ -108,6 +108,24 @@ fn create_thread(p: &mut Peer) -> String {
 }
 
 #[test]
+fn account_and_leader_frames_parse_and_an_old_backend_answers_unsupported() {
+    let d = Daemon::start(mem());
+    let mut p = Peer::new(&d.path);
+    p.send(json!({"type":"account.list","request_id":"a1","limit":20}));
+    let error = p.recv().expect("account error");
+    assert_eq!(error["type"], "error");
+    assert_eq!(error["request_id"], "a1");
+    assert_eq!(error["error"]["code"], "invalid_request");
+    assert_eq!(error["error"]["message"], "unknown command type");
+
+    p.send(json!({"type":"leader.get","request_id":"l1","project_id":"p-default"}));
+    let error = p.recv().expect("leader error");
+    assert_eq!(error["type"], "error");
+    assert_eq!(error["request_id"], "l1");
+    assert_eq!(error["error"]["message"], "unknown command type");
+}
+
+#[test]
 fn socket_is_0600_in_a_0700_dir() {
     let d = Daemon::start(mem());
     let sock = std::fs::metadata(&d.path)

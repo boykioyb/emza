@@ -2,17 +2,24 @@
 //!
 //! M2 slice content: per-run sequence tracking for `since_seq` replay and gap detection (S6).
 
+mod account;
 mod attachment;
 mod health;
+mod leader;
+mod oneshot;
 mod package;
 mod settings;
 mod thread_pager;
 pub mod uds;
 
+pub use account::{
+    AccountError, account_check, account_create, account_list, account_models, account_remove,
+};
 pub use attachment::{
     AttachmentUpload, UPLOAD_LINK_LOST, UPLOAD_WINDOW, UploadFailure, UploadStatus,
 };
 pub use health::{HealthError, system_health};
+pub use leader::{LeaderError, LeaderSet, leader_get, leader_set};
 pub use package::{
     PackageError, package_disable, package_enable, package_install, package_list, package_uninstall,
 };
@@ -74,8 +81,8 @@ impl SeqTracker {
 // ---------------------------------------------------------------------------
 
 use emza_protocol::{
-    Command, ErrorBody, EventEnvelope, Reply, ThreadCommand, ThreadListKind, UNKNOWN_COMMAND_TYPE,
-    error_code,
+    AccountCommand, Command, ErrorBody, EventEnvelope, LeaderCommand, Reply, ThreadCommand,
+    ThreadListKind, UNKNOWN_COMMAND_TYPE, error_code,
 };
 use std::collections::{BTreeMap, VecDeque};
 
@@ -116,6 +123,14 @@ pub trait Transport {
 
     /// Queues one `thread.*` command (T09b). Default: unsupported, reported as link down.
     fn send_thread(&mut self, _cmd: ThreadCommand) -> Result<(), TransportError> {
+        Err(TransportError)
+    }
+    /// Queues one `account.*` command (M3-T20). Default: unsupported, reported as link down.
+    fn send_account(&mut self, _cmd: AccountCommand) -> Result<(), TransportError> {
+        Err(TransportError)
+    }
+    /// Queues one `leader.*` command (M3-T20). Default: unsupported, reported as link down.
+    fn send_leader(&mut self, _cmd: LeaderCommand) -> Result<(), TransportError> {
         Err(TransportError)
     }
     /// Takes the replies (`ack` / `error`) decoded so far. Additive default: none. Replies are
@@ -999,6 +1014,43 @@ impl<T: Transport> Client<T> {
         let rid = self.request_id();
         self.transport
             .send_thread(build(rid.clone()))
+            .map(|()| rid)
+            .map_err(|_| ClientError::Disconnected)
+    }
+
+    /// One page of account references over the live connection (M3-T20). The answer is read from
+    /// [`Client::take_replies`].
+    pub fn account_list(
+        &mut self,
+        after: Option<&str>,
+        limit: Option<u32>,
+    ) -> Result<String, ClientError> {
+        if !matches!(self.state, ConnectionState::Connected) {
+            return Err(ClientError::Disconnected);
+        }
+        let rid = self.request_id();
+        self.transport
+            .send_account(AccountCommand::List {
+                request_id: rid.clone(),
+                after: after.map(str::to_owned),
+                limit,
+            })
+            .map(|()| rid)
+            .map_err(|_| ClientError::Disconnected)
+    }
+
+    /// The primary Leader of `project_id` over the live connection (M3-T20). The answer is read
+    /// from [`Client::take_replies`].
+    pub fn leader_get(&mut self, project_id: &str) -> Result<String, ClientError> {
+        if !matches!(self.state, ConnectionState::Connected) {
+            return Err(ClientError::Disconnected);
+        }
+        let rid = self.request_id();
+        self.transport
+            .send_leader(LeaderCommand::Get {
+                request_id: rid.clone(),
+                project_id: project_id.to_owned(),
+            })
             .map(|()| rid)
             .map_err(|_| ClientError::Disconnected)
     }

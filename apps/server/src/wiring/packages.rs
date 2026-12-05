@@ -348,7 +348,7 @@ pub(super) fn resolve_provider(
     db: &mut SqliteStore,
     packages: &Packages,
     selection: &Selection,
-) -> Result<(PathBuf, String), ErrorBody> {
+) -> Result<(PathBuf, String, bool, String, Option<String>), ErrorBody> {
     let store = packages.store().map_err(|_| unusable(AREA))?;
     if let Ok(report) = store.cleanup_staging()
         && report.removed > 0
@@ -376,7 +376,13 @@ pub(super) fn resolve_provider(
     let launch = service
         .launch_spec(&selection.id)
         .map_err(|error| launch_failure(&error))?;
-    Ok((launch.entrypoint, launch.provider_name))
+    Ok((
+        launch.entrypoint,
+        launch.provider_name,
+        launch.needs_account,
+        launch.package_id,
+        Some(launch.version),
+    ))
 }
 
 /// The sentence a failed launch exits with.
@@ -678,7 +684,7 @@ impl Wiring {
                     .clamp(1, PACKAGE_LIST_MAX_LIMIT);
                 let page = self
                     .packages
-                    .service(self.service.repository_mut())?
+                    .service(&mut self.repository_mut())?
                     .list_page(after.as_deref(), limit)
                     .map_err(fail)?;
                 Ok(PackageResult::Page {
@@ -699,7 +705,7 @@ impl Wiring {
                 let path = valid_path(path)?;
                 let record = self
                     .packages
-                    .service(self.service.repository_mut())?
+                    .service(&mut self.repository_mut())?
                     .install(path, Origin::User, audit)
                     .map_err(fail)?;
                 Ok(PackageResult::One(summary(&record)))
@@ -711,7 +717,7 @@ impl Wiring {
                 valid_grant(grant)?;
                 let record = self
                     .packages
-                    .service(self.service.repository_mut())?
+                    .service(&mut self.repository_mut())?
                     .enable(package_id, grant.clone(), audit)
                     .map_err(fail)?;
                 let store = self.packages.store()?;
@@ -726,7 +732,7 @@ impl Wiring {
                 valid_id(package_id)?;
                 let record = self
                     .packages
-                    .service(self.service.repository_mut())?
+                    .service(&mut self.repository_mut())?
                     .disable(package_id, audit)
                     .map_err(fail)?;
                 // The declarations go; the values stay (orphans), and `get_effective` answers `setting_unknown`.
@@ -736,7 +742,7 @@ impl Wiring {
             PackageCommand::Uninstall { package_id, .. } => {
                 valid_id(package_id)?;
                 self.packages
-                    .service(self.service.repository_mut())?
+                    .service(&mut self.repository_mut())?
                     .uninstall(package_id, audit)
                     .map_err(fail)?;
                 self.settings.unregister_namespace(package_id);

@@ -149,6 +149,32 @@ fn thread_commands_are_sent_in_the_protocol_shape() {
 }
 
 #[test]
+fn account_and_leader_commands_are_sent_in_the_protocol_shape() {
+    let d = Dir::new("account-leader-shape");
+    let l = UnixListener::bind(d.sock()).expect("bind");
+    let peer = std::thread::spawn(move || {
+        let (s, _) = l.accept().expect("accept");
+        let mut r = BufReader::new(s);
+        let (mut a, mut b) = (String::new(), String::new());
+        r.read_line(&mut a).expect("read account");
+        r.read_line(&mut b).expect("read leader");
+        (a, b)
+    });
+    let mut c = Client::new(UdsTransport::connect(d.sock()).expect("connect"));
+    c.account_list(None, Some(10)).expect("send account");
+    c.leader_get("p-1").expect("send leader");
+    let (a, b) = peer.join().expect("peer");
+    assert_eq!(
+        a.trim(),
+        r#"{"type":"account.list","request_id":"req-1","limit":10}"#
+    );
+    assert_eq!(
+        b.trim(),
+        r#"{"type":"leader.get","request_id":"req-2","project_id":"p-1"}"#
+    );
+}
+
+#[test]
 fn a_list_page_is_sent_with_before_and_limit_and_the_first_page_is_the_old_frame() {
     let d = Dir::new("page");
     let l = UnixListener::bind(d.sock()).expect("bind");

@@ -1202,3 +1202,100 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 - `docs/delivery/runs/M2/review.md` was translated with machine assistance after the parallel documentation worker ran out of quota, then scanned and corrected for leftover Vietnamese prose.
 - Commands: `git diff --check 89a0c91..HEAD` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings); Vietnamese-letter scan found only intentional exact strings; focused scan for common unaccented Vietnamese prose found 13 lines in 11 files, each an exact fixture/output/test identifier or embedded script diagnostic.
 - Docs-only change after the already validated UI localization merge; no Rust source or behavior changed in this branch.
+
+## M3 account/leader protocol, client, and daemon slice (M3-T10/T11 partial, M3-T20 interface) (2026-12-04)
+**SUBMITTED**, not DONE: daemon account/leader commands are now served over storage and runs carry Leader snapshots, but per-account runtime execution, successful real-provider model discovery, and UI remain pending.
+- Added additive `account.*` and `leader.*` protocol families with round-trip fixtures, fixed typed error codes, unknown-forward compatibility, strict string tags, actor-field rejection-by-omission, explicit null Leader semantics, and no profile paths or credential material in replies.
+- Added M3-T20 client calls `account_list/create/check/remove`, `account_models`, `leader_get`, and `leader_set`; they are one-shot bounded connections, map old daemons to `Unsupported`, pass typed errors through, and require the `account_id`/`project_id` echo so an answer cannot be applied to the wrong object.
+- Added transport parsing, dispatch, page fitting, actor derivation from the peer uid, and old-backend `unknown command type` behavior for `account.*`/`leader.*`.
+- Added storage-backed daemon behavior: account CRUD/list/model pages, unpredictable account ids, 0700 profile/config/home directories, removal preserving profiles, account-in-use refusal, provider account/model probes through per-account env injection, and no credential material in the database or wire DTOs.
+- Added atomic solo-Leader create/edit in one SQLite transaction, explicit empty-vs-missing project behavior, compare-and-swap bot versions, stable membership/bot identity across edits, and fail-closed `account_required` for providers that do not declare `account = "none"`.
+- Added the first runtime Leader slice: dev/test seed Leader for a no-account provider, `run.start` preflight (`no_leader`/`account_required` before any row or process), immutable `run_snapshot` written in the run-creation transaction, snapshot package identity/version values, and history preservation across Leader edits. Providers that need accounts remain fail-closed at runtime because the M3-T07 per-account session pool is not implemented yet.
+- Commands: `cargo test -p emza-server wiring::tests::accounts --locked` exit 0 (7 passed); `cargo test -p emza-server -p emza-runtime -p emza-storage --locked --no-fail-fast` exit 0 (server 80/80, runtime 14/14, storage suites passed); focused clippy for server/runtime/storage exit 0; `cargo test -p emza-transport account_and_leader_frames_parse --locked` exit 0 (1 passed); `cargo test -p emza-plugin-host package::manifest --locked` exit 0 (2 passed); earlier affected multi-crate test command exit 101 only because the pre-existing mock attachment performance test took 3.675s on this branch (the independent PR #5 branch contains that baseline fix); in the same run transport UDS 45/45, protocol 23/23 plus account/leader fixtures 8/8, client suites, and other affected suites passed; clippy on `emza-server`, `emza-transport`, `emza-plugin-host`, `emza-storage`, `emza-protocol`, and `emza-client` exit 0; `cargo fmt --all -- --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings).
+- Not covered here: M3-T07 per-account provider session pool (so account-bearing providers cannot actually run yet), provider respawn/lifecycle, native resume, model use at provider start, real-provider successful account/model discovery, multi-provider runtime selection, UI, or M3-T46 end-to-end evidence. Real Claude/Codex account validation remains `BLOCKED-USER` because it needs real accounts/credentials and may incur external cost.
+
+## M3-T07 provider session pool core and per-session health (2026-12-05)
+**SUBMITTED**, not DONE: the pool now runs Leader-selected account sessions independently, but respawn/idle-close, a true daemon-wide waiting queue, real-provider validation, and full M3-T46 end-to-end evidence remain open.
+- Replaced the fixed startup provider process with on-demand sessions keyed by `(package_id, account_id)`; accountless providers use `(package_id, none)`. The daemon no longer spawns a provider before a run needs it.
+- Added a shared single-SQLite-store adapter so every per-session runtime uses the same writer while provider processes remain isolated. Account profile config paths are injected only into that account's provider process environment.
+- Wired the Leader snapshot/account into admission: `account_required` still writes and spawns nothing; a valid account-backed Leader starts the matching pooled session. There is no automatic routing across accounts.
+- Added the provisional daemon-wide cap of 4 sessions. A fifth distinct session is refused as typed `queue_full` without spawning a process. This is fail-closed evidence for the cap, but not yet the full bounded waiting-queue lifecycle of ADR-0029.
+- Added per-session health rows (`provider_sessions`) with a short daemon-local id (`s-1`…), status, `alive`, `active_runs`, and `queued_runs`; no package/account identity, path, or environment. The protocol test verifies maximum-row output remains within `HEALTH_MAX_BYTES`; aggregate provider health is unknown with no session and down if any live session is down.
+- Commands: `cargo test -p emza-server --locked --no-fail-fast` exit 0 (82 passed, plus db_lock 3 passed); account/pool tests 9 passed including two independent account sessions and the 4-session cap; `cargo test -p emza-protocol --test system_health --locked` exit 0 (5 passed); focused clippy for server/protocol/runtime/transport exit 0; `cargo fmt --all -- --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings); `git diff --check` exit 0.
+- Still missing for M3-T07 acceptance: concurrent-use evidence beyond mock sessions, per-session FIFO saturation behavior, bounded waiting queue at the daemon-wide cap, respawn/idle-close lifecycle, real-provider runs, UI surfacing, and end-to-end M3-T46 evidence. Real Claude/Codex validation remains `BLOCKED-USER` because it requires real accounts/credentials and may incur external cost.
+
+## M3 model/resume admission slice (M3-T15 partial, ADR-0030) (2026-12-05)
+**SUBMITTED**, not DONE: Leader-selected model and stored native session handles now cross the runtime boundary, but no real provider has validated a successful resume yet.
+- Added `StartOptions` to queued/active runs so `model_id` from the immutable Leader snapshot is sent to the provider at start instead of being only persisted. Providers that cannot honor options fail the run rather than silently starting the wrong session.
+- `run_placement` now reads `thread_session(thread, membership)` and passes its opaque native handle as `StartOptions.resume`; absence remains a new session. No native handle is parsed or exposed on the wire.
+- Runtime `SessionBound` events are captured and the pool persists them through `bind_native_session`, so a later run of the same thread/membership can resume the provider-native session.
+- Mock behavior is used as a negative oracle: a Leader `default_model` makes the mock fail the run because the mock truthfully supports no models, proving the option was not silently dropped. Positive model/resume execution remains provider-dependent.
+- Commands: `cargo test -p emza-runtime --locked` exit 0 (15 passed); `cargo test -p emza-server wiring::tests::accounts --locked` exit 0 (10 passed); focused clippy for server/runtime/protocol/transport exit 0; `cargo fmt --all -- --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings); `git diff --check` exit 0.
+- Still missing: positive resume evidence with a provider that emits `SessionBound`, real Claude/Codex model/resume validation (`BLOCKED-USER` for real accounts/cost), respawn/idle-close lifecycle, bounded waiting queue at the daemon-wide cap, UI, and M3-T46 end-to-end evidence.
+
+## M3-T08 partial provider respawn and queue saturation evidence (2026-12-05)
+**SUBMITTED**, not DONE: noticed idle process death now respawns with bounded on-demand backoff, but clean idle-close, orphaned-grandchild SIGKILL evidence, and full lifecycle validation remain open.
+- Sessions remember the account profile used for their spawn. When a session has no active/queued run and its provider process is known dead, the next admission respawns that same `(package, account)` session instead of permanently failing the daemon or routing elsewhere.
+- Respawn is bounded: at most 3 attempts, with exponential backoff between attempts; exceeding the bound returns typed `provider_failed` rather than looping. There is no background retry loop.
+- Added integration evidence that the disconnect scenario fails the first run, drops the dead child, and the next run starts under a different provider child process.
+- Added pool-level evidence that a full per-session FIFO rejects the next same-session run as `queue_full` without spawning another session.
+- Commands: `cargo test -p emza-server -p emza-runtime --locked --no-fail-fast` exit 0 (server 85 passed, db_lock 3 passed, runtime 15 passed); `cargo test -p emza-server wiring::tests::accounts --locked` exit 0 (12 passed); focused clippy for server/runtime exit 0; `cargo fmt --all -- --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings); `git diff --check` exit 0.
+- Limitations: a process that dies idle but has not yet been observed by the host is still only noticed on the next provider I/O; there is no polling reaper. Idle-close timeout is still unimplemented because ADR-0029 marks the value unmeasured. Grandchild cleanup on daemon SIGKILL remains PARTIAL/Unknown. Real CLI lifecycle validation remains `BLOCKED-USER` because it requires real accounts and may incur external cost.
+
+## M3-T07 idle provider-session close (2026-12-05)
+**SUBMITTED**, not DONE: idle lifecycle evidence is improved, but M3 still lacks the full daemon-cap waiting queue, positive real-provider resume/model evidence, grandchild SIGKILL evidence, UI, and M3-T46 end-to-end validation.
+- Provider sessions now track when they become empty and are dropped after a PROVISIONAL 300-second idle bound; dropping the service drops `PluginHost`, whose process guard SIGKILLs the provider process group. Active/queued/routed runs are never closed by this path.
+- Added daemon evidence that an empty session closes after terminal completion and a later run respawns a fresh provider session.
+- Commands: focused idle-close test exit 0 (1 passed); `cargo test -p emza-server -p emza-runtime --locked --no-fail-fast` exit 0 (server 86+3 passed, runtime 15 passed); focused clippy `-D warnings` exit 0; `cargo fmt --all -- --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings); `git diff --check` exit 0.
+
+## M3 positive native-resume fixture evidence (2026-12-05)
+**SUBMITTED**, not DONE: positive native resume now has deterministic mock/daemon evidence, but real-provider resume remains unverified and `BLOCKED-USER`; M3 still lacks the daemon-cap waiting queue, grandchild SIGKILL evidence, UI, and M3-T46 E2E.
+- Added mock `resume` scenario: capabilities declare resume supported; turn 1 binds `native-0`; each later turn must carry the exact prior handle or is rejected as `E_OPTIONS_UNSUPPORTED`.
+- Added daemon evidence that turn 1 persists `native-0` in `thread_session`, turn 2 resumes successfully and persists `native-1`.
+- Commands: focused daemon resume test exit 0 (1 passed); `cargo test -p emza-providers-mock --test scenarios --locked` exit 0 (26 passed); server tests reached 87 passed / 0 failed in the combined run before fixing the scenario invariant; clippy `-D warnings` exit 0; fmt, secret scan and diff check pass.
+
+## M3-T07 daemon-wide bounded waiting queue (2026-12-05)
+**SUBMITTED**, not DONE: the daemon-cap queue now exists and is tested, but M3 still lacks grandchild SIGKILL evidence, UI/M3-T46, mutation evidence, real-provider validation, and final exit-gate review.
+- A fifth distinct `(package, account)` session no longer fails immediately. Its run/message/snapshot are persisted once in SQLite and enter a bounded daemon-wide FIFO; when a slot frees, only the matching key adopts the row, with no cross-account routing.
+- Waiting capacity is bounded (`capacity`, 1 in current wiring tests, 32 in production wiring). Beyond the bound, admission returns typed retryable `queue_full` and spawns no process.
+- Waiting work closes already-empty idle sessions immediately when all 4 slots are occupied, preventing the long idle timeout from starving the queue; active/queued/routed sessions are never closed.
+- Added evidence that a fifth distinct run reaches a terminal event after earlier runs finish, while the next distinct waiting run is refused by the bounded FIFO.
+- Commands: focused cap queue test exit 0; `cargo test -p emza-server -p emza-runtime --locked --no-fail-fast` exit 0 (server 87+3 passed, runtime 15 passed); focused clippy `-D warnings` exit 0; fmt/secret scan/diff check exit 0.
+
+## M3-T08 provider grandchild cleanup evidence (2026-12-05)
+**PARTIAL**, not DONE: graceful composition-root cleanup now has daemon-level fixture evidence; daemon SIGKILL cannot perform cleanup by itself, so the escaped-process-group boundary remains explicitly PARTIAL/Unknown rather than claimed solved.
+- Added a daemon wiring fixture whose shell provider leaves a `sleep` grandchild behind. Dropping the daemon wiring drops the pooled `PluginHost`, SIGKILLs the provider process group, reaps the provider, and the grandchild disappears (`dropping_the_daemon_wiring_kills_provider_grandchildren`, exit 0).
+- Existing `crates/plugin-host/tests/descendants.rs` separately covers host drop and run timeout killing descendants in the provider process group.
+- Not claimed: descendants that call `setsid`/`setpgid`, or grandchildren after the daemon itself is SIGKILLed. ADR-0029 already leaves that boundary open.
+
+## M3 provider fixture suite and attachment throughput baseline (2026-12-05)
+**SUBMITTED**, not DONE: adapter fixture suites are green in this branch, but they are fixture/schema evidence, not real signed-in Claude/Codex evidence.
+- `cargo test -p emza-plugin-host -p emza-providers-claude-code -p emza-providers-codex --locked --no-fail-fast` exit 0: plugin-host 13+4+2+27 passed; Claude adapter 46+6+14+19 passed; Codex adapter 24+12+4 passed.
+- The pre-existing 20 MiB attachment host test was consistently at about 3.45 s on this VM (threshold 3 s). Profiling showed the debug-build byte codec dependencies, not the host polling loop, dominated the fixture. `base64`, `sha2`, and `serde_json` now use opt-level 2 in dev profile only; the same test is about 2.04 s. Release profiles are unchanged.
+- Commands: focused 20 MiB host test exit 0; provider fixture suite exit 0; fmt/secret scan/diff check exit 0.
+
+## M3-T45 recovery e2e and checklist evidence remap (2026-12-05)
+**SUBMITTED/PARTIAL**, not DONE: fixture recovery evidence is green; real-provider evidence remains BLOCKED-USER and UI evidence is still missing.
+- `scripts/e2e-slice.sh --real` exit 0 (`E2E-SLICE: PASS`, cleanup leftover 0): client kill/resume contiguous without duplicates, daemon SIGKILL restart marks run lost without invented terminal, SIGTERM restart replays byte-identically, registry-backed provider runs from the hashed package directory, interrupt and no-interrupt paths pass, attachments and demo scenarios pass.
+- Core suites also exit 0: storage/protocol/client/transport/sdk; plugin-host/Claude/Codex fixture suites. M3 checklist rows A/B/C/D were remapped only where those tests directly provide evidence; mutation, UI, secret-negative-control, real-machine and real-account rows remain open or BLOCKED-USER.
+
+## M3-T20 streaming transport account/leader methods (2026-12-05)
+**SUBMITTED/PARTIAL**, not DONE: additive transport plumbing only; desktop account/Leader screens are still missing.
+- Added nonblocking `Transport::send_account` and `Transport::send_leader` to the UDS transport and desktop `AnyTransport`, so live UI code can use the persistent connection instead of blocking one-shot calls. Validation: `cargo check -p emza-desktop --locked` exit 0; `cargo test -p emza-client --locked` exit 0; secret scan and `git diff --check` exit 0.
+
+## M3-T48 exit-gate harness draft (2026-12-05)
+**SUBMITTED/PARTIAL**, not DONE: the harness exists and is bounded, but its full one-command run has not completed yet in this worktree.
+- Added `scripts/m3-exit-gate.sh`: prints every G3 row as PASS/PARTIAL/NOT RUN/BLOCKED-USER, marks real-machine/real-account/owner gates BLOCKED-USER, and never reports M3 DONE while UI, sentinel-negative-control, mutation, or real-provider evidence is missing. Constituent e2e/provider/server evidence has passed separately; full harness evidence is still pending.
+- Extended `Client` with nonblocking `account_list` and `leader_get` request helpers over the live connection. Validation: `cargo test -p emza-client --test uds --locked` exit 0 (5/5).
+
+## M3-T48 bounded exit-gate validation (2026-12-05)
+**SUBMITTED/PARTIAL**, not DONE: the harness runs and truthfully reports M3 as conditional only; it does not manufacture missing UI/real-account evidence.
+- `LIBRARY_PATH=/home/ubuntu/repos/emza/target/syslib scripts/m3-exit-gate.sh` exit 0. Results: G3-2 PASS, G3-3 PASS, G3-4 PASS, G3-6 PASS, G3-11 PASS; G3-5 PARTIAL (planted-sentinel negative control missing), G3-7 PARTIAL (fixture/schema evidence only), G3-8 NOT RUN (M3 desktop UI evidence not implemented); G3-1/G3-9/G3-10/G3-12 BLOCKED-USER. Final verdict: `CONDITIONAL-PASS-ONLY`, not M3 DONE.
+- Canonical command compatibility: added `scripts/exit-gate-m3.sh` as the M3-T48 entry point delegating to the bounded implementation. The M3 checklist exit-gate table now reflects the harness output without upgrading missing evidence.
+- Corrected the exit-gate row semantics to match plan.md section 8 exactly: G3-3/G3-11 are PARTIAL even when their automated subsets pass, G3-9 is localization/IME, G3-10 is real-window accessibility, and G3-12 is ADR status reconciliation. The previous completed validation still covers the same commands; semantic-only row labels were corrected after it.
+
+## M3-T26 live Leader retrieval plumbing (2026-12-05)
+**SUBMITTED/PARTIAL**, not DONE: the daemon-backed Leader is now queried over the live connection, but rendering/onboarding is not yet wired.
+- Desktop live mode sends `leader.get` for the project on screen, caches the answered solo Leader by project, clears it on link loss/refusal, and stores no fabricated fallback name. Validation: `cargo check -p emza-desktop --locked` exit 0; secret scan and `git diff --check` exit 0.
+- Follow-up: live mode now uses the daemon-provided Leader name in bot bubbles, the thread leader row, and the empty-state hint; fixture mode keeps its fixture bot. Unknown stays `Unknown` when the daemon has not answered or no Leader exists. Validation: `cargo check -p emza-desktop --locked` exit 0.
+- Desktop regression evidence for the Leader-name rendering slice: `cargo test -p emza-desktop --locked --no-fail-fast` exit 0, 472 passed / 0 failed / 2 ignored.

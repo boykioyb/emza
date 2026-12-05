@@ -7,7 +7,8 @@ use emza_application::attachments::{AttachmentRef, AttachmentSource};
 use emza_application::ports::{
     PortError, SessionCapabilities, StoredAttachment, StoredEvent, Support, ThreadRepository,
 };
-use emza_application::provider::{ProviderSession, SessionEvent, UsageSource};
+use emza_application::provider::{ProviderSession, SessionEvent, StartOptions, UsageSource};
+use emza_application::session::NewRunSnapshot;
 use emza_domain::ids::{AttachmentId, RunId, ThreadId};
 use emza_domain::run::{RunEvent, RunState};
 
@@ -104,6 +105,8 @@ struct Queued {
     text: String,
     /// The files of the message (contract 12): the provider is told about them at the start.
     attachments: Vec<AttachmentRef>,
+    options: StartOptions,
+    membership_id: Option<String>,
 }
 
 struct Active {
@@ -111,6 +114,8 @@ struct Active {
     run: RunId,
     text: Option<String>,
     attachments: Vec<AttachmentRef>,
+    options: StartOptions,
+    membership_id: Option<String>,
     seq: u64,
     state: RunState,
     started: bool,
@@ -124,6 +129,19 @@ enum InterruptIntent {
     Idle,
     Requested,
     Rejected,
+}
+
+struct EmptyAttachmentSource;
+
+impl AttachmentSource for EmptyAttachmentSource {
+    fn read(
+        &self,
+        _attachment: &AttachmentRef,
+        _offset: u64,
+        _max: usize,
+    ) -> Result<Vec<u8>, PortError> {
+        Err(error("E_NOT_FOUND", "attachment not found", false))
+    }
 }
 
 struct Pending {
@@ -145,6 +163,8 @@ pub struct RunService<R, P, C, E> {
     pending: Option<Pending>,
     /// Where a provider reads the bytes of a message's files from (contract 12).
     attachment_source: Option<Arc<dyn AttachmentSource>>,
+    /// A provider session binding not yet written by the composition root.
+    session_binding: Option<(ThreadId, String, String)>,
 }
 
 impl<R, P, C, E> std::fmt::Debug for RunService<R, P, C, E> {
@@ -171,6 +191,7 @@ impl<R: ThreadRepository, P: ProviderSession, C: RunClock, E: RunEventEncoder>
             active: None,
             pending: None,
             attachment_source: None,
+            session_binding: None,
         }
     }
 
@@ -199,9 +220,25 @@ impl<R: ThreadRepository, P: ProviderSession, C: RunClock, E: RunEventEncoder>
         self.queued.len() + usize::from(self.active.is_some())
     }
 
+    /// Runs waiting for this session's one active slot.
+    pub fn queued_depth(&self) -> usize {
+        self.queued.len()
+    }
+
+    /// Whether this session has its one active run.
+    pub fn has_active_run(&self) -> bool {
+        self.active.is_some()
+    }
+
     /// Most runs the service holds at once (the capacity it was built with).
     pub fn queue_capacity(&self) -> usize {
         self.capacity.get()
+    }
+
+    /// Takes a provider-native session binding observed since the last call. The composition root
+    /// persists it; the runtime does not know memberships or the storage schema beyond runs.
+    pub fn take_session_binding(&mut self) -> Option<(ThreadId, String, String)> {
+        self.session_binding.take()
     }
 
     /// Fails the active run because of something the provider did that the service cannot take
@@ -241,6 +278,46 @@ impl<R: ThreadRepository, P: ProviderSession, C: RunClock, E: RunEventEncoder>
         attachments: &[AttachmentId],
         max_age_ms: i64,
     ) -> Result<Vec<StoredAttachment>, PortError> {
+        self.start_with_attachments_and_snapshot(thread, run, text, attachments, max_age_ms, None)
+    }
+
+    /// [`RunService::start_with_attachments`] that also writes the immutable Leader snapshot in
+    /// the same storage transaction (M3-T15). The snapshot is input to persistence only; the
+    /// provider session pool of M3-T07 is what will execute it per account.
+    pub fn start_with_attachments_and_snapshot(
+        &mut self,
+        thread: ThreadId,
+        run: RunId,
+        text: String,
+        attachments: &[AttachmentId],
+        max_age_ms: i64,
+        snapshot: Option<&NewRunSnapshot>,
+    ) -> Result<Vec<StoredAttachment>, PortError> {
+        self.start_with_snapshot_options(
+            thread,
+            run,
+            text,
+            attachments,
+            max_age_ms,
+            snapshot,
+            StartOptions::default(),
+        )
+    }
+
+    /// [`RunService::start_with_attachments_and_snapshot`] with the model/resume options selected
+    /// for this run. They are part of admission, so a provider that cannot honor them fails this
+    /// run instead of silently starting the wrong session.
+    #[allow(clippy::too_many_arguments)]
+    pub fn start_with_snapshot_options(
+        &mut self,
+        thread: ThreadId,
+        run: RunId,
+        text: String,
+        attachments: &[AttachmentId],
+        max_age_ms: i64,
+        snapshot: Option<&NewRunSnapshot>,
+        options: StartOptions,
+    ) -> Result<Vec<StoredAttachment>, PortError> {
         if text.trim().is_empty() {
             return Err(error("invalid_request", "message is empty", false));
         }
@@ -270,13 +347,23 @@ impl<R: ThreadRepository, P: ProviderSession, C: RunClock, E: RunEventEncoder>
                 ));
             }
         }
-        let stored = self.repository.create_run_with_attachments(
-            &thread,
-            &run,
-            &text,
-            attachments,
-            max_age_ms,
-        )?;
+        let stored = match snapshot {
+            Some(snapshot) => self.repository.create_run_with_snapshot(
+                &thread,
+                &run,
+                &text,
+                attachments,
+                max_age_ms,
+                snapshot,
+            )?,
+            None => self.repository.create_run_with_attachments(
+                &thread,
+                &run,
+                &text,
+                attachments,
+                max_age_ms,
+            )?,
+        };
         let refs = stored
             .iter()
             .map(|attachment| AttachmentRef {
@@ -287,13 +374,53 @@ impl<R: ThreadRepository, P: ProviderSession, C: RunClock, E: RunEventEncoder>
                 sha256: attachment.sha256.clone(),
             })
             .collect();
+        let membership_id = snapshot.and_then(|snapshot| snapshot.membership_id.clone());
         self.queued.push_back(Queued {
             thread,
             run,
             text,
             attachments: refs,
+            options,
+            membership_id,
         });
         Ok(stored)
+    }
+
+    /// Queues a run whose row/message/attachments were already persisted by the composition
+    /// root. Used by the daemon-wide waiting queue: the row exists before a provider session is
+    /// available, so this method must not create it again. Validation failures or provider
+    /// refusal after this point become run failures through the normal event path.
+    pub fn admit_stored_with_options(
+        &mut self,
+        thread: ThreadId,
+        run: RunId,
+        text: String,
+        attachments: Vec<AttachmentRef>,
+        options: StartOptions,
+        membership_id: Option<String>,
+    ) -> Result<(), PortError> {
+        if text.trim().is_empty() {
+            return Err(error("invalid_request", "message is empty", false));
+        }
+        if json_escaped_len(&text) > MAX_TEXT_JSON_BYTES {
+            return Err(error(
+                "invalid_request",
+                "message is too large (limit 49152 bytes after encoding)",
+                false,
+            ));
+        }
+        if self.queued.len() + usize::from(self.active.is_some()) >= self.capacity.get() {
+            return Err(error("queue_full", "run queue is full", true));
+        }
+        self.queued.push_back(Queued {
+            thread,
+            run,
+            text,
+            attachments,
+            options,
+            membership_id,
+        });
+        Ok(())
     }
 
     /// Request an interrupt for the active, scoped run. Only provider ACK ends it as interrupted.
@@ -345,6 +472,8 @@ impl<R: ThreadRepository, P: ProviderSession, C: RunClock, E: RunEventEncoder>
                 run,
                 text,
                 attachments,
+                options,
+                membership_id,
             }) = self.queued.pop_front()
             else {
                 return Ok(None);
@@ -354,6 +483,8 @@ impl<R: ThreadRepository, P: ProviderSession, C: RunClock, E: RunEventEncoder>
                 run,
                 text: Some(text),
                 attachments,
+                options,
+                membership_id,
                 seq: 0,
                 state: RunState::Queued,
                 started: false,
@@ -379,14 +510,21 @@ impl<R: ThreadRepository, P: ProviderSession, C: RunClock, E: RunEventEncoder>
             let capabilities = active.capabilities;
             self.stage(state, RunOutput::Capabilities(capabilities))?;
         } else if let Some(text) = active.text.take() {
-            let started = match (&self.attachment_source, active.attachments.is_empty()) {
-                (Some(source), false) => self.provider.start_with_attachments(
+            let started = if active.options.is_empty() && active.attachments.is_empty() {
+                self.provider.start(active.run.as_str(), &text)
+            } else {
+                let source = self
+                    .attachment_source
+                    .as_ref()
+                    .map(Arc::clone)
+                    .unwrap_or_else(|| Arc::new(EmptyAttachmentSource));
+                self.provider.start_with_options(
                     active.run.as_str(),
                     &text,
+                    &active.options,
                     &active.attachments,
-                    Arc::clone(source),
-                ),
-                _ => self.provider.start(active.run.as_str(), &text),
+                    source,
+                )
             };
             if let Err(failure) = started {
                 self.stage_failure(failure)?;
@@ -485,8 +623,13 @@ impl<R: ThreadRepository, P: ProviderSession, C: RunClock, E: RunEventEncoder>
                 return Ok(());
             }
             SessionEvent::InterruptUnsupported => return Err(invalid_event()),
-            // Kept by the session pool (M3-T07); until then it changes nothing about the run.
-            SessionEvent::SessionBound { .. } => return Ok(()),
+            SessionEvent::SessionBound { native_session } => {
+                if let Some(membership) = active.membership_id.clone() {
+                    self.session_binding =
+                        Some((active.thread.clone(), membership, native_session));
+                }
+                return Ok(());
+            }
         };
         self.stage(state, output)
     }

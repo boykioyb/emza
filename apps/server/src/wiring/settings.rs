@@ -207,7 +207,8 @@ impl Wiring {
             correlation_id: correlation(command.request_id()),
         };
         let registry = &self.settings;
-        let mut service = SettingsService::new(registry, self.service.repository_mut());
+        let mut repo = self.repository_mut();
+        let mut service = SettingsService::new(registry, &mut *repo);
         let (key, change) = match command {
             SettingsCommand::GetEffective { key, chain, .. } => {
                 let chain = chain_refs(chain)?;

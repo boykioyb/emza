@@ -16,13 +16,18 @@ use emza_plugin_host::{PluginHost, SpawnSpec};
 use emza_protocol::{Capabilities, ErrorBody, Event, EventEnvelope, MAX_FRAME_BYTES, UsageSource};
 use emza_runtime::{RunClock, RunEnvelope, RunEventEncoder, RunOutput, RunService, Timestamp};
 use emza_storage::{DbLock, SqliteStore};
+use pool::{ProviderPool, SessionKey};
+use shared_store::SharedStore;
 
+mod accounts;
 mod attachments;
 mod builtin;
 mod feed_cursor;
 mod lifecycle;
 mod packages;
+mod pool;
 mod settings;
+mod shared_store;
 mod thread_cursor;
 mod worker;
 pub use attachments::AttachmentConfig;
@@ -178,16 +183,25 @@ impl ProviderConfig {
         &self,
         db: &mut SqliteStore,
         packages: &packages::Packages,
-    ) -> Result<(SpawnSpec, String), ErrorBody> {
+    ) -> Result<(SpawnSpec, String, bool, String, Option<String>), ErrorBody> {
         match &self.selection {
-            Selection::Direct { spec, provider } => Ok((spec.clone(), provider.clone())),
+            Selection::Direct { spec, provider } => Ok((
+                spec.clone(),
+                provider.clone(),
+                // `from_lookup` never creates a direct selection on dev/test; only tests do. Treat
+                // that test shape like the no-account fixture package it starts.
+                !matches!(self.channel.as_str(), "dev" | "test"),
+                provider.clone(),
+                None,
+            )),
             Selection::Package(selection) => {
-                let (program, provider) = packages::resolve_provider(db, packages, selection)?;
+                let (program, provider, needs_account, package_id, package_version) =
+                    packages::resolve_provider(db, packages, selection)?;
                 let mut spec = SpawnSpec::new(program);
                 spec.env = self.env.clone();
                 // Same rule as a direct provider (M3-T09): stderr only through the shared redactor.
                 spec.stderr_redactor = Some(emza_telemetry::redact_text);
-                Ok((spec, provider))
+                Ok((spec, provider, needs_account, package_id, package_version))
             }
         }
     }
@@ -261,17 +275,31 @@ fn invalid_provider_args() -> ErrorBody {
     failure("invalid_request", "invalid provider argument list", false)
 }
 
-type Service = RunService<SqliteStore, PluginHost, UtcClock, WireEncoder>;
+type Service = RunService<SharedStore, PluginHost, UtcClock, WireEncoder>;
 
 #[derive(Debug)]
 pub struct Wiring {
-    service: Service,
+    store: SharedStore,
+    pool: ProviderPool,
     /// Open uploads, stored files and their limits (contract 12).
     attachments: attachments::Attachments,
     /// What `settings.*` may name: the core declarations (R2-22), the declarations of packages later (R2-44).
     settings: emza_settings::Registry,
     /// The package area and the channel: the `package.*` commands and the choice of the provider (R2-44).
     packages: packages::Packages,
+    /// Data directory account profile directories live under (`<data>/accounts/<id>`).
+    data_root: PathBuf,
+    /// Launch shape of the configured provider, cloned for bounded account probes.
+    provider_spec: SpawnSpec,
+    /// Provider name of the configured provider package/process.
+    provider_name: String,
+    /// Whether the configured provider may run only with an account profile.
+    provider_needs_account: bool,
+    /// Package identity snapshot values of the configured provider.
+    provider_package_id: String,
+    provider_package_version: Option<String>,
+    /// Whether this daemon runs on a dev/test channel, where a no-account provider gets a seed Leader.
+    dev_test_channel: bool,
     admission_error: Option<ErrorBody>,
     /// Last field: dropped after the store has closed, so the database is never free while open.
     _lock: DbLock,
@@ -343,25 +371,45 @@ impl Wiring {
         let abandoned = attachments.blobs.swept_on_open();
         // R2-44: on dev and test the provider is a package of the registry; the launch spec is asked once, here.
         let packages = packages::Packages::open(config.channel_kind(), &packages::root_of(db_path));
-        let (spec, expected) = config.resolve(&mut store, &packages)?;
-        let provider = spawn_provider(&spec, &expected)?;
-        let mut service = RunService::new(store, provider, UtcClock, WireEncoder, capacity);
-        service.set_attachment_source(Arc::new(attachments.blobs.reader()));
+        let (spec, expected, provider_needs_account, provider_package_id, provider_package_version) =
+            config.resolve(&mut store, &packages)?;
+        let store = SharedStore::new(store);
+        let data_root = db_path
+            .parent()
+            .filter(|parent| !parent.as_os_str().is_empty())
+            .unwrap_or_else(|| Path::new("."))
+            .to_path_buf();
+        let pool = ProviderPool::new(
+            store.clone(),
+            spec.clone(),
+            data_root.clone(),
+            expected.clone(),
+            capacity,
+            Arc::new(attachments.blobs.reader()),
+        );
         let mut wiring = Self {
-            service,
+            store,
+            pool,
             attachments,
             settings: settings::core_registry(),
             packages,
+            data_root,
+            provider_spec: spec,
+            provider_name: expected,
+            provider_needs_account,
+            provider_package_id,
+            provider_package_version,
+            dev_test_channel: matches!(config.channel.as_str(), "dev" | "test"),
             admission_error: None,
             _lock: lock,
         };
         wiring.sweep_at_start(abandoned);
         // The declarations of the packages that are enabled join the core ones (ADR-0021).
-        packages::register_enabled(
-            &mut wiring.settings,
-            wiring.service.repository(),
-            &wiring.packages,
-        );
+        {
+            let store = wiring.store.borrow();
+            packages::register_enabled(&mut wiring.settings, &store, &wiring.packages);
+        }
+        wiring.seed_dev_leader()?;
         Ok(wiring)
     }
 
@@ -371,7 +419,7 @@ impl Wiring {
     fn sweep_at_start(&mut self, abandoned_uploads: usize) {
         self.sweep_expired();
         let orphans = {
-            let repository = self.service.repository();
+            let repository = self.repository();
             self.attachments
                 .blobs
                 .sweep_unreferenced(|sha256| repository.blob_in_use(sha256).unwrap_or(true))
@@ -391,8 +439,7 @@ impl Wiring {
     #[cfg(test)]
     fn create_group(&mut self, group_id: &str, title: &str) -> Result<(), ErrorBody> {
         let group = GroupId::parse(group_id).map_err(invalid_id)?;
-        self.service
-            .repository_mut()
+        self.repository_mut()
             .create_group(&group, title)
             .map_err(wire_error)
     }
@@ -406,10 +453,19 @@ impl Wiring {
     ) -> Result<(), ErrorBody> {
         let group = GroupId::parse(group_id).map_err(invalid_id)?;
         let thread = ThreadId::parse(thread_id).map_err(invalid_id)?;
-        self.service
-            .repository_mut()
+        self.repository_mut()
             .create_thread(&group, &thread, title)
             .map_err(wire_error)
+    }
+
+    /// The one store, for daemon-owned reads. Providers never see this handle.
+    pub(super) fn repository(&self) -> std::cell::Ref<'_, SqliteStore> {
+        self.store.borrow()
+    }
+
+    /// The one store, for daemon-owned writes. Providers never see this handle.
+    pub(super) fn repository_mut(&self) -> std::cell::RefMut<'_, SqliteStore> {
+        self.store.borrow_mut()
     }
 
     /// After a failure the daemon exits on, no run is admitted: a run stored as `Queued` that nothing
@@ -427,8 +483,19 @@ impl Wiring {
         let run =
             new_run_id().map_err(|_| failure("internal", "could not allocate run id", true))?;
         let handle = run_handle(&thread, &run);
-        self.service
-            .start(thread, run, text.to_owned())
+        let placement = self.run_placement(&thread)?;
+        self.pool
+            .start(
+                &placement.key,
+                placement.account.as_ref(),
+                thread,
+                run,
+                text.to_owned(),
+                &[],
+                0,
+                placement.snapshot.as_ref(),
+                placement.options,
+            )
             .map_err(wire_error)?;
         Ok(handle)
     }
@@ -436,13 +503,13 @@ impl Wiring {
     pub fn interrupt(&mut self, run_id: &str) -> Result<(), ErrorBody> {
         self.admitting()?;
         let (thread, run) = parse_run_handle(run_id)?;
-        self.service.interrupt(&thread, &run).map_err(wire_error)
+        self.pool.interrupt(&thread, &run)
     }
 
     /// Ends the active run as failed because of what the provider did (see
     /// [`RunService::fail_active`]); the daemon stays up.
     pub fn fail_active_run(&mut self) -> Result<Option<EventEnvelope>, ErrorBody> {
-        self.service
+        self.pool
             .fail_active(PortError {
                 code: "invalid_provider_event",
                 message: "provider event could not be recorded".to_owned(),
@@ -453,7 +520,7 @@ impl Wiring {
     }
 
     pub fn advance(&mut self) -> Result<Option<EventEnvelope>, ErrorBody> {
-        self.service
+        self.pool
             .advance()
             .map(|result| result.map(to_wire))
             .map_err(wire_error)
@@ -466,7 +533,7 @@ impl Wiring {
         since_seq: Option<u64>,
     ) -> Result<Vec<EventEnvelope>, ErrorBody> {
         let (thread, run) = parse_run_handle(run_id)?;
-        let repo = self.service.repository();
+        let repo = self.repository();
         repo.run_state(&thread, &run).map_err(wire_error)?;
         let rows = repo
             .replay_run_events(&thread, &run, since_seq, 256)

@@ -1,0 +1,1 @@
+{"type":"ack","request_id":"l-2","result":{"leader":{"project_id":"p-1","leader":{"membership_id":"m-1","role":"leader","created_ms":1764811200000,"bot":{"id":"bot-1","name":"Leader","provider":"mock","avatar_key":"leader","version":1}}}}}

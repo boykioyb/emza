@@ -101,7 +101,7 @@ pub(crate) fn view(s: &State, chat: &Chat, theme: Theme, width: f32, connected: 
                                 cell = cell.child(head::opening(card, &state.ws, &theme));
                             }
                             (Some(Row::Leader), _) => {
-                                cell = cell.child(head::leader(&theme));
+                                cell = cell.child(head::leader(&theme, state.bot_name()));
                             }
                             (Some(Row::Run(at)), Some(chat)) => {
                                 if let Some(run) = chat.runs.get(*at) {
@@ -113,6 +113,7 @@ pub(crate) fn view(s: &State, chat: &Chat, theme: Theme, width: f32, connected: 
                                         &theme,
                                         content_width,
                                         *at + 1 == chat.runs.len(),
+                                        state.bot_name(),
                                     ));
                                 }
                             }
@@ -407,7 +408,7 @@ fn copy_corner(card: El, index: usize, source: &str, run_id: usize, theme: &Them
     col().w_full().hover_group().child(card).child(backing)
 }
 
-fn bot(run: &Run, theme: &Theme, content_width: f32, can_retry: bool) -> El {
+fn bot(run: &Run, theme: &Theme, content_width: f32, can_retry: bool, bot_name: &str) -> El {
     let status = run.state.status();
     let caption = theme.fonts().caption;
     // T20: a finished reply carries no visible "Completed" over its text (the footer already
@@ -517,7 +518,7 @@ fn bot(run: &Run, theme: &Theme, content_width: f32, can_retry: bool) -> El {
         steps: Some(run.steps),
     };
     MessageBubble {
-        sender: super::bot::sender(),
+        sender: super::bot::sender(bot_name),
         time: time(run),
     }
     .view(

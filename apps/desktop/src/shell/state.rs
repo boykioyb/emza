@@ -57,6 +57,9 @@ pub struct State {
     /// and no id is sent until it answered.
     pub attach: crate::attach::Support,
     pub project: Option<String>,
+    /// Name of the current project's solo Leader as last answered by the daemon; `None` means
+    /// unknown or absent, never a fabricated fallback.
+    pub leader_name: Option<String>,
     pub prefs: Prefs,
     /// The kit's pane states (T25): width, open/closed and the grip drag of the sidebar and the
     /// inspector. They are the truth for those four prefs while the app runs; [`State::sync_prefs`]
@@ -101,6 +104,7 @@ impl State {
             connection: None,
             attach: crate::attach::Support::default(),
             project: None,
+            leader_name: None,
             sidebar_pane: sidebar_pane(&prefs),
             inspector_pane: inspector_pane(&prefs),
             prefs,
@@ -170,6 +174,16 @@ impl State {
                 .and_then(|_| self.ws.project.clone())
                 .or_else(|| self.prefs.last_project.clone()),
             ..self.prefs.clone()
+        }
+    }
+
+    /// Bot display name for this frame. Fixture mode keeps its labelled fixture bot; live mode shows
+    /// the daemon-provided Leader name or "Unknown", never a fabricated fallback.
+    pub fn bot_name(&self) -> &str {
+        if self.live.is_some() {
+            self.leader_name.as_deref().unwrap_or("Unknown")
+        } else {
+            crate::chat::bot::NAME
         }
     }
 

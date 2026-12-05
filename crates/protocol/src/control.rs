@@ -13,8 +13,8 @@
 //! separate enum so code that matches [`crate::Command`] exhaustively keeps compiling (additive).
 
 use crate::{
-    AttachmentLimits, AttachmentSummary, ErrorBody, EventEnvelope, Health, PackagePage,
-    PackageSummary, SettingResult, UploadTicket,
+    AccountModelPage, AccountPage, AccountSummary, AttachmentLimits, AttachmentSummary, ErrorBody,
+    EventEnvelope, Health, LeaderAnswer, PackagePage, PackageSummary, SettingResult, UploadTicket,
 };
 use serde::{Deserialize, Serialize};
 
@@ -453,6 +453,21 @@ pub struct AckResult {
     /// `package.uninstall` → the id of the package that is gone.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub package_removed: Option<String>,
+    /// `account.list` → one page of accounts, ordered by id.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub accounts: Option<AccountPage>,
+    /// `account.create` and `account.check` → the account as stored or checked now.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub account: Option<AccountSummary>,
+    /// `account.remove` → the id of the account record that is gone (the profile directory remains).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub account_removed: Option<String>,
+    /// `account.models` → one page of models for one account.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub account_models: Option<AccountModelPage>,
+    /// `leader.get` and `leader.set` → the project's solo Leader, or explicit null inside the wrapper.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub leader: Option<LeaderAnswer>,
     /// `run.start` with `attachment_ids` → the attachments now on the message, in that order. The
     /// echo is how a client tells a daemon that predates attachments: it ignored the ids, so the
     /// ack has none (`Client::start_run_with` turns that into `unsupported`).

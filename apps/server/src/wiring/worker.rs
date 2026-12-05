@@ -7,7 +7,6 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use emza_application::ports::{GroupSummary, ProjectSummary, ThreadCard, ThreadScope};
-use emza_application::provider::ProviderSession;
 use emza_domain::ids::ProjectId;
 use emza_protocol::{
     AttachmentLimits, AttachmentSummary, INVALID_CURSOR, INVALID_GROUP_TITLE, INVALID_LIST_REQUEST,
@@ -219,10 +218,10 @@ fn run(launch: Launch, state: Arc<DaemonState>, hooks: Hooks) {
             return;
         }
     };
-    let schema = wiring.service.repository().schema_version().unwrap_or(0);
+    let schema = wiring.repository().schema_version().unwrap_or(0);
     state.set_ready(
         schema,
-        u32::try_from(wiring.service.queue_capacity()).unwrap_or(u32::MAX),
+        u32::try_from(wiring.pool.queue_capacity()).unwrap_or(u32::MAX),
     );
     ready();
     let mut retry_at = Instant::now();
@@ -236,8 +235,9 @@ fn run(launch: Launch, state: Arc<DaemonState>, hooks: Hooks) {
         }
         state.tick();
         state.publish(
-            wiring.service.queue_depth(),
-            wiring.service.provider().is_alive(),
+            wiring.pool.queue_depth(),
+            wiring.pool.provider_alive(),
+            &wiring.pool.health_rows(),
         );
         if wiring.admission_error.is_some() || Instant::now() < retry_at {
             continue;
@@ -415,7 +415,6 @@ impl Backend for LocalBackend {
         let limit = u32::try_from(limit.clamp(1, MAX_PAGE)).unwrap_or(1);
         self.0.call(move |wiring| {
             let page = wiring
-                .service
                 .repository()
                 .list_local_thread_page(group.as_ref(), before.as_ref(), limit)
                 .map_err(|error| match error.code {
@@ -469,7 +468,6 @@ impl Backend for LocalBackend {
         let limit = u32::try_from(limit.clamp(1, MAX_PAGE)).unwrap_or(1);
         self.0.call(move |wiring| {
             let page = wiring
-                .service
                 .repository()
                 .list_thread_card_page(&scope, before.as_ref(), limit)
                 .map_err(list_error)?;
@@ -502,7 +500,6 @@ impl Backend for LocalBackend {
         let limit = u32::try_from(limit.clamp(1, MAX_PAGE)).unwrap_or(1);
         self.0.call(move |wiring| {
             let page = wiring
-                .service
                 .repository()
                 .list_group_page(&project, before.as_ref(), limit)
                 .map_err(list_error)?;
@@ -537,7 +534,6 @@ impl Backend for LocalBackend {
             let group = GroupId::parse(&format!("g-{}", random_id().map_err(|_| unavailable())?))
                 .map_err(invalid_id)?;
             wiring
-                .service
                 .repository_mut()
                 .create_group_in(&project, &group, &title)
                 .map_err(|error| match error.code {
@@ -545,7 +541,6 @@ impl Backend for LocalBackend {
                     _ => wire_error(error),
                 })?;
             wiring
-                .service
                 .repository()
                 .group_summary(&group)
                 .map(|group| GroupCreated {
@@ -567,7 +562,6 @@ impl Backend for LocalBackend {
         let limit = u32::try_from(limit.clamp(1, MAX_PAGE)).unwrap_or(1);
         self.0.call(move |wiring| {
             let page = wiring
-                .service
                 .repository()
                 .list_project_page(before.as_ref(), limit)
                 .map_err(list_error)?;
@@ -595,12 +589,10 @@ impl Backend for LocalBackend {
                 ProjectId::parse(&format!("p-{}", random_id().map_err(|_| unavailable())?))
                     .map_err(invalid_id)?;
             wiring
-                .service
                 .repository_mut()
                 .create_project(&project, &title)
                 .map_err(wire_error)?;
             wiring
-                .service
                 .repository()
                 .project_summary(&project)
                 .map(project_dto)
@@ -615,7 +607,6 @@ impl Backend for LocalBackend {
         let title = title.to_owned();
         self.0.call(move |wiring| {
             wiring
-                .service
                 .repository()
                 .project_summary(&project)
                 .map_err(|error| match error.code {
@@ -625,7 +616,6 @@ impl Backend for LocalBackend {
             let title = clean_title(&title)
                 .ok_or_else(|| failure("invalid_request", INVALID_PROJECT_TITLE, false))?;
             wiring
-                .service
                 .repository_mut()
                 .rename_project(&project, &title)
                 .map_err(|error| match error.code {
@@ -633,7 +623,6 @@ impl Backend for LocalBackend {
                     _ => wire_error(error),
                 })?;
             wiring
-                .service
                 .repository()
                 .project_summary(&project)
                 .map(project_dto)
@@ -661,7 +650,7 @@ impl Backend for LocalBackend {
         self.0.call(move |wiring| {
             let thread_id = format!("t-{}", random_id().map_err(|_| unavailable())?);
             // Thread creation is the only wire mutation for the sidebar in this slice.
-            let repo = wiring.service.repository_mut();
+            let mut repo = wiring.repository_mut();
             let thread = ThreadId::parse(&thread_id).map_err(invalid_id)?;
             match &parent {
                 // A child's group must already exist (its parent lives there), so it is never
@@ -679,9 +668,9 @@ impl Backend for LocalBackend {
                         .map_err(wire_error)?;
                 }
             }
+            drop(repo);
             // The ack is the card the feed shows for it: no run, no child, created just now.
             wiring
-                .service
                 .repository()
                 .thread_card(&thread)
                 .map(card_dto)
@@ -772,6 +761,26 @@ impl Backend for LocalBackend {
         self.0.call(move |wiring| wiring.package(&actor, &command))
     }
 
+    fn account(
+        &self,
+        actor: &str,
+        command: &emza_protocol::AccountCommand,
+    ) -> Result<emza_protocol::AccountResult, ErrorBody> {
+        let actor = actor.to_owned();
+        let command = command.clone();
+        self.0.call(move |wiring| wiring.account(&actor, &command))
+    }
+
+    fn leader(
+        &self,
+        actor: &str,
+        command: &emza_protocol::LeaderCommand,
+    ) -> Result<emza_protocol::LeaderResult, ErrorBody> {
+        let actor = actor.to_owned();
+        let command = command.clone();
+        self.0.call(move |wiring| wiring.leader(&actor, &command))
+    }
+
     fn run_interrupt(&self, run_id: &str) -> Result<(), ErrorBody> {
         let run = run_id.to_owned();
         self.0.call(move |wiring| wiring.interrupt(&run))
@@ -781,7 +790,6 @@ impl Backend for LocalBackend {
         let (thread, run) = parse_run_handle(run_id)?;
         self.0.call(move |wiring| {
             wiring
-                .service
                 .repository()
                 .run_last_seq(&thread, &run)
                 .map_err(wire_error)
@@ -809,7 +817,6 @@ impl Backend for LocalBackend {
         let limit = u32::try_from(limit.min(MAX_PAGE)).unwrap_or(1);
         self.0.call(move |wiring| {
             let page = wiring
-                .service
                 .repository()
                 .list_run_page(&thread, before.as_ref(), limit)
                 .map_err(wire_error)?;
@@ -850,7 +857,7 @@ impl Backend for LocalBackend {
         let run_id = run_id.to_owned();
         let (thread, run) = parse_run_handle(&run_id)?;
         self.0.call(move |wiring| {
-            let repo = wiring.service.repository();
+            let repo = wiring.repository();
             // Read the end state first: a finished run has already logged everything, so what is
             // read after cannot be missing events. Running is always safe (the next poll retries).
             let end = match repo.run_progress(&thread, &run).map_err(wire_error)? {
