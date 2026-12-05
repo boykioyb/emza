@@ -9,8 +9,8 @@ use std::sync::Arc;
 use emza_application::account::Account;
 use emza_application::attachments::AttachmentSource;
 use emza_application::ports::{PortError, StoredAttachment};
-use emza_application::provider::ProviderSession;
-use emza_application::session::NewRunSnapshot;
+use emza_application::provider::{ProviderSession, StartOptions};
+use emza_application::session::{NewRunSnapshot, SessionRepository};
 use emza_domain::ids::{AttachmentId, RunId, ThreadId};
 use emza_protocol::ErrorBody;
 use emza_runtime::RunEnvelope;
@@ -143,6 +143,7 @@ impl ProviderPool {
         attachments: &[AttachmentId],
         max_age_ms: i64,
         snapshot: Option<&NewRunSnapshot>,
+        options: StartOptions,
     ) -> Result<Vec<StoredAttachment>, PortError> {
         let run_key = run.as_str().to_owned();
         let service = self.service_for(key, account).map_err(|error| PortError {
@@ -154,13 +155,14 @@ impl ProviderPool {
             message: error.message,
             retryable: error.retryable,
         })?;
-        let stored = service.start_with_attachments_and_snapshot(
+        let stored = service.start_with_snapshot_options(
             thread,
             run,
             text,
             attachments,
             max_age_ms,
             snapshot,
+            options,
         )?;
         self.runs.insert(run_key, key.clone());
         Ok(stored)
@@ -183,7 +185,15 @@ impl ProviderPool {
     ) -> Result<Option<RunEnvelope>, emza_application::ports::PortError> {
         for index in 0..self.sessions.len() {
             let key = self.sessions[index].key.clone();
-            match self.sessions[index].service.advance() {
+            let advanced = self.sessions[index].service.advance();
+            if let Some((thread, membership, native)) =
+                self.sessions[index].service.take_session_binding()
+            {
+                self.store
+                    .borrow_mut()
+                    .bind_native_session(&thread, &membership, &native)?;
+            }
+            match advanced {
                 Ok(Some(envelope)) => {
                     if envelope.event.kind().starts_with("run.")
                         && matches!(

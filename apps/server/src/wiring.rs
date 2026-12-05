@@ -483,17 +483,18 @@ impl Wiring {
         let run =
             new_run_id().map_err(|_| failure("internal", "could not allocate run id", true))?;
         let handle = run_handle(&thread, &run);
-        let (snapshot, key, account) = self.run_placement(&thread)?;
+        let placement = self.run_placement(&thread)?;
         self.pool
             .start(
-                &key,
-                account.as_ref(),
+                &placement.key,
+                placement.account.as_ref(),
                 thread,
                 run,
                 text.to_owned(),
                 &[],
                 0,
-                snapshot.as_ref(),
+                placement.snapshot.as_ref(),
+                placement.options,
             )
             .map_err(wire_error)?;
         Ok(handle)

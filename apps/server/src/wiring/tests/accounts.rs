@@ -5,7 +5,7 @@ use super::*;
 use emza_application::ports::ThreadRepository;
 use emza_application::session::SessionRepository;
 use emza_protocol::{
-    AccountCommand, AccountMode, AccountResult, AccountStatus, LeaderCommand, LeaderResult,
+    AccountCommand, AccountMode, AccountResult, AccountStatus, Event, LeaderCommand, LeaderResult,
     account_error, leader_error,
 };
 use std::os::unix::fs::PermissionsExt;
@@ -472,4 +472,58 @@ fn the_daemon_wide_session_cap_is_a_typed_queue_full_refusal() {
         .expect_err("fifth session is above the cap");
     assert_eq!(error.code, "queue_full");
     assert_eq!(wiring.pool.session_count(), 4, "no extra process spawned");
+}
+
+#[test]
+fn leader_model_and_stored_native_session_are_part_of_run_placement() {
+    let db = TestDb::new();
+    let mut wiring = db.open("usage");
+    wiring.create_group(GROUP, "Group").expect("group");
+    wiring
+        .create_thread(GROUP, THREAD, "Thread")
+        .expect("thread");
+    let version = get_leader(&mut wiring)
+        .leader
+        .expect("seed leader")
+        .bot
+        .version;
+    wiring
+        .leader(
+            "uid:1",
+            &LeaderCommand::Set {
+                request_id: "l-model".to_owned(),
+                project_id: emza_storage::DEFAULT_PROJECT_ID.to_owned(),
+                name: "Test Leader".to_owned(),
+                provider: "mock".to_owned(),
+                account_id: None,
+                default_model: Some("model-1".to_owned()),
+                avatar_key: Some("leader".to_owned()),
+                expected_bot_version: Some(version),
+            },
+        )
+        .expect("leader with model");
+    let membership = get_leader(&mut wiring)
+        .leader
+        .expect("leader")
+        .membership_id;
+    let thread = emza_domain::ids::ThreadId::parse(THREAD).expect("thread id");
+    wiring
+        .repository_mut()
+        .bind_native_session(&thread, &membership, "native-before")
+        .expect("bind native session");
+
+    let placement = wiring.run_placement(&thread).expect("placement");
+    assert_eq!(placement.options.model.as_deref(), Some("model-1"));
+    assert_eq!(placement.options.resume.as_deref(), Some("native-before"));
+
+    let handle = wiring.start(THREAD, "use the model").expect("run");
+    let mut events = Vec::new();
+    drive_until(&mut wiring, &handle, &mut events, terminal);
+    assert!(
+        matches!(
+            events.last().map(|envelope| &envelope.event),
+            Some(Event::RunFailed { .. })
+        ),
+        "the mock must see and refuse the model option instead of ignoring it: {events:?}"
+    );
 }

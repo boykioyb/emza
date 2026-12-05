@@ -11,8 +11,8 @@ use emza_application::account::{
 };
 use emza_application::leader::{BotFields, LeaderRepository, PrimaryLeader, SoloLeaderUpsert};
 use emza_application::ports::Support;
-use emza_application::provider::{Login, ProviderSession};
-use emza_application::session::NewRunSnapshot;
+use emza_application::provider::{Login, ProviderSession, StartOptions};
+use emza_application::session::{NewRunSnapshot, SessionRepository};
 use emza_domain::ids::ProjectId;
 use emza_plugin_host::PluginHost;
 use emza_protocol::{
@@ -25,6 +25,14 @@ use emza_runtime::RunClock;
 use super::{Wiring, failure, random_id, settings::correlation, spawn_provider};
 
 const PROBE_WAIT: Duration = Duration::from_secs(5);
+
+/// Everything run admission needs after Leader resolution.
+pub(super) struct RunPlacement {
+    pub(super) snapshot: Option<NewRunSnapshot>,
+    pub(super) key: super::SessionKey,
+    pub(super) account: Option<Account>,
+    pub(super) options: StartOptions,
+}
 
 fn refusal(code: &str, message: &str, retryable: bool) -> ErrorBody {
     failure(code, message, retryable)
@@ -247,7 +255,7 @@ impl Wiring {
     pub(super) fn run_placement(
         &self,
         thread: &emza_domain::ids::ThreadId,
-    ) -> Result<(Option<NewRunSnapshot>, super::SessionKey, Option<Account>), ErrorBody> {
+    ) -> Result<RunPlacement, ErrorBody> {
         let snapshot = self.run_snapshot_for_thread(thread)?;
         let account_id = snapshot
             .as_ref()
@@ -261,6 +269,29 @@ impl Wiring {
             ),
             None => None,
         };
+        let membership_id = snapshot
+            .as_ref()
+            .and_then(|snapshot| snapshot.membership_id.clone());
+        let resume = match &membership_id {
+            Some(membership) => self
+                .repository()
+                .native_session(thread, membership)
+                .map_err(|_| {
+                    refusal(
+                        leader_error::UNAVAILABLE,
+                        "leader session store is unavailable",
+                        true,
+                    )
+                })?
+                .map(|session| session.native_session),
+            None => None,
+        };
+        let options = StartOptions {
+            model: snapshot
+                .as_ref()
+                .and_then(|snapshot| snapshot.model_id.clone()),
+            resume,
+        };
         let key = super::SessionKey {
             package_id: snapshot
                 .as_ref()
@@ -268,7 +299,12 @@ impl Wiring {
                 .unwrap_or_else(|| self.provider_package_id.clone()),
             account_id,
         };
-        Ok((snapshot, key, account))
+        Ok(RunPlacement {
+            snapshot,
+            key,
+            account,
+            options,
+        })
     }
 
     fn probe_account(&self, account: &Account) -> Result<PluginHost, ErrorBody> {

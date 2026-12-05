@@ -78,6 +78,18 @@ impl ThreadRepository for Repository {
         Ok(found)
     }
 
+    fn create_run_with_snapshot(
+        &mut self,
+        thread: &ThreadId,
+        run: &RunId,
+        user_text: &str,
+        attachments: &[AttachmentId],
+        max_age_ms: i64,
+        _snapshot: &emza_application::session::NewRunSnapshot,
+    ) -> Result<Vec<StoredAttachment>, PortError> {
+        self.create_run_with_attachments(thread, run, user_text, attachments, max_age_ms)
+    }
+
     fn record_run_state(&mut self, run: &RunId, state: RunState) -> Result<(), PortError> {
         if std::mem::take(&mut self.fail_state) {
             return Err(error("E_STORAGE", "state unavailable", true));
@@ -130,6 +142,7 @@ struct Provider {
     starts: Vec<String>,
     /// Runs started with attachments: the run and the ids the provider was told about.
     attached_starts: Vec<(String, Vec<String>)>,
+    option_starts: Vec<(String, StartOptions)>,
     attachments: Support,
     interrupts: usize,
     events: VecDeque<SessionEvent>,
@@ -166,6 +179,22 @@ impl ProviderSession for Provider {
             run_id.to_owned(),
             attachments.iter().map(|a| a.id.clone()).collect(),
         ));
+        Ok(())
+    }
+
+    fn start_with_options(
+        &mut self,
+        run_id: &str,
+        text: &str,
+        options: &StartOptions,
+        attachments: &[AttachmentRef],
+        source: Arc<dyn AttachmentSource>,
+    ) -> Result<(), PortError> {
+        if options.is_empty() {
+            return self.start_with_attachments(run_id, text, attachments, source);
+        }
+        self.option_starts
+            .push((run_id.to_owned(), options.clone()));
         Ok(())
     }
 
@@ -211,6 +240,7 @@ fn service(capacity: usize, support: Support) -> Service {
             support,
             starts: Vec::new(),
             attached_starts: Vec::new(),
+            option_starts: Vec::new(),
             attachments: Support::Unknown,
             interrupts: 0,
             events: VecDeque::new(),
@@ -648,4 +678,51 @@ fn an_attachment_that_cannot_be_attached_leaves_no_run_and_keeps_its_place_in_th
         "queue_full",
         "capacity 2: the refused one took none of it"
     );
+}
+
+#[test]
+fn model_resume_and_native_session_binding_cross_the_runtime_boundary() {
+    let mut service = service(2, Support::Unsupported);
+    let snapshot = emza_application::session::NewRunSnapshot {
+        package_id: "emza/mock".to_owned(),
+        package_version: Some("0".to_owned()),
+        account_id: Some("acct-1".to_owned()),
+        model_id: Some("model-1".to_owned()),
+        bot_name: "Leader".to_owned(),
+        membership_id: Some("mem-1".to_owned()),
+    };
+    let options = StartOptions {
+        model: Some("model-1".to_owned()),
+        resume: Some("native-before".to_owned()),
+    };
+    service
+        .start_with_snapshot_options(
+            thread(),
+            run(),
+            "hello".to_owned(),
+            &[],
+            0,
+            Some(&snapshot),
+            options.clone(),
+        )
+        .expect("admit");
+    service.advance().expect("capabilities");
+    service.advance().expect("provider start");
+    assert_eq!(
+        service.provider.option_starts,
+        vec![("r-1".to_owned(), options)]
+    );
+
+    service
+        .provider
+        .events
+        .push_back(SessionEvent::SessionBound {
+            native_session: "native-after".to_owned(),
+        });
+    assert!(service.advance().expect("session bound").is_none());
+    assert_eq!(
+        service.take_session_binding(),
+        Some((thread(), "mem-1".to_owned(), "native-after".to_owned()))
+    );
+    assert_eq!(service.take_session_binding(), None);
 }
