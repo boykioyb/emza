@@ -5,6 +5,7 @@
 use std::collections::HashMap;
 use std::num::NonZeroUsize;
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use emza_application::account::Account;
 use emza_application::attachments::AttachmentSource;
@@ -21,6 +22,7 @@ use emza_plugin_host::PluginHost;
 
 /// PROVISIONAL cap from ADR-0029/Q11. It is not a measured safe concurrency number.
 pub(super) const MAX_SESSIONS: usize = 4;
+const MAX_RESPAWN_ATTEMPTS: u32 = 3;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub(super) struct SessionKey {
@@ -30,7 +32,10 @@ pub(super) struct SessionKey {
 
 pub(super) struct Session {
     key: SessionKey,
+    account: Option<Account>,
     service: Service,
+    respawn_attempts: u32,
+    next_respawn_at: Option<Instant>,
 }
 
 impl std::fmt::Debug for ProviderPool {
@@ -98,21 +103,7 @@ impl ProviderPool {
         spawn_provider(&spec, &self.provider_name)
     }
 
-    fn service_for(
-        &mut self,
-        key: &SessionKey,
-        account: Option<&Account>,
-    ) -> Result<&mut Service, ErrorBody> {
-        if let Some(index) = self.sessions.iter().position(|session| &session.key == key) {
-            return Ok(&mut self.sessions[index].service);
-        }
-        if self.sessions.len() >= MAX_SESSIONS {
-            return Err(failure(
-                "queue_full",
-                "provider session queue is full",
-                true,
-            ));
-        }
+    fn make_service(&self, account: Option<&Account>) -> Result<Service, ErrorBody> {
         let provider = self.spawn_for(account)?;
         let mut service = Service::new(
             self.store.clone(),
@@ -122,9 +113,77 @@ impl ProviderPool {
             self.capacity,
         );
         service.set_attachment_source(Arc::clone(&self.attachment_source));
+        Ok(service)
+    }
+
+    fn service_for(
+        &mut self,
+        key: &SessionKey,
+        account: Option<&Account>,
+    ) -> Result<&mut Service, ErrorBody> {
+        if let Some(index) = self.sessions.iter().position(|session| &session.key == key) {
+            let dead = {
+                let session = &self.sessions[index];
+                session.service.queue_depth() == 0
+                    && session.service.provider().is_alive() == Some(false)
+            };
+            if dead {
+                let now = Instant::now();
+                let (attempts, next, account) = {
+                    let session = &self.sessions[index];
+                    (
+                        session.respawn_attempts,
+                        session.next_respawn_at,
+                        session.account.clone(),
+                    )
+                };
+                if attempts >= MAX_RESPAWN_ATTEMPTS {
+                    return Err(failure(
+                        "provider_failed",
+                        "provider session is down",
+                        false,
+                    ));
+                }
+                if next.is_some_and(|ready| now < ready) {
+                    return Err(failure(
+                        "provider_failed",
+                        "provider session is waiting before respawn",
+                        true,
+                    ));
+                }
+                match self.make_service(account.as_ref()) {
+                    Ok(service) => {
+                        let session = &mut self.sessions[index];
+                        session.service = service;
+                        session.respawn_attempts = 0;
+                        session.next_respawn_at = None;
+                    }
+                    Err(error) => {
+                        let session = &mut self.sessions[index];
+                        session.respawn_attempts += 1;
+                        let shift = session.respawn_attempts.saturating_sub(1).min(8);
+                        session.next_respawn_at =
+                            Some(now + Duration::from_millis(50 * (1 << shift)));
+                        return Err(error);
+                    }
+                }
+            }
+            return Ok(&mut self.sessions[index].service);
+        }
+        if self.sessions.len() >= MAX_SESSIONS {
+            return Err(failure(
+                "queue_full",
+                "provider session queue is full",
+                true,
+            ));
+        }
+        let service = self.make_service(account)?;
         self.sessions.push(Session {
             key: key.clone(),
+            account: account.cloned(),
             service,
+            respawn_attempts: 0,
+            next_respawn_at: None,
         });
         let index = self.sessions.len() - 1;
         Ok(&mut self.sessions[index].service)
@@ -270,6 +329,14 @@ impl ProviderPool {
                     .all(|session| session.service.provider().is_alive().unwrap_or(false)),
             )
         }
+    }
+
+    #[cfg(test)]
+    pub(super) fn child_ids(&self) -> Vec<u32> {
+        self.sessions
+            .iter()
+            .filter_map(|session| session.service.provider().child_id())
+            .collect()
     }
 
     #[cfg(test)]

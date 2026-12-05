@@ -527,3 +527,55 @@ fn leader_model_and_stored_native_session_are_part_of_run_placement() {
         "the mock must see and refuse the model option instead of ignoring it: {events:?}"
     );
 }
+
+#[test]
+fn a_provider_that_died_between_runs_is_respawned_once_for_the_next_run() {
+    let db = TestDb::new();
+    let mut wiring = db.open("disconnect");
+    let first_handle = start(&mut wiring);
+    let first_child = wiring
+        .pool
+        .child_ids()
+        .first()
+        .copied()
+        .expect("first child");
+    let mut events = Vec::new();
+    drive_until(&mut wiring, &first_handle, &mut events, terminal);
+    assert!(
+        matches!(
+            events.last().map(|envelope| &envelope.event),
+            Some(Event::RunFailed { .. })
+        ),
+        "disconnect scenario must fail the first run: {events:?}"
+    );
+    assert!(
+        wiring.pool.child_ids().is_empty(),
+        "dead provider process is still tracked"
+    );
+
+    let second_handle = wiring
+        .start(THREAD, "after disconnect")
+        .expect("second run");
+    let second_child = wiring
+        .pool
+        .child_ids()
+        .first()
+        .copied()
+        .expect("respawned child");
+    assert_ne!(first_child, second_child);
+    drive_until(&mut wiring, &second_handle, &mut Vec::new(), terminal);
+}
+
+#[test]
+fn a_full_per_session_fifo_rejects_without_spawning_another_session() {
+    let db = TestDb::new();
+    let mut wiring = db.open("usage");
+    let first = start(&mut wiring);
+    let error = wiring
+        .start(THREAD, "second run same session")
+        .expect_err("capacity one is full");
+    assert_eq!(error.code, "queue_full");
+    assert_eq!(wiring.pool.session_count(), 1);
+    let mut events = Vec::new();
+    drive_until(&mut wiring, &first, &mut events, terminal);
+}
