@@ -1253,3 +1253,11 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 - Added mock `resume` scenario: capabilities declare resume supported; turn 1 binds `native-0`; each later turn must carry the exact prior handle or is rejected as `E_OPTIONS_UNSUPPORTED`.
 - Added daemon evidence that turn 1 persists `native-0` in `thread_session`, turn 2 resumes successfully and persists `native-1`.
 - Commands: focused daemon resume test exit 0 (1 passed); `cargo test -p emza-providers-mock --test scenarios --locked` exit 0 (26 passed); server tests reached 87 passed / 0 failed in the combined run before fixing the scenario invariant; clippy `-D warnings` exit 0; fmt, secret scan and diff check pass.
+
+## M3-T07 daemon-wide bounded waiting queue (2026-12-05)
+**SUBMITTED**, not DONE: the daemon-cap queue now exists and is tested, but M3 still lacks grandchild SIGKILL evidence, UI/M3-T46, mutation evidence, real-provider validation, and final exit-gate review.
+- A fifth distinct `(package, account)` session no longer fails immediately. Its run/message/snapshot are persisted once in SQLite and enter a bounded daemon-wide FIFO; when a slot frees, only the matching key adopts the row, with no cross-account routing.
+- Waiting capacity is bounded (`capacity`, 1 in current wiring tests, 32 in production wiring). Beyond the bound, admission returns typed retryable `queue_full` and spawns no process.
+- Waiting work closes already-empty idle sessions immediately when all 4 slots are occupied, preventing the long idle timeout from starving the queue; active/queued/routed sessions are never closed.
+- Added evidence that a fifth distinct run reaches a terminal event after earlier runs finish, while the next distinct waiting run is refused by the bounded FIFO.
+- Commands: focused cap queue test exit 0; `cargo test -p emza-server -p emza-runtime --locked --no-fail-fast` exit 0 (server 87+3 passed, runtime 15 passed); focused clippy `-D warnings` exit 0; fmt/secret scan/diff check exit 0.

@@ -435,14 +435,15 @@ fn two_accounts_run_in_independent_provider_sessions() {
 }
 
 #[test]
-fn the_daemon_wide_session_cap_is_a_typed_queue_full_refusal() {
+fn the_daemon_wide_session_cap_queues_one_and_bounds_the_waiting_fifo() {
     let db = TestDb::new();
     let mut wiring = db.open("usage");
     wiring.create_group(GROUP, "Group").expect("group");
     let mut accounts = Vec::new();
-    for index in 0..5 {
+    for index in 0..6 {
         accounts.push(create(&mut wiring, &format!("account{index}@example.test")));
     }
+    let mut handles = Vec::new();
     for (index, account) in accounts.iter().take(4).enumerate() {
         let version = get_leader(&mut wiring)
             .leader
@@ -454,7 +455,7 @@ fn the_daemon_wide_session_cap_is_a_typed_queue_full_refusal() {
         wiring
             .create_thread(GROUP, &thread, "Cap")
             .expect("cap thread");
-        wiring.start(&thread, "cap").expect("session run");
+        handles.push(wiring.start(&thread, "cap").expect("session run"));
     }
     assert_eq!(wiring.pool.session_count(), 4);
 
@@ -468,11 +469,56 @@ fn the_daemon_wide_session_cap_is_a_typed_queue_full_refusal() {
     wiring
         .create_thread(GROUP, "thread-cap-fifth", "Cap")
         .expect("fifth thread");
-    let error = wiring
+    let fifth = wiring
         .start("thread-cap-fifth", "cap")
-        .expect_err("fifth session is above the cap");
+        .expect("fifth distinct session enters the bounded waiting queue");
+    assert_eq!(wiring.pool.session_count(), 4, "waiting spawns no process");
+    assert_eq!(wiring.pool.queue_depth(), 5);
+
+    let version = get_leader(&mut wiring)
+        .leader
+        .expect("seed leader")
+        .bot
+        .version;
+    set_leader(&mut wiring, Some(accounts[5].id.clone()), Some(version))
+        .expect("leader sixth account");
+    wiring
+        .create_thread(GROUP, "thread-cap-sixth", "Cap")
+        .expect("sixth thread");
+    let error = wiring
+        .start("thread-cap-sixth", "cap")
+        .expect_err("test capacity makes the second waiting run full");
     assert_eq!(error.code, "queue_full");
-    assert_eq!(wiring.pool.session_count(), 4, "no extra process spawned");
+    assert_eq!(
+        wiring.pool.session_count(),
+        4,
+        "full queue spawns no process"
+    );
+
+    let deadline = Instant::now() + WAIT;
+    let mut events = Vec::new();
+    while Instant::now() < deadline {
+        if let Some(envelope) = wiring.advance().expect("advance queue") {
+            events.push(envelope);
+        }
+        if events
+            .iter()
+            .any(|envelope| envelope.run_id == fifth && terminal(&envelope.event))
+        {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert!(
+        events
+            .iter()
+            .any(|envelope| envelope.run_id == fifth && terminal(&envelope.event)),
+        "waiting run never reached a terminal event: {events:?}"
+    );
+    assert!(
+        events.iter().any(|envelope| envelope.run_id == fifth),
+        "waiting run produced no replayable events: {events:?}"
+    );
 }
 
 #[test]

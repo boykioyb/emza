@@ -40,9 +40,9 @@ How to read this checklist:
 | B4 | Tests use `SCHEMA_VERSION` in place of a hardcoded migration number | T04–T06 | NOT RUN | | |
 | B5 | Round-trip fixtures for `account.*`, `account.models`, and `leader.*`. An older daemon returns "unknown command type" and the client reports `unsupported` | T11, T20 | NOT RUN | | |
 | B6 | Every new command passes through server `validate()` and its payload contains no absolute paths | T11 | NOT RUN | | |
-| B7 | Pool: two accounts run concurrently. Full queues reject requests with an error code. A missing Leader yields `no_leader` (except for dev/test seeding) | T07, T15 | NOT RUN | | |
+| B7 | Pool: two accounts run concurrently. Full queues reject requests with an error code. A missing Leader yields `no_leader` (except for dev/test seeding) | T07, T15 | PASS (fixture) | server account/pool tests on 2026-12-05; `cargo test -p emza-server -p emza-runtime --locked --no-fail-fast` exit 0 | |
 | B8 | A run carries a snapshot (provider, account, model, bot name). Changing the Leader leaves history intact | T15 | NOT RUN | | |
-| B9 | All pre-M3 runtime, storage, and transport tests still pass (minimum gate) | T07 | NOT RUN | | |
+| B9 | All pre-M3 runtime, storage, and transport tests still pass (minimum gate) | T07 | PASS (fixture) | same command exit 0: server 87+3 pass, runtime 15 pass | |
 
 ## C. Security, account isolation, and logs without secrets (M3-T41, T42, T43)
 
@@ -70,13 +70,13 @@ How to read this checklist:
 |---|---|---|---|---|---|---|
 | D1 | Close the client mid-run (delayed provider fixture). The run stays `running`, and reopening the client recovers all events after the cursor without duplicates | T29, T45 | fixture | NOT RUN | | |
 | D2 | Kill the daemon. On restart, it sweeps unfinished runs and marks them `lost`. A client resuming a `lost` run **does not wait indefinitely** (open question in `run2/plan.md` 5.1) | T08, T45 | fixture | NOT RUN | | |
-| D3 | Native resume on fixtures: the next turn carries `resume` and `SessionBound` writes `thread_session`. If the provider reports Unsupported/Unknown, open a new session **and state that explicitly** | T16, T45 | schema / handwritten mock | NOT RUN (PROVISIONAL-mock) | | |
+| D3 | Native resume on fixtures: the next turn carries `resume` and `SessionBound` writes `thread_session`. If the provider reports Unsupported/Unknown, open a new session **and state that explicitly** | T16, T45 | deterministic mock | PASS (PROVISIONAL-mock; real provider remains BLOCKED-USER) | `positive_native_resume_round_trips_through_daemon_and_mock` pass; `native-0` then `native-1` persisted | |
 | D4 | `session_not_found` on resume → fall back to a new session with a notice and avoid an infinite loop | T16 | observed (P02 error path) | NOT RUN | | |
 | D5 | The provider dies mid-run → `failed` with type `cli_exited`, without hanging. Respawn uses a cap and backoff | T08 | fake binary | NOT RUN | | |
 | D6 | Graceful shutdown cleans up the provider's grandchildren (reuse `run_timeout_kills_provider_descendants`) | T08 | fake binary | NOT RUN | | |
 | D7 | Daemon receives SIGKILL while the provider has grandchildren. Record **PARTIAL/Unknown** if the outcome cannot be verified (orphan processes) | T08 | fake binary | NOT RUN | | |
 | D8 | Interrupt: preserve the 5 s deadline in S3. Claude uses SIGINT. Codex stays `inProgress` after ACK | T12, T13, T29 | handwritten mock / schema | NOT RUN | | |
-| D9 | A full queue rejects requests with an error code. Two sessions do not block each other | T07 | fixture | NOT RUN | | |
+| D9 | A full queue rejects requests with an error code. Two sessions do not block each other | T07 | fixture | PASS | daemon cap waiting FIFO test and two-account concurrency test pass | |
 | D10 | Real resume preserves context, real interrupt timing is measured, and compact is tested | T49 | real | **BLOCKED-USER** | | |
 
 ## E. Headless UI (M3-T46)

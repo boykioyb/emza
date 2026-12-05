@@ -386,6 +386,43 @@ impl<R: ThreadRepository, P: ProviderSession, C: RunClock, E: RunEventEncoder>
         Ok(stored)
     }
 
+    /// Queues a run whose row/message/attachments were already persisted by the composition
+    /// root. Used by the daemon-wide waiting queue: the row exists before a provider session is
+    /// available, so this method must not create it again. Validation failures or provider
+    /// refusal after this point become run failures through the normal event path.
+    pub fn admit_stored_with_options(
+        &mut self,
+        thread: ThreadId,
+        run: RunId,
+        text: String,
+        attachments: Vec<AttachmentRef>,
+        options: StartOptions,
+        membership_id: Option<String>,
+    ) -> Result<(), PortError> {
+        if text.trim().is_empty() {
+            return Err(error("invalid_request", "message is empty", false));
+        }
+        if json_escaped_len(&text) > MAX_TEXT_JSON_BYTES {
+            return Err(error(
+                "invalid_request",
+                "message is too large (limit 49152 bytes after encoding)",
+                false,
+            ));
+        }
+        if self.queued.len() + usize::from(self.active.is_some()) >= self.capacity.get() {
+            return Err(error("queue_full", "run queue is full", true));
+        }
+        self.queued.push_back(Queued {
+            thread,
+            run,
+            text,
+            attachments,
+            options,
+            membership_id,
+        });
+        Ok(())
+    }
+
     /// Request an interrupt for the active, scoped run. Only provider ACK ends it as interrupted.
     pub fn interrupt(&mut self, thread: &ThreadId, run: &RunId) -> Result<(), PortError> {
         let active = self

@@ -2,19 +2,22 @@
 //! existing single-run `RunService`; the pool only chooses/spawns the process and keeps the
 //! services. Account ids stay inside the worker: they are never logged or exposed in health.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::num::NonZeroUsize;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use emza_application::account::Account;
-use emza_application::attachments::AttachmentSource;
-use emza_application::ports::{PortError, StoredAttachment};
+use emza_application::attachments::{AttachmentRef, AttachmentSource};
+use emza_application::ports::{PortError, StoredAttachment, StoredEvent, ThreadRepository};
 use emza_application::provider::{ProviderSession, StartOptions};
 use emza_application::session::{NewRunSnapshot, SessionRepository};
 use emza_domain::ids::{AttachmentId, RunId, ThreadId};
+use emza_domain::run::RunState;
 use emza_protocol::ErrorBody;
-use emza_runtime::RunEnvelope;
+use emza_runtime::{
+    MAX_TEXT_JSON_BYTES, RunClock, RunEnvelope, RunEventEncoder, RunOutput, json_escaped_len,
+};
 
 use super::shared_store::SharedStore;
 use super::{Service, UtcClock, WireEncoder, failure, spawn_provider, wire_error};
@@ -31,6 +34,17 @@ const IDLE_CLOSE_AFTER: Duration = Duration::from_secs(300);
 pub(super) struct SessionKey {
     pub(super) package_id: String,
     pub(super) account_id: Option<String>,
+}
+
+struct WaitingRun {
+    key: SessionKey,
+    account: Option<Account>,
+    thread: ThreadId,
+    run: RunId,
+    text: String,
+    attachments: Vec<AttachmentRef>,
+    options: StartOptions,
+    membership_id: Option<String>,
 }
 
 pub(super) struct Session {
@@ -64,6 +78,7 @@ pub(super) struct ProviderPool {
     runs: HashMap<String, SessionKey>,
     fault: Option<SessionKey>,
     idle_close_after: Duration,
+    waiting: VecDeque<WaitingRun>,
 }
 
 impl ProviderPool {
@@ -86,6 +101,7 @@ impl ProviderPool {
             runs: HashMap::new(),
             fault: None,
             idle_close_after: IDLE_CLOSE_AFTER,
+            waiting: VecDeque::new(),
         }
     }
 
@@ -196,8 +212,9 @@ impl ProviderPool {
         Ok(&mut self.sessions[index].service)
     }
 
-    /// Admit a run to the session selected by the Leader. A new process is spawned only after the
-    /// Leader/account checks have passed; if admission fails the unused service is dropped with it.
+    /// Admit a run to the session selected by the Leader. While all session slots are occupied,
+    /// a distinct session key waits in a bounded daemon-wide FIFO. The waiting run is durable
+    /// before this call returns; it is adopted by its session without being inserted twice.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn start(
         &mut self,
@@ -212,25 +229,95 @@ impl ProviderPool {
         options: StartOptions,
     ) -> Result<Vec<StoredAttachment>, PortError> {
         let run_key = run.as_str().to_owned();
-        let service = self.service_for(key, account).map_err(|error| PortError {
-            code: if error.code == "queue_full" {
-                "queue_full"
-            } else {
-                "provider_failed"
-            },
-            message: error.message,
-            retryable: error.retryable,
-        })?;
-        let stored = service.start_with_snapshot_options(
+        let session_exists = self.sessions.iter().any(|session| &session.key == key);
+        let same_key_waiting = self.waiting.iter().any(|waiting| &waiting.key == key);
+        let can_start_now = !same_key_waiting
+            && (session_exists || (self.sessions.len() < MAX_SESSIONS && self.waiting.is_empty()));
+        if can_start_now {
+            let service = self.service_for(key, account).map_err(|error| PortError {
+                code: if error.code == "queue_full" {
+                    "queue_full"
+                } else {
+                    "provider_failed"
+                },
+                message: error.message,
+                retryable: error.retryable,
+            })?;
+            let stored = service.start_with_snapshot_options(
+                thread,
+                run,
+                text,
+                attachments,
+                max_age_ms,
+                snapshot,
+                options,
+            )?;
+            self.runs.insert(run_key, key.clone());
+            return Ok(stored);
+        }
+
+        if text.trim().is_empty() {
+            return Err(PortError {
+                code: "invalid_request",
+                message: "message is empty".to_owned(),
+                retryable: false,
+            });
+        }
+        if json_escaped_len(&text) > MAX_TEXT_JSON_BYTES {
+            return Err(PortError {
+                code: "invalid_request",
+                message: "message is too large (limit 49152 bytes after encoding)".to_owned(),
+                retryable: false,
+            });
+        }
+        if self.waiting.len() >= self.capacity.get() {
+            return Err(PortError {
+                code: "queue_full",
+                message: "provider session waiting queue is full".to_owned(),
+                retryable: true,
+            });
+        }
+        let stored = {
+            let mut store = self.store.borrow_mut();
+            match snapshot {
+                Some(snapshot) => store.create_run_with_snapshot(
+                    &thread,
+                    &run,
+                    &text,
+                    attachments,
+                    max_age_ms,
+                    snapshot,
+                )?,
+                None => store.create_run_with_attachments(
+                    &thread,
+                    &run,
+                    &text,
+                    attachments,
+                    max_age_ms,
+                )?,
+            }
+        };
+        let refs = stored
+            .iter()
+            .map(|attachment| AttachmentRef {
+                id: attachment.id.to_string(),
+                name: attachment.name.clone(),
+                size: attachment.size,
+                media_type: attachment.media_type.clone(),
+                sha256: attachment.sha256.clone(),
+            })
+            .collect();
+        let membership_id = snapshot.and_then(|snapshot| snapshot.membership_id.clone());
+        self.waiting.push_back(WaitingRun {
+            key: key.clone(),
+            account: account.cloned(),
             thread,
             run,
             text,
-            attachments,
-            max_age_ms,
-            snapshot,
+            attachments: refs,
             options,
-        )?;
-        self.runs.insert(run_key, key.clone());
+            membership_id,
+        });
         Ok(stored)
     }
 
@@ -244,11 +331,99 @@ impl ProviderPool {
         session.service.interrupt(thread, run).map_err(wire_error)
     }
 
+    fn fail_waiting_run(&self, waiting: &WaitingRun, failure: PortError) -> Result<(), PortError> {
+        let timestamp = UtcClock.now();
+        let envelope = RunEnvelope {
+            event_id: format!("{}:1", waiting.run),
+            run: waiting.run.clone(),
+            thread: waiting.thread.clone(),
+            seq: 1,
+            timestamp: timestamp.clone(),
+            event: RunOutput::Failed(failure),
+        };
+        let payload = WireEncoder.encode(&envelope)?;
+        let mut store = self.store.borrow_mut();
+        store.append_run_event(&StoredEvent {
+            run: waiting.run.clone(),
+            seq: 1,
+            kind: envelope.event.kind().to_owned(),
+            payload,
+            at_ms: timestamp.at_ms,
+        })?;
+        store.record_run_state(&waiting.run, RunState::Failed)
+    }
+
+    /// Moves durable waiting runs into sessions in FIFO order. A run is never routed to another
+    /// account: only its own `(package, account)` key can admit it. When waiting work needs a new
+    /// slot, an already-empty idle session is closed immediately rather than starving the queue
+    /// for the long idle timeout.
+    fn pump_waiting(&mut self) -> Result<(), PortError> {
+        loop {
+            let Some(front) = self.waiting.front() else {
+                return Ok(());
+            };
+            let key_exists = self.sessions.iter().any(|session| session.key == front.key);
+            if !key_exists && self.sessions.len() >= MAX_SESSIONS {
+                self.close_idle_sessions_when(true);
+            }
+            if !key_exists && self.sessions.len() >= MAX_SESSIONS {
+                return Ok(());
+            }
+            let Some(waiting) = self.waiting.pop_front() else {
+                return Ok(());
+            };
+            match self.service_for(&waiting.key, waiting.account.as_ref()) {
+                Ok(service) => {
+                    let run_key = waiting.run.as_str().to_owned();
+                    let key = waiting.key.clone();
+                    let admitted = service.admit_stored_with_options(
+                        waiting.thread.clone(),
+                        waiting.run.clone(),
+                        waiting.text.clone(),
+                        waiting.attachments.clone(),
+                        waiting.options.clone(),
+                        waiting.membership_id.clone(),
+                    );
+                    match admitted {
+                        Ok(()) => {
+                            self.runs.insert(run_key, key);
+                        }
+                        Err(_) => {
+                            self.fail_waiting_run(
+                                &waiting,
+                                PortError {
+                                    code: "provider_failed",
+                                    message: "provider session could not admit the run".to_owned(),
+                                    retryable: true,
+                                },
+                            )?;
+                        }
+                    }
+                }
+                Err(error) => {
+                    self.fail_waiting_run(
+                        &waiting,
+                        PortError {
+                            code: if error.code == "queue_full" {
+                                "queue_full"
+                            } else {
+                                "provider_failed"
+                            },
+                            message: error.message,
+                            retryable: error.retryable,
+                        },
+                    )?;
+                }
+            }
+        }
+    }
+
     /// Advances each live session in turn and returns at most one event. Terminal events release
     /// the run->session routing entry; the rows themselves stay in SQLite forever.
     pub(super) fn advance(
         &mut self,
     ) -> Result<Option<RunEnvelope>, emza_application::ports::PortError> {
+        self.pump_waiting()?;
         for index in 0..self.sessions.len() {
             let key = self.sessions[index].key.clone();
             let advanced = self.sessions[index].service.advance();
@@ -316,15 +491,20 @@ impl ProviderPool {
     /// Drops sessions whose queue has been empty for the configured idle bound. Dropping the
     /// service drops the `PluginHost`, whose process guard SIGKILLs the provider process group.
     fn close_idle_sessions(&mut self) {
+        self.close_idle_sessions_when(false);
+    }
+
+    fn close_idle_sessions_when(&mut self, force: bool) {
         let now = Instant::now();
         let close_after = self.idle_close_after;
         let mut index = 0;
         while index < self.sessions.len() {
             let key = self.sessions[index].key.clone();
             let idle = self.sessions[index].service.queue_depth() == 0
-                && self.sessions[index]
-                    .empty_since
-                    .is_some_and(|since| now.duration_since(since) >= close_after)
+                && (force
+                    || self.sessions[index]
+                        .empty_since
+                        .is_some_and(|since| now.duration_since(since) >= close_after))
                 && !self.runs.values().any(|running| running == &key);
             if idle {
                 self.sessions.remove(index);
@@ -338,11 +518,12 @@ impl ProviderPool {
         self.sessions
             .iter()
             .map(|session| session.service.queue_depth())
-            .sum()
+            .sum::<usize>()
+            + self.waiting.len()
     }
 
     pub(super) fn queue_capacity(&self) -> usize {
-        self.capacity.get() * MAX_SESSIONS
+        self.capacity.get() * MAX_SESSIONS + self.capacity.get()
     }
 
     /// Per-session health rows. They deliberately carry no `(package, account)` key.
