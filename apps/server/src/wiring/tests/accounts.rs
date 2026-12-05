@@ -673,3 +673,45 @@ fn positive_native_resume_round_trips_through_daemon_and_mock() {
         Some("native-1".to_owned())
     );
 }
+
+#[test]
+fn dropping_the_daemon_wiring_kills_provider_grandchildren() {
+    let db = TestDb::new();
+    let pid_file =
+        std::env::temp_dir().join(format!("emza-server-grandchild-{}.pid", std::process::id()));
+    let _ = std::fs::remove_file(&pid_file);
+    let mut wiring = db.open_shell_descendant_fixture(&pid_file);
+    wiring.create_group(GROUP, "Group").expect("group");
+    wiring
+        .create_thread(GROUP, THREAD, "Thread")
+        .expect("thread");
+    let _run = wiring
+        .start(THREAD, "hold the provider")
+        .expect("start fixture");
+
+    let deadline = Instant::now() + WAIT;
+    while !pid_file.exists() {
+        assert!(
+            Instant::now() < deadline,
+            "grandchild pid file never appeared"
+        );
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    let pid = std::fs::read_to_string(&pid_file)
+        .expect("grandchild pid")
+        .trim()
+        .to_owned();
+    assert!(Path::new(&format!("/proc/{pid}")).exists());
+
+    drop(wiring);
+
+    let deadline = Instant::now() + WAIT;
+    while Path::new(&format!("/proc/{pid}")).exists() {
+        assert!(
+            Instant::now() < deadline,
+            "grandchild {pid} survived daemon wiring drop"
+        );
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    let _ = std::fs::remove_file(&pid_file);
+}

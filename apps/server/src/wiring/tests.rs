@@ -100,6 +100,25 @@ impl TestDb {
         wiring.provider_needs_account = false;
         wiring
     }
+
+    fn open_shell_descendant_fixture(&self, pid_file: &Path) -> Wiring {
+        let script = r#"/bin/sleep 600 &
+echo $! > '@PID@'
+printf '%s\n' '{"sdk":1,"provider":"shell-fixture","capabilities":{"interrupt":"unknown","steer":"unknown","queue":"unknown","resume":"unknown","usage":"unknown"}}'
+exec /bin/cat > /dev/null
+"#
+        .replace("@PID@", &pid_file.display().to_string());
+        let args: Vec<OsString> = ["-c", &script, "provider-fixture"]
+            .into_iter()
+            .map(Into::into)
+            .collect();
+        let config = ProviderConfig::new("test", "shell-fixture", PathBuf::from("/bin/sh"), args)
+            .expect("direct shell fixture");
+        let mut wiring = Wiring::open(&self.0.join("daemon.sqlite"), config, NonZeroUsize::MIN)
+            .expect("open wiring with the shell fixture");
+        wiring.provider_needs_account = false;
+        wiring
+    }
 }
 
 impl Drop for TestDb {

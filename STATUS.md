@@ -1261,3 +1261,9 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 - Waiting work closes already-empty idle sessions immediately when all 4 slots are occupied, preventing the long idle timeout from starving the queue; active/queued/routed sessions are never closed.
 - Added evidence that a fifth distinct run reaches a terminal event after earlier runs finish, while the next distinct waiting run is refused by the bounded FIFO.
 - Commands: focused cap queue test exit 0; `cargo test -p emza-server -p emza-runtime --locked --no-fail-fast` exit 0 (server 87+3 passed, runtime 15 passed); focused clippy `-D warnings` exit 0; fmt/secret scan/diff check exit 0.
+
+## M3-T08 provider grandchild cleanup evidence (2026-12-05)
+**PARTIAL**, not DONE: graceful composition-root cleanup now has daemon-level fixture evidence; daemon SIGKILL cannot perform cleanup by itself, so the escaped-process-group boundary remains explicitly PARTIAL/Unknown rather than claimed solved.
+- Added a daemon wiring fixture whose shell provider leaves a `sleep` grandchild behind. Dropping the daemon wiring drops the pooled `PluginHost`, SIGKILLs the provider process group, reaps the provider, and the grandchild disappears (`dropping_the_daemon_wiring_kills_provider_grandchildren`, exit 0).
+- Existing `crates/plugin-host/tests/descendants.rs` separately covers host drop and run timeout killing descendants in the provider process group.
+- Not claimed: descendants that call `setsid`/`setpgid`, or grandchildren after the daemon itself is SIGKILLed. ADR-0029 already leaves that boundary open.
