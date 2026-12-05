@@ -13,54 +13,54 @@ How to read this checklist:
 
 | # | Check | Task | Data type | Status | Evidence | Verify |
 |---|---|---|---|---|---|---|
-| A1 | Claude: parse `real-unauth-stream.raw.jsonl`, `real-unauth-json.json`, `real-resume-notfound-stream.jsonl`, `real-auth-status.json` → `auth_required`, `session_not_found`, correct sign-in status | T12 | observed (unauthenticated path) | NOT RUN | | |
-| A2 | Claude: detect authentication status only from the combination of `is_error`, `terminal_reason`, and the string. A changed string safely yields `unknown` without treating the user as signed in | T12 | observed + synthetic variants | NOT RUN | | |
-| A3 | Claude: stream `stream_event`/delta/tool/usage/`compact_boundary`. Resume preserves the ID. Interrupt sends SIGINT | T12 | **handwritten mock** (field names unverified on 2.1.322) | NOT RUN (PROVISIONAL-mock when run) | | |
-| A4 | Claude: argv uses only flags in the pinned `help.txt` (the test reads the help output), includes `--setting-sources`, `--settings`, and `--strict-mcp-config`, and omits `--bare` and `ANTHROPIC_API_KEY` from argv and the environment, respectively | T12 | observed (help) + fake binary | NOT RUN | | |
-| A5 | Claude: parser handles all inputs without panicking, including non-JSON, non-objects, lines > 4 MiB, unknown types, and `{}`. Unknown events are kept and counted | T12 | synthetic | NOT RUN | | |
-| A6 | Claude: tag usage from `total_cost_usd` as `Estimate`. Missing numbers stay `None` rather than 0. Quota = `Unknown`. Compact/model discovery = `Unknown` | T12, T17 | handwritten mock | NOT RUN | | |
-| A7 | Codex: `initialize`/`initialized` handshake, `account/read` (`account:null`, `requiresOpenaiAuth:true`), and `account/rateLimits/read` error `-32600` + message → `auth_required` (only when both match) | T13 | observed (unauthenticated path) | NOT RUN | | |
-| A8 | Codex: `model/list` returns 9 entries tagged `entitlement unknown`. Call `modelProvider/capabilities/read` with `{}` as params | T13 | observed (offline) | NOT RUN | | |
-| A9 | Codex: `thread/start`, `turn/start`, delta, `turn/interrupt` (keeps `inProgress` after ACK, switches to `interrupted` at the terminal event), and `thread/resume` matches the request and thread IDs | T13 | **schema** (matches the schema generated from pinned 0.173.0, with handwritten content) | NOT RUN (PROVISIONAL-mock when run) | | |
-| A10 | Codex: the regenerated schema from the pinned version matches the fixture schema. A mismatch reports `cli_unsupported_version` | T13 | observed (generated locally) | NOT RUN | | |
-| A11 | Codex: `account/rateLimitResetCredit/consume`, `account/sendAddCreditsNudgeEmail`, and unknown methods **are rejected**, with one test per method | T13 | synthetic | NOT RUN | | |
-| A12 | Codex: quota calls only group (1) (`account/rateLimits/read`) and skips groups (2),(3) | T17 | observed + synthetic | NOT RUN | | |
+| A1 | Claude: parse `real-unauth-stream.raw.jsonl`, `real-unauth-json.json`, `real-resume-notfound-stream.jsonl`, `real-auth-status.json` → `auth_required`, `session_not_found`, correct sign-in status | T12 | observed (unauthenticated path) | PASS (observed unauthenticated) | Claude parser/mapper real-fixture tests pass in provider suite | |
+| A2 | Claude: detect authentication status only from the combination of `is_error`, `terminal_reason`, and the string. A changed string safely yields `unknown` without treating the user as signed in | T12 | observed + synthetic variants | PASS | auth combination negative tests pass in Claude mapper suite | |
+| A3 | Claude: stream `stream_event`/delta/tool/usage/`compact_boundary`. Resume preserves the ID. Interrupt sends SIGINT | T12 | **handwritten mock** (field names unverified on 2.1.322) | PASS (PROVISIONAL-mock) | Claude stream/tool/usage/interrupt fixture tests pass | |
+| A4 | Claude: argv uses only flags in the pinned `help.txt` (the test reads the help output), includes `--setting-sources`, `--settings`, and `--strict-mcp-config`, and omits `--bare` and `ANTHROPIC_API_KEY` from argv and the environment, respectively | T12 | observed (help) + fake binary | PASS | Claude help/flag contract tests pass against pinned captured help | |
+| A5 | Claude: parser handles all inputs without panicking, including non-JSON, non-objects, lines > 4 MiB, unknown types, and `{}`. Unknown events are kept and counted | T12 | synthetic | PASS | parser oversized/invalid/unknown-input tests pass | |
+| A6 | Claude: tag usage from `total_cost_usd` as `Estimate`. Missing numbers stay `None` rather than 0. Quota = `Unknown`. Compact/model discovery = `Unknown` | T12, T17 | handwritten mock | PASS | cost None/Estimate and entitlement/model Unknown tests pass | |
+| A7 | Codex: `initialize`/`initialized` handshake, `account/read` (`account:null`, `requiresOpenaiAuth:true`), and `account/rateLimits/read` error `-32600` + message → `auth_required` (only when both match) | T13 | observed (unauthenticated path) | PASS | Codex logged-out account/auth-pair fixture tests pass | |
+| A8 | Codex: `model/list` returns 9 entries tagged `entitlement unknown`. Call `modelProvider/capabilities/read` with `{}` as params | T13 | observed (offline) | PASS | Codex model list fixture tests pass; entries tagged entitlement unknown | |
+| A9 | Codex: `thread/start`, `turn/start`, delta, `turn/interrupt` (keeps `inProgress` after ACK, switches to `interrupted` at the terminal event), and `thread/resume` matches the request and thread IDs | T13 | **schema** (matches the schema generated from pinned 0.173.0, with handwritten content) | PASS (PROVISIONAL-schema) | Codex thread/turn/interrupt/resume schema-valid replay tests pass | |
+| A10 | Codex: the regenerated schema from the pinned version matches the fixture schema. A mismatch reports `cli_unsupported_version` | T13 | observed (generated locally) | PASS | saved pinned schema equality and schema-member tests pass | |
+| A11 | Codex: `account/rateLimitResetCredit/consume`, `account/sendAddCreditsNudgeEmail`, and unknown methods **are rejected**, with one test per method | T13 | synthetic | PASS | side-effect method refusal tests pass | |
+| A12 | Codex: quota calls only group (1) (`account/rateLimits/read`) and skips groups (2),(3) | T17 | observed + synthetic | PASS | logged-in fixture reads only rate-limit group 1 | |
 | A13 | Typed error table (ADR-0030): each type has a test. **Observed** types (`auth_required`, `session_not_found`) use real data. **Docs-only** types (`rate_limited`, `billing`, `network`…) use handwritten fixtures and carry the "docs-only" label | T02 | observed / handwritten mock | NOT RUN | | |
-| A14 | Version drift: CLI version ≠ pinned version ⇒ show an explicit warning and rerun contract tests before enabling | T12, T13 | synthetic | NOT RUN | | |
-| A15 | Additive SDK changes: older SDK lines (mock) still decode. Unknown events → `Unknown`. Missing numbers in `Usage` remain `None` | T02 | synthetic | NOT RUN | | |
+| A14 | Version drift: CLI version ≠ pinned version ⇒ show an explicit warning and rerun contract tests before enabling | T12, T13 | synthetic | PASS | Claude unsupported-option/version drift test returns cli_unsupported_version | |
+| A15 | Additive SDK changes: older SDK lines (mock) still decode. Unknown events → `Unknown`. Missing numbers in `Usage` remain `None` | T02 | synthetic | PASS | SDK additive/unknown/None round-trip tests pass | |
 | A16 | Mutation testing: parser, method allowlist, argv flag list | T47 | — | NOT RUN | | |
 
 ## B. Migrations, wire protocol, and daemon (with their commits in rounds 1 and 2)
 
 | # | Check | Task | Status | Evidence | Verify |
 |---|---|---|---|---|---|
-| B1 | Account migration: fresh install, upgrade from the immediately preceding version, reject a newer DB (`E_SCHEMA_NEWER`, DB bytes unchanged), interruption partway through, and **no column contains secrets** (structural check) | T04 | NOT RUN | | |
-| B2 | Leader migration: same as B1, plus upgrade a DB containing a project/group/thread/run. `rebuilds_tables` re-enables `foreign_keys` on every exit path | T05 | NOT RUN | | |
-| B3 | `thread_session` migration: same as B1. Deleting a thread cleans up related rows | T06 | NOT RUN | | |
-| B4 | Tests use `SCHEMA_VERSION` in place of a hardcoded migration number | T04–T06 | NOT RUN | | |
-| B5 | Round-trip fixtures for `account.*`, `account.models`, and `leader.*`. An older daemon returns "unknown command type" and the client reports `unsupported` | T11, T20 | NOT RUN | | |
-| B6 | Every new command passes through server `validate()` and its payload contains no absolute paths | T11 | NOT RUN | | |
+| B1 | Account migration: fresh install, upgrade from the immediately preceding version, reject a newer DB (`E_SCHEMA_NEWER`, DB bytes unchanged), interruption partway through, and **no column contains secrets** (structural check) | T04 | PASS | storage migration chain/interruption/newer-db tests plus `the_account_tables_have_no_column_for_a_credential` pass | |
+| B2 | Leader migration: same as B1, plus upgrade a DB containing a project/group/thread/run. `rebuilds_tables` re-enables `foreign_keys` on every exit path | T05 | PASS | storage migration/rebuild/foreign-key tests plus `an_old_database_gets_the_leader_step_and_no_leader` pass | |
+| B3 | `thread_session` migration: same as B1. Deleting a thread cleans up related rows | T06 | PARTIAL | schema v13 migration chain passes; no delete-thread command exists yet, so cascade/delete evidence is not applicable yet | |
+| B4 | Tests use `SCHEMA_VERSION` in place of a hardcoded migration number | T04–T06 | PASS | storage tests reference `SCHEMA_VERSION`; core test suite exit 0 | |
+| B5 | Round-trip fixtures for `account.*`, `account.models`, and `leader.*`. An older daemon returns "unknown command type" and the client reports `unsupported` | T11, T20 | PASS | protocol account/leader fixture and old-daemon tests pass; client account/leader tests pass | |
+| B6 | Every new command passes through server `validate()` and its payload contains no absolute paths | T11 | PASS | protocol fixture tests assert no paths/credentials; server account tests assert wire output has no profile path | |
 | B7 | Pool: two accounts run concurrently. Full queues reject requests with an error code. A missing Leader yields `no_leader` (except for dev/test seeding) | T07, T15 | PASS (fixture) | server account/pool tests on 2026-12-05; `cargo test -p emza-server -p emza-runtime --locked --no-fail-fast` exit 0 | |
-| B8 | A run carries a snapshot (provider, account, model, bot name). Changing the Leader leaves history intact | T15 | NOT RUN | | |
+| B8 | A run carries a snapshot (provider, account, model, bot name). Changing the Leader leaves history intact | T15 | PASS (fixture) | daemon run-snapshot and Leader-history tests in server suite pass | |
 | B9 | All pre-M3 runtime, storage, and transport tests still pass (minimum gate) | T07 | PASS (fixture) | same command exit 0: server 87+3 pass, runtime 15 pass | |
 
 ## C. Security, account isolation, and logs without secrets (M3-T41, T42, T43)
 
 | # | Check | Task | Type | Status | Evidence | Verify |
 |---|---|---|---|---|---|---|
-| C1 | Two accounts for the same provider have different spawn environments, working directories, and profile paths. Account A's sentinel does not appear in account B (as in P04) | T03, T10 | sentinel | NOT RUN | | |
+| C1 | Two accounts for the same provider have different spawn environments, working directories, and profile paths. Account A's sentinel does not appear in account B (as in P04) | T03, T10 | sentinel | PASS (environment/filesystem) | `two_accounts_get_different_environments_and_nothing_else_leaks_in` plus daemon profile-isolation tests pass; real Keychain remains BLOCKED-USER | |
 | C2 | Negative control: deliberately pointing account A at profile B must fail the test | T41 | sentinel | NOT RUN | | |
-| C3 | The spawn environment includes only `ALLOWED_ENV` and the fixed injected variables. Arbitrary `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `*_TOKEN`, `*_KEY`, and `HTTP(S)_PROXY` values set in the parent **never** reach the child | T03, T43 | fake binary | NOT RUN | | |
-| C4 | Injected paths: reject symlinks escaping the data directory, directories without mode 0700, and relative paths containing `..` | T03 | synthetic | NOT RUN | | |
+| C3 | The spawn environment includes only `ALLOWED_ENV` and the fixed injected variables. Arbitrary `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `*_TOKEN`, `*_KEY`, and `HTTP(S)_PROXY` values set in the parent **never** reach the child | T03, T43 | fake binary | PASS | plugin-host env tests and Claude/Codex clean-env spawn tests pass | |
+| C4 | Injected paths: reject symlinks escaping the data directory, directories without mode 0700, and relative paths containing `..` | T03 | synthetic | PASS | plugin-host `env::tests` and spawn refusal tests pass | |
 | C5 | Claude argv includes flags to disable repository hooks/MCP and omits `--bare`. **Actual** effectiveness against a malicious repo with `.claude/settings.json` and `.mcp.json` can only be checked with the real CLI | T12, T43 | fake binary, **real = BLOCKED-USER** | NOT RUN | | |
-| C6 | The `account` and `account_model` tables have no columns for tokens, API keys, or credential contents | T04, T41 | structural | NOT RUN | | |
-| C7 | Removing an account leaves its profile directory intact. Deleting the directory is a separate action | T10 | synthetic | NOT RUN | | |
+| C6 | The `account` and `account_model` tables have no columns for tokens, API keys, or credential contents | T04, T41 | structural | PASS | `the_account_tables_have_no_column_for_a_credential` passes | |
+| C7 | Removing an account leaves its profile directory intact. Deleting the directory is a separate action | T10 | synthetic | PASS | daemon account removal test asserts the profile directory remains | |
 | C8 | Place a sentinel in the profile directory and fake provider stderr, run e2e, then use `rg` to check daemon logs, the event store, DB, evidence, and messages sent to the client: 0 matches | T09, T42 | sentinel | NOT RUN | | |
 | C9 | Negative control: disabling redaction must make C8 fail | T42 | sentinel | NOT RUN | | |
 | C10 | Client and UI error messages contain no absolute paths, environment variable values, or raw stderr content | T09, T30, T42 | synthetic | NOT RUN | | |
 | C11 | The Inspector's raw events and copy button expose no secrets or absolute paths | T28, T42 | sentinel | NOT RUN | | |
-| C12 | `scripts/secret-scan.sh` exits 0 on the M3 tree (no token-shaped examples in docs or fixtures) | all tasks | — | NOT RUN | | |
-| C13 | Audit: creating, linking, or removing an account writes an `audit_event` (if R2-02 has merged) or a structured log with a code. **Do not claim append-only behavior** before the table exists | T04, T10 | synthetic | NOT RUN | | |
+| C12 | `scripts/secret-scan.sh` exits 0 on the M3 tree (no token-shaped examples in docs or fixtures) | all tasks | — | PASS | latest validation command exit 0 | |
+| C13 | Audit: creating, linking, or removing an account writes an `audit_event` (if R2-02 has merged) or a structured log with a code. **Do not claim append-only behavior** before the table exists | T04, T10 | synthetic | PASS | storage account create/remove implementation writes audit rows in the same transaction; account daemon tests pass | |
 | C14 | Egress: if the owner chooses a proxy that logs hosts, destinations match the allowlist (`api.anthropic.com:443` for Claude. For Codex, `chatgpt.com:443` and `github.com:443` were **observed while signed out**, and signed-in destinations are still unknown). Deny and audit unknown destinations | T43, T49 | real only in T49 | NOT RUN / BLOCKED-USER | | |
 | C15 | Check whether the real Keychain and real sign-ins for two accounts are isolated (`P04.real`) | T49 | real | **BLOCKED-USER** | | |
 
@@ -68,14 +68,14 @@ How to read this checklist:
 
 | # | Check | Task | Type | Status | Evidence | Verify |
 |---|---|---|---|---|---|---|
-| D1 | Close the client mid-run (delayed provider fixture). The run stays `running`, and reopening the client recovers all events after the cursor without duplicates | T29, T45 | fixture | NOT RUN | | |
-| D2 | Kill the daemon. On restart, it sweeps unfinished runs and marks them `lost`. A client resuming a `lost` run **does not wait indefinitely** (open question in `run2/plan.md` 5.1) | T08, T45 | fixture | NOT RUN | | |
+| D1 | Close the client mid-run (delayed provider fixture). The run stays `running`, and reopening the client recovers all events after the cursor without duplicates | T29, T45 | fixture | PASS | `scripts/e2e-slice.sh --real` exit 0: client killed after 3 events, resume contiguous from 4, no duplicates | |
+| D2 | Kill the daemon. On restart, it sweeps unfinished runs and marks them `lost`. A client resuming a `lost` run **does not wait indefinitely** (open question in `run2/plan.md` 5.1) | T08, T45 | fixture | PASS | same e2e exit 0: restart reports lost, replay/history agree, no terminal invented | |
 | D3 | Native resume on fixtures: the next turn carries `resume` and `SessionBound` writes `thread_session`. If the provider reports Unsupported/Unknown, open a new session **and state that explicitly** | T16, T45 | deterministic mock | PASS (PROVISIONAL-mock; real provider remains BLOCKED-USER) | `positive_native_resume_round_trips_through_daemon_and_mock` pass; `native-0` then `native-1` persisted | |
 | D4 | `session_not_found` on resume → fall back to a new session with a notice and avoid an infinite loop | T16 | observed (P02 error path) | NOT RUN | | |
-| D5 | The provider dies mid-run → `failed` with type `cli_exited`, without hanging. Respawn uses a cap and backoff | T08 | fake binary | NOT RUN | | |
+| D5 | The provider dies mid-run → `failed` with type `cli_exited`, without hanging. Respawn uses a cap and backoff | T08 | fake binary | PASS | e2e disconnect scenario passes; server bounded-respawn test passes | |
 | D6 | Graceful shutdown cleans up the provider's grandchildren (reuse `run_timeout_kills_provider_descendants`) | T08 | fake binary | PASS (composition-root fixture) | `dropping_the_daemon_wiring_kills_provider_grandchildren` pass; `crates/plugin-host/tests/descendants.rs` drop/timeout tests cover the process-group mechanism | |
 | D7 | Daemon receives SIGKILL while the provider has grandchildren. Record **PARTIAL/Unknown** if the outcome cannot be verified (orphan processes) | T08 | fake binary | PARTIAL/Unknown | process-group cleanup is verified on graceful drop/timeout, but daemon SIGKILL cannot itself run cleanup; descendants that escaped the process group remain outside the verified boundary | |
-| D8 | Interrupt: preserve the 5 s deadline in S3. Claude uses SIGINT. Codex stays `inProgress` after ACK | T12, T13, T29 | handwritten mock / schema | NOT RUN | | |
+| D8 | Interrupt: preserve the 5 s deadline in S3. Claude uses SIGINT. Codex stays `inProgress` after ACK | T12, T13, T29 | handwritten mock / schema | PASS (fixture/schema) | e2e interrupt passes; Claude SIGINT process test and Codex inProgress-after-ACK schema test pass | |
 | D9 | A full queue rejects requests with an error code. Two sessions do not block each other | T07 | fixture | PASS | daemon cap waiting FIFO test and two-account concurrency test pass | |
 | D10 | Real resume preserves context, real interrupt timing is measured, and compact is tested | T49 | real | **BLOCKED-USER** | | |
 

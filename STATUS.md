@@ -1273,3 +1273,8 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 - `cargo test -p emza-plugin-host -p emza-providers-claude-code -p emza-providers-codex --locked --no-fail-fast` exit 0: plugin-host 13+4+2+27 passed; Claude adapter 46+6+14+19 passed; Codex adapter 24+12+4 passed.
 - The pre-existing 20 MiB attachment host test was consistently at about 3.45 s on this VM (threshold 3 s). Profiling showed the debug-build byte codec dependencies, not the host polling loop, dominated the fixture. `base64`, `sha2`, and `serde_json` now use opt-level 2 in dev profile only; the same test is about 2.04 s. Release profiles are unchanged.
 - Commands: focused 20 MiB host test exit 0; provider fixture suite exit 0; fmt/secret scan/diff check exit 0.
+
+## M3-T45 recovery e2e and checklist evidence remap (2026-12-05)
+**SUBMITTED/PARTIAL**, not DONE: fixture recovery evidence is green; real-provider evidence remains BLOCKED-USER and UI evidence is still missing.
+- `scripts/e2e-slice.sh --real` exit 0 (`E2E-SLICE: PASS`, cleanup leftover 0): client kill/resume contiguous without duplicates, daemon SIGKILL restart marks run lost without invented terminal, SIGTERM restart replays byte-identically, registry-backed provider runs from the hashed package directory, interrupt and no-interrupt paths pass, attachments and demo scenarios pass.
+- Core suites also exit 0: storage/protocol/client/transport/sdk; plugin-host/Claude/Codex fixture suites. M3 checklist rows A/B/C/D were remapped only where those tests directly provide evidence; mutation, UI, secret-negative-control, real-machine and real-account rows remain open or BLOCKED-USER.
