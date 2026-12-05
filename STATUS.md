@@ -1291,3 +1291,4 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 ## M3-T48 bounded exit-gate validation (2026-12-05)
 **SUBMITTED/PARTIAL**, not DONE: the harness runs and truthfully reports M3 as conditional only; it does not manufacture missing UI/real-account evidence.
 - `LIBRARY_PATH=/home/ubuntu/repos/emza/target/syslib scripts/m3-exit-gate.sh` exit 0. Results: G3-2 PASS, G3-3 PASS, G3-4 PASS, G3-6 PASS, G3-11 PASS; G3-5 PARTIAL (planted-sentinel negative control missing), G3-7 PARTIAL (fixture/schema evidence only), G3-8 NOT RUN (M3 desktop UI evidence not implemented); G3-1/G3-9/G3-10/G3-12 BLOCKED-USER. Final verdict: `CONDITIONAL-PASS-ONLY`, not M3 DONE.
+- Canonical command compatibility: added `scripts/exit-gate-m3.sh` as the M3-T48 entry point delegating to the bounded implementation. The M3 checklist exit-gate table now reflects the harness output without upgrading missing evidence.
