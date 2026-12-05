@@ -45,6 +45,7 @@ mod v10_vault;
 mod v11_account;
 mod v12_leader;
 mod v13_thread_session;
+mod v14_goal;
 mod v1_threads;
 mod v2_run_link;
 mod v3_child_threads;
@@ -71,6 +72,7 @@ pub const MIGRATIONS: &[Migration] = &[
     v11_account::STEP,
     v12_leader::STEP,
     v13_thread_session::STEP,
+    v14_goal::STEP,
 ];
 
 /// Why a migration did not run.

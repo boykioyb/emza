@@ -13,6 +13,8 @@ members = [
     "crates/storage",
     "crates/vault",
     "crates/runtime",
+    "crates/scheduler",
+    "crates/governance",
     "crates/plugin-host",
     "crates/design-system",
     "crates/telemetry",
@@ -46,6 +48,8 @@ emza-transport = { path = "crates/transport" }
 emza-storage = { path = "crates/storage" }
 emza-vault = { path = "crates/vault" }
 emza-runtime = { path = "crates/runtime" }
+emza-scheduler = { path = "crates/scheduler" }
+emza-governance = { path = "crates/governance" }
 emza-plugin-host = { path = "crates/plugin-host" }
 emza-design-system = { path = "crates/design-system" }
 emza-telemetry = { path = "crates/telemetry" }
