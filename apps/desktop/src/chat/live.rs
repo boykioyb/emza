@@ -95,6 +95,14 @@ impl Transport for AnyTransport {
         self.0.send_thread(cmd)
     }
 
+    fn send_account(&mut self, cmd: emza_protocol::AccountCommand) -> Result<(), TransportError> {
+        self.0.send_account(cmd)
+    }
+
+    fn send_leader(&mut self, cmd: emza_protocol::LeaderCommand) -> Result<(), TransportError> {
+        self.0.send_leader(cmd)
+    }
+
     fn take_replies(&mut self) -> Vec<Reply> {
         self.0.take_replies()
     }

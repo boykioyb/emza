@@ -1278,3 +1278,7 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 **SUBMITTED/PARTIAL**, not DONE: fixture recovery evidence is green; real-provider evidence remains BLOCKED-USER and UI evidence is still missing.
 - `scripts/e2e-slice.sh --real` exit 0 (`E2E-SLICE: PASS`, cleanup leftover 0): client kill/resume contiguous without duplicates, daemon SIGKILL restart marks run lost without invented terminal, SIGTERM restart replays byte-identically, registry-backed provider runs from the hashed package directory, interrupt and no-interrupt paths pass, attachments and demo scenarios pass.
 - Core suites also exit 0: storage/protocol/client/transport/sdk; plugin-host/Claude/Codex fixture suites. M3 checklist rows A/B/C/D were remapped only where those tests directly provide evidence; mutation, UI, secret-negative-control, real-machine and real-account rows remain open or BLOCKED-USER.
+
+## M3-T20 streaming transport account/leader methods (2026-12-05)
+**SUBMITTED/PARTIAL**, not DONE: additive transport plumbing only; desktop account/Leader screens are still missing.
+- Added nonblocking `Transport::send_account` and `Transport::send_leader` to the UDS transport and desktop `AnyTransport`, so live UI code can use the persistent connection instead of blocking one-shot calls. Validation: `cargo check -p emza-desktop --locked` exit 0; `cargo test -p emza-client --locked` exit 0; secret scan and `git diff --check` exit 0.

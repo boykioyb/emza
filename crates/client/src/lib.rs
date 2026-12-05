@@ -81,8 +81,8 @@ impl SeqTracker {
 // ---------------------------------------------------------------------------
 
 use emza_protocol::{
-    Command, ErrorBody, EventEnvelope, Reply, ThreadCommand, ThreadListKind, UNKNOWN_COMMAND_TYPE,
-    error_code,
+    AccountCommand, Command, ErrorBody, EventEnvelope, LeaderCommand, Reply, ThreadCommand,
+    ThreadListKind, UNKNOWN_COMMAND_TYPE, error_code,
 };
 use std::collections::{BTreeMap, VecDeque};
 
@@ -123,6 +123,14 @@ pub trait Transport {
 
     /// Queues one `thread.*` command (T09b). Default: unsupported, reported as link down.
     fn send_thread(&mut self, _cmd: ThreadCommand) -> Result<(), TransportError> {
+        Err(TransportError)
+    }
+    /// Queues one `account.*` command (M3-T20). Default: unsupported, reported as link down.
+    fn send_account(&mut self, _cmd: AccountCommand) -> Result<(), TransportError> {
+        Err(TransportError)
+    }
+    /// Queues one `leader.*` command (M3-T20). Default: unsupported, reported as link down.
+    fn send_leader(&mut self, _cmd: LeaderCommand) -> Result<(), TransportError> {
         Err(TransportError)
     }
     /// Takes the replies (`ack` / `error`) decoded so far. Additive default: none. Replies are
