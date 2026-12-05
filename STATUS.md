@@ -1287,3 +1287,7 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 **SUBMITTED/PARTIAL**, not DONE: the harness exists and is bounded, but its full one-command run has not completed yet in this worktree.
 - Added `scripts/m3-exit-gate.sh`: prints every G3 row as PASS/PARTIAL/NOT RUN/BLOCKED-USER, marks real-machine/real-account/owner gates BLOCKED-USER, and never reports M3 DONE while UI, sentinel-negative-control, mutation, or real-provider evidence is missing. Constituent e2e/provider/server evidence has passed separately; full harness evidence is still pending.
 - Extended `Client` with nonblocking `account_list` and `leader_get` request helpers over the live connection. Validation: `cargo test -p emza-client --test uds --locked` exit 0 (5/5).
+
+## M3-T48 bounded exit-gate validation (2026-12-05)
+**SUBMITTED/PARTIAL**, not DONE: the harness runs and truthfully reports M3 as conditional only; it does not manufacture missing UI/real-account evidence.
+- `LIBRARY_PATH=/home/ubuntu/repos/emza/target/syslib scripts/m3-exit-gate.sh` exit 0. Results: G3-2 PASS, G3-3 PASS, G3-4 PASS, G3-6 PASS, G3-11 PASS; G3-5 PARTIAL (planted-sentinel negative control missing), G3-7 PARTIAL (fixture/schema evidence only), G3-8 NOT RUN (M3 desktop UI evidence not implemented); G3-1/G3-9/G3-10/G3-12 BLOCKED-USER. Final verdict: `CONDITIONAL-PASS-ONLY`, not M3 DONE.
