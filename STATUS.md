@@ -1282,3 +1282,8 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 ## M3-T20 streaming transport account/leader methods (2026-12-05)
 **SUBMITTED/PARTIAL**, not DONE: additive transport plumbing only; desktop account/Leader screens are still missing.
 - Added nonblocking `Transport::send_account` and `Transport::send_leader` to the UDS transport and desktop `AnyTransport`, so live UI code can use the persistent connection instead of blocking one-shot calls. Validation: `cargo check -p emza-desktop --locked` exit 0; `cargo test -p emza-client --locked` exit 0; secret scan and `git diff --check` exit 0.
+
+## M3-T48 exit-gate harness draft (2026-12-05)
+**SUBMITTED/PARTIAL**, not DONE: the harness exists and is bounded, but its full one-command run has not completed yet in this worktree.
+- Added `scripts/m3-exit-gate.sh`: prints every G3 row as PASS/PARTIAL/NOT RUN/BLOCKED-USER, marks real-machine/real-account/owner gates BLOCKED-USER, and never reports M3 DONE while UI, sentinel-negative-control, mutation, or real-provider evidence is missing. Constituent e2e/provider/server evidence has passed separately; full harness evidence is still pending.
+- Extended `Client` with nonblocking `account_list` and `leader_get` request helpers over the live connection. Validation: `cargo test -p emza-client --test uds --locked` exit 0 (5/5).

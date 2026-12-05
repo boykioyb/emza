@@ -1,8 +1,8 @@
 //! M2-T09b: `UdsTransport` + `Client` against a scripted socket peer (no daemon needed).
 #![allow(clippy::expect_used, clippy::panic)] // test helpers outside #[test] fns
 use emza_client::uds::UdsTransport;
-use emza_client::{Client, ClientEvent, ConnectionState, Transport};
-use emza_protocol::{AccountCommand, Event, LeaderCommand, Reply};
+use emza_client::{Client, ClientEvent, ConnectionState};
+use emza_protocol::{Event, Reply};
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixListener;
 use std::path::PathBuf;
@@ -161,27 +161,16 @@ fn account_and_leader_commands_are_sent_in_the_protocol_shape() {
         (a, b)
     });
     let mut c = Client::new(UdsTransport::connect(d.sock()).expect("connect"));
-    c.transport_mut()
-        .send_account(AccountCommand::List {
-            request_id: "acct-1".to_owned(),
-            after: None,
-            limit: Some(10),
-        })
-        .expect("send account");
-    c.transport_mut()
-        .send_leader(LeaderCommand::Get {
-            request_id: "lead-1".to_owned(),
-            project_id: "p-1".to_owned(),
-        })
-        .expect("send leader");
+    c.account_list(None, Some(10)).expect("send account");
+    c.leader_get("p-1").expect("send leader");
     let (a, b) = peer.join().expect("peer");
     assert_eq!(
         a.trim(),
-        r#"{"type":"account.list","request_id":"acct-1","limit":10}"#
+        r#"{"type":"account.list","request_id":"req-1","limit":10}"#
     );
     assert_eq!(
         b.trim(),
-        r#"{"type":"leader.get","request_id":"lead-1","project_id":"p-1"}"#
+        r#"{"type":"leader.get","request_id":"req-2","project_id":"p-1"}"#
     );
 }
 

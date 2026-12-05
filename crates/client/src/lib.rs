@@ -1018,6 +1018,43 @@ impl<T: Transport> Client<T> {
             .map_err(|_| ClientError::Disconnected)
     }
 
+    /// One page of account references over the live connection (M3-T20). The answer is read from
+    /// [`Client::take_replies`].
+    pub fn account_list(
+        &mut self,
+        after: Option<&str>,
+        limit: Option<u32>,
+    ) -> Result<String, ClientError> {
+        if !matches!(self.state, ConnectionState::Connected) {
+            return Err(ClientError::Disconnected);
+        }
+        let rid = self.request_id();
+        self.transport
+            .send_account(AccountCommand::List {
+                request_id: rid.clone(),
+                after: after.map(str::to_owned),
+                limit,
+            })
+            .map(|()| rid)
+            .map_err(|_| ClientError::Disconnected)
+    }
+
+    /// The primary Leader of `project_id` over the live connection (M3-T20). The answer is read
+    /// from [`Client::take_replies`].
+    pub fn leader_get(&mut self, project_id: &str) -> Result<String, ClientError> {
+        if !matches!(self.state, ConnectionState::Connected) {
+            return Err(ClientError::Disconnected);
+        }
+        let rid = self.request_id();
+        self.transport
+            .send_leader(LeaderCommand::Get {
+                request_id: rid.clone(),
+                project_id: project_id.to_owned(),
+            })
+            .map(|()| rid)
+            .map_err(|_| ClientError::Disconnected)
+    }
+
     /// Asks the daemon to interrupt `run_id`. Returns the `request_id`: an `error` reply with that
     /// id (`interrupt_unsupported`, ...) is the refusal; the run reports `run.interrupted` itself.
     pub fn interrupt(&mut self, run_id: &str) -> Result<String, ClientError> {
