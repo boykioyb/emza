@@ -200,6 +200,16 @@ impl<R: ThreadRepository, P: ProviderSession, C: RunClock, E: RunEventEncoder>
         self.queued.len() + usize::from(self.active.is_some())
     }
 
+    /// Runs waiting for this session's one active slot.
+    pub fn queued_depth(&self) -> usize {
+        self.queued.len()
+    }
+
+    /// Whether this session has its one active run.
+    pub fn has_active_run(&self) -> bool {
+        self.active.is_some()
+    }
+
     /// Most runs the service holds at once (the capacity it was built with).
     pub fn queue_capacity(&self) -> usize {
         self.capacity.get()

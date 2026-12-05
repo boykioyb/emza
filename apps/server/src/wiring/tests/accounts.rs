@@ -233,7 +233,6 @@ fn leader_get_and_set_are_explicit_atomic_and_versioned() {
     let project_id = "p-leadertest";
     let project = emza_domain::ids::ProjectId::parse(project_id).expect("project id");
     wiring
-        .service
         .repository_mut()
         .create_project(&project, "Leader Test")
         .expect("project");
@@ -302,7 +301,6 @@ fn the_dev_seed_leader_is_snapshotted_and_edits_do_not_rewrite_history() {
     let first_handle = start(&mut wiring);
     let first_run = first_handle.split_once(':').expect("handle").1;
     let first = wiring
-        .service
         .repository()
         .run_snapshot(&emza_domain::ids::RunId::parse(first_run).expect("run id"))
         .expect("snapshot read")
@@ -320,14 +318,12 @@ fn the_dev_seed_leader_is_snapshotted_and_edits_do_not_rewrite_history() {
     let second_handle = wiring.start(THREAD, "after rename").expect("second run");
     let second_run = second_handle.split_once(':').expect("handle").1;
     let second = wiring
-        .service
         .repository()
         .run_snapshot(&emza_domain::ids::RunId::parse(second_run).expect("run id"))
         .expect("snapshot read")
         .expect("snapshot");
     assert_eq!(second.values.bot_name, "Test Leader");
     let first_again = wiring
-        .service
         .repository()
         .run_snapshot(&emza_domain::ids::RunId::parse(first_run).expect("run id"))
         .expect("snapshot read")
@@ -343,17 +339,14 @@ fn run_start_without_a_leader_or_account_writes_nothing() {
     let group = emza_domain::ids::GroupId::parse("g-noleader").expect("group id");
     let thread = emza_domain::ids::ThreadId::parse("t-noleader").expect("thread id");
     wiring
-        .service
         .repository_mut()
         .create_project(&project, "No Leader")
         .expect("project");
     wiring
-        .service
         .repository_mut()
         .create_group_in(&project, &group, "No Leader")
         .expect("group");
     wiring
-        .service
         .repository_mut()
         .create_thread(&group, &thread, "No Leader")
         .expect("thread");
@@ -361,7 +354,7 @@ fn run_start_without_a_leader_or_account_writes_nothing() {
         .start(thread.as_str(), "hello")
         .expect_err("no leader");
     assert_eq!(refused.code, leader_error::NO_LEADER);
-    assert_eq!(wiring.service.queue_depth(), 0, "nothing queued or written");
+    assert_eq!(wiring.pool.queue_depth(), 0, "nothing queued or written");
 
     wiring.create_group(GROUP, "Group").expect("default group");
     wiring
@@ -370,5 +363,113 @@ fn run_start_without_a_leader_or_account_writes_nothing() {
     wiring.provider_needs_account = true;
     let refused = wiring.start(THREAD, "hello").expect_err("account required");
     assert_eq!(refused.code, leader_error::ACCOUNT_REQUIRED);
-    assert_eq!(wiring.service.queue_depth(), 0, "nothing spawned or queued");
+    assert_eq!(wiring.pool.queue_depth(), 0, "nothing spawned or queued");
+}
+
+#[test]
+fn two_accounts_run_in_independent_provider_sessions() {
+    let db = TestDb::new();
+    let mut wiring = db.open("usage");
+    let first_account = create(&mut wiring, "first@example.test");
+    let second_account = create(&mut wiring, "second@example.test");
+    let version = get_leader(&mut wiring)
+        .leader
+        .expect("seed leader")
+        .bot
+        .version;
+    set_leader(&mut wiring, Some(first_account.id.clone()), Some(version))
+        .expect("leader first account");
+    wiring.create_group(GROUP, "Group").expect("group");
+    wiring
+        .create_thread(GROUP, "thread-account-first", "First")
+        .expect("first thread");
+    wiring
+        .create_thread(GROUP, "thread-account-second", "Second")
+        .expect("second thread");
+
+    let first_handle = wiring
+        .start("thread-account-first", "first account")
+        .expect("first run");
+    let version = get_leader(&mut wiring)
+        .leader
+        .expect("seed leader")
+        .bot
+        .version;
+    set_leader(&mut wiring, Some(second_account.id.clone()), Some(version))
+        .expect("leader second account");
+    let second_handle = wiring
+        .start("thread-account-second", "second account")
+        .expect("second run");
+
+    assert_eq!(wiring.pool.session_count(), 2);
+    let deadline = Instant::now() + WAIT;
+    let mut events = Vec::new();
+    while Instant::now() < deadline {
+        if let Some(envelope) = wiring.advance().expect("advance both sessions") {
+            events.push(envelope);
+        }
+        let first_done = events
+            .iter()
+            .any(|envelope| envelope.run_id == first_handle && terminal(&envelope.event));
+        let second_done = events
+            .iter()
+            .any(|envelope| envelope.run_id == second_handle && terminal(&envelope.event));
+        if first_done && second_done {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert!(
+        events
+            .iter()
+            .any(|envelope| envelope.run_id == first_handle && terminal(&envelope.event)),
+        "first run did not finish: {events:?}"
+    );
+    assert!(
+        events
+            .iter()
+            .any(|envelope| envelope.run_id == second_handle && terminal(&envelope.event)),
+        "second run did not finish: {events:?}"
+    );
+}
+
+#[test]
+fn the_daemon_wide_session_cap_is_a_typed_queue_full_refusal() {
+    let db = TestDb::new();
+    let mut wiring = db.open("usage");
+    wiring.create_group(GROUP, "Group").expect("group");
+    let mut accounts = Vec::new();
+    for index in 0..5 {
+        accounts.push(create(&mut wiring, &format!("account{index}@example.test")));
+    }
+    for (index, account) in accounts.iter().take(4).enumerate() {
+        let version = get_leader(&mut wiring)
+            .leader
+            .expect("seed leader")
+            .bot
+            .version;
+        set_leader(&mut wiring, Some(account.id.clone()), Some(version)).expect("leader account");
+        let thread = format!("thread-cap-{index}");
+        wiring
+            .create_thread(GROUP, &thread, "Cap")
+            .expect("cap thread");
+        wiring.start(&thread, "cap").expect("session run");
+    }
+    assert_eq!(wiring.pool.session_count(), 4);
+
+    let version = get_leader(&mut wiring)
+        .leader
+        .expect("seed leader")
+        .bot
+        .version;
+    set_leader(&mut wiring, Some(accounts[4].id.clone()), Some(version))
+        .expect("leader fifth account");
+    wiring
+        .create_thread(GROUP, "thread-cap-fifth", "Cap")
+        .expect("fifth thread");
+    let error = wiring
+        .start("thread-cap-fifth", "cap")
+        .expect_err("fifth session is above the cap");
+    assert_eq!(error.code, "queue_full");
+    assert_eq!(wiring.pool.session_count(), 4, "no extra process spawned");
 }

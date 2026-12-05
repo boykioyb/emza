@@ -165,7 +165,6 @@ impl Wiring {
         let project =
             ProjectId::parse(emza_storage::DEFAULT_PROJECT_ID).map_err(|_| invalid_leader())?;
         if self
-            .service
             .repository()
             .primary_leader(&project)
             .map_err(leader_port_error)?
@@ -195,8 +194,7 @@ impl Wiring {
             account_id: None,
             expected_bot_version: None,
         };
-        self.service
-            .repository_mut()
+        self.repository_mut()
             .put_solo_leader(&upsert)
             .map_err(leader_port_error)?;
         Ok(())
@@ -210,7 +208,6 @@ impl Wiring {
         thread: &emza_domain::ids::ThreadId,
     ) -> Result<Option<NewRunSnapshot>, ErrorBody> {
         let Some(project) = self
-            .service
             .repository()
             .project_of_thread(thread)
             .map_err(leader_port_error)?
@@ -218,7 +215,6 @@ impl Wiring {
             return Ok(None);
         };
         let primary = self
-            .service
             .repository()
             .primary_leader(&project)
             .map_err(leader_port_error)?
@@ -230,18 +226,11 @@ impl Wiring {
                 true,
             ));
         }
-        if self.provider_needs_account {
-            if primary.membership.account_id.is_none() {
-                return Err(refusal(
-                    leader_error::ACCOUNT_REQUIRED,
-                    "choose an account first",
-                    false,
-                ));
-            }
+        if self.provider_needs_account && primary.membership.account_id.is_none() {
             return Err(refusal(
-                account_error::UNAVAILABLE,
-                "provider account runtime is unavailable",
-                true,
+                leader_error::ACCOUNT_REQUIRED,
+                "choose an account first",
+                false,
             ));
         }
         Ok(Some(NewRunSnapshot {
@@ -252,6 +241,34 @@ impl Wiring {
             bot_name: primary.bot.fields.name.clone(),
             membership_id: Some(primary.membership.id.clone()),
         }))
+    }
+
+    /// The session key and account profile a run of `thread` needs. The key never leaves the worker.
+    pub(super) fn run_placement(
+        &self,
+        thread: &emza_domain::ids::ThreadId,
+    ) -> Result<(Option<NewRunSnapshot>, super::SessionKey, Option<Account>), ErrorBody> {
+        let snapshot = self.run_snapshot_for_thread(thread)?;
+        let account_id = snapshot
+            .as_ref()
+            .and_then(|snapshot| snapshot.account_id.clone());
+        let account = match &account_id {
+            Some(id) => Some(
+                self.repository()
+                    .get_account(id)
+                    .map_err(account_port_error)?
+                    .ok_or_else(|| refusal(account_error::NOT_FOUND, "account not found", false))?,
+            ),
+            None => None,
+        };
+        let key = super::SessionKey {
+            package_id: snapshot
+                .as_ref()
+                .map(|snapshot| snapshot.package_id.clone())
+                .unwrap_or_else(|| self.provider_package_id.clone()),
+            account_id,
+        };
+        Ok((snapshot, key, account))
     }
 
     fn probe_account(&self, account: &Account) -> Result<PluginHost, ErrorBody> {
@@ -287,7 +304,6 @@ impl Wiring {
         match command {
             AccountCommand::List { after, limit, .. } => {
                 let page = self
-                    .service
                     .repository()
                     .list_accounts(after.as_deref(), limit.unwrap_or(20))
                     .map_err(account_port_error)?;
@@ -323,19 +339,17 @@ impl Wiring {
                     actor: actor.to_owned(),
                     correlation_id: correlation(request_id),
                 };
-                let created = self
-                    .service
-                    .repository_mut()
-                    .create_account(&new, &audit)
-                    .map_err(|error| {
-                        let _ = fs::remove_dir_all(self.data_root.join("accounts").join(&id));
-                        account_port_error(error)
-                    })?;
+                let created =
+                    self.repository_mut()
+                        .create_account(&new, &audit)
+                        .map_err(|error| {
+                            let _ = fs::remove_dir_all(self.data_root.join("accounts").join(&id));
+                            account_port_error(error)
+                        })?;
                 Ok(AccountResult::One(account_dto(created)))
             }
             AccountCommand::Check { account_id, .. } => {
                 let account = self
-                    .service
                     .repository()
                     .get_account(account_id)
                     .map_err(account_port_error)?
@@ -361,7 +375,6 @@ impl Wiring {
                 };
                 let checked_ms = now_ms();
                 let updated = self
-                    .service
                     .repository_mut()
                     .set_account_status(account_id, account.version, status, checked_ms)
                     .map_err(account_port_error)?;
@@ -376,8 +389,7 @@ impl Wiring {
                     actor: actor.to_owned(),
                     correlation_id: correlation(request_id),
                 };
-                self.service
-                    .repository_mut()
+                self.repository_mut()
                     .remove_account(account_id, *expected_version, &audit)
                     .map_err(account_port_error)?;
                 Ok(AccountResult::Removed(account_id.clone()))
@@ -391,7 +403,6 @@ impl Wiring {
             } => {
                 if *refresh {
                     let account = self
-                        .service
                         .repository()
                         .get_account(account_id)
                         .map_err(account_port_error)?
@@ -430,13 +441,11 @@ impl Wiring {
                             billing_note: model.cost_note,
                         })
                         .collect();
-                    self.service
-                        .repository_mut()
+                    self.repository_mut()
                         .replace_models(account_id, &models)
                         .map_err(account_port_error)?;
                 }
                 let page = self
-                    .service
                     .repository()
                     .list_models(account_id, after.as_deref(), limit.unwrap_or(50))
                     .map_err(account_port_error)?;
@@ -461,7 +470,6 @@ impl Wiring {
             LeaderCommand::Get { project_id, .. } => {
                 let project = ProjectId::parse(project_id).map_err(|_| invalid_leader())?;
                 if !self
-                    .service
                     .repository()
                     .project_exists(&project)
                     .map_err(leader_port_error)?
@@ -473,7 +481,6 @@ impl Wiring {
                     ));
                 }
                 let primary = self
-                    .service
                     .repository()
                     .primary_leader(&project)
                     .map_err(leader_port_error)?;
@@ -506,7 +513,6 @@ impl Wiring {
                 }
                 if let Some(account) = account_id {
                     let exists = self
-                        .service
                         .repository()
                         .get_account(account)
                         .map_err(account_port_error)?
@@ -542,7 +548,6 @@ impl Wiring {
                     expected_bot_version: *expected_bot_version,
                 };
                 let primary = self
-                    .service
                     .repository_mut()
                     .put_solo_leader(&upsert)
                     .map_err(leader_port_error)?;

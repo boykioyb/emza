@@ -16,6 +16,8 @@ use emza_plugin_host::{PluginHost, SpawnSpec};
 use emza_protocol::{Capabilities, ErrorBody, Event, EventEnvelope, MAX_FRAME_BYTES, UsageSource};
 use emza_runtime::{RunClock, RunEnvelope, RunEventEncoder, RunOutput, RunService, Timestamp};
 use emza_storage::{DbLock, SqliteStore};
+use pool::{ProviderPool, SessionKey};
+use shared_store::SharedStore;
 
 mod accounts;
 mod attachments;
@@ -23,7 +25,9 @@ mod builtin;
 mod feed_cursor;
 mod lifecycle;
 mod packages;
+mod pool;
 mod settings;
+mod shared_store;
 mod thread_cursor;
 mod worker;
 pub use attachments::AttachmentConfig;
@@ -271,11 +275,12 @@ fn invalid_provider_args() -> ErrorBody {
     failure("invalid_request", "invalid provider argument list", false)
 }
 
-type Service = RunService<SqliteStore, PluginHost, UtcClock, WireEncoder>;
+type Service = RunService<SharedStore, PluginHost, UtcClock, WireEncoder>;
 
 #[derive(Debug)]
 pub struct Wiring {
-    service: Service,
+    store: SharedStore,
+    pool: ProviderPool,
     /// Open uploads, stored files and their limits (contract 12).
     attachments: attachments::Attachments,
     /// What `settings.*` may name: the core declarations (R2-22), the declarations of packages later (R2-44).
@@ -368,16 +373,23 @@ impl Wiring {
         let packages = packages::Packages::open(config.channel_kind(), &packages::root_of(db_path));
         let (spec, expected, provider_needs_account, provider_package_id, provider_package_version) =
             config.resolve(&mut store, &packages)?;
-        let provider = spawn_provider(&spec, &expected)?;
-        let mut service = RunService::new(store, provider, UtcClock, WireEncoder, capacity);
-        service.set_attachment_source(Arc::new(attachments.blobs.reader()));
+        let store = SharedStore::new(store);
         let data_root = db_path
             .parent()
             .filter(|parent| !parent.as_os_str().is_empty())
             .unwrap_or_else(|| Path::new("."))
             .to_path_buf();
+        let pool = ProviderPool::new(
+            store.clone(),
+            spec.clone(),
+            data_root.clone(),
+            expected.clone(),
+            capacity,
+            Arc::new(attachments.blobs.reader()),
+        );
         let mut wiring = Self {
-            service,
+            store,
+            pool,
             attachments,
             settings: settings::core_registry(),
             packages,
@@ -393,11 +405,10 @@ impl Wiring {
         };
         wiring.sweep_at_start(abandoned);
         // The declarations of the packages that are enabled join the core ones (ADR-0021).
-        packages::register_enabled(
-            &mut wiring.settings,
-            wiring.service.repository(),
-            &wiring.packages,
-        );
+        {
+            let store = wiring.store.borrow();
+            packages::register_enabled(&mut wiring.settings, &store, &wiring.packages);
+        }
         wiring.seed_dev_leader()?;
         Ok(wiring)
     }
@@ -408,7 +419,7 @@ impl Wiring {
     fn sweep_at_start(&mut self, abandoned_uploads: usize) {
         self.sweep_expired();
         let orphans = {
-            let repository = self.service.repository();
+            let repository = self.repository();
             self.attachments
                 .blobs
                 .sweep_unreferenced(|sha256| repository.blob_in_use(sha256).unwrap_or(true))
@@ -428,8 +439,7 @@ impl Wiring {
     #[cfg(test)]
     fn create_group(&mut self, group_id: &str, title: &str) -> Result<(), ErrorBody> {
         let group = GroupId::parse(group_id).map_err(invalid_id)?;
-        self.service
-            .repository_mut()
+        self.repository_mut()
             .create_group(&group, title)
             .map_err(wire_error)
     }
@@ -443,10 +453,19 @@ impl Wiring {
     ) -> Result<(), ErrorBody> {
         let group = GroupId::parse(group_id).map_err(invalid_id)?;
         let thread = ThreadId::parse(thread_id).map_err(invalid_id)?;
-        self.service
-            .repository_mut()
+        self.repository_mut()
             .create_thread(&group, &thread, title)
             .map_err(wire_error)
+    }
+
+    /// The one store, for daemon-owned reads. Providers never see this handle.
+    pub(super) fn repository(&self) -> std::cell::Ref<'_, SqliteStore> {
+        self.store.borrow()
+    }
+
+    /// The one store, for daemon-owned writes. Providers never see this handle.
+    pub(super) fn repository_mut(&self) -> std::cell::RefMut<'_, SqliteStore> {
+        self.store.borrow_mut()
     }
 
     /// After a failure the daemon exits on, no run is admitted: a run stored as `Queued` that nothing
@@ -464,9 +483,11 @@ impl Wiring {
         let run =
             new_run_id().map_err(|_| failure("internal", "could not allocate run id", true))?;
         let handle = run_handle(&thread, &run);
-        let snapshot = self.run_snapshot_for_thread(&thread)?;
-        self.service
-            .start_with_attachments_and_snapshot(
+        let (snapshot, key, account) = self.run_placement(&thread)?;
+        self.pool
+            .start(
+                &key,
+                account.as_ref(),
                 thread,
                 run,
                 text.to_owned(),
@@ -481,13 +502,13 @@ impl Wiring {
     pub fn interrupt(&mut self, run_id: &str) -> Result<(), ErrorBody> {
         self.admitting()?;
         let (thread, run) = parse_run_handle(run_id)?;
-        self.service.interrupt(&thread, &run).map_err(wire_error)
+        self.pool.interrupt(&thread, &run)
     }
 
     /// Ends the active run as failed because of what the provider did (see
     /// [`RunService::fail_active`]); the daemon stays up.
     pub fn fail_active_run(&mut self) -> Result<Option<EventEnvelope>, ErrorBody> {
-        self.service
+        self.pool
             .fail_active(PortError {
                 code: "invalid_provider_event",
                 message: "provider event could not be recorded".to_owned(),
@@ -498,7 +519,7 @@ impl Wiring {
     }
 
     pub fn advance(&mut self) -> Result<Option<EventEnvelope>, ErrorBody> {
-        self.service
+        self.pool
             .advance()
             .map(|result| result.map(to_wire))
             .map_err(wire_error)
@@ -511,7 +532,7 @@ impl Wiring {
         since_seq: Option<u64>,
     ) -> Result<Vec<EventEnvelope>, ErrorBody> {
         let (thread, run) = parse_run_handle(run_id)?;
-        let repo = self.service.repository();
+        let repo = self.repository();
         repo.run_state(&thread, &run).map_err(wire_error)?;
         let rows = repo
             .replay_run_events(&thread, &run, since_seq, 256)

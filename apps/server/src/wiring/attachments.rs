@@ -223,11 +223,11 @@ impl Wiring {
     /// Drops the unattached files older than the limit, and the blobs no row points at any more.
     pub(super) fn sweep_expired(&mut self) {
         let max_age = self.attachments.config.max_age_ms();
-        let Ok(expired) = self.service.repository_mut().expire_attachments(max_age) else {
+        let Ok(expired) = self.repository_mut().expire_attachments(max_age) else {
             return;
         };
         for attachment in &expired {
-            if let Ok(false) = self.service.repository().blob_in_use(&attachment.sha256) {
+            if let Ok(false) = self.repository().blob_in_use(&attachment.sha256) {
                 self.attachments.blobs.remove(&attachment.sha256);
             }
         }
@@ -330,7 +330,6 @@ impl Wiring {
         ))
         .map_err(invalid_id)?;
         let stored = self
-            .service
             .repository_mut()
             .create_attachment(
                 &id,
@@ -341,7 +340,7 @@ impl Wiring {
             )
             .map_err(|error| {
                 // No row will point at the blob: do not leave it (unless another row has it).
-                if let Ok(false) = self.service.repository().blob_in_use(&finished.sha256) {
+                if let Ok(false) = self.repository().blob_in_use(&finished.sha256) {
                     self.attachments.blobs.remove(&finished.sha256);
                 }
                 wire_error(error)
@@ -380,10 +379,12 @@ impl Wiring {
             new_run_id().map_err(|_| failure("internal", "could not allocate run id", true))?;
         let handle = run_handle(&thread, &run);
         let max_age = self.attachments.config.max_age_ms();
-        let snapshot = self.run_snapshot_for_thread(&thread)?;
+        let (snapshot, key, account) = self.run_placement(&thread)?;
         let attached = self
-            .service
-            .start_with_attachments_and_snapshot(
+            .pool
+            .start(
+                &key,
+                account.as_ref(),
                 thread,
                 run,
                 text.to_owned(),

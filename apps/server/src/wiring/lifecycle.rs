@@ -13,7 +13,7 @@
 use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, AtomicU64, Ordering};
 use std::time::Instant;
 
-use emza_protocol::{Health, HealthPhase, ProviderHealth};
+use emza_protocol::{Health, HealthPhase, ProviderHealth, ProviderSessionHealth};
 
 const STARTING: u8 = 0;
 const READY: u8 = 1;
@@ -37,6 +37,8 @@ pub struct DaemonState {
     /// Schema version of the open database; 0 until it is open (versions start at 1).
     schema_version: AtomicU32,
     queue_depth: AtomicU32,
+    session_rows: [AtomicU64; 4],
+    session_rows_omitted: AtomicU32,
     /// 0 until the worker exists (the capacity is never 0).
     queue_capacity: AtomicU32,
     /// Milliseconds since `started` of the worker's last round, plus one; 0 before the first.
@@ -65,6 +67,8 @@ impl DaemonState {
             provider_tainted: AtomicBool::new(false),
             schema_version: AtomicU32::new(0),
             queue_depth: AtomicU32::new(0),
+            session_rows: std::array::from_fn(|_| AtomicU64::new(0)),
+            session_rows_omitted: AtomicU32::new(0),
             queue_capacity: AtomicU32::new(0),
             tick_ms: AtomicU64::new(0),
             provider_failures: AtomicU32::new(0),
@@ -126,9 +130,28 @@ impl DaemonState {
 
     /// What the worker publishes each round: how many runs it holds and whether the provider can
     /// still take one (`None`: the session cannot tell).
-    pub fn publish(&self, queue_depth: usize, provider_alive: Option<bool>) {
+    pub fn publish(
+        &self,
+        queue_depth: usize,
+        provider_alive: Option<bool>,
+        session_rows: &[ProviderSessionHealth],
+    ) {
         self.queue_depth.store(
             u32::try_from(queue_depth).unwrap_or(u32::MAX),
+            Ordering::Relaxed,
+        );
+        for (index, slot) in self.session_rows.iter().enumerate() {
+            let packed = session_rows.get(index).map_or(0, |row| {
+                u64::from(row.alive)
+                    | 2
+                    | (u64::from(row.active_runs.min(255)) << 8)
+                    | (u64::from(row.queued_runs) << 32)
+            });
+            slot.store(packed, Ordering::Relaxed);
+        }
+        self.session_rows_omitted.store(
+            u32::try_from(session_rows.len().saturating_sub(self.session_rows.len()))
+                .unwrap_or(u32::MAX),
             Ordering::Relaxed,
         );
         self.provider.store(
@@ -177,6 +200,21 @@ impl DaemonState {
             }
         };
         let uptime_ms = self.elapsed_ms();
+        let provider_sessions = self
+            .session_rows
+            .iter()
+            .map(|slot| {
+                let packed = slot.load(Ordering::Relaxed);
+                ProviderSessionHealth {
+                    alive: packed & 1 != 0,
+                    active_runs: ((packed >> 8) & 0xff) as u32,
+                    queued_runs: (packed >> 32) as u32,
+                }
+            })
+            .zip(self.session_rows.iter())
+            .take_while(|(_, slot)| slot.load(Ordering::Relaxed) & 2 != 0)
+            .map(|(row, _)| row)
+            .collect();
         Health {
             protocol: emza_protocol::PROTO_VERSION.to_owned(),
             daemon_version: env!("CARGO_PKG_VERSION").to_owned(),
@@ -187,6 +225,8 @@ impl DaemonState {
             queue_depth: (capacity != 0).then(|| self.queue_depth.load(Ordering::Relaxed)),
             queue_capacity: (capacity != 0).then_some(capacity),
             last_tick_age_ms: (tick != 0).then(|| uptime_ms.saturating_sub(tick - 1)),
+            provider_sessions,
+            provider_sessions_omitted: self.session_rows_omitted.load(Ordering::Relaxed),
             uptime_ms,
         }
     }

@@ -99,7 +99,7 @@ Adds five commands `attachment.limits|begin|chunk|finish|cancel`, `attachment_id
 | `attachment-errors.json` | Thirteen fixed error messages in the order specified in ADR-0025 section 6 |
 
 ## Contract 13: `system.health` (R2-10, ADR-0019)
-Adds the `system.health` command and optional `health` field in `result`. Previous frames and fixtures still decode and re-encode unchanged. Fields with unknown values are **omitted** (never `0`). `provider` has an explicit `unknown` value. Reply ≤ 1 KiB (`HEALTH_MAX_BYTES`), with no paths, environment variables, provider names, or run text. Test: `system_health.rs`.
+Adds the `system.health` command and optional `health` field in `result`. Previous frames and fixtures still decode and re-encode unchanged. Fields with unknown values are **omitted** (never `0`). `provider` has an explicit `unknown` value. Reply ≤ 1 KiB (`HEALTH_MAX_BYTES`), with no paths, environment variables, provider names, account identity, or run text. M3-T07 adds optional `provider_sessions` rows (`alive`, `active_runs`, `queued_runs`) and `provider_sessions_omitted`; both are additive/optional. Test: `system_health.rs`.
 
 | File | Case |
 |---|---|

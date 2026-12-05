@@ -319,7 +319,9 @@ pub use attachment::{
     UPLOAD_INCOMPLETE, UploadTicket, decode_chunk, encode_chunk, is_sha256_hex, sha256_hex,
 };
 mod health;
-pub use health::{HEALTH_MAX_BYTES, Health, HealthPhase, ProviderHealth, SystemCommand};
+pub use health::{
+    HEALTH_MAX_BYTES, Health, HealthPhase, ProviderHealth, ProviderSessionHealth, SystemCommand,
+};
 mod settings;
 pub use settings::{
     ApplyState, LayerOutcome, SETTING_CHAIN_MAX, SETTING_VALUE_MAX_BYTES, SettingLayer,

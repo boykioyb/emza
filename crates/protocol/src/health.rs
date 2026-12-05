@@ -69,6 +69,19 @@ pub enum ProviderHealth {
     Unknown,
 }
 
+/// One pooled provider session, deliberately without package/account identity: account names,
+/// profile paths and environment never belong in health (ADR-0029).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ProviderSessionHealth {
+    pub alive: bool,
+    pub active_runs: u32,
+    pub queued_runs: u32,
+}
+
+fn zero(value: &u32) -> bool {
+    *value == 0
+}
+
 /// The reply of `system.health`. Fields are only ever added, as optional ones.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Health {
@@ -94,6 +107,12 @@ pub struct Health {
     /// worker that is blocked (not slow: blocked) makes this grow while the reply still comes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_tick_age_ms: Option<u64>,
+    /// Per-session rows, capped at the daemon-wide session cap. No account/package identity.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub provider_sessions: Vec<ProviderSessionHealth>,
+    /// How many live session rows were omitted by the row cap.
+    #[serde(default, skip_serializing_if = "zero")]
+    pub provider_sessions_omitted: u32,
     /// Milliseconds since the daemon process started (monotonic clock).
     pub uptime_ms: u64,
 }
@@ -113,6 +132,8 @@ impl Health {
             queue_depth: None,
             queue_capacity: None,
             last_tick_age_ms: None,
+            provider_sessions: Vec::new(),
+            provider_sessions_omitted: 0,
             uptime_ms,
         }
     }
