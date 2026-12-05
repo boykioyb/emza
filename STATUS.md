@@ -1297,3 +1297,4 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 ## M3-T26 live Leader retrieval plumbing (2026-12-05)
 **SUBMITTED/PARTIAL**, not DONE: the daemon-backed Leader is now queried over the live connection, but rendering/onboarding is not yet wired.
 - Desktop live mode sends `leader.get` for the project on screen, caches the answered solo Leader by project, clears it on link loss/refusal, and stores no fabricated fallback name. Validation: `cargo check -p emza-desktop --locked` exit 0; secret scan and `git diff --check` exit 0.
+- Follow-up: live mode now uses the daemon-provided Leader name in bot bubbles, the thread leader row, and the empty-state hint; fixture mode keeps its fixture bot. Unknown stays `Unknown` when the daemon has not answered or no Leader exists. Validation: `cargo check -p emza-desktop --locked` exit 0.

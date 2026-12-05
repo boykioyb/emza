@@ -177,6 +177,16 @@ impl State {
         }
     }
 
+    /// Bot display name for this frame. Fixture mode keeps its labelled fixture bot; live mode shows
+    /// the daemon-provided Leader name or "Unknown", never a fabricated fallback.
+    pub fn bot_name(&self) -> &str {
+        if self.live.is_some() {
+            self.leader_name.as_deref().unwrap_or("Unknown")
+        } else {
+            crate::chat::bot::NAME
+        }
+    }
+
     /// The name of the project on screen: the daemon's title for it, else the name the app was given
     /// (fixture mode), else the default one's.
     pub fn project_name(&self) -> &str {

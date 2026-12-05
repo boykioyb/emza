@@ -142,9 +142,8 @@ pub(crate) fn opening(card: Option<&Card>, ws: &Workspace, theme: &Theme) -> El 
 /// says who answers; it is a convention of the display (M2 has one bot for every thread), not a stored
 /// event, so it has no time of its own (the opening event above it has the time). The name and the
 /// avatar come from [`super::bot`], the same as the bot's messages. Not a control: no focus.
-pub(crate) fn leader(theme: &Theme) -> El {
+pub(crate) fn leader(theme: &Theme, name: &str) -> El {
     let f = theme.fonts();
-    let name = super::bot::NAME;
     let said = t_args("chat.head.leader", &[("name", name)]);
     // The name stands out in the sentence wherever the language puts it: the words around `{name}` in
     // the catalog's text are the plain ones, before and after it.
@@ -159,7 +158,7 @@ pub(crate) fn leader(theme: &Theme) -> El {
         .max_w(size::THREAD_COLUMN)
         .gap(space::MD)
         .items_center()
-        .child(super::bot::avatar(theme))
+        .child(super::bot::avatar(theme, name))
         .child(
             row()
                 .gap(space::XS)
