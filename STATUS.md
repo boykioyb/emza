@@ -1202,3 +1202,10 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 - `docs/delivery/runs/M2/review.md` was translated with machine assistance after the parallel documentation worker ran out of quota, then scanned and corrected for leftover Vietnamese prose.
 - Commands: `git diff --check 89a0c91..HEAD` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings); Vietnamese-letter scan found only intentional exact strings; focused scan for common unaccented Vietnamese prose found 13 lines in 11 files, each an exact fixture/output/test identifier or embedded script diagnostic.
 - Docs-only change after the already validated UI localization merge; no Rust source or behavior changed in this branch.
+
+## M4 workforce/governance planning baseline (2026-12-05)
+**SUBMITTED**, planning only: no M4 implementation or acceptance evidence exists yet.
+- Added `docs/delivery/runs/M4/plan.md`, `break-task.md`, `test-checklist.md`, and `review.md` covering M4-01…M4-08 plus the hard M4-03a self-approval/append-only-audit gate.
+- The plan keeps M4 local-only, defers remote/cluster evidence to M5, reserves `crates/scheduler` and `crates/governance` as the control-plane boundary, and marks real provider handoff/quota validation `BLOCKED-USER` because it needs real accounts/cost authorization.
+- Delegation is planned as feature-flag-disabled until TC-T09-01a passes: storage-layer audit immutability, self-approval/self-escalation denial, and audited denial evidence.
+- Commands: documentation-only change; `git diff --check` and `scripts/secret-scan.sh` run before commit (results in PR body). No code paths changed.
