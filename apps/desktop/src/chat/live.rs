@@ -115,6 +115,8 @@ enum Pending {
     AttachLimits,
     /// A page of `project.list` (contract 11).
     Projects,
+    /// `leader.get` of `project` (contract 16): the solo Leader shown by the UI.
+    Leader { project: String },
     /// `project.create` of the dialog submit `ticket`.
     CreateProject { ticket: u64 },
     /// `project.rename` of the dialog submit `ticket`.
@@ -210,6 +212,8 @@ pub(crate) struct Live {
     bootstrap_error: Option<ErrorBody>,
     /// Projects of the pages so far.
     projects: Vec<ProjectSummary>,
+    /// Latest `leader.get` answer per project: `Some(name)`, or `None` when the project has no Leader.
+    leaders: BTreeMap<String, Option<String>>,
     project_pages: usize,
     /// `project.list` was asked for (answered or refused: a refusal means no projects).
     projects_asked: bool,
@@ -397,6 +401,7 @@ impl Live {
             origin: None,
             bootstrap_error: None,
             projects: Vec::new(),
+            leaders: BTreeMap::new(),
             project_pages: 0,
             projects_asked: false,
             relist_projects: false,
@@ -513,6 +518,7 @@ impl Live {
             s.connection = connection;
         }
         changed |= self.attach_probe(s);
+        self.leader_probe(s);
         self.bootstrap(s);
         if std::mem::take(&mut self.focus_composer) {
             // Keys go to the feed's composer from the first frame it shows, without a ring (no key
@@ -672,11 +678,13 @@ impl Live {
             self.create_deadlines.clear();
             // What the daemon said about attachments belonged to the connection that is gone.
             self.attach_asked = false;
+            self.leaders.clear();
+            s.leader_name = None;
             s.attach = Support::Unknown;
             // Replies to requests in flight are gone with the link: their outcome is unknown.
             for (_, pending) in std::mem::take(&mut self.pending) {
                 match pending {
-                    Pending::AttachLimits => {}
+                    Pending::AttachLimits | Pending::Leader { .. } => {}
                     Pending::Start { thread, run } => {
                         if let Some(chat) =
                             chat_in(&self.shown, &mut s.chat, &mut self.parked, &thread)
@@ -808,6 +816,16 @@ impl Live {
                     .map_or(Support::Unsupported, Support::Limits);
             }
             Pending::Projects => self.projects_page(s, result),
+            Pending::Leader { project } => {
+                let name = result
+                    .leader
+                    .and_then(|answer| answer.leader)
+                    .map(|leader| leader.bot.name);
+                self.leaders.insert(project.clone(), name.clone());
+                if s.ws.project.as_deref() == Some(project.as_str()) {
+                    s.leader_name = name;
+                }
+            }
             Pending::Groups { project } => self.groups_page(s, project, result),
             Pending::RenameProject { ticket } => match result.project {
                 Some(project) => {
@@ -966,6 +984,13 @@ impl Live {
                     Support::Unknown
                 };
             }
+            Pending::Leader { project } => {
+                // Refusal is an unknown Leader, not a fabricated one; it is asked again after reconnect/retry.
+                self.leaders.remove(&project);
+                if s.ws.project.as_deref() == Some(project.as_str()) {
+                    s.leader_name = None;
+                }
+            }
             Pending::Projects if self.stale_cursor(error, self.project_pages) => {
                 // A later page was refused as stale: list again from the first.
                 self.relist_projects = true;
@@ -1088,6 +1113,32 @@ impl Live {
     /// `*_in` calls are only ever used with a project the daemon itself listed.
     pub(super) fn listed_project(&self, s: &State) -> Option<String> {
         s.ws.has_projects().then(|| s.ws.project.clone()).flatten()
+    }
+
+    /// Asks for the solo Leader of the project on screen once per fresh answer cycle. Missing or
+    /// refused data stays unknown; the UI must not invent the historical "Leader" name.
+    fn leader_probe(&mut self, s: &mut State) {
+        if s.connection != Some(Connection::Connected) {
+            self.leaders.clear();
+            return;
+        }
+        let Some(project) = s.ws.project.clone() else {
+            return;
+        };
+        if self.leaders.contains_key(&project)
+            || self
+                .pending
+                .values()
+                .any(|pending| matches!(pending, Pending::Leader { project: p } if p == &project))
+        {
+            return;
+        }
+        if let Some(rid) = self
+            .client()
+            .and_then(|client| client.leader_get(&project).ok())
+        {
+            self.pending.insert(rid, Pending::Leader { project });
+        }
     }
 
     fn bootstrap(&mut self, s: &mut State) {
