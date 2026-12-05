@@ -23,6 +23,9 @@ use emza_plugin_host::PluginHost;
 /// PROVISIONAL cap from ADR-0029/Q11. It is not a measured safe concurrency number.
 pub(super) const MAX_SESSIONS: usize = 4;
 const MAX_RESPAWN_ATTEMPTS: u32 = 3;
+/// PROVISIONAL local idle close. ADR-0029 leaves the measured value open; this is not a user
+/// policy or a cost claim, only a local resource bound.
+const IDLE_CLOSE_AFTER: Duration = Duration::from_secs(300);
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub(super) struct SessionKey {
@@ -36,6 +39,7 @@ pub(super) struct Session {
     service: Service,
     respawn_attempts: u32,
     next_respawn_at: Option<Instant>,
+    empty_since: Option<Instant>,
 }
 
 impl std::fmt::Debug for ProviderPool {
@@ -59,6 +63,7 @@ pub(super) struct ProviderPool {
     sessions: Vec<Session>,
     runs: HashMap<String, SessionKey>,
     fault: Option<SessionKey>,
+    idle_close_after: Duration,
 }
 
 impl ProviderPool {
@@ -80,6 +85,7 @@ impl ProviderPool {
             sessions: Vec::new(),
             runs: HashMap::new(),
             fault: None,
+            idle_close_after: IDLE_CLOSE_AFTER,
         }
     }
 
@@ -184,6 +190,7 @@ impl ProviderPool {
             service,
             respawn_attempts: 0,
             next_respawn_at: None,
+            empty_since: None,
         });
         let index = self.sessions.len() - 1;
         Ok(&mut self.sessions[index].service)
@@ -252,6 +259,15 @@ impl ProviderPool {
                     .borrow_mut()
                     .bind_native_session(&thread, &membership, &native)?;
             }
+            let depth = self.sessions[index].service.queue_depth();
+            let empty_since = &mut self.sessions[index].empty_since;
+            if depth == 0 {
+                if empty_since.is_none() {
+                    *empty_since = Some(Instant::now());
+                }
+            } else {
+                *empty_since = None;
+            }
             match advanced {
                 Ok(Some(envelope)) => {
                     if envelope.event.kind().starts_with("run.")
@@ -264,6 +280,7 @@ impl ProviderPool {
                     {
                         self.runs.remove(envelope.run.as_str());
                     }
+                    self.close_idle_sessions();
                     return Ok(Some(envelope));
                 }
                 Ok(None) => {}
@@ -273,6 +290,7 @@ impl ProviderPool {
                 }
             }
         }
+        self.close_idle_sessions();
         Ok(None)
     }
 
@@ -293,6 +311,27 @@ impl ProviderPool {
             self.runs.remove(envelope.run.as_str());
         }
         result
+    }
+
+    /// Drops sessions whose queue has been empty for the configured idle bound. Dropping the
+    /// service drops the `PluginHost`, whose process guard SIGKILLs the provider process group.
+    fn close_idle_sessions(&mut self) {
+        let now = Instant::now();
+        let close_after = self.idle_close_after;
+        let mut index = 0;
+        while index < self.sessions.len() {
+            let key = self.sessions[index].key.clone();
+            let idle = self.sessions[index].service.queue_depth() == 0
+                && self.sessions[index]
+                    .empty_since
+                    .is_some_and(|since| now.duration_since(since) >= close_after)
+                && !self.runs.values().any(|running| running == &key);
+            if idle {
+                self.sessions.remove(index);
+            } else {
+                index += 1;
+            }
+        }
     }
 
     pub(super) fn queue_depth(&self) -> usize {
@@ -339,6 +378,11 @@ impl ProviderPool {
                     .all(|session| session.service.provider().is_alive().unwrap_or(false)),
             )
         }
+    }
+
+    #[cfg(test)]
+    pub(super) fn set_idle_close_after(&mut self, after: Duration) {
+        self.idle_close_after = after;
     }
 
     #[cfg(test)]

@@ -9,6 +9,7 @@ use emza_protocol::{
     account_error, leader_error,
 };
 use std::os::unix::fs::PermissionsExt;
+use std::time::Duration;
 
 fn account(result: AccountResult) -> emza_protocol::AccountSummary {
     match result {
@@ -578,4 +579,20 @@ fn a_full_per_session_fifo_rejects_without_spawning_another_session() {
     assert_eq!(wiring.pool.session_count(), 1);
     let mut events = Vec::new();
     drive_until(&mut wiring, &first, &mut events, terminal);
+}
+
+#[test]
+fn an_idle_empty_provider_session_closes_and_a_later_run_respawns_it() {
+    let db = TestDb::new();
+    let mut wiring = db.open("usage");
+    wiring.pool.set_idle_close_after(Duration::ZERO);
+    let first = start(&mut wiring);
+    assert_eq!(wiring.pool.session_count(), 1);
+    drive_until(&mut wiring, &first, &mut Vec::new(), terminal);
+    assert_eq!(wiring.pool.session_count(), 0, "idle session dropped");
+    assert!(wiring.pool.child_ids().is_empty(), "provider child reaped");
+
+    let second = wiring.start(THREAD, "after idle close").expect("restart");
+    assert_eq!(wiring.pool.session_count(), 1, "next run respawns");
+    drive_until(&mut wiring, &second, &mut Vec::new(), terminal);
 }
