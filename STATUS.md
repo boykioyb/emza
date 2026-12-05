@@ -1267,3 +1267,9 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 - Added a daemon wiring fixture whose shell provider leaves a `sleep` grandchild behind. Dropping the daemon wiring drops the pooled `PluginHost`, SIGKILLs the provider process group, reaps the provider, and the grandchild disappears (`dropping_the_daemon_wiring_kills_provider_grandchildren`, exit 0).
 - Existing `crates/plugin-host/tests/descendants.rs` separately covers host drop and run timeout killing descendants in the provider process group.
 - Not claimed: descendants that call `setsid`/`setpgid`, or grandchildren after the daemon itself is SIGKILLed. ADR-0029 already leaves that boundary open.
+
+## M3 provider fixture suite and attachment throughput baseline (2026-12-05)
+**SUBMITTED**, not DONE: adapter fixture suites are green in this branch, but they are fixture/schema evidence, not real signed-in Claude/Codex evidence.
+- `cargo test -p emza-plugin-host -p emza-providers-claude-code -p emza-providers-codex --locked --no-fail-fast` exit 0: plugin-host 13+4+2+27 passed; Claude adapter 46+6+14+19 passed; Codex adapter 24+12+4 passed.
+- The pre-existing 20 MiB attachment host test was consistently at about 3.45 s on this VM (threshold 3 s). Profiling showed the debug-build byte codec dependencies, not the host polling loop, dominated the fixture. `base64`, `sha2`, and `serde_json` now use opt-level 2 in dev profile only; the same test is about 2.04 s. Release profiles are unchanged.
+- Commands: focused 20 MiB host test exit 0; provider fixture suite exit 0; fmt/secret scan/diff check exit 0.

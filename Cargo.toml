@@ -99,6 +99,15 @@ dbg_macro = "deny"
 [profile.dev]
 debug = "line-tables-only"
 
+# Byte codecs are hot in attachment tests and dev harnesses even when the workspace itself is a
+# line-table debug build. Keep these small, pure dependencies optimized; release profiles are unchanged.
+[profile.dev.package.base64]
+opt-level = 2
+[profile.dev.package.sha2]
+opt-level = 2
+[profile.dev.package.serde_json]
+opt-level = 2
+
 # Rune at the pinned rev patches 9 crates (P01 dependency-pins.log). Same URL and rev as `rune` above.
 [patch.crates-io]
 winit = { git = "https://github.com/anomalyco/rune", rev = "71add23e500d76f4fc62802b5b8203ed111c6c03" }
