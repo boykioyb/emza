@@ -71,8 +71,14 @@ pub enum ProviderHealth {
 
 /// One pooled provider session, deliberately without package/account identity: account names,
 /// profile paths and environment never belong in health (ADR-0029).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProviderSessionHealth {
+    /// Short daemon-local row id (`s-1`…), never an account, package, path or provider name.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub id: String,
+    /// Session-local provider state. Kept optional only so older additive rows still decode.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub status: Option<ProviderHealth>,
     pub alive: bool,
     pub active_runs: u32,
     pub queued_runs: u32,

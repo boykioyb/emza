@@ -119,6 +119,8 @@ fn the_reply_stays_below_its_limit_with_every_number_at_its_largest() {
         last_tick_age_ms: Some(u64::MAX),
         provider_sessions: vec![
             ProviderSessionHealth {
+                id: "s-4".to_owned(),
+                status: Some(ProviderHealth::Down),
                 alive: true,
                 active_runs: 1,
                 queued_runs: u32::MAX,

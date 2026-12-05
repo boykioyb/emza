@@ -310,10 +310,20 @@ impl ProviderPool {
     pub(super) fn health_rows(&self) -> Vec<emza_protocol::ProviderSessionHealth> {
         self.sessions
             .iter()
-            .map(|session| emza_protocol::ProviderSessionHealth {
-                alive: session.service.provider().is_alive().unwrap_or(false),
-                active_runs: u32::from(session.service.has_active_run()),
-                queued_runs: u32::try_from(session.service.queued_depth()).unwrap_or(u32::MAX),
+            .enumerate()
+            .map(|(index, session)| {
+                let alive = session.service.provider().is_alive();
+                emza_protocol::ProviderSessionHealth {
+                    id: format!("s-{}", index + 1),
+                    status: Some(match alive {
+                        Some(true) => emza_protocol::ProviderHealth::Up,
+                        Some(false) => emza_protocol::ProviderHealth::Down,
+                        None => emza_protocol::ProviderHealth::Unknown,
+                    }),
+                    alive: alive.unwrap_or(false),
+                    active_runs: u32::from(session.service.has_active_run()),
+                    queued_runs: u32::try_from(session.service.queued_depth()).unwrap_or(u32::MAX),
+                }
             })
             .collect()
     }

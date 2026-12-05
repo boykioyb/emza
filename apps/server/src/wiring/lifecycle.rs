@@ -203,16 +203,26 @@ impl DaemonState {
         let provider_sessions = self
             .session_rows
             .iter()
-            .map(|slot| {
+            .enumerate()
+            .map(|(index, slot)| {
                 let packed = slot.load(Ordering::Relaxed);
-                ProviderSessionHealth {
-                    alive: packed & 1 != 0,
-                    active_runs: ((packed >> 8) & 0xff) as u32,
-                    queued_runs: (packed >> 32) as u32,
-                }
+                let alive = packed & 1 != 0;
+                (
+                    ProviderSessionHealth {
+                        id: format!("s-{}", index + 1),
+                        status: Some(if alive {
+                            ProviderHealth::Up
+                        } else {
+                            ProviderHealth::Down
+                        }),
+                        alive,
+                        active_runs: ((packed >> 8) & 0xff) as u32,
+                        queued_runs: (packed >> 32) as u32,
+                    },
+                    packed,
+                )
             })
-            .zip(self.session_rows.iter())
-            .take_while(|(_, slot)| slot.load(Ordering::Relaxed) & 2 != 0)
+            .take_while(|(_, packed)| packed & 2 != 0)
             .map(|(row, _)| row)
             .collect();
         Health {
