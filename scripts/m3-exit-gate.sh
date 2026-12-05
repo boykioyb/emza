@@ -23,12 +23,16 @@ run_gate() {
 }
 
 # G3-1 is a two-machine external gate, not a local command.
-add "G3-1" "BLOCKED-USER" "two machines signed in simultaneously with different accounts"
+add "G3-1" "BLOCKED-USER" "real supported provider end-to-end requires real accounts/machine/cost authorization"
 
 run_gate "G3-2" "provider packages run from the hashed registry directory" \
     "cargo test -p emza-server --locked wiring::tests::packages"
-run_gate "G3-3" "account isolation, profile modes, symlink/path refusal, and removal behavior" \
-    "cargo test -p emza-plugin-host --locked --test account_env && cargo test -p emza-server --locked wiring::tests::accounts"
+if timeout 600 bash -c "cargo test -p emza-plugin-host --locked --test account_env && cargo test -p emza-server --locked wiring::tests::accounts" >"$LOG_DIR/G3-3.log" 2>&1; then
+    add "G3-3" "PARTIAL" "automated environment/filesystem isolation passes; real Keychain remains BLOCKED-USER"
+else
+    add "G3-3" "FAIL" "account isolation tests failed (log: $LOG_DIR/G3-3.log)"
+    failures=$((failures + 1))
+fi
 run_gate "G3-4" "client close, daemon kill/restart, lost-run sweep, and contiguous replay" \
     "scripts/e2e-slice.sh --real"
 
@@ -53,12 +57,16 @@ fi
 
 # The desktop currently has no M3 account/Leader screens, so there is no honest UI command to run.
 add "G3-8" "NOT RUN" "solo-Leader UI/account/onboarding/inspector evidence is not implemented"
-add "G3-9" "BLOCKED-USER" "real Claude and Codex interactive accounts on a real macOS machine"
-add "G3-10" "BLOCKED-USER" "real credential/material access and owner-approved external account use"
+add "G3-9" "NOT RUN" "localization/IME M3 headless evidence is not wired; real-machine IME remains BLOCKED-USER"
+add "G3-10" "BLOCKED-USER" "real window/accessibility evidence requires real macOS hardware"
 
-run_gate "G3-11" "workspace validation without warnings, skips, or fabricated completion" \
-    "cargo fmt --all -- --check && cargo clippy --workspace --all-targets --locked -- -D warnings && cargo test --workspace --locked --no-fail-fast"
-add "G3-12" "BLOCKED-USER" "owner decision on evidence retention and real-account validation cost"
+if timeout 600 bash -c "cargo fmt --all -- --check && cargo clippy --workspace --all-targets --locked -- -D warnings && cargo test --workspace --locked --no-fail-fast" >"$LOG_DIR/G3-11.log" 2>&1; then
+    add "G3-11" "PARTIAL" "workspace fmt/clippy/test passes; release-check composition is not yet wired"
+else
+    add "G3-11" "FAIL" "workspace validation failed (log: $LOG_DIR/G3-11.log)"
+    failures=$((failures + 1))
+fi
+add "G3-12" "NOT RUN" "ADR-0002/0003/0013 status reconciliation is not yet done"
 
 printf '%s\n' 'M3 exit gate'
 printf '%s\n' 'row | verdict | evidence'

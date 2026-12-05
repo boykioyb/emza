@@ -117,16 +117,16 @@ How to read this checklist:
 | ID | Criterion | Run via | Current status | Best possible result without owner authorization |
 |---|---|---|---|---|
 | G3-1 | Real supported provider end-to-end | M3-T49 | **BLOCKED-USER** (Q1) | PROVISIONAL-mock, cannot be marked PASS |
-| G3-2 | Provider runs through the package registry | M3-T44 | PASS | `scripts/m3-exit-gate.sh` exit 0 |
-| G3-3 | Account isolation | M3-T41, T49 | NOT RUN | PASS for environment and filesystem, real Keychain BLOCKED-USER |
-| G3-4 | Disconnect UI preserves run | M3-T45 | NOT RUN | PASS on fixtures, real CLI BLOCKED-USER |
-| G3-5 | No secret logs | M3-T42, T49 | NOT RUN | PASS with sentinels, "real credentials" only in T49 |
-| G3-6 | Typed provider errors | M3-T40 | NOT RUN | PASS for observed types, explicitly label docs-only types |
-| G3-7 | Real provider contract tests | M3-T40, T49 | NOT RUN | PARTIAL |
+| G3-2 | Provider runs through the package registry | M3-T44 | PASS | `scripts/m3-exit-gate.sh` validation exit 0 |
+| G3-3 | Account isolation | M3-T41, T49 | PARTIAL | automated environment/filesystem isolation passes; real Keychain BLOCKED-USER |
+| G3-4 | Disconnect UI preserves run | M3-T45 | PASS (fixture) | e2e client/daemon restart evidence passes; real CLI BLOCKED-USER |
+| G3-5 | No secret logs | M3-T42, T49 | PARTIAL | secret scan passes; planted-sentinel negative control missing |
+| G3-6 | Typed provider errors | M3-T40 | PASS (fixture/observed) | provider fixture suites pass; docs-only/unobserved types remain unknown |
+| G3-7 | Real provider contract tests | M3-T40, T49 | PARTIAL | fixture/schema contract passes; real provider remains BLOCKED-USER |
 | G3-8 | Real solo leader, close the exception in ADR-0027 section 8 | M3-T46 | NOT RUN | PASS |
-| G3-9 | Localization VI/JA + IME | M3-T46, T49 | NOT RUN | Headless PASS, real machine BLOCKED-USER |
+| G3-9 | Localization VI/JA + IME | M3-T46, T49 | NOT RUN | headless evidence not wired; real machine BLOCKED-USER |
 | G3-10 | A11y / real window | M3-T49 | **BLOCKED-USER** | — |
-| G3-11 | Baseline requirements (`ci-local`, `--check`, release check, real e2e, migration + fixture) | every merge | PARTIAL | exit-gate workspace fmt/clippy/test and real e2e pass; release-check composition not yet wired into this harness |
+| G3-11 | Baseline requirements (`ci-local`, `--check`, release check, real e2e, migration + fixture) | every merge | PARTIAL | workspace fmt/clippy/test and real e2e pass; release-check composition not yet wired |
 | G3-12 | Updated statuses for ADR-0002, 0003, 0013 | M3-T00, T50 | NOT RUN | Record "not yet accepted" if the owner does not reply |
 
 **Expected verdict if the owner does not authorize real CLI runs (default Q1):** Conditional PASS. List G3-1, G3-10, real Keychain, A-IME, VoiceOver, and native-speaker JA review as BLOCKED-USER, with mitigations (adapter fixtures and sentinels). The gate anticipates this condition without assigning FAIL.
