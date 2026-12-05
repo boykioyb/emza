@@ -1209,3 +1209,10 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 - `emza-scheduler` now owns initial task/worker lifecycle invariants, lease-epoch fencing semantics, and a pure dependency-DAG validator/readiness primitive with unit tests.
 - `emza-governance` now owns initial evidence/verification contracts, the rule that self-report alone is insufficient for acceptance, and the TC-T09-01a self-approval denial primitive with unit tests.
 - Commands: `cargo test -p emza-scheduler -p emza-governance --locked` exit 0 (3+2 passed); `cargo run --quiet --locked -p xtask -- check-architecture` exit 0 (23 crates, 38 internal edges, 36 external edges); focused clippy `-D warnings` exit 0; `cargo fmt --all -- --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings); `git diff --check` exit 0.
+
+## M4-T02 goal schema and repository (2026-12-05)
+**SUBMITTED**, not DONE: the Goal control-plane schema and storage port exist, but Task/Worker/Worktree storage, wire contracts, scheduler placement, delegation, quality gates and M4 exit-gate evidence do not exist yet.
+- Added schema v14 `goal` with project/thread scope, immutable-at-port original request, opaque versioned contract text, lifecycle status, optimistic version and bounded indexes. No credential or secret columns.
+- Added `application::goal` port and `SqliteStore` implementation: create/get/list scoped by project, contract revision CAS, status CAS, and audit rows in the same transaction. Audit payloads omit request/contract text.
+- Added focused tests for create/read/list/revise/status, stale-version failure, invalid input atomicity, missing-project foreign-key atomicity, and audit count/actor.
+- Commands: `cargo test -p emza-storage --locked` exit 0 (107 passed, 0 failed, 3 ignored); `cargo clippy -p emza-application -p emza-storage -p emza-scheduler -p emza-governance --all-targets --locked -- -D warnings` exit 0; `cargo run --quiet --locked -p xtask -- check-architecture` exit 0; `cargo fmt --all -- --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings); `git diff --check` exit 0.
