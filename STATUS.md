@@ -1206,6 +1206,6 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 ## M4-T01 scheduler/governance crate skeletons (2026-12-05)
 **SUBMITTED**, not DONE: the control-plane crates now exist with tested invariant boundaries, but no schema, DAG scheduler, delegation runtime, worktree execution, or quality/quota integration exists yet.
 - Added `emza-scheduler` and `emza-governance` workspace crates with the architecture-approved `application`/`domain` edges only; no SQLite, transport, UI, provider, or telemetry dependencies.
-- `emza-scheduler` now owns initial task/worker lifecycle invariants and lease-epoch fencing semantics with unit tests.
+- `emza-scheduler` now owns initial task/worker lifecycle invariants, lease-epoch fencing semantics, and a pure dependency-DAG validator/readiness primitive with unit tests.
 - `emza-governance` now owns initial evidence/verification contracts, the rule that self-report alone is insufficient for acceptance, and the TC-T09-01a self-approval denial primitive with unit tests.
-- Commands: `cargo test -p emza-scheduler -p emza-governance --locked` exit 0 (2+2 passed); `cargo run --quiet --locked -p xtask -- check-architecture` exit 0 (23 crates, 38 internal edges, 36 external edges); focused clippy `-D warnings` exit 0; `cargo fmt --all -- --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings); `git diff --check` exit 0.
+- Commands: `cargo test -p emza-scheduler -p emza-governance --locked` exit 0 (3+2 passed); `cargo run --quiet --locked -p xtask -- check-architecture` exit 0 (23 crates, 38 internal edges, 36 external edges); focused clippy `-D warnings` exit 0; `cargo fmt --all -- --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings); `git diff --check` exit 0.
