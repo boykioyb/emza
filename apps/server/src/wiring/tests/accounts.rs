@@ -596,3 +596,34 @@ fn an_idle_empty_provider_session_closes_and_a_later_run_respawns_it() {
     assert_eq!(wiring.pool.session_count(), 1, "next run respawns");
     drive_until(&mut wiring, &second, &mut Vec::new(), terminal);
 }
+
+#[test]
+fn positive_native_resume_round_trips_through_daemon_and_mock() {
+    let db = TestDb::new();
+    let mut wiring = db.open("resume");
+    let first = start(&mut wiring);
+    drive_until(&mut wiring, &first, &mut Vec::new(), terminal);
+
+    let thread = emza_domain::ids::ThreadId::parse(THREAD).expect("thread id");
+    let leader = get_leader(&mut wiring);
+    let membership = leader.leader.expect("leader").membership_id;
+    assert_eq!(
+        wiring
+            .repository()
+            .native_session(&thread, &membership)
+            .expect("native session read")
+            .map(|session| session.native_session),
+        Some("native-0".to_owned())
+    );
+
+    let second = wiring.start(THREAD, "second turn").expect("resume run");
+    drive_until(&mut wiring, &second, &mut Vec::new(), terminal);
+    assert_eq!(
+        wiring
+            .repository()
+            .native_session(&thread, &membership)
+            .expect("native session reread")
+            .map(|session| session.native_session),
+        Some("native-1".to_owned())
+    );
+}

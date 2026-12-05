@@ -1247,3 +1247,9 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 - Provider sessions now track when they become empty and are dropped after a PROVISIONAL 300-second idle bound; dropping the service drops `PluginHost`, whose process guard SIGKILLs the provider process group. Active/queued/routed runs are never closed by this path.
 - Added daemon evidence that an empty session closes after terminal completion and a later run respawns a fresh provider session.
 - Commands: focused idle-close test exit 0 (1 passed); `cargo test -p emza-server -p emza-runtime --locked --no-fail-fast` exit 0 (server 86+3 passed, runtime 15 passed); focused clippy `-D warnings` exit 0; `cargo fmt --all -- --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings); `git diff --check` exit 0.
+
+## M3 positive native-resume fixture evidence (2026-12-05)
+**SUBMITTED**, not DONE: positive native resume now has deterministic mock/daemon evidence, but real-provider resume remains unverified and `BLOCKED-USER`; M3 still lacks the daemon-cap waiting queue, grandchild SIGKILL evidence, UI, and M3-T46 E2E.
+- Added mock `resume` scenario: capabilities declare resume supported; turn 1 binds `native-0`; each later turn must carry the exact prior handle or is rejected as `E_OPTIONS_UNSUPPORTED`.
+- Added daemon evidence that turn 1 persists `native-0` in `thread_session`, turn 2 resumes successfully and persists `native-1`.
+- Commands: focused daemon resume test exit 0 (1 passed); `cargo test -p emza-providers-mock --test scenarios --locked` exit 0 (26 passed); server tests reached 87 passed / 0 failed in the combined run before fixing the scenario invariant; clippy `-D warnings` exit 0; fmt, secret scan and diff check pass.
