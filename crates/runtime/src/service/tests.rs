@@ -450,6 +450,34 @@ fn publishes_safe_failed_body_without_synthesizing_completion() {
 }
 
 #[test]
+fn typed_provider_failures_keep_their_codes_without_provider_text() {
+    for (code, fixed) in [
+        ("session_not_found", "the provider has no session to resume"),
+        ("rate_limited", "the provider is rate limited"),
+        ("billing", "the provider reported a billing problem"),
+        ("network", "the provider could not reach its service"),
+        (
+            "cli_unsupported_version",
+            "the provider CLI version is not supported",
+        ),
+        ("cli_exited", "the provider CLI exited"),
+    ] {
+        let mut service = service(1, Support::Supported);
+        admit(&mut service);
+        dispatch(&mut service);
+        let failed = emit(
+            &mut service,
+            SessionEvent::Failed(error(code, "raw fixture path and stderr", true)),
+        );
+        assert_eq!(
+            failed.event,
+            RunOutput::Failed(error(code, fixed, true)),
+            "{code}"
+        );
+    }
+}
+
+#[test]
 fn rejects_queue_overflow_before_writing_and_dispatches_fifo() {
     let mut service = service(2, Support::Supported);
     admit(&mut service);

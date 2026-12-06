@@ -10,6 +10,28 @@ pub(super) const KEYS: Entries = &[
     ("error.run.auth_required", "Provider cần xác thực lại."),
     ("error.run.provider_quota", "Provider báo đã hết hạn mức."),
     (
+        "error.run.session_not_found",
+        "Provider không còn phiên để tiếp tục.",
+    ),
+    (
+        "error.run.rate_limited",
+        "Provider đang bị giới hạn tốc độ. Chưa rõ thời điểm thử lại.",
+    ),
+    ("error.run.billing", "Provider báo lỗi thanh toán."),
+    (
+        "error.run.network",
+        "Provider không kết nối được tới dịch vụ.",
+    ),
+    (
+        "error.run.cli_unsupported_version",
+        "Phiên bản CLI của provider không được hỗ trợ.",
+    ),
+    ("error.run.cli_exited", "CLI của provider đã thoát."),
+    (
+        "error.run.no_leader",
+        "Project này chưa có assistant được cấu hình.",
+    ),
+    (
         "error.run.interrupt_unsupported",
         "Provider không hỗ trợ dừng.",
     ),

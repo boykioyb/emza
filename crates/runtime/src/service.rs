@@ -643,6 +643,15 @@ impl<R: ThreadRepository, P: ProviderSession, C: RunClock, E: RunEventEncoder>
                 ("auth_required", "provider sign-in is required")
             }
             "provider_quota" => ("provider_quota", "provider quota reached"),
+            "session_not_found" => ("session_not_found", "the provider has no session to resume"),
+            "rate_limited" => ("rate_limited", "the provider is rate limited"),
+            "billing" => ("billing", "the provider reported a billing problem"),
+            "network" => ("network", "the provider could not reach its service"),
+            "cli_unsupported_version" => (
+                "cli_unsupported_version",
+                "the provider CLI version is not supported",
+            ),
+            "cli_exited" => ("cli_exited", "the provider CLI exited"),
             "invalid_input" => ("invalid_request", "provider host rejected the input"),
             _ => ("provider_failed", "provider failed while running"),
         };

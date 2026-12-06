@@ -1355,3 +1355,7 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 ## M3 account timestamp and composer identity (2026-12-06)
 **SUBMITTED/PARTIAL**, not DONE: Settings account rows now show the last daemon-reported check timestamp in UTC, and the live composer shows `provider · account · model` from the project's daemon-provided Leader plus the account label after a bounded account lookup. Unknown fields remain `Unknown`; the raw account id is not rendered. This still uses the current Leader configuration, not a per-run snapshot inspector view, and capability-aware steering controls remain incomplete.
 - Commands: `cargo test -p emza-desktop chat::tests_m3_settings --locked` exit 0 (5/5); `cargo test -p emza-desktop shell::tests_m3_accounts --locked` exit 0 (5/5); `cargo test -p emza-desktop --locked --no-fail-fast` exit 0 (482 passed, 0 failed, 2 ignored).
+
+## M3 typed provider failure propagation (2026-12-06)
+**SUBMITTED/PARTIAL**, not DONE: runtime failure staging now preserves the typed provider codes `session_not_found`, `rate_limited`, `billing`, `network`, `cli_unsupported_version`, and `cli_exited` with fixed messages instead of collapsing them to `provider_failed`; desktop `safe_error` has fixed localized text for those codes and `no_leader`. Provider text/stderr is still not rendered. Action routing (for example opening the account screen from `auth_required`) remains incomplete.
+- Commands: `cargo test -p emza-runtime --locked` exit 0 (16/16); `cargo test -p emza-desktop i18n --locked` exit 0 (3/3).

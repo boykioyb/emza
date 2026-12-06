@@ -18,6 +18,31 @@ pub(super) const KEYS: Entries = &[
         "The provider reports its quota is used up.",
     ),
     (
+        "error.run.session_not_found",
+        "The provider has no session to resume.",
+    ),
+    (
+        "error.run.rate_limited",
+        "The provider is rate limited. Retry time is unknown.",
+    ),
+    (
+        "error.run.billing",
+        "The provider reported a billing problem.",
+    ),
+    (
+        "error.run.network",
+        "The provider could not reach its service.",
+    ),
+    (
+        "error.run.cli_unsupported_version",
+        "The provider CLI version is not supported.",
+    ),
+    ("error.run.cli_exited", "The provider CLI exited."),
+    (
+        "error.run.no_leader",
+        "This project has no configured assistant.",
+    ),
+    (
         "error.run.interrupt_unsupported",
         "The provider does not support stopping.",
     ),

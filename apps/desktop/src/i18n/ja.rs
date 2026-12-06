@@ -653,6 +653,31 @@ const ERRORS: Entries = &[
         "プロバイダーから利用枠を使い切ったと報告されました。",
     ),
     (
+        "error.run.session_not_found",
+        "プロバイダーに再開できるセッションがありません。",
+    ),
+    (
+        "error.run.rate_limited",
+        "プロバイダーがレート制限中です。再試行時刻は不明です。",
+    ),
+    (
+        "error.run.billing",
+        "プロバイダーが請求上の問題を報告しました。",
+    ),
+    (
+        "error.run.network",
+        "プロバイダーがサービスに接続できませんでした。",
+    ),
+    (
+        "error.run.cli_unsupported_version",
+        "プロバイダー CLI のバージョンはサポートされていません。",
+    ),
+    ("error.run.cli_exited", "プロバイダー CLI が終了しました。"),
+    (
+        "error.run.no_leader",
+        "このプロジェクトには設定済みのアシスタントがありません。",
+    ),
+    (
         "error.run.interrupt_unsupported",
         "プロバイダーは停止操作に対応していません。",
     ),
