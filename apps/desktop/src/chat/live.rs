@@ -123,6 +123,8 @@ enum Pending {
     Leader { project: String },
     /// First page of account references for Settings.
     Accounts,
+    /// First page of package metadata for provider discovery in Settings.
+    Packages,
     /// Create or edit the project's solo bot.
     LeaderSet,
     /// Create an account from Settings.
@@ -725,6 +727,7 @@ impl Live {
             self.leaders.clear();
             s.leader_name = None;
             s.accounts.load = Load::Idle;
+            s.accounts.packages_load = Load::Idle;
             s.accounts.busy = false;
             s.leader_config = crate::shell::state::LeaderConfig::default();
             s.attach = Support::Unknown;
@@ -734,6 +737,9 @@ impl Live {
                     Pending::AttachLimits | Pending::Leader { .. } => {}
                     Pending::Accounts => {
                         s.accounts.load = Load::Idle;
+                    }
+                    Pending::Packages => {
+                        s.accounts.packages_load = Load::Idle;
                     }
                     Pending::LeaderSet => {
                         s.leader_config.busy = false;
@@ -906,6 +912,15 @@ impl Live {
                 }
                 None => {
                     s.accounts.load = Load::Failed(PROTOCOL);
+                }
+            },
+            Pending::Packages => match result.packages {
+                Some(page) => {
+                    s.accounts.packages = page.items;
+                    s.accounts.packages_load = Load::Loaded;
+                }
+                None => {
+                    s.accounts.packages_load = Load::Failed(PROTOCOL);
                 }
             },
             Pending::AccountCreate => {
@@ -1109,6 +1124,13 @@ impl Live {
                     s.leader_name = None;
                 }
             }
+            Pending::Packages => {
+                s.accounts.packages_load = Load::Failed(if unsupported {
+                    "error.run.unsupported"
+                } else {
+                    "error.run.unknown_error"
+                });
+            }
             Pending::LeaderSet => {
                 s.leader_config.busy = false;
                 s.leader_config.error = Some(leader_error_key(error));
@@ -1269,6 +1291,18 @@ impl Live {
         {
             self.pending.insert(rid, Pending::Accounts);
             s.accounts.load = Load::Loading;
+        }
+        if s.accounts.packages_load == Load::Idle
+            && !self
+                .pending
+                .values()
+                .any(|pending| matches!(pending, Pending::Packages))
+            && let Some(rid) = self
+                .client()
+                .and_then(|client| client.package_list(None, Some(100)).ok())
+        {
+            self.pending.insert(rid, Pending::Packages);
+            s.accounts.packages_load = Load::Loading;
         }
     }
 

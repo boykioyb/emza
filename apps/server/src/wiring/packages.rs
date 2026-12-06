@@ -613,7 +613,12 @@ fn package_wire_error(error: &PackageError) -> ErrorBody {
     }
 }
 
-fn summary(record: &PackageRecord) -> PackageSummary {
+fn summary(record: &PackageRecord, store: Option<&PackageStore>) -> PackageSummary {
+    let manifest = store.and_then(|store| {
+        store
+            .read_manifest(&record.current.info.digest, SDK_PROTOCOL_VERSION)
+            .ok()
+    });
     PackageSummary {
         id: record.id.clone(),
         state: match record.state {
@@ -629,6 +634,15 @@ fn summary(record: &PackageRecord) -> PackageSummary {
         granted: record.granted.clone(),
         pending_version: record.pending.as_ref().map(|p| p.info.version.clone()),
         failure_count: record.failure_count,
+        package_type: manifest
+            .as_ref()
+            .map(|manifest| match manifest.package_type {
+                emza_plugin_host::package::PackageType::Provider => "provider".to_owned(),
+            }),
+        provider_name: manifest
+            .as_ref()
+            .and_then(|manifest| manifest.provider_name.clone()),
+        needs_account: manifest.as_ref().map(|manifest| manifest.needs_account),
     }
 }
 
@@ -688,7 +702,11 @@ impl Wiring {
                     .list_page(after.as_deref(), limit)
                     .map_err(fail)?;
                 Ok(PackageResult::Page {
-                    items: page.items.iter().map(summary).collect(),
+                    items: page
+                        .items
+                        .iter()
+                        .map(|record| summary(record, self.packages.store().ok()))
+                        .collect(),
                     more: page.next_after_id.is_some(),
                 })
             }
@@ -708,7 +726,10 @@ impl Wiring {
                     .service(&mut self.repository_mut())?
                     .install(path, Origin::User, audit)
                     .map_err(fail)?;
-                Ok(PackageResult::One(summary(&record)))
+                Ok(PackageResult::One(summary(
+                    &record,
+                    self.packages.store().ok(),
+                )))
             }
             PackageCommand::Enable {
                 package_id, grant, ..
@@ -726,7 +747,10 @@ impl Wiring {
                 {
                     register_settings(&mut self.settings, &manifest);
                 }
-                Ok(PackageResult::One(summary(&record)))
+                Ok(PackageResult::One(summary(
+                    &record,
+                    self.packages.store().ok(),
+                )))
             }
             PackageCommand::Disable { package_id, .. } => {
                 valid_id(package_id)?;
@@ -737,7 +761,10 @@ impl Wiring {
                     .map_err(fail)?;
                 // The declarations go; the values stay (orphans), and `get_effective` answers `setting_unknown`.
                 self.settings.unregister_namespace(package_id);
-                Ok(PackageResult::One(summary(&record)))
+                Ok(PackageResult::One(summary(
+                    &record,
+                    self.packages.store().ok(),
+                )))
             }
             PackageCommand::Uninstall { package_id, .. } => {
                 valid_id(package_id)?;

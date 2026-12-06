@@ -71,6 +71,15 @@ const SHELL: Entries = &[
     ("shell.settings.bot.model.placeholder", "任意のモデルID"),
     ("shell.settings.bot.no_account", "アカウントなし"),
     ("shell.settings.bot.save", "アシスタントを保存"),
+    ("shell.settings.provider.row", "Provider"),
+    (
+        "shell.settings.provider.empty",
+        "Providerパッケージはありません",
+    ),
+    ("shell.settings.provider.count", "{count}件のパッケージ"),
+    ("shell.settings.provider.count.one", "{count}件のパッケージ"),
+    ("shell.settings.provider.account_required", "アカウント必須"),
+    ("shell.settings.provider.account_optional", "アカウント任意"),
     // Header
     ("shell.header.go_to", "{name}に移動"),
     ("shell.header.inspector", "インスペクター"),

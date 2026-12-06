@@ -171,6 +171,16 @@ pub struct PackageSummary {
     /// Provider failures in a row.
     #[serde(default)]
     pub failure_count: u32,
+    /// Manifest type (`provider` for every v1 package so far). Absent when the daemon cannot read the manifest;
+    /// clients must treat that as unknown rather than guessing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub package_type: Option<String>,
+    /// For a provider package, the exact `provider_name` the process announces. Absent means unknown or not a provider.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub provider_name: Option<String>,
+    /// Whether the provider requires an account reference before running. Absent means unknown.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub needs_account: Option<bool>,
 }
 
 /// A page of [`PackageSummary`] (`AckResult::packages`).

@@ -435,7 +435,9 @@ fn t22_only_real_settings_and_unknown_is_shown() {
             "High contrast",
             "Language",
             "Accounts",
+            "Providers",
             "Current assistant",
+            "Providers",
             "Reduce motion",
             "Runtime",
             "Status"

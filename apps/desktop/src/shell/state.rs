@@ -4,7 +4,7 @@
 
 use std::path::PathBuf;
 
-use emza_protocol::{AccountSummary, LeaderSummary};
+use emza_protocol::{AccountSummary, LeaderSummary, PackageSummary};
 use rune::TextEdit;
 
 /// Moved to `prefs` in T22 so the theme is saved with the other appearance choices.
@@ -57,8 +57,11 @@ pub enum Command {
 pub struct Accounts {
     pub load: crate::workspace::state::Load,
     pub items: Vec<AccountSummary>,
-    /// Provider name and label of the account being created. Free text in this slice: the daemon
-    /// validates the provider instead of the client inventing a package list.
+    /// Provider packages discovered from the daemon. `Unknown`/empty stays explicit; no provider is invented.
+    pub packages_load: crate::workspace::state::Load,
+    pub packages: Vec<PackageSummary>,
+    /// Provider name and label of the account being created. Provider rows fill this from daemon package
+    /// metadata; the daemon remains the validator.
     pub provider: TextEdit,
     pub label: TextEdit,
     /// A create/check/remove request is in flight.
@@ -74,6 +77,8 @@ impl Default for Accounts {
         Self {
             load: Default::default(),
             items: Vec::new(),
+            packages_load: Default::default(),
+            packages: Vec::new(),
             provider: TextEdit::new(""),
             label: TextEdit::new(""),
             busy: false,

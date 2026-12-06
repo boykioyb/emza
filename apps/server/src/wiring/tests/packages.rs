@@ -155,6 +155,9 @@ fn dev_and_test_start_the_provider_from_the_registry() {
     };
     assert_eq!(page[0].state, PackageState::Enabled);
     assert_eq!(page[0].granted, ["provider.run"]);
+    assert_eq!(page[0].package_type.as_deref(), Some("provider"));
+    assert_eq!(page[0].provider_name.as_deref(), Some("mock"));
+    assert_eq!(page[0].needs_account, Some(false));
     // The provider that runs is the one the manifest names: a run works end to end.
     let run = start(&mut wiring);
     let mut events = Vec::new();

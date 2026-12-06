@@ -77,6 +77,18 @@ pub(super) const KEYS: Entries = &[
     ("shell.settings.bot.model.placeholder", "Model id tùy chọn"),
     ("shell.settings.bot.no_account", "Không dùng tài khoản"),
     ("shell.settings.bot.save", "Lưu trợ lý"),
+    ("shell.settings.provider.row", "Providers"),
+    ("shell.settings.provider.empty", "Chưa có provider package"),
+    ("shell.settings.provider.count", "{count} package"),
+    ("shell.settings.provider.count.one", "{count} package"),
+    (
+        "shell.settings.provider.account_required",
+        "bắt buộc tài khoản",
+    ),
+    (
+        "shell.settings.provider.account_optional",
+        "tài khoản tùy chọn",
+    ),
     // Header: breadcrumb steps and the thread's tokens (shell.header)
     ("shell.header.go_to", "Đi tới {name}"),
     ("shell.header.inspector", "Inspector"),

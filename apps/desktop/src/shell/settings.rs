@@ -191,6 +191,96 @@ fn account_status(status: emza_protocol::AccountStatus) -> &'static str {
     }
 }
 
+fn provider_need(package: &emza_protocol::PackageSummary) -> &'static str {
+    match package.needs_account {
+        Some(true) => t("shell.settings.provider.account_required"),
+        Some(false) => t("shell.settings.provider.account_optional"),
+        None => UNKNOWN,
+    }
+}
+
+fn provider_package_rows(s: &State, p: &Theme, bot: bool) -> Vec<El> {
+    let mut rows = Vec::new();
+    let summary = match s.accounts.packages_load {
+        crate::workspace::state::Load::Idle => UNKNOWN.to_owned(),
+        crate::workspace::state::Load::Loading => t("shell.settings.accounts.loading").to_owned(),
+        crate::workspace::state::Load::Loaded if s.accounts.packages.is_empty() => {
+            t("shell.settings.provider.empty").to_owned()
+        }
+        crate::workspace::state::Load::Loaded => t_args(
+            "shell.settings.provider.count",
+            &[("count", &s.accounts.packages.len().to_string())],
+        ),
+        crate::workspace::state::Load::Failed(key) => t(key).to_owned(),
+    };
+    rows.push(
+        setting_row(
+            p,
+            if bot {
+                "settings-bot-providers"
+            } else {
+                "settings-provider-packages"
+            },
+            t("shell.settings.provider.row"),
+        )
+        .child(
+            text(summary)
+                .key("value")
+                .font(p.fonts().ui)
+                .color(p.text_secondary)
+                .truncate(),
+        ),
+    );
+    for package in s
+        .accounts
+        .packages
+        .iter()
+        .filter(|package| package.state == emza_protocol::PackageState::Enabled)
+    {
+        let Some(provider) = package.provider_name.clone() else {
+            continue;
+        };
+        let selected = if bot {
+            s.leader_config.provider.text.trim() == provider
+        } else {
+            s.accounts.provider.text.trim() == provider
+        };
+        let title = format!("{provider} · {} · {}", package.id, provider_need(package));
+        rows.push(
+            row()
+                .key(format!(
+                    "settings-{}provider-{provider}",
+                    if bot { "bot-" } else { "" }
+                ))
+                .w_full()
+                .min_h(p.setting_row_height())
+                .px(space::MD)
+                .items_center()
+                .gap(space::SM)
+                .child(
+                    text(if selected { "●" } else { "○" })
+                        .font(p.fonts().ui)
+                        .color(if selected { p.accent } else { p.text_secondary }),
+                )
+                .child(
+                    text(title)
+                        .font(p.fonts().ui)
+                        .color(p.text)
+                        .truncate()
+                        .grow(1.0),
+                )
+                .on_press(move |s: &mut State| {
+                    if bot {
+                        s.leader_config.provider.replace_text(provider.clone());
+                    } else {
+                        s.accounts.provider.replace_text(provider.clone());
+                    }
+                }),
+        );
+    }
+    rows
+}
+
 fn accounts_section(s: &State, p: &Theme) -> El {
     let mut rows = Vec::new();
     let summary = match s.accounts.load {
@@ -222,6 +312,7 @@ fn accounts_section(s: &State, p: &Theme) -> El {
     for account in &s.accounts.items {
         rows.push(account_row(s, p, account));
     }
+    rows.extend(provider_package_rows(s, p, false));
     rows.push(provider_input_row(s, p));
     rows.push(label_input_row(s, p));
     rows.push(create_account_row(s, p));
@@ -416,6 +507,7 @@ fn bot_section(s: &State, p: &Theme) -> El {
         t("shell.settings.bot.name.placeholder"),
         0,
     ));
+    rows.extend(provider_package_rows(s, p, true));
     rows.push(bot_text_row(
         s,
         p,

@@ -1,7 +1,10 @@
 //! M3-T23/T24 headless account-settings checks: real daemon-shaped data only, no fabricated provider
 //! metadata, no profile paths or credential material, and account removal is a two-step action.
 
-use emza_protocol::{AccountMode, AccountStatus, AccountSummary, LeaderBot, LeaderSummary};
+use emza_protocol::{
+    AccountMode, AccountStatus, AccountSummary, LeaderBot, LeaderSummary, PackageState,
+    PackageSummary,
+};
 use rune::{ElementInfo, Env, Runtime};
 
 use super::prefs::Prefs;
@@ -62,6 +65,22 @@ fn account() -> AccountSummary {
         status: AccountStatus::AuthRequired,
         status_checked_ms: Some(1_700_000_000_000),
         version: 3,
+    }
+}
+
+fn package() -> PackageSummary {
+    PackageSummary {
+        id: "emza/mock".into(),
+        state: PackageState::Enabled,
+        version: "0.1.0".into(),
+        digest: "0".repeat(64),
+        capabilities: vec!["provider.run".into()],
+        granted: vec!["provider.run".into()],
+        pending_version: None,
+        failure_count: 0,
+        package_type: Some("provider".into()),
+        provider_name: Some("mock".into()),
+        needs_account: Some(false),
     }
 }
 
@@ -140,6 +159,8 @@ fn leader() -> LeaderSummary {
 fn m3_assistant_settings_show_daemon_data_and_account_reference() {
     let mut s = base();
     s.accounts.items = vec![account()];
+    s.accounts.packages = vec![package()];
+    s.accounts.packages_load = crate::workspace::state::Load::Loaded;
     s.leader_config.fill(Some(leader()));
     let rt = runtime(s);
     for key in [
@@ -150,6 +171,7 @@ fn m3_assistant_settings_show_daemon_data_and_account_reference() {
         "settings-bot-account-none",
         "settings-bot-account-acct-1",
         "settings-bot-save",
+        "settings-bot-provider-mock",
     ] {
         assert!(has(&rt, key), "missing {key}");
     }

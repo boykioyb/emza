@@ -74,6 +74,18 @@ pub(super) const KEYS: Entries = &[
     ("shell.settings.bot.model.placeholder", "Optional model id"),
     ("shell.settings.bot.no_account", "No account"),
     ("shell.settings.bot.save", "Save assistant"),
+    ("shell.settings.provider.row", "Providers"),
+    ("shell.settings.provider.empty", "No provider packages"),
+    ("shell.settings.provider.count", "{count} packages"),
+    ("shell.settings.provider.count.one", "{count} package"),
+    (
+        "shell.settings.provider.account_required",
+        "account required",
+    ),
+    (
+        "shell.settings.provider.account_optional",
+        "account optional",
+    ),
     // Header: breadcrumb steps and the thread's tokens (shell.header)
     ("shell.header.go_to", "Go to {name}"),
     ("shell.header.inspector", "Inspector"),
