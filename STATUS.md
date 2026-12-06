@@ -1203,12 +1203,17 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 - Commands: `git diff --check 89a0c91..HEAD` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings); Vietnamese-letter scan found only intentional exact strings; focused scan for common unaccented Vietnamese prose found 13 lines in 11 files, each an exact fixture/output/test identifier or embedded script diagnostic.
 - Docs-only change after the already validated UI localization merge; no Rust source or behavior changed in this branch.
 
+## Settings service policy tests (M2-R2-33 partial) (2026-12-04)
+**SUBMITTED**, partial test-phase evidence only. Wire/process-level settings acceptance and the full run-2 evaluation remain pending.
+- Added `SettingsService` unit tests with an in-memory port: widening a security setting is denied, audited as denied and not written; narrowing is written and combined; clearing a restriction is denied as widening; a lower lock blocks an override write above it; secret references are redacted in audit payloads while the reference itself is stored; unsupported apply modes are stored but report `NotApplied`; duplicate chain scopes are invalid; reset of an absent layer is a no-op.
+- Commands: `cargo test -p emza-settings --locked` exit 0 (8 passed); `cargo clippy -p emza-settings --all-targets --locked -- -D warnings` exit 0; `cargo fmt --all -- --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings).
+- Not covered here: real storage transactionality, actor binding at the socket boundary, settings wire round trips, queue caps, process-kill recovery, UI behavior, or independent Security review; affected SET rows must not be treated as fully accepted until the run-2 gate evaluation maps this evidence.
+
 ## Vault gateway security tests (M2-R2-33 partial) (2026-12-04)
 **SUBMITTED**, partial test-phase evidence only. The full VAU/SEC-V matrix and independent Security review remain pending.
 - Added cross-crate `vault_security` tests over the real SQLite store and gateway: cross-vault `read` is uniform `NotFound`, a revoked grant applies to the next action, stale update is a conflict without overwrite, search/list cannot cross the vault boundary, FTS operator text is treated as a plain query and cannot escape the vault filter, project/thread scope narrowing and covering deny behavior, and missing versus unauthorized documents are indistinguishable.
 - Commands: `cargo test -p emza-tests-harness --test vault_security --locked` exit 0 (6 passed); `cargo clippy -p emza-tests-harness --test vault_security --locked -- -D warnings` exit 0; `cargo fmt --all -- --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings); `cargo run -p xtask --quiet -- check-architecture` exit 0.
 - Not covered here: plugin DB-path canary, log-content scan, concurrent connections, corrupt/full DB behavior, Vietnamese diacritic search observation, audit append-only negative SQL, pagination edge cases, or Security approval; affected VAU/SEC-V rows must remain open until separately evidenced.
-
 ## Attachment read pipelining and short-read handling (2026-12-04)
 ## Settings storage acceptance tests (M2-R2-33 partial) (2026-12-04)
 **SUBMITTED**, partial test-phase evidence only. Service/wire settings behavior and process-kill recovery remain pending.
