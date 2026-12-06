@@ -127,7 +127,7 @@ How to read this checklist:
 | G3-9 | Localization VI/JA + IME | M3-T46, T49 | NOT RUN | headless evidence not wired; real machine BLOCKED-USER |
 | G3-10 | A11y / real window | M3-T49 | **BLOCKED-USER** | — |
 | G3-11 | Baseline requirements (`ci-local`, `--check`, release check, real e2e, migration + fixture) | every merge | PARTIAL | workspace fmt/clippy/test and real e2e pass; release-check composition not yet wired |
-| G3-12 | Updated statuses for ADR-0002, 0003, 0013 | M3-T00, T50 | NOT RUN | Record "not yet accepted" if the owner does not reply |
+| G3-12 | Updated statuses for ADR-0002, 0003, 0013 | M3-T00, T50 | PARTIAL | ADR-0029…0033 stale "no code yet" rows reconciled as implementation-partial; ADR-0002/0003/0013 remain not accepted pending owner/real evidence |
 
 **Expected verdict if the owner does not authorize real CLI runs (default Q1):** Conditional PASS. List G3-1, G3-10, real Keychain, A-IME, VoiceOver, and native-speaker JA review as BLOCKED-USER, with mitigations (adapter fixtures and sentinels). The gate anticipates this condition without assigning FAIL.
 

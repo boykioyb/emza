@@ -1363,3 +1363,7 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 ## M3 sentinel negative-control unit evidence (2026-12-06)
 **SUBMITTED/PARTIAL**, not DONE: the plugin-host stderr redaction test now includes a negative control proving that the planted fixture sentinel is still detected when the redactor is the identity function. This makes the zero-match redaction assertion non-vacuous at unit scope, but it is not the full M3-T42 end-to-end scan of daemon logs, event store, database, evidence, and client messages.
 - Commands: `cargo test -p emza-plugin-host --test account_env --locked` exit 0 (4/4).
+
+## M3 ADR status reconciliation slice (2026-12-06)
+**SUBMITTED/PARTIAL**, not DONE: stale `no code yet` status text for ADR-0029…ADR-0033 now says implementation is partial and acceptance evidence is incomplete instead of falsely implying no implementation exists. ADR-0002, ADR-0003, and ADR-0013 remain `proposed`/not accepted because owner decisions and real evidence are still missing. ADR-0027 section 8 remains open because fixture code still contains the historical `Leader` constant.
+- Command: documentation-only reconciliation; no runtime behavior changed.
