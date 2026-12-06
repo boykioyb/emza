@@ -435,6 +435,7 @@ fn t22_only_real_settings_and_unknown_is_shown() {
             "High contrast",
             "Language",
             "Accounts",
+            "Current assistant",
             "Reduce motion",
             "Runtime",
             "Status"
@@ -447,7 +448,14 @@ fn t22_only_real_settings_and_unknown_is_shown() {
         .collect();
     assert_eq!(
         captions,
-        ["Appearance", "Language", "Accounts", "Motion", "Connection"]
+        [
+            "Appearance",
+            "Language",
+            "Accounts",
+            "Assistant",
+            "Motion",
+            "Connection",
+        ]
     );
     let texts: Vec<String> = inside(&r, "settings")
         .into_iter()
@@ -711,6 +719,7 @@ fn t22_layout_follows_the_rune_settings_demo() {
             "settings-appearance",
             "settings-language-section",
             "settings-accounts-section",
+            "settings-bot-section",
             "settings-motion-section",
             "settings-connection",
         ];

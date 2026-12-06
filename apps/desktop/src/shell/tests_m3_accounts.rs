@@ -1,7 +1,7 @@
 //! M3-T23/T24 headless account-settings checks: real daemon-shaped data only, no fabricated provider
 //! metadata, no profile paths or credential material, and account removal is a two-step action.
 
-use emza_protocol::{AccountMode, AccountStatus, AccountSummary};
+use emza_protocol::{AccountMode, AccountStatus, AccountSummary, LeaderBot, LeaderSummary};
 use rune::{ElementInfo, Env, Runtime};
 
 use super::prefs::Prefs;
@@ -117,4 +117,56 @@ fn m3_account_remove_needs_confirmation_before_a_wire_request() {
         !rt.state.accounts.busy,
         "no live request was sent without confirmation"
     );
+}
+
+fn leader() -> LeaderSummary {
+    LeaderSummary {
+        membership_id: "mem-1".into(),
+        account_id: Some("acct-1".into()),
+        role: "leader".into(),
+        created_ms: 1,
+        bot: LeaderBot {
+            id: "bot-1".into(),
+            name: "Planner".into(),
+            provider: "mock".into(),
+            default_model: Some("model-a".into()),
+            avatar_key: None,
+            version: 4,
+        },
+    }
+}
+
+#[test]
+fn m3_assistant_settings_show_daemon_data_and_account_reference() {
+    let mut s = base();
+    s.accounts.items = vec![account()];
+    s.leader_config.fill(Some(leader()));
+    let rt = runtime(s);
+    for key in [
+        "settings-bot-section",
+        "settings-bot-name",
+        "settings-bot-provider",
+        "settings-bot-model",
+        "settings-bot-account-none",
+        "settings-bot-account-acct-1",
+        "settings-bot-save",
+    ] {
+        assert!(has(&rt, key), "missing {key}");
+    }
+    let all = text_of(&rt);
+    assert!(all.contains("Planner"), "{all}");
+    assert!(all.contains("work · mock · acct-1"), "{all}");
+    assert!(!all.contains("/Users/"), "{all}");
+    assert!(!all.contains("token"), "{all}");
+}
+
+#[test]
+fn m3_assistant_settings_explicit_absence_is_not_a_fabricated_bot() {
+    let mut s = base();
+    s.leader_config.fill(None);
+    let rt = runtime(s);
+    let all = text_of(&rt);
+    assert!(all.contains("No assistant configured"), "{all}");
+    assert!(!all.contains("Planner"), "{all}");
+    assert!(has(&rt, "settings-bot-save"));
 }

@@ -4,7 +4,7 @@
 
 use std::path::PathBuf;
 
-use emza_protocol::AccountSummary;
+use emza_protocol::{AccountSummary, LeaderSummary};
 use rune::TextEdit;
 
 /// Moved to `prefs` in T22 so the theme is saved with the other appearance choices.
@@ -83,6 +83,54 @@ impl Default for Accounts {
     }
 }
 
+/// Editable solo-bot configuration of the project on screen. The daemon is authoritative; empty form fields
+/// are shown only after it explicitly says there is no configured bot, never as a fabricated one.
+#[derive(Debug)]
+pub struct LeaderConfig {
+    pub known: bool,
+    pub current: Option<LeaderSummary>,
+    pub name: TextEdit,
+    pub provider: TextEdit,
+    pub model: TextEdit,
+    pub account: Option<String>,
+    pub busy: bool,
+    pub error: Option<&'static str>,
+}
+
+impl Default for LeaderConfig {
+    fn default() -> Self {
+        Self {
+            known: false,
+            current: None,
+            name: TextEdit::new(""),
+            provider: TextEdit::new(""),
+            model: TextEdit::new(""),
+            account: None,
+            busy: false,
+            error: None,
+        }
+    }
+}
+
+impl LeaderConfig {
+    pub fn fill(&mut self, current: Option<LeaderSummary>) {
+        self.known = true;
+        if let Some(leader) = &current {
+            self.name.replace_text(leader.bot.name.clone());
+            self.provider.replace_text(leader.bot.provider.clone());
+            self.model
+                .replace_text(leader.bot.default_model.clone().unwrap_or_default());
+            self.account = leader.account_id.clone();
+        } else {
+            self.name.clear();
+            self.provider.clear();
+            self.model.clear();
+            self.account = None;
+        }
+        self.current = current;
+    }
+}
+
 #[derive(Debug)]
 pub struct State {
     pub phase: Phase,
@@ -114,6 +162,8 @@ pub struct State {
     pub times_minute: i64,
     /// Accounts shown on the Settings screen (M3-T23).
     pub accounts: Accounts,
+    /// Solo bot configuration of the project on screen (M3-T25).
+    pub leader_config: LeaderConfig,
     /// T22: the Settings screen is the current route of the content panel (instead of the
     /// thread). The thread selection, the chat and its composer draft stay as they were, so
     /// leaving Settings returns to them unchanged.
@@ -153,6 +203,7 @@ impl State {
             toast: None,
             times_minute: 0,
             accounts: Accounts::default(),
+            leader_config: LeaderConfig::default(),
             settings_open: false,
             settings_return: None,
             outbox: Vec::new(),

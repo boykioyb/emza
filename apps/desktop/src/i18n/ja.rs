@@ -59,6 +59,18 @@ const SHELL: Entries = &[
         "shell.settings.account.label.placeholder",
         "アカウントラベル",
     ),
+    ("shell.settings.section.bot", "アシスタント"),
+    ("shell.settings.bot.current", "現在のアシスタント"),
+    ("shell.settings.bot.none", "アシスタントは未設定です"),
+    ("shell.settings.bot.saving", "保存中…"),
+    ("shell.settings.bot.name", "アシスタント名"),
+    ("shell.settings.bot.name.placeholder", "アシスタント名"),
+    ("shell.settings.bot.provider", "Provider"),
+    ("shell.settings.bot.provider.placeholder", "Provider名"),
+    ("shell.settings.bot.model", "デフォルトモデル"),
+    ("shell.settings.bot.model.placeholder", "任意のモデルID"),
+    ("shell.settings.bot.no_account", "アカウントなし"),
+    ("shell.settings.bot.save", "アシスタントを保存"),
     // Header
     ("shell.header.go_to", "{name}に移動"),
     ("shell.header.inspector", "インスペクター"),
@@ -673,6 +685,27 @@ const ERRORS: Entries = &[
     (
         "error.account.unavailable",
         "アカウントは現在利用できません。",
+    ),
+    (
+        "error.bot.not_found",
+        "プロジェクトまたはアシスタントが見つかりません。",
+    ),
+    ("error.bot.invalid", "アシスタント設定が不正です。"),
+    (
+        "error.bot.account_required",
+        "このproviderにはアカウントが必要です。",
+    ),
+    (
+        "error.bot.conflict",
+        "アシスタント設定が変更されました。再読み込みして再試行してください。",
+    ),
+    (
+        "error.bot.unavailable",
+        "アシスタント設定は現在利用できません。",
+    ),
+    (
+        "error.bot.missing",
+        "このプロジェクトにはアシスタントが設定されていません。",
     ),
 ];
 

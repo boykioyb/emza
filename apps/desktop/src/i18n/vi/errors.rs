@@ -40,6 +40,27 @@ pub(super) const KEYS: Entries = &[
     ("error.run.failed", "Run đã kết thúc với lỗi."),
     ("error.run.unknown_state", "Trạng thái run không nhận ra."),
     ("error.run.unknown_error", "Run gặp lỗi."),
+    (
+        "error.bot.not_found",
+        "Project hoặc trợ lý không còn tồn tại.",
+    ),
+    ("error.bot.invalid", "Cấu hình trợ lý không hợp lệ."),
+    (
+        "error.bot.account_required",
+        "Provider này yêu cầu tài khoản.",
+    ),
+    (
+        "error.bot.conflict",
+        "Trợ lý đã thay đổi. Hãy tải lại rồi thử lại.",
+    ),
+    (
+        "error.bot.unavailable",
+        "Cài đặt trợ lý hiện không khả dụng.",
+    ),
+    (
+        "error.bot.missing",
+        "Project này chưa có trợ lý được cấu hình.",
+    ),
     ("error.account.not_found", "Tài khoản không còn tồn tại."),
     ("error.account.invalid", "Yêu cầu tài khoản không hợp lệ."),
     (

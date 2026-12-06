@@ -57,6 +57,30 @@ pub(super) const KEYS: Entries = &[
     ("error.run.failed", "The run ended with an error."),
     ("error.run.unknown_state", "Unrecognized run state."),
     ("error.run.unknown_error", "The run hit an error."),
+    (
+        "error.bot.not_found",
+        "The project or assistant no longer exists.",
+    ),
+    (
+        "error.bot.invalid",
+        "The assistant configuration is invalid.",
+    ),
+    (
+        "error.bot.account_required",
+        "This provider requires an account.",
+    ),
+    (
+        "error.bot.conflict",
+        "The assistant changed. Refresh and try again.",
+    ),
+    (
+        "error.bot.unavailable",
+        "Assistant settings are unavailable right now.",
+    ),
+    (
+        "error.bot.missing",
+        "This project has no configured assistant.",
+    ),
     ("error.account.not_found", "The account no longer exists."),
     ("error.account.invalid", "The account request is invalid."),
     (

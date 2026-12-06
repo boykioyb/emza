@@ -73,6 +73,7 @@ pub(crate) fn screen(s: &State, p: &Theme) -> El {
             vec![language_row(s, p)],
         ))
         .child(accounts_section(s, p))
+        .child(bot_section(s, p))
         .child(section(
             p,
             "settings-motion-section",
@@ -316,6 +317,206 @@ fn account_row(s: &State, p: &Theme, account: &emza_protocol::AccountSummary) ->
                 }
             }),
         )
+}
+
+fn bot_summary(s: &State) -> String {
+    if s.leader_config.busy {
+        return t("shell.settings.bot.saving").to_owned();
+    }
+    if !s.leader_config.known {
+        return UNKNOWN.to_owned();
+    }
+    s.leader_config
+        .current
+        .as_ref()
+        .map(|leader| leader.bot.name.clone())
+        .unwrap_or_else(|| t("shell.settings.bot.none").to_owned())
+}
+
+fn bot_text_row(
+    s: &State,
+    p: &Theme,
+    key: &'static str,
+    label: &'static str,
+    placeholder: &'static str,
+    field: usize,
+) -> El {
+    let edit = match field {
+        0 => &s.leader_config.name,
+        1 => &s.leader_config.provider,
+        _ => &s.leader_config.model,
+    };
+    let input = TextInput::new(edit)
+        .placeholder(placeholder)
+        .label(label)
+        .width(None)
+        .on_edit(move |s: &mut State| match field {
+            0 => &mut s.leader_config.name,
+            1 => &mut s.leader_config.provider,
+            _ => &mut s.leader_config.model,
+        })
+        .build(&p.kit())
+        .key(key);
+    row()
+        .key(format!("{key}-row"))
+        .w_full()
+        .px(space::MD)
+        .py(space::SM)
+        .child(input)
+}
+
+fn bot_account_row(s: &State, p: &Theme, account: Option<&emza_protocol::AccountSummary>) -> El {
+    let selected_id = s.leader_config.account.clone();
+    let id = account.map(|account| account.id.clone());
+    let selected = id == selected_id;
+    let key = id.clone().unwrap_or_else(|| "none".to_owned());
+    let title = account.map_or_else(
+        || t("shell.settings.bot.no_account").to_owned(),
+        |account| format!("{} · {} · {}", account.label, account.provider, account.id),
+    );
+    row()
+        .key(format!("settings-bot-account-{key}"))
+        .w_full()
+        .min_h(p.setting_row_height())
+        .px(space::MD)
+        .items_center()
+        .gap(space::SM)
+        .child(
+            text(if selected { "●" } else { "○" })
+                .font(p.fonts().ui)
+                .color(if selected { p.accent } else { p.text_secondary }),
+        )
+        .child(
+            text(title)
+                .font(p.fonts().ui)
+                .color(p.text)
+                .truncate()
+                .grow(1.0),
+        )
+        .on_press(move |s: &mut State| {
+            s.leader_config.account = id.clone();
+        })
+}
+
+fn bot_section(s: &State, p: &Theme) -> El {
+    let mut rows = vec![
+        setting_row(p, "settings-bot-summary", t("shell.settings.bot.current")).child(
+            text(bot_summary(s))
+                .key("value")
+                .font(p.fonts().ui)
+                .color(p.text_secondary)
+                .truncate(),
+        ),
+    ];
+    rows.push(bot_text_row(
+        s,
+        p,
+        "settings-bot-name",
+        t("shell.settings.bot.name"),
+        t("shell.settings.bot.name.placeholder"),
+        0,
+    ));
+    rows.push(bot_text_row(
+        s,
+        p,
+        "settings-bot-provider",
+        t("shell.settings.bot.provider"),
+        t("shell.settings.bot.provider.placeholder"),
+        1,
+    ));
+    rows.push(bot_text_row(
+        s,
+        p,
+        "settings-bot-model",
+        t("shell.settings.bot.model"),
+        t("shell.settings.bot.model.placeholder"),
+        2,
+    ));
+    rows.push(bot_account_row(s, p, None));
+    for account in &s.accounts.items {
+        rows.push(bot_account_row(s, p, Some(account)));
+    }
+    let enabled = !s.leader_config.busy
+        && s.leader_config.known
+        && !s.leader_config.name.text.trim().is_empty()
+        && !s.leader_config.provider.text.trim().is_empty()
+        && s.live.is_some();
+    rows.push(
+        row()
+            .key("settings-bot-save-row")
+            .w_full()
+            .h(p.setting_row_height())
+            .px(space::MD)
+            .items_center()
+            .justify_end()
+            .child(
+                crate::slice_ui::button_enabled(
+                    "settings-bot-save",
+                    t("shell.settings.bot.save"),
+                    enabled,
+                    p,
+                )
+                .on_press(|s: &mut State| {
+                    let Some(project) = s.ws.project.clone() else {
+                        s.leader_config.error = Some("error.bot.not_found");
+                        return;
+                    };
+                    let name = s.leader_config.name.text.trim().to_owned();
+                    let provider = s.leader_config.provider.text.trim().to_owned();
+                    if name.is_empty() || provider.is_empty() {
+                        s.leader_config.error = Some("error.bot.invalid");
+                        return;
+                    }
+                    let model = s.leader_config.model.text.trim().to_owned();
+                    let set = emza_client::LeaderSet {
+                        name,
+                        provider,
+                        account_id: s.leader_config.account.clone(),
+                        default_model: (!model.is_empty()).then_some(model),
+                        avatar_key: s
+                            .leader_config
+                            .current
+                            .as_ref()
+                            .and_then(|leader| leader.bot.avatar_key.clone()),
+                        expected_bot_version: s
+                            .leader_config
+                            .current
+                            .as_ref()
+                            .map(|leader| leader.bot.version),
+                    };
+                    if let Some(live) = s.live.as_mut()
+                        && live.leader_save(&project, set)
+                    {
+                        s.leader_config.busy = true;
+                        s.leader_config.error = None;
+                    } else {
+                        s.leader_config.error = Some("error.run.disconnected");
+                    }
+                }),
+            ),
+    );
+    if let Some(error) = s.leader_config.error {
+        rows.push(
+            row()
+                .key("settings-bot-error")
+                .role("alert")
+                .w_full()
+                .px(space::MD)
+                .py(space::SM)
+                .child(
+                    text(t(error))
+                        .font(p.fonts().caption)
+                        .color(p.danger)
+                        .wrap(),
+                ),
+        );
+    }
+    section(
+        p,
+        "settings-bot-section",
+        t("shell.settings.section.bot"),
+        rows,
+    )
 }
 
 fn provider_input_row(s: &State, p: &Theme) -> El {

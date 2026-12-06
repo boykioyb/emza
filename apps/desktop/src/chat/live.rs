@@ -20,7 +20,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use emza_client::uds::UdsTransport;
-use emza_client::{Client, ConnectionState, Transport, TransportError};
+use emza_client::{Client, ConnectionState, LeaderSet, Transport, TransportError};
 use emza_protocol::{
     AckResult, Command as Wire, ErrorBody, EventEnvelope, GroupSummary, ProjectSummary, Reply,
     RunStatus, ThreadCommand,
@@ -123,6 +123,8 @@ enum Pending {
     Leader { project: String },
     /// First page of account references for Settings.
     Accounts,
+    /// Create or edit the project's solo bot.
+    LeaderSet,
     /// Create an account from Settings.
     AccountCreate,
     /// Recheck one account.
@@ -225,7 +227,7 @@ pub(crate) struct Live {
     /// Projects of the pages so far.
     projects: Vec<ProjectSummary>,
     /// Latest `leader.get` answer per project: `Some(name)`, or `None` when the project has no Leader.
-    leaders: BTreeMap<String, Option<String>>,
+    leaders: BTreeMap<String, Option<emza_protocol::LeaderSummary>>,
     project_pages: usize,
     /// `project.list` was asked for (answered or refused: a refusal means no projects).
     projects_asked: bool,
@@ -404,6 +406,21 @@ fn account_error_key(error: &ErrorBody) -> &'static str {
         account::IN_USE => "error.account.in_use",
         account::CONFLICT => "error.account.conflict",
         account::UNAVAILABLE => "error.account.unavailable",
+        emza_protocol::error_code::UNSUPPORTED => "error.run.unsupported",
+        _ => "error.run.unknown_error",
+    }
+}
+
+/// Fixed catalog key for a solo-bot refusal. The wire message is never shown.
+fn leader_error_key(error: &ErrorBody) -> &'static str {
+    use emza_protocol::leader_error as leader;
+    match error.code.as_str() {
+        leader::NOT_FOUND => "error.bot.not_found",
+        leader::INVALID => "error.bot.invalid",
+        leader::ACCOUNT_REQUIRED => "error.bot.account_required",
+        leader::CONFLICT => "error.bot.conflict",
+        leader::UNAVAILABLE => "error.bot.unavailable",
+        leader::NO_LEADER => "error.bot.missing",
         emza_protocol::error_code::UNSUPPORTED => "error.run.unsupported",
         _ => "error.run.unknown_error",
     }
@@ -709,6 +726,7 @@ impl Live {
             s.leader_name = None;
             s.accounts.load = Load::Idle;
             s.accounts.busy = false;
+            s.leader_config = crate::shell::state::LeaderConfig::default();
             s.attach = Support::Unknown;
             // Replies to requests in flight are gone with the link: their outcome is unknown.
             for (_, pending) in std::mem::take(&mut self.pending) {
@@ -716,6 +734,10 @@ impl Live {
                     Pending::AttachLimits | Pending::Leader { .. } => {}
                     Pending::Accounts => {
                         s.accounts.load = Load::Idle;
+                    }
+                    Pending::LeaderSet => {
+                        s.leader_config.busy = false;
+                        s.leader_config.error = Some("error.run.disconnected");
                     }
                     Pending::AccountCreate
                     | Pending::AccountCheck { .. }
@@ -855,13 +877,25 @@ impl Live {
             }
             Pending::Projects => self.projects_page(s, result),
             Pending::Leader { project } => {
-                let name = result
-                    .leader
-                    .and_then(|answer| answer.leader)
-                    .map(|leader| leader.bot.name);
-                self.leaders.insert(project.clone(), name.clone());
+                let leader = result.leader.and_then(|answer| answer.leader);
+                self.leaders.insert(project.clone(), leader.clone());
                 if s.ws.project.as_deref() == Some(project.as_str()) {
-                    s.leader_name = name;
+                    s.leader_name = leader.as_ref().map(|leader| leader.bot.name.clone());
+                    s.leader_config.fill(leader);
+                }
+            }
+            Pending::LeaderSet => {
+                s.leader_config.busy = false;
+                match result.leader.and_then(|answer| answer.leader) {
+                    Some(leader) => {
+                        if let Some(project) = s.ws.project.clone() {
+                            self.leaders.insert(project, Some(leader.clone()));
+                        }
+                        s.leader_name = Some(leader.bot.name.clone());
+                        s.leader_config.fill(Some(leader));
+                        s.leader_config.error = None;
+                    }
+                    None => s.leader_config.error = Some(PROTOCOL),
                 }
             }
             Pending::Accounts => match result.accounts {
@@ -1075,6 +1109,10 @@ impl Live {
                     s.leader_name = None;
                 }
             }
+            Pending::LeaderSet => {
+                s.leader_config.busy = false;
+                s.leader_config.error = Some(leader_error_key(error));
+            }
             Pending::Accounts => {
                 s.accounts.load = Load::Failed(account_error_key(error));
             }
@@ -1232,6 +1270,18 @@ impl Live {
             self.pending.insert(rid, Pending::Accounts);
             s.accounts.load = Load::Loading;
         }
+    }
+
+    /// Saves the solo bot of the project on screen with the version last read.
+    pub(crate) fn leader_save(&mut self, project: &str, set: LeaderSet) -> bool {
+        let Some(rid) = self
+            .client()
+            .and_then(|client| client.leader_set(project, &set).ok())
+        else {
+            return false;
+        };
+        self.pending.insert(rid, Pending::LeaderSet);
+        true
     }
 
     /// Creates an account from the Settings form. Returns false when the request cannot be sent.
