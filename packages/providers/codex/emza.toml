@@ -19,6 +19,9 @@ entrypoint = "bin/emza-providers-codex"
 
 # What the host grants: run a provider session. Meaning is defined by the host from M3 on.
 capabilities = ["provider.run"]
+# Display metadata for first-run onboarding: the user runs this command manually in Terminal.
+login_env = "CODEX_HOME"
+login_command = "codex login"
 
 # The binary the package ships is `emza-providers-codex` (this crate). The `codex` CLI itself is
 # NOT shipped: the host passes its absolute path as `--codex-bin` (see README).

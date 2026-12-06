@@ -36,13 +36,29 @@ pub(super) struct BuiltIn {
 }
 
 /// Every built-in package, in the order they are seeded.
-pub(super) const BUILT_INS: &[BuiltIn] = &[BuiltIn {
-    manifest: include_str!("../../../../packages/providers/mock/emza.toml"),
-    binary: "emza-providers-mock",
-    binary_env: "EMZA_MOCK_BIN",
-    dev_default: true,
-    dev_test_only: true,
-}];
+pub(super) const BUILT_INS: &[BuiltIn] = &[
+    BuiltIn {
+        manifest: include_str!("../../../../packages/providers/mock/emza.toml"),
+        binary: "emza-providers-mock",
+        binary_env: "EMZA_MOCK_BIN",
+        dev_default: true,
+        dev_test_only: true,
+    },
+    BuiltIn {
+        manifest: include_str!("../../../../packages/providers/claude-code/emza.toml"),
+        binary: "emza-providers-claude-code",
+        binary_env: "EMZA_CLAUDE_CODE_PROVIDER_BIN",
+        dev_default: false,
+        dev_test_only: false,
+    },
+    BuiltIn {
+        manifest: include_str!("../../../../packages/providers/codex/emza.toml"),
+        binary: "emza-providers-codex",
+        binary_env: "EMZA_CODEX_PROVIDER_BIN",
+        dev_default: false,
+        dev_test_only: false,
+    },
+];
 
 impl BuiltIn {
     /// The manifest of the template, parsed (it is valid with the placeholder hash).

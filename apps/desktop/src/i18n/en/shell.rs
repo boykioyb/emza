@@ -90,6 +90,34 @@ pub(super) const KEYS: Entries = &[
     ("shell.settings.account.models_refresh", "Refresh models"),
     ("shell.settings.account.models_refreshing", "Refreshing…"),
     ("shell.settings.account.models_empty", "No models reported"),
+    // First-run onboarding (shell.onboarding)
+    ("shell.onboarding.title", "First-run setup"),
+    (
+        "shell.onboarding.subtitle",
+        "Connect a provider account, choose a model, and name the assistant before the first project.",
+    ),
+    ("shell.onboarding.provider", "Provider"),
+    ("shell.onboarding.account_label", "Account label"),
+    ("shell.onboarding.create_account", "Create account"),
+    (
+        "shell.onboarding.login_intro",
+        "Run this command in Terminal, then check again:",
+    ),
+    (
+        "shell.onboarding.login_unknown",
+        "No sign-in command is known for this provider.",
+    ),
+    ("shell.onboarding.check_again", "Check again"),
+    ("shell.onboarding.model", "Default model"),
+    (
+        "shell.onboarding.model_hint",
+        "Select a reported model or enter one; entitlement stays unknown unless the provider reports it.",
+    ),
+    ("shell.onboarding.leader_name", "Assistant name"),
+    ("shell.onboarding.finish", "Create project"),
+    ("shell.onboarding.working", "Working…"),
+    ("shell.onboarding.project_default", "Solo project"),
+    ("shell.onboarding.thread_default", "First conversation"),
     // Header: breadcrumb steps and the thread's tokens (shell.header)
     ("shell.header.go_to", "Go to {name}"),
     ("shell.header.inspector", "Inspector"),

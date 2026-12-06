@@ -503,6 +503,9 @@ fn drawer_pane(s: &State, p: &Theme, w: f32, insets: ChromeInsets, layer: &mut V
 }
 
 fn empty_state(s: &State, p: &Theme) -> El {
+    if s.live.is_some() {
+        return super::onboarding::screen(s, p);
+    }
     col()
         .key("empty-state")
         .w_full()

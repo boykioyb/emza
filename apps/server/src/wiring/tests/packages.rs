@@ -44,7 +44,7 @@ fn list(wiring: &mut Wiring, limit: Option<u32>, after: Option<&str>) -> (Vec<St
 
 fn one(result: Result<PackageResult, ErrorBody>) -> emza_protocol::PackageSummary {
     match result.expect("package command") {
-        PackageResult::One(summary) => summary,
+        PackageResult::One(summary) => *summary,
         other => panic!("one package expected, got {other:?}"),
     }
 }

@@ -87,6 +87,34 @@ const SHELL: Entries = &[
         "shell.settings.account.models_empty",
         "モデルは報告されていません",
     ),
+    // First-run onboarding (shell.onboarding)
+    ("shell.onboarding.title", "初回セットアップ"),
+    (
+        "shell.onboarding.subtitle",
+        "最初のプロジェクトの前に、Providerアカウント接続・モデル選択・アシスタント名を設定します。",
+    ),
+    ("shell.onboarding.provider", "Provider"),
+    ("shell.onboarding.account_label", "アカウントラベル"),
+    ("shell.onboarding.create_account", "アカウントを作成"),
+    (
+        "shell.onboarding.login_intro",
+        "このコマンドをTerminalで実行してから、再確認してください:",
+    ),
+    (
+        "shell.onboarding.login_unknown",
+        "このProviderのサインインコマンドは不明です。",
+    ),
+    ("shell.onboarding.check_again", "再確認"),
+    ("shell.onboarding.model", "デフォルトモデル"),
+    (
+        "shell.onboarding.model_hint",
+        "報告されたモデルを選ぶか手入力してください。Providerが報告しない限り entitlement は unknown のままです。",
+    ),
+    ("shell.onboarding.leader_name", "アシスタント名"),
+    ("shell.onboarding.finish", "プロジェクトを作成"),
+    ("shell.onboarding.working", "処理中…"),
+    ("shell.onboarding.project_default", "ソロプロジェクト"),
+    ("shell.onboarding.thread_default", "最初の会話"),
     // Header
     ("shell.header.go_to", "{name}に移動"),
     ("shell.header.inspector", "インスペクター"),

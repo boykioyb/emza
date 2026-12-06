@@ -96,6 +96,37 @@ pub(super) const KEYS: Entries = &[
         "shell.settings.account.models_empty",
         "Provider chưa báo model",
     ),
+    // First-run onboarding (shell.onboarding)
+    ("shell.onboarding.title", "Thiết lập lần đầu"),
+    (
+        "shell.onboarding.subtitle",
+        "Kết nối tài khoản provider, chọn model và đặt tên trợ lý trước project đầu tiên.",
+    ),
+    ("shell.onboarding.provider", "Provider"),
+    ("shell.onboarding.account_label", "Nhãn tài khoản"),
+    ("shell.onboarding.create_account", "Tạo tài khoản"),
+    (
+        "shell.onboarding.login_intro",
+        "Chạy lệnh này trong Terminal rồi kiểm tra lại:",
+    ),
+    (
+        "shell.onboarding.login_unknown",
+        "Chưa biết lệnh đăng nhập của provider này.",
+    ),
+    ("shell.onboarding.check_again", "Kiểm tra lại"),
+    ("shell.onboarding.model", "Model mặc định"),
+    (
+        "shell.onboarding.model_hint",
+        "Chọn một model provider báo hoặc nhập thủ công; entitlement vẫn là unknown trừ khi provider báo.",
+    ),
+    ("shell.onboarding.leader_name", "Tên trợ lý"),
+    ("shell.onboarding.finish", "Tạo project"),
+    ("shell.onboarding.working", "Đang xử lý…"),
+    ("shell.onboarding.project_default", "Project cá nhân"),
+    (
+        "shell.onboarding.thread_default",
+        "Cuộc trò chuyện đầu tiên",
+    ),
     // Header: breadcrumb steps and the thread's tokens (shell.header)
     ("shell.header.go_to", "Đi tới {name}"),
     ("shell.header.inspector", "Inspector"),

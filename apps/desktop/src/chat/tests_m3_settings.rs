@@ -4,7 +4,7 @@
 use emza_protocol::{
     AccountCommand, AccountMode, AccountModel, AccountModelPage, AccountPage, AccountStatus,
     AccountSummary, AckResult, LeaderAnswer, LeaderBot, LeaderCommand, LeaderSummary, PackagePage,
-    PackageState, PackageSummary, ProjectSummary, ThreadListKind,
+    PackageState, PackageSummary, ProjectSummary, ThreadCommand, ThreadListKind,
 };
 
 use super::tests_composer::{Harness, group, summary};
@@ -34,6 +34,8 @@ fn package() -> PackageSummary {
         package_type: Some("provider".into()),
         provider_name: Some("mock".into()),
         needs_account: Some(false),
+        login_env: None,
+        login_command: None,
     }
 }
 
@@ -408,4 +410,269 @@ fn m3_assistant_save_uses_cas_and_conflict_is_safe() {
             .map(|leader| leader.bot.name.as_str()),
         Some("Planner")
     );
+}
+
+fn claude_package() -> PackageSummary {
+    let mut package = package();
+    package.id = "emza/claude-code".into();
+    package.provider_name = Some("claude-code".into());
+    package.needs_account = Some(true);
+    package.login_env = Some("CLAUDE_CONFIG_DIR".into());
+    package.login_command = Some("claude auth login".into());
+    package
+}
+
+fn onboarding_ready() -> Harness {
+    let mut harness = Harness::loading_with_projects();
+    let projects = harness.thread_request();
+    harness.mock.ack(
+        &projects,
+        AckResult {
+            projects: Some(vec![]),
+            ..AckResult::default()
+        },
+    );
+    harness.tick();
+    assert_eq!(harness.rt.state.phase, crate::shell::state::Phase::Empty);
+    let accounts = harness.account_request();
+    let packages = harness.package_request();
+    harness.mock.ack(
+        &accounts,
+        AckResult {
+            accounts: Some(AccountPage {
+                items: vec![],
+                next_after: None,
+            }),
+            ..AckResult::default()
+        },
+    );
+    harness.mock.ack(
+        &packages,
+        AckResult {
+            packages: Some(PackagePage {
+                items: vec![claude_package()],
+                next_after: None,
+            }),
+            ..AckResult::default()
+        },
+    );
+    harness.tick();
+    harness
+}
+
+fn scroll_onboarding(harness: &mut Harness) {
+    let rect = harness
+        .element("onboarding")
+        .expect("onboarding screen")
+        .rect;
+    harness
+        .rt
+        .wheel(rect[0] + rect[2] / 2.0, rect[1] + rect[3] / 2.0, -2_000.0);
+    for _ in 0..12 {
+        harness.rt.frame(super::tests_composer::FRAME);
+    }
+}
+
+fn ready_onboarding_form() -> Harness {
+    let mut harness = onboarding_ready();
+    harness.click("onboarding-provider-claude-code");
+    assert_eq!(harness.rt.state.onboarding.provider.text, "claude-code");
+    harness.rt.update(|s, _| {
+        s.onboarding.account_label.replace_text("work".to_owned());
+    });
+    harness.click("onboarding-account-create");
+    assert!(matches!(
+        harness.mock.lock().accounts.last(),
+        Some(AccountCommand::Create { provider, label, .. })
+            if provider == "claude-code" && label == "work"
+    ));
+    let create = harness.account_request();
+    let mut created = account();
+    created.provider = "claude-code".into();
+    created.status = AccountStatus::AuthRequired;
+    harness.mock.ack(
+        &create,
+        AckResult {
+            account: Some(created.clone()),
+            ..AckResult::default()
+        },
+    );
+    harness.tick();
+    assert_eq!(harness.rt.state.onboarding.account, Some(created));
+    let command =
+        crate::shell::onboarding::login_command(&harness.rt.state).expect("login command");
+    assert!(command.starts_with("CLAUDE_CONFIG_DIR="), "{command}");
+    assert!(
+        command.contains("/acct-1/config claude auth login"),
+        "{command}"
+    );
+    assert!(
+        harness.texts().contains("Run this command in Terminal"),
+        "{}",
+        harness.texts()
+    );
+    harness.click("onboarding-account-check");
+    assert!(matches!(
+        harness.mock.lock().accounts.last(),
+        Some(AccountCommand::Check { account_id, .. }) if account_id == "acct-1"
+    ));
+    let check = harness.account_request();
+    let mut checked = account();
+    checked.provider = "claude-code".into();
+    harness.mock.ack(
+        &check,
+        AckResult {
+            account: Some(checked),
+            ..AckResult::default()
+        },
+    );
+    harness.tick();
+    assert!(matches!(
+        harness.mock.lock().accounts.last(),
+        Some(AccountCommand::Models { account_id, refresh: true, .. }) if account_id == "acct-1"
+    ));
+    let models = harness.account_request();
+    harness.mock.ack(
+        &models,
+        AckResult {
+            account_models: Some(AccountModelPage {
+                account_id: "acct-1".into(),
+                refreshed: true,
+                items: vec![AccountModel {
+                    model_id: "model-a".into(),
+                    source: "discovered".into(),
+                    fetched_ms: 1,
+                    entitlement: "unknown".into(),
+                    billing_note: None,
+                }],
+                next_after: None,
+            }),
+            ..AckResult::default()
+        },
+    );
+    harness.tick();
+    assert_eq!(harness.rt.state.onboarding.model.text, "model-a");
+    harness
+}
+
+#[test]
+fn m3_first_run_onboarding_sign_in_is_provider_metadata_driven() {
+    let harness = ready_onboarding_form();
+    assert_eq!(harness.rt.state.onboarding.provider.text, "claude-code");
+    assert_eq!(
+        harness
+            .rt
+            .state
+            .onboarding
+            .account
+            .as_ref()
+            .map(|account| account.status),
+        Some(AccountStatus::Ready)
+    );
+    assert_eq!(
+        harness
+            .rt
+            .state
+            .onboarding
+            .models
+            .iter()
+            .map(|model| model.model_id.as_str())
+            .collect::<Vec<_>>(),
+        vec!["model-a"]
+    );
+    assert!(harness.texts().contains("model-a"));
+    assert!(harness.texts().contains("entitlement stays unknown"));
+}
+
+#[test]
+fn m3_first_run_onboarding_creates_leader_group_and_first_thread_in_order() {
+    let mut harness = ready_onboarding_form();
+    harness.rt.update(|s, _| {
+        s.onboarding.leader_name.replace_text("Planner".to_owned());
+    });
+    scroll_onboarding(&mut harness);
+    harness.click("onboarding-finish");
+    assert!(matches!(
+        harness.mock.lock().threads.last(),
+        Some(ThreadCommand::ProjectCreate { title, .. }) if title == "Solo project"
+    ));
+    let project_rid = harness.thread_request();
+    harness.mock.ack(
+        &project_rid,
+        AckResult {
+            project: Some(project("p-new", "Solo project")),
+            ..AckResult::default()
+        },
+    );
+    harness.tick();
+    assert!(matches!(
+        harness.mock.lock().leaders.last(),
+        Some(LeaderCommand::Set {
+            project_id,
+            name,
+            provider,
+            account_id: Some(account_id),
+            default_model: Some(model),
+            ..
+        }) if project_id == "p-new"
+            && name == "Planner"
+            && provider == "claude-code"
+            && account_id == "acct-1"
+            && model == "model-a"
+    ));
+    let leader_rid = harness.leader_request();
+    let mut leader = leader();
+    leader.bot.provider = "claude-code".into();
+    harness.mock.ack(
+        &leader_rid,
+        AckResult {
+            leader: Some(LeaderAnswer {
+                project_id: "p-new".into(),
+                leader: Some(leader),
+            }),
+            ..AckResult::default()
+        },
+    );
+    harness.tick();
+    let sent = harness.mock.lock().threads.clone();
+    assert!(
+        matches!(
+            sent.last(),
+            Some(ThreadCommand::GroupCreate { project_id: Some(project_id), title, .. })
+                if project_id == "p-new" && !title.is_empty()
+        ),
+        "sent={sent:?} onboarding={:?}",
+        harness.rt.state.onboarding
+    );
+    let group_rid = harness.thread_request();
+    let mut group = group();
+    group.group_id = "g-new".into();
+    harness.mock.ack(
+        &group_rid,
+        AckResult {
+            group: Some(group),
+            project_id: Some("p-new".into()),
+            ..AckResult::default()
+        },
+    );
+    harness.tick();
+    assert!(matches!(
+        harness.mock.lock().threads.last(),
+        Some(ThreadCommand::Create { group_id, title, parent_id: None, .. })
+            if group_id == "g-new" && title == "First conversation"
+    ));
+    let thread_rid = harness.thread_request();
+    let mut thread = summary("t-new", "First conversation");
+    thread.group_id = "g-new".into();
+    harness.mock.ack(
+        &thread_rid,
+        AckResult {
+            thread: Some(thread),
+            ..AckResult::default()
+        },
+    );
+    harness.tick();
+    assert_eq!(harness.rt.state.phase, crate::shell::state::Phase::Ready);
+    assert_eq!(harness.rt.state.ws.project.as_deref(), Some("p-new"));
+    assert_eq!(harness.rt.state.ws.open_thread_id(), Some("t-new"));
 }

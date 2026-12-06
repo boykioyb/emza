@@ -81,6 +81,8 @@ fn package() -> PackageSummary {
         package_type: Some("provider".into()),
         provider_name: Some("mock".into()),
         needs_account: Some(false),
+        login_env: None,
+        login_command: None,
     }
 }
 

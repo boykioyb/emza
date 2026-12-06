@@ -45,6 +45,8 @@ const TOP_KEYS: &[&str] = &[
     "type",
     "provider_name",
     "account",
+    "login_env",
+    "login_command",
     "channels",
     "entrypoint",
     "description",
@@ -290,6 +292,11 @@ pub struct Manifest {
     /// The default is `true`: a manifest that says nothing is fail-closed. Only a double such as the
     /// mock may declare `account = "none"`.
     pub needs_account: bool,
+    /// Environment variable the user points at the account profile for manual sign-in.
+    /// Not injected by this declaration itself; it is display metadata for onboarding.
+    pub login_env: Option<String>,
+    /// Provider sign-in command as simple argv words, without shell expansion or operators.
+    pub login_command: Option<String>,
     pub channels: BTreeSet<Channel>,
     /// Relative path inside the package; listed in `files`.
     pub entrypoint: String,
@@ -409,6 +416,15 @@ pub fn parse_manifest(input: &[u8], host_sdk: u32) -> Result<ParsedManifest, Man
         Some(_) => return Err(invalid("account", "must be a string")),
     };
 
+    let login_env = parse_login_env(&table)?;
+    let login_command = parse_login_command(&table)?;
+    if login_env.is_some() != login_command.is_some() {
+        return Err(invalid(
+            "login_command",
+            "`login_env` and `login_command` must appear together",
+        ));
+    }
+
     let channels = parse_channels(&table)?;
 
     let entrypoint = required_str(&table, "entrypoint", "entrypoint")?;
@@ -432,6 +448,8 @@ pub fn parse_manifest(input: &[u8], host_sdk: u32) -> Result<ParsedManifest, Man
             package_type,
             provider_name,
             needs_account,
+            login_env,
+            login_command,
             channels,
             entrypoint: entrypoint.to_owned(),
             description,
@@ -550,6 +568,45 @@ fn parse_sdk(text: &str, host_sdk: u32) -> Result<VersionReq, ManifestError> {
         });
     }
     Ok(req)
+}
+
+fn parse_login_env(table: &Table) -> Result<Option<String>, ManifestError> {
+    let Some(value) = table.get("login_env") else {
+        return Ok(None);
+    };
+    let Value::String(name) = value else {
+        return Err(invalid("login_env", "must be a string"));
+    };
+    match name.as_str() {
+        "CLAUDE_CONFIG_DIR" | "CODEX_HOME" => Ok(Some(name.clone())),
+        _ => Err(invalid(
+            "login_env",
+            "must be a profile variable the host may inject",
+        )),
+    }
+}
+
+fn parse_login_command(table: &Table) -> Result<Option<String>, ManifestError> {
+    let Some(value) = table.get("login_command") else {
+        return Ok(None);
+    };
+    let Value::String(command) = value else {
+        return Err(invalid("login_command", "must be a string"));
+    };
+    let valid = !command.is_empty()
+        && command.len() <= 256
+        && command.split_whitespace().count() >= 2
+        && command
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, ' ' | '-' | '_' | '.' | '/'));
+    if valid {
+        Ok(Some(command.clone()))
+    } else {
+        Err(invalid(
+            "login_command",
+            "must be simple argv words without shell operators",
+        ))
+    }
 }
 
 fn parse_channels(table: &Table) -> Result<BTreeSet<Channel>, ManifestError> {
@@ -868,6 +925,39 @@ apply_mode = "next_run"
             parsed.warnings,
             vec![ManifestWarning::UnknownKey("extra".into())]
         );
+    }
+
+    #[test]
+    fn login_metadata_parses_only_as_one_safe_pair() {
+        let base = valid().replace(
+            "channels = [\"dev\", \"test\"]",
+            "login_env = \"CLAUDE_CONFIG_DIR\"\nlogin_command = \"claude auth login\"\nchannels = [\"dev\", \"test\"]",
+        );
+        let parsed = parse_manifest(base.as_bytes(), 1).expect("valid login metadata");
+        assert_eq!(
+            parsed.manifest.login_env.as_deref(),
+            Some("CLAUDE_CONFIG_DIR")
+        );
+        assert_eq!(
+            parsed.manifest.login_command.as_deref(),
+            Some("claude auth login")
+        );
+
+        for replacement in [
+            "login_env = \"HOME\"",
+            "login_command = \"claude auth login\"",
+            "login_env = \"CLAUDE_CONFIG_DIR\"\nlogin_command = \"claude auth login; rm -rf /\"",
+        ] {
+            let text = valid().replace(
+                "channels = [\"dev\", \"test\"]",
+                &format!("{replacement}\nchannels = [\"dev\", \"test\"]"),
+            );
+            assert_eq!(
+                parse_manifest(text.as_bytes(), 1).unwrap_err().code(),
+                "manifest_invalid_field",
+                "{replacement}"
+            );
+        }
     }
 
     #[test]

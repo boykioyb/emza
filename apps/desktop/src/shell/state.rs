@@ -95,6 +95,35 @@ impl Default for Accounts {
     }
 }
 
+/// First-run onboarding (M3-T24): account sign-in, model choice and the solo Leader before the
+/// first project/thread exist. The daemon remains authoritative; the form never fabricates a
+/// provider, account status, model, or login command.
+#[derive(Debug, Default)]
+pub struct Onboarding {
+    /// Provider name selected from the daemon's package metadata.
+    pub provider: TextEdit,
+    /// User-entered account label.
+    pub account_label: TextEdit,
+    /// Account created for this onboarding, exactly as the daemon echoed it.
+    pub account: Option<AccountSummary>,
+    /// Model snapshot reported for that account; empty means the provider reported none.
+    pub models: Vec<AccountModel>,
+    /// A model refresh completed for `account` (even when the answer was empty).
+    pub models_loaded: bool,
+    /// Chosen or user-entered default model.
+    pub model: TextEdit,
+    /// User-entered solo Leader name.
+    pub leader_name: TextEdit,
+    /// A create/check/model/project/Leader/group/thread request is in flight.
+    pub busy: bool,
+    /// Catalog key of a safe typed error.
+    pub error: Option<&'static str>,
+    /// Titles captured when the final button was pressed.
+    pub project_title: String,
+    pub group_title: String,
+    pub thread_title: String,
+}
+
 /// Editable solo-bot configuration of the project on screen. The daemon is authoritative; empty form fields
 /// are shown only after it explicitly says there is no configured bot, never as a fabricated one.
 #[derive(Debug)]
@@ -174,6 +203,8 @@ pub struct State {
     pub times_minute: i64,
     /// Accounts shown on the Settings screen (M3-T23).
     pub accounts: Accounts,
+    /// First-run setup shown when the daemon has projects but no project exists yet (M3-T24).
+    pub onboarding: Onboarding,
     /// Solo bot configuration of the project on screen (M3-T25).
     pub leader_config: LeaderConfig,
     /// T22: the Settings screen is the current route of the content panel (instead of the
@@ -215,6 +246,7 @@ impl State {
             toast: None,
             times_minute: 0,
             accounts: Accounts::default(),
+            onboarding: Onboarding::default(),
             leader_config: LeaderConfig::default(),
             settings_open: false,
             settings_return: None,

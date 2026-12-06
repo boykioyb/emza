@@ -5,6 +5,7 @@
 pub mod actions;
 pub mod header;
 pub mod layout;
+pub mod onboarding;
 pub mod palette;
 pub mod prefs;
 pub mod settings;

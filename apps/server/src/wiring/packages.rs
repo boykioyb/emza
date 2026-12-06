@@ -221,6 +221,15 @@ impl SeedDir {
             file.write_all(bytes).map_err(io)
         };
         write(emza_plugin_host::package::MANIFEST_FILE, manifest, 0o600)?;
+        if let Some(parent) = Path::new(file).parent()
+            && parent != Path::new("")
+        {
+            DirBuilder::new()
+                .recursive(true)
+                .mode(0o700)
+                .create(dir.0.join(parent))
+                .map_err(io)?;
+        }
         write(file, binary, 0o700)?;
         Ok(dir)
     }
@@ -258,7 +267,7 @@ fn seed_one(
         .map_err(|_| unusable("built-in provider package manifest is invalid"))?;
     let id = template.id.to_string();
     let file = template.entrypoint.clone();
-    if file.contains('/') || source.built_in.manifest.matches(PLACEHOLDER_SHA256).count() != 1 {
+    if source.built_in.manifest.matches(PLACEHOLDER_SHA256).count() != 1 {
         return Err(unusable("built-in provider package manifest is invalid"));
     }
     let missing = || unusable("built-in provider package binary is missing");
@@ -643,6 +652,12 @@ fn summary(record: &PackageRecord, store: Option<&PackageStore>) -> PackageSumma
             .as_ref()
             .and_then(|manifest| manifest.provider_name.clone()),
         needs_account: manifest.as_ref().map(|manifest| manifest.needs_account),
+        login_env: manifest
+            .as_ref()
+            .and_then(|manifest| manifest.login_env.clone()),
+        login_command: manifest
+            .as_ref()
+            .and_then(|manifest| manifest.login_command.clone()),
     }
 }
 
@@ -726,10 +741,10 @@ impl Wiring {
                     .service(&mut self.repository_mut())?
                     .install(path, Origin::User, audit)
                     .map_err(fail)?;
-                Ok(PackageResult::One(summary(
+                Ok(PackageResult::One(Box::new(summary(
                     &record,
                     self.packages.store().ok(),
-                )))
+                ))))
             }
             PackageCommand::Enable {
                 package_id, grant, ..
@@ -747,10 +762,10 @@ impl Wiring {
                 {
                     register_settings(&mut self.settings, &manifest);
                 }
-                Ok(PackageResult::One(summary(
+                Ok(PackageResult::One(Box::new(summary(
                     &record,
                     self.packages.store().ok(),
-                )))
+                ))))
             }
             PackageCommand::Disable { package_id, .. } => {
                 valid_id(package_id)?;
@@ -761,10 +776,10 @@ impl Wiring {
                     .map_err(fail)?;
                 // The declarations go; the values stay (orphans), and `get_effective` answers `setting_unknown`.
                 self.settings.unregister_namespace(package_id);
-                Ok(PackageResult::One(summary(
+                Ok(PackageResult::One(Box::new(summary(
                     &record,
                     self.packages.store().ok(),
-                )))
+                ))))
             }
             PackageCommand::Uninstall { package_id, .. } => {
                 valid_id(package_id)?;

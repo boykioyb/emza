@@ -480,7 +480,7 @@ impl Conn {
                 Ok(ack(items, next_after))
             }
             PackageResult::One(package) => Ok(AckResult {
-                package: Some(package),
+                package: Some(*package),
                 ..AckResult::default()
             }),
             PackageResult::Removed(id) => Ok(AckResult {

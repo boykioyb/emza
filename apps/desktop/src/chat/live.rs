@@ -135,6 +135,14 @@ enum Pending {
     AccountModels { account: String },
     /// Remove one account with compare-and-swap.
     AccountRemove { account: String },
+    /// First-run onboarding: create the solo project.
+    OnboardingProject,
+    /// First-run onboarding: create its solo Leader in `project`.
+    OnboardingLeader { project: String },
+    /// First-run onboarding: create the first group in `project`.
+    OnboardingGroup { project: String },
+    /// First-run onboarding: create the first thread of `group`.
+    OnboardingThread { project: String, group: String },
     /// `project.create` of the dialog submit `ticket`.
     CreateProject { ticket: u64 },
     /// `project.rename` of the dialog submit `ticket`.
@@ -760,6 +768,13 @@ impl Live {
                         }
                         s.accounts.error = Some("error.run.disconnected");
                     }
+                    Pending::OnboardingProject
+                    | Pending::OnboardingLeader { .. }
+                    | Pending::OnboardingGroup { .. }
+                    | Pending::OnboardingThread { .. } => {
+                        s.onboarding.busy = false;
+                        s.onboarding.error = Some("error.run.disconnected");
+                    }
                     Pending::Start { thread, run } => {
                         if let Some(chat) =
                             chat_in(&self.shown, &mut s.chat, &mut self.parked, &thread)
@@ -943,19 +958,43 @@ impl Live {
                 s.accounts.busy = false;
                 match result.account {
                     Some(account) => {
+                        if s.phase == Phase::Empty && s.onboarding.busy {
+                            s.onboarding.account = Some(account.clone());
+                            s.onboarding.busy = false;
+                            s.onboarding.error = None;
+                        }
                         s.accounts.items.retain(|item| item.id != account.id);
                         s.accounts.items.push(account);
                         s.accounts.items.sort_by(|a, b| a.id.cmp(&b.id));
                         s.accounts.label.clear();
                         s.accounts.error = None;
                     }
-                    None => s.accounts.error = Some(PROTOCOL),
+                    None => {
+                        s.accounts.error = Some(PROTOCOL);
+                        if s.phase == Phase::Empty {
+                            s.onboarding.busy = false;
+                            s.onboarding.error = Some(PROTOCOL);
+                        }
+                    }
                 }
             }
             Pending::AccountCheck { account } => {
                 s.accounts.busy = false;
+                let mut refresh = None;
                 match result.account {
                     Some(checked) if checked.id == account => {
+                        if s.phase == Phase::Empty
+                            && s.onboarding
+                                .account
+                                .as_ref()
+                                .is_some_and(|current| current.id == checked.id)
+                        {
+                            refresh = (checked.status == emza_protocol::AccountStatus::Ready)
+                                .then(|| checked.id.clone());
+                            s.onboarding.account = Some(checked.clone());
+                            s.onboarding.busy = false;
+                            s.onboarding.error = None;
+                        }
                         if let Some(item) =
                             s.accounts.items.iter_mut().find(|item| item.id == account)
                         {
@@ -963,7 +1002,18 @@ impl Live {
                         }
                         s.accounts.error = None;
                     }
-                    _ => s.accounts.error = Some(PROTOCOL),
+                    _ => {
+                        s.accounts.error = Some(PROTOCOL);
+                        if s.phase == Phase::Empty {
+                            s.onboarding.busy = false;
+                            s.onboarding.error = Some(PROTOCOL);
+                        }
+                    }
+                }
+                if let Some(account) = refresh
+                    && self.account_models_refresh(&account)
+                {
+                    s.onboarding.busy = true;
                 }
             }
             Pending::AccountModels { account } => {
@@ -972,10 +1022,32 @@ impl Live {
                 }
                 match result.account_models {
                     Some(page) => {
+                        if s.phase == Phase::Empty
+                            && s.onboarding
+                                .account
+                                .as_ref()
+                                .is_some_and(|current| current.id == account)
+                        {
+                            if s.onboarding.model.text.trim().is_empty()
+                                && let Some(first) = page.items.first()
+                            {
+                                s.onboarding.model.replace_text(first.model_id.clone());
+                            }
+                            s.onboarding.models = page.items.clone();
+                            s.onboarding.models_loaded = true;
+                            s.onboarding.busy = false;
+                            s.onboarding.error = None;
+                        }
                         s.accounts.models.insert(account, page.items);
                         s.accounts.error = None;
                     }
-                    None => s.accounts.error = Some(PROTOCOL),
+                    None => {
+                        s.accounts.error = Some(PROTOCOL);
+                        if s.phase == Phase::Empty {
+                            s.onboarding.busy = false;
+                            s.onboarding.error = Some(PROTOCOL);
+                        }
+                    }
                 }
             }
             Pending::AccountRemove { account } => {
@@ -987,6 +1059,80 @@ impl Live {
                     s.accounts.error = Some(PROTOCOL);
                 }
             }
+            Pending::OnboardingProject => match result.project {
+                Some(project) => {
+                    s.ws.add_project(&project);
+                    let project_id = project.project_id.clone();
+                    let set = LeaderSet {
+                        name: s.onboarding.leader_name.text.trim().to_owned(),
+                        provider: s.onboarding.provider.text.trim().to_owned(),
+                        account_id: s
+                            .onboarding
+                            .account
+                            .as_ref()
+                            .map(|account| account.id.clone()),
+                        default_model: (!s.onboarding.model.text.trim().is_empty())
+                            .then(|| s.onboarding.model.text.trim().to_owned()),
+                        avatar_key: None,
+                        expected_bot_version: None,
+                    };
+                    if !self.onboarding_leader(&project_id, set) {
+                        s.onboarding.busy = false;
+                        s.onboarding.error = Some("error.run.disconnected");
+                    }
+                }
+                None => {
+                    s.onboarding.busy = false;
+                    s.onboarding.error = Some(PROTOCOL);
+                }
+            },
+            Pending::OnboardingLeader { project } => {
+                match result.leader.and_then(|answer| answer.leader) {
+                    Some(leader) => {
+                        self.leaders.insert(project.clone(), Some(leader));
+                        let title = s.onboarding.group_title.clone();
+                        if !self.onboarding_group(&project, &title) {
+                            s.onboarding.busy = false;
+                            s.onboarding.error = Some("error.run.disconnected");
+                        }
+                    }
+                    None => {
+                        s.onboarding.busy = false;
+                        s.onboarding.error = Some(PROTOCOL);
+                    }
+                }
+            }
+            Pending::OnboardingGroup { project } => match result.group {
+                Some(group) => {
+                    s.ws.add_group_to(Some(&project), &group);
+                    let group_id = group.group_id.clone();
+                    let title = s.onboarding.thread_title.clone();
+                    if !self.onboarding_thread(&project, &group_id, &title) {
+                        s.onboarding.busy = false;
+                        s.onboarding.error = Some("error.run.disconnected");
+                    }
+                }
+                None => {
+                    s.onboarding.busy = false;
+                    s.onboarding.error = Some(PROTOCOL);
+                }
+            },
+            Pending::OnboardingThread { project, .. } => match result.thread {
+                Some(thread) => {
+                    let thread_id = thread.thread_id.clone();
+                    s.ws.add_created(&thread);
+                    s.ws.select_project(&project);
+                    s.ws.open_thread(&thread_id);
+                    s.phase = Phase::Ready;
+                    s.onboarding.busy = false;
+                    s.onboarding.error = None;
+                    s.sync_prefs();
+                }
+                None => {
+                    s.onboarding.busy = false;
+                    s.onboarding.error = Some(PROTOCOL);
+                }
+            },
             Pending::Groups { project } => self.groups_page(s, project, result),
             Pending::RenameProject { ticket } => match result.project {
                 Some(project) => {
@@ -1170,16 +1316,38 @@ impl Live {
                 if s.accounts.models_busy.as_deref() == Some(account.as_str()) {
                     s.accounts.models_busy = None;
                 }
-                s.accounts.error = Some(account_error_key(error));
+                let key = account_error_key(error);
+                s.accounts.error = Some(key);
+                if s.phase == Phase::Empty {
+                    s.onboarding.busy = false;
+                    s.onboarding.error = Some(key);
+                }
             }
             Pending::AccountCreate
             | Pending::AccountCheck { .. }
             | Pending::AccountRemove { .. } => {
                 s.accounts.busy = false;
-                s.accounts.error = Some(account_error_key(error));
+                let key = account_error_key(error);
+                s.accounts.error = Some(key);
+                if s.phase == Phase::Empty {
+                    s.onboarding.busy = false;
+                    s.onboarding.error = Some(key);
+                }
                 if error.code == emza_protocol::account_error::CONFLICT {
                     s.accounts.load = Load::Idle;
                 }
+            }
+            Pending::OnboardingProject => {
+                s.onboarding.busy = false;
+                s.onboarding.error = Some(project_refusal(error));
+            }
+            Pending::OnboardingLeader { .. } => {
+                s.onboarding.busy = false;
+                s.onboarding.error = Some(leader_error_key(error));
+            }
+            Pending::OnboardingGroup { .. } | Pending::OnboardingThread { .. } => {
+                s.onboarding.busy = false;
+                s.onboarding.error = Some(refusal_text(error));
             }
             Pending::Projects if self.stale_cursor(error, self.project_pages) => {
                 // A later page was refused as stale: list again from the first.
@@ -1330,7 +1498,9 @@ impl Live {
     /// Loads the first bounded page of accounts when Settings is open. Reconnect resets it to idle,
     /// so it is asked again rather than shown as fresh stale data.
     fn accounts_probe(&mut self, s: &mut State) {
-        if !s.settings_open || s.connection != Some(Connection::Connected) {
+        if !(s.settings_open || s.phase == Phase::Empty)
+            || s.connection != Some(Connection::Connected)
+        {
             return;
         }
         if s.accounts.load != Load::Idle
@@ -1445,6 +1615,67 @@ impl Live {
         true
     }
 
+    /// First-run onboarding: creates the solo project that the rest of the chain then fills.
+    pub(crate) fn onboarding_create_project(&mut self, title: &str) -> bool {
+        let Some(rid) = self
+            .client()
+            .and_then(|client| client.create_project(title).ok())
+        else {
+            return false;
+        };
+        self.pending.insert(rid, Pending::OnboardingProject);
+        true
+    }
+
+    fn onboarding_leader(&mut self, project: &str, set: LeaderSet) -> bool {
+        let Some(rid) = self
+            .client()
+            .and_then(|client| client.leader_set(project, &set).ok())
+        else {
+            return false;
+        };
+        self.pending.insert(
+            rid,
+            Pending::OnboardingLeader {
+                project: project.to_owned(),
+            },
+        );
+        true
+    }
+
+    fn onboarding_group(&mut self, project: &str, title: &str) -> bool {
+        let Some(rid) = self
+            .client()
+            .and_then(|client| client.create_group_in(project, title).ok())
+        else {
+            return false;
+        };
+        self.pending.insert(
+            rid,
+            Pending::OnboardingGroup {
+                project: project.to_owned(),
+            },
+        );
+        true
+    }
+
+    fn onboarding_thread(&mut self, project: &str, group: &str, title: &str) -> bool {
+        let Some(rid) = self
+            .client()
+            .and_then(|client| client.create_thread_in(group, None, title).ok())
+        else {
+            return false;
+        };
+        self.pending.insert(
+            rid,
+            Pending::OnboardingThread {
+                project: project.to_owned(),
+                group: group.to_owned(),
+            },
+        );
+        true
+    }
+
     /// Asks for the solo Leader of the project on screen once per fresh answer cycle. Missing or
     /// refused data stays unknown; the UI must not invent the historical "Leader" name.
     fn leader_probe(&mut self, s: &mut State) {
@@ -1511,6 +1742,13 @@ impl Live {
             }
             return;
         }
+        // A project-aware daemon with no projects has nothing whose groups could be listed: the
+        // first-run screen is the product surface, and it needs account/package metadata instead.
+        if s.ws.projects_load == Load::Loaded && s.phase == Phase::Empty && s.ws.project.is_none() {
+            s.phase = Phase::Empty;
+            self.accounts_probe(s);
+            return;
+        }
         let waiting = self
             .pending
             .values()
@@ -1560,9 +1798,10 @@ impl Live {
         self.cursor_retried = false;
         let prefer = s.prefs.last_project.clone();
         s.ws.set_projects(&self.projects, prefer.as_deref());
-        // A daemon with projects lists at least its default one; none listed is read as none.
+        // Contract 11 answers the empty list explicitly: this is first-run onboarding, not an
+        // old daemon (an old daemon refuses `project.list` instead).
         if s.ws.projects.is_empty() {
-            s.ws.projects_load = Load::Failed(OLD_DAEMON_PROJECTS);
+            s.phase = Phase::Empty;
         }
     }
 

@@ -181,6 +181,13 @@ pub struct PackageSummary {
     /// Whether the provider requires an account reference before running. Absent means unknown.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub needs_account: Option<bool>,
+    /// Profile environment variable used in the provider's manual sign-in command. Display metadata only;
+    /// absent means the package does not say and the client must not invent one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub login_env: Option<String>,
+    /// Manual sign-in command as simple argv words, without the profile environment assignment.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub login_command: Option<String>,
 }
 
 /// A page of [`PackageSummary`] (`AckResult::packages`).
@@ -201,7 +208,7 @@ pub enum PackageResult {
         more: bool,
     },
     /// `package.install`, `package.enable`, `package.disable`.
-    One(PackageSummary),
+    One(Box<PackageSummary>),
     /// `package.uninstall`: the id that is gone.
     Removed(String),
 }
