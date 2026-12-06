@@ -1209,3 +1209,9 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 - Added a synthetic positive/negative self-test (`scripts/test-check-query-boundaries.sh`) and wired it into `scripts/ci-local.sh`.
 - Commands: `python3 scripts/check-query-boundaries.py` exit 0 (`QUERY-BOUNDARIES: PASS`); `scripts/test-check-query-boundaries.sh` exit 0 (`QUERY-BOUNDARIES-SELFTEST: PASS`); `bash -n scripts/ci-local.sh scripts/test-check-query-boundaries.sh` exit 0; `git diff --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings).
 - Not covered: method-by-method repository/gateway scope inventory, cross-scope behavior tests, proof that every list query is bounded, or full `scripts/exit-gate-m2.sh`; G5 remains partial.
+
+## Attachment read pipelining and short-read handling (2026-12-04)
+**SUBMITTED**. Backend/test-provider change; no UI or wire contract change.
+- The mock provider now keeps up to eight 32 KiB attachment reads in flight instead of waiting for every chunk round-trip, bounded to 256 KiB of requested file data. The plugin host coalesces short `AttachmentSource` reads into contiguous chunks and answers end-of-file reads inside the declared file span without an extra source read.
+- This fixes the pre-existing Linux performance failure in `attachments::the_largest_file_is_read_without_waiting_a_poll_for_every_chunk` (about 3.5–3.7 s before, about 2.1 s after against a 3 s bound) and preserves short-read correctness.
+- Commands: `cargo test -p emza-providers-mock --locked` exit 0 (31 passed); `cargo test -p emza-plugin-host --locked` exit 0 (28 `mock_provider` tests passed); `cargo clippy -p emza-plugin-host -p emza-providers-mock --all-targets --locked -- -D warnings` exit 0; `LIBRARY_PATH=/home/ubuntu/repos/emza/target/syslib cargo test --workspace --locked --no-fail-fast` exit 0 (1249 passed, 0 failed, 5 ignored); `cargo fmt --all -- --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings).
