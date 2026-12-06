@@ -4,10 +4,10 @@
 use emza_protocol::{
     AccountCommand, AccountMode, AccountModel, AccountModelPage, AccountPage, AccountStatus,
     AccountSummary, AckResult, LeaderAnswer, LeaderBot, LeaderCommand, LeaderSummary, PackagePage,
-    PackageState, PackageSummary,
+    PackageState, PackageSummary, ProjectSummary, ThreadListKind,
 };
 
-use super::tests_composer::Harness;
+use super::tests_composer::{Harness, group, summary};
 
 fn account() -> AccountSummary {
     AccountSummary {
@@ -110,6 +110,88 @@ fn scroll_settings(harness: &mut Harness, amount: f32) {
     for _ in 0..12 {
         harness.rt.frame(super::tests_composer::FRAME);
     }
+}
+
+fn project(id: &str, title: &str) -> ProjectSummary {
+    ProjectSummary {
+        project_id: id.into(),
+        title: title.into(),
+        created_at: "2026-11-01T08:00:00Z".into(),
+        last_activity_at: "2026-12-01T08:00:00Z".into(),
+        group_count: 1,
+    }
+}
+
+fn ready_project() -> Harness {
+    let mut harness = Harness::loading_with_projects();
+    let projects = harness.thread_request();
+    harness.mock.ack(
+        &projects,
+        AckResult {
+            projects: Some(vec![project("p-1", "Project One")]),
+            ..AckResult::default()
+        },
+    );
+    harness.tick();
+    let groups = harness.thread_request();
+    let groups_answer = AckResult {
+        groups: Some(vec![group()]),
+        project_id: Some("p-1".into()),
+        ..AckResult::default()
+    };
+    harness.mock.ack(&groups, groups_answer);
+    harness.tick();
+    let roots = harness.thread_request();
+    harness.mock.ack(
+        &roots,
+        AckResult {
+            threads: Some(vec![summary("t-1", "Chat")]),
+            list_kind: Some(ThreadListKind::Roots),
+            ..AckResult::default()
+        },
+    );
+    harness.tick();
+    harness
+        .rt
+        .update(|s, tx| crate::workspace::nav::open_thread(s, tx, "t-1"));
+    harness.tick();
+    harness
+}
+
+#[test]
+fn m3_composer_identity_uses_only_daemon_leader_data() {
+    let mut harness = ready_project();
+    let leader_rid = harness.leader_request();
+    harness.mock.ack(
+        &leader_rid,
+        AckResult {
+            leader: Some(LeaderAnswer {
+                project_id: "p-1".into(),
+                leader: Some(leader()),
+            }),
+            ..AckResult::default()
+        },
+    );
+    harness.tick();
+    let accounts = harness.account_request();
+    assert!(matches!(
+        harness.mock.lock().accounts.last(),
+        Some(AccountCommand::List { .. })
+    ));
+    harness.mock.ack(
+        &accounts,
+        AckResult {
+            accounts: Some(AccountPage {
+                items: vec![account()],
+                next_after: None,
+            }),
+            ..AckResult::default()
+        },
+    );
+    harness.tick();
+    assert!(harness.element("composer-identity").is_some());
+    assert!(harness.texts().contains("mock · work · model-a"));
+    assert!(!harness.texts().contains("acct-1"));
 }
 
 #[test]

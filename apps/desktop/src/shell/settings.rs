@@ -181,6 +181,47 @@ fn setting_row(p: &Theme, key: &str, label: &'static str) -> El {
         )
 }
 
+fn account_detail(account: &emza_protocol::AccountSummary) -> String {
+    let status = account_status(account.status);
+    let Some(ms) = account.status_checked_ms else {
+        return status.to_owned();
+    };
+    format!(
+        "{} · {}",
+        status,
+        t_args(
+            "shell.settings.account.checked",
+            &[("at", &epoch_ms_rfc3339(ms))]
+        )
+    )
+}
+
+/// UTC epoch milliseconds as RFC 3339, without exposing a local path or provider detail.
+fn epoch_ms_rfc3339(ms: i64) -> String {
+    let seconds = ms.div_euclid(1_000);
+    let millis = ms.rem_euclid(1_000);
+    let days = seconds.div_euclid(86_400);
+    let second_of_day = seconds.rem_euclid(86_400);
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
+    let mut year = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = mp + if mp < 10 { 3 } else { -9 };
+    if month <= 2 {
+        year += 1;
+    }
+    format!(
+        "{year:04}-{month:02}-{day:02}T{:02}:{:02}:{:02}.{millis:03}Z",
+        second_of_day / 3_600,
+        (second_of_day / 60) % 60,
+        second_of_day % 60
+    )
+}
+
 fn account_status(status: emza_protocol::AccountStatus) -> &'static str {
     use emza_protocol::AccountStatus;
     match status {
@@ -405,7 +446,7 @@ fn account_row(s: &State, p: &Theme, account: &emza_protocol::AccountSummary) ->
                 .min_w(0.0)
                 .child(text(title).font(p.fonts().ui).color(p.text).truncate())
                 .child(
-                    text(account_status(account.status))
+                    text(account_detail(account))
                         .font(p.fonts().caption)
                         .color(p.text_secondary),
                 ),

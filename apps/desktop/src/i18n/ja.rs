@@ -80,6 +80,7 @@ const SHELL: Entries = &[
     ("shell.settings.provider.count.one", "{count}件のパッケージ"),
     ("shell.settings.provider.account_required", "アカウント必須"),
     ("shell.settings.provider.account_optional", "アカウント任意"),
+    ("shell.settings.account.checked", "{at} に確認"),
     ("shell.settings.account.models_refresh", "モデルを更新"),
     ("shell.settings.account.models_refreshing", "更新中…"),
     (
@@ -210,6 +211,10 @@ const CHAT: Entries = &[
     (
         "chat.composer.context.reason",
         "このプロバイダーはコンテキスト使用量を報告しません。",
+    ),
+    (
+        "chat.composer.identity",
+        "プロバイダー、アカウント、モデル: {identity}",
     ),
     ("chat.composer.context.name", "コンテキスト"),
     (

@@ -210,9 +210,16 @@ pub(crate) fn view(s: &State, chat: &Chat, theme: Theme, width: f32, connected: 
         .and_then(|id| s.ws.card(id))
         .map(|card| card.title.as_str());
     let placeholder = composer_placeholder(chat, title);
+    let identity = composer_identity(s);
     // Files dropped anywhere on the thread's screen go to its composer.
     crate::attach::ui::drop_target(
-        pane.child(super::composer::view(chat, &theme, connected, &placeholder)),
+        pane.child(super::composer::view(
+            chat,
+            &theme,
+            connected,
+            &placeholder,
+            identity.as_deref(),
+        )),
         &crate::attach::ui::Target::Thread,
     )
 }
@@ -249,7 +256,31 @@ fn padding(rows: &[Row], index: usize) -> (f32, f32) {
 
 /// What the empty composer field says: a thread with no message waits for its first one ("Send the first
 /// message to <thread>…"), a thread with messages is replied to ("Reply in thread…").
-pub(crate) fn composer_placeholder(chat: &Chat, title: Option<&str>) -> String {
+pub(crate) fn composer_identity(s: &State) -> Option<String> {
+    let live = s.live.as_ref()?;
+    let project = s.ws.project.as_deref()?;
+    let leader = live.leader_summary(project);
+    let provider = leader.map(|leader| leader.bot.provider.as_str());
+    let account = leader
+        .and_then(|leader| leader.account_id.as_deref())
+        .map(|account| {
+            s.accounts
+                .items
+                .iter()
+                .find(|item| item.id == account)
+                .map(|item| item.label.as_str())
+                .unwrap_or("Unknown")
+        });
+    let model = leader.and_then(|leader| leader.bot.default_model.as_deref());
+    Some(format!(
+        "{} · {} · {}",
+        provider.unwrap_or("Unknown"),
+        account.unwrap_or("Unknown"),
+        model.unwrap_or("Unknown")
+    ))
+}
+
+pub(super) fn composer_placeholder(chat: &Chat, title: Option<&str>) -> String {
     match (chat.runs.is_empty(), title) {
         (true, Some(title)) => t_args("chat.composer.placeholder.first_in", &[("title", title)]),
         (true, None) => t("chat.composer.placeholder.first").to_owned(),

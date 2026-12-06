@@ -89,6 +89,7 @@ pub(super) const KEYS: Entries = &[
         "shell.settings.provider.account_optional",
         "tài khoản tùy chọn",
     ),
+    ("shell.settings.account.checked", "đã kiểm tra {at}"),
     ("shell.settings.account.models_refresh", "Làm mới model"),
     ("shell.settings.account.models_refreshing", "Đang làm mới…"),
     (

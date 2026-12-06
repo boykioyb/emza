@@ -86,6 +86,7 @@ pub(super) const KEYS: Entries = &[
         "shell.settings.provider.account_optional",
         "account optional",
     ),
+    ("shell.settings.account.checked", "checked {at}"),
     ("shell.settings.account.models_refresh", "Refresh models"),
     ("shell.settings.account.models_refreshing", "Refreshing…"),
     ("shell.settings.account.models_empty", "No models reported"),

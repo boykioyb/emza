@@ -893,10 +893,17 @@ impl Live {
             Pending::Projects => self.projects_page(s, result),
             Pending::Leader { project } => {
                 let leader = result.leader.and_then(|answer| answer.leader);
+                let has_account = leader
+                    .as_ref()
+                    .and_then(|leader| leader.account_id.as_ref())
+                    .is_some();
                 self.leaders.insert(project.clone(), leader.clone());
                 if s.ws.project.as_deref() == Some(project.as_str()) {
                     s.leader_name = leader.as_ref().map(|leader| leader.bot.name.clone());
                     s.leader_config.fill(leader);
+                }
+                if has_account {
+                    self.accounts_identity_probe(s);
                 }
             }
             Pending::LeaderSet => {
@@ -1298,6 +1305,28 @@ impl Live {
         s.ws.has_projects().then(|| s.ws.project.clone()).flatten()
     }
 
+    /// Loads the bounded account page once a project Leader references an account, so the composer
+    /// identity can display the account label rather than a raw id. Unknown stays unknown when the
+    /// daemon has not answered.
+    fn accounts_identity_probe(&mut self, s: &mut State) {
+        if s.connection != Some(Connection::Connected)
+            || s.accounts.load != Load::Idle
+            || self
+                .pending
+                .values()
+                .any(|pending| matches!(pending, Pending::Accounts))
+        {
+            return;
+        }
+        if let Some(rid) = self
+            .client()
+            .and_then(|client| client.account_list(None, Some(100)).ok())
+        {
+            self.pending.insert(rid, Pending::Accounts);
+            s.accounts.load = Load::Loading;
+        }
+    }
+
     /// Loads the first bounded page of accounts when Settings is open. Reconnect resets it to idle,
     /// so it is asked again rather than shown as fresh stale data.
     fn accounts_probe(&mut self, s: &mut State) {
@@ -1331,6 +1360,13 @@ impl Live {
             self.pending.insert(rid, Pending::Packages);
             s.accounts.packages_load = Load::Loading;
         }
+    }
+
+    /// The last daemon answer for one project's solo Leader, when one exists. `None` covers both
+    /// an unanswered/absent Leader and a project the daemon has not answered about; callers must
+    /// show unknown rather than inventing provider data.
+    pub(crate) fn leader_summary(&self, project: &str) -> Option<&emza_protocol::LeaderSummary> {
+        self.leaders.get(project).and_then(Option::as_ref)
     }
 
     /// Saves the solo bot of the project on screen with the version last read.

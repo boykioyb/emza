@@ -119,6 +119,7 @@ fn m3_account_row_shows_reference_and_safe_status_only() {
     let all = text_of(&rt);
     assert!(all.contains("work · mock"), "{all}");
     assert!(all.contains("Sign-in required"), "{all}");
+    assert!(all.contains("2023-11-14T22:13:20.000Z"), "{all}");
     assert!(!all.contains("profile"), "{all}");
     assert!(!all.contains("/Users/"), "{all}");
 }
