@@ -167,3 +167,55 @@ fn count(flag: &str, text: &str) -> Result<u32, (u8, String)> {
         .filter(|n| *n > 0)
         .ok_or_else(|| (64, format!("{flag} needs a whole number above 0")))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn args(extra: &[&str]) -> Vec<String> {
+        let mut args = vec![
+            String::from("--socket"),
+            String::from("sock"),
+            String::from("--daemon"),
+            String::from("daemon"),
+        ];
+        args.extend(extra.iter().map(|value| String::from(*value)));
+        args
+    }
+
+    #[test]
+    fn default_thresholds_pass_the_stall_floor() {
+        assert!(matches!(parse(&args(&[])), Ok(Parsed::Run(_))));
+    }
+
+    #[test]
+    fn unsafe_thresholds_are_rejected_without_the_explicit_test_flag() {
+        let low = args(&["--poll-ms", "10", "--unresponsive-polls", "3"]);
+        let (code, message) = parse(&low).expect_err("low silent threshold must be rejected");
+        assert_eq!(code, 64);
+        assert!(message.contains("35 s"), "{message}");
+
+        let low = args(&[
+            "--poll-ms",
+            "10",
+            "--unresponsive-polls",
+            "3",
+            "--stall-ms",
+            "100",
+            "--unsafe-thresholds",
+        ]);
+        assert!(matches!(parse(&low), Ok(Parsed::Run(_))));
+    }
+
+    #[test]
+    fn malformed_numbers_and_unknown_flags_are_usage_errors() {
+        for extra in [
+            &["--poll-ms", "0"][..],
+            &["--max-crashes", "x"][..],
+            &["--unknown"][..],
+        ] {
+            let (code, _) = parse(&args(extra)).expect_err("invalid arguments must fail");
+            assert_eq!(code, 64);
+        }
+    }
+}
