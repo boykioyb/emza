@@ -14,6 +14,10 @@ emza-transport.workspace = true
 serde_json.workspace = true
 emza-runtime.workspace = true
 emza-plugin-host.workspace = true
+emza-storage.workspace = true
+emza-vault.workspace = true
+emza-application.workspace = true
+emza-domain.workspace = true
 
 [lints]
 workspace = true
