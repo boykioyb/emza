@@ -81,8 +81,8 @@ impl SeqTracker {
 // ---------------------------------------------------------------------------
 
 use emza_protocol::{
-    AccountCommand, Command, ErrorBody, EventEnvelope, LeaderCommand, Reply, ThreadCommand,
-    ThreadListKind, UNKNOWN_COMMAND_TYPE, error_code,
+    AccountCommand, AccountMode, Command, ErrorBody, EventEnvelope, LeaderCommand, Reply,
+    ThreadCommand, ThreadListKind, UNKNOWN_COMMAND_TYPE, error_code,
 };
 use std::collections::{BTreeMap, VecDeque};
 
@@ -1053,6 +1053,106 @@ impl<T: Transport> Client<T> {
             })
             .map(|()| rid)
             .map_err(|_| ClientError::Disconnected)
+    }
+
+    fn send_account(
+        &mut self,
+        build: impl FnOnce(String) -> AccountCommand,
+    ) -> Result<String, ClientError> {
+        if !matches!(self.state, ConnectionState::Connected) {
+            return Err(ClientError::Disconnected);
+        }
+        let rid = self.request_id();
+        self.transport
+            .send_account(build(rid.clone()))
+            .map(|()| rid)
+            .map_err(|_| ClientError::Disconnected)
+    }
+
+    /// Creates an account reference over the live connection. The ack is read from
+    /// [`Client::take_replies`].
+    pub fn account_create(
+        &mut self,
+        provider: &str,
+        label: &str,
+        mode: AccountMode,
+    ) -> Result<String, ClientError> {
+        self.send_account(|rid| AccountCommand::Create {
+            request_id: rid,
+            provider: provider.to_owned(),
+            label: label.to_owned(),
+            mode,
+        })
+    }
+
+    /// Rechecks one account over the live connection.
+    pub fn account_check(&mut self, account_id: &str) -> Result<String, ClientError> {
+        self.send_account(|rid| AccountCommand::Check {
+            request_id: rid,
+            account_id: account_id.to_owned(),
+        })
+    }
+
+    /// Removes one account record with compare-and-swap over the live connection.
+    pub fn account_remove(
+        &mut self,
+        account_id: &str,
+        expected_version: u64,
+    ) -> Result<String, ClientError> {
+        self.send_account(|rid| AccountCommand::Remove {
+            request_id: rid,
+            account_id: account_id.to_owned(),
+            expected_version,
+        })
+    }
+
+    /// One page of models of an account; `refresh` asks the provider again first.
+    pub fn account_models(
+        &mut self,
+        account_id: &str,
+        refresh: bool,
+        after: Option<&str>,
+        limit: Option<u32>,
+    ) -> Result<String, ClientError> {
+        self.send_account(|rid| AccountCommand::Models {
+            request_id: rid,
+            account_id: account_id.to_owned(),
+            refresh,
+            after: after.map(str::to_owned),
+            limit,
+        })
+    }
+
+    fn send_leader(
+        &mut self,
+        build: impl FnOnce(String) -> LeaderCommand,
+    ) -> Result<String, ClientError> {
+        if !matches!(self.state, ConnectionState::Connected) {
+            return Err(ClientError::Disconnected);
+        }
+        let rid = self.request_id();
+        self.transport
+            .send_leader(build(rid.clone()))
+            .map(|()| rid)
+            .map_err(|_| ClientError::Disconnected)
+    }
+
+    /// Creates or edits the solo Leader over the live connection.
+    pub fn leader_set(
+        &mut self,
+        project_id: &str,
+        set: &crate::LeaderSet,
+    ) -> Result<String, ClientError> {
+        self.send_leader(|rid| LeaderCommand::Set {
+            request_id: rid,
+            project_id: project_id.to_owned(),
+            name: set.name.clone(),
+            provider: set.provider.clone(),
+            account_id: set.account_id.clone(),
+            default_model: set.default_model.clone(),
+            avatar_key: set.avatar_key.clone(),
+            expected_bot_version: set.expected_bot_version,
+        })
     }
 
     /// Asks the daemon to interrupt `run_id`. Returns the `request_id`: an `error` reply with that

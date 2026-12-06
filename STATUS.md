@@ -1299,3 +1299,7 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 - Desktop live mode sends `leader.get` for the project on screen, caches the answered solo Leader by project, clears it on link loss/refusal, and stores no fabricated fallback name. Validation: `cargo check -p emza-desktop --locked` exit 0; secret scan and `git diff --check` exit 0.
 - Follow-up: live mode now uses the daemon-provided Leader name in bot bubbles, the thread leader row, and the empty-state hint; fixture mode keeps its fixture bot. Unknown stays `Unknown` when the daemon has not answered or no Leader exists. Validation: `cargo check -p emza-desktop --locked` exit 0.
 - Desktop regression evidence for the Leader-name rendering slice: `cargo test -p emza-desktop --locked --no-fail-fast` exit 0, 472 passed / 0 failed / 2 ignored.
+
+## M3 live-client account/Leader mutation helpers (2026-12-06)
+**SUBMITTED/PARTIAL**, not DONE: protocol/client plumbing only; desktop screens are still being implemented.
+- Added nonblocking live-client helpers for `account.create/check/remove/models` and `leader.set`; UDS wire-shape regression now covers all mutation commands. Validation: `cargo check -p emza-client --locked` exit 0; `cargo test -p emza-client --test uds --locked` exit 0 (6/6); secret scan and diff check exit 0.
