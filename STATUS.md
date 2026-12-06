@@ -1209,7 +1209,17 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 - Commands: `cargo test -p emza-storage --test settings --locked` exit 0 (5 passed); `cargo clippy -p emza-storage --test settings --locked -- -D warnings` exit 0; `cargo fmt --all -- --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings).
 - Not covered here: mid-transaction process kill, service apply modes, wire actor binding, queue bounds, UI inspector, or independent Security review; affected SET rows must not be treated as fully accepted until the run-2 gate evaluation maps this evidence.
 
-## Attachment read pipelining and short-read handling (2026-12-04)
+## Settings resolver and declaration tests (M2-R2-33 partial) (2026-12-04)
+**SUBMITTED**, partial test-phase evidence only. Storage/service/wire settings acceptance rows remain pending.
+- Added deterministic pure tests for the settings resolver and declarations: override precedence across the chain (including the implicit default), Membership over TeamInstance, `intersect` narrowing, `union_deny` union, lock behavior with inspector/reset data, rejection of security/spend `override`, secret-reference validation, invalid namespace/type/range/length, and the separate device dimension.
+- Commands: `cargo test -p emza-settings --locked` exit 0 (10 passed); `cargo clippy -p emza-settings --all-targets --locked -- -D warnings` exit 0; `cargo fmt --all -- --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings).
+- Not covered here: persisted CAS/rollback/audit behavior, service apply modes, wire commands, queue bounds, process-kill recovery, or independent Security review; affected SET rows must not be treated as fully accepted until the run-2 gate evaluation maps this evidence.
+
+## Supervisor policy unit tests (M2-R2-13 partial) (2026-12-04)
+**SUBMITTED**, partial test-phase evidence only. The process-level SUP acceptance matrix remains pending.
+- Added 11 deterministic unit tests for `emza-supervisor`: exit-code restart classification, exponential backoff with jitter/cap/reset, sliding crash-window breaker, never-bound/unresponsive/stall/start-timeout/provider-down/draining judgement, non-fatal unknown or unsupported health states, CLI threshold floor, `--unsafe-thresholds`, and malformed arguments.
+- Commands: `cargo test -p emza-supervisor --locked` exit 0 (11 passed); `cargo clippy -p emza-supervisor --all-targets --locked -- -D warnings` exit 0; `cargo fmt --all -- --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings).
+- Not covered here: process restart integration, SIGSTOP/SIGKILL cleanup, log-canary scan, same-name process safety, disk-full behavior, provider grandchild behavior, or end-to-end `scripts/supervisor-check.sh`; those SUP rows must remain NOT RUN/PARTIAL until separately evidenced.## Attachment read pipelining and short-read handling (2026-12-04)
 **SUBMITTED**. Backend/test-provider change; no UI or wire contract change.
 - The mock provider now keeps up to eight 32 KiB attachment reads in flight instead of waiting for every chunk round-trip, bounded to 256 KiB of requested file data. The plugin host coalesces short `AttachmentSource` reads into contiguous chunks and answers end-of-file reads inside the declared file span without an extra source read.
 - This fixes the pre-existing Linux performance failure in `attachments::the_largest_file_is_read_without_waiting_a_poll_for_every_chunk` (about 3.5–3.7 s before, about 2.1 s after against a 3 s bound) and preserves short-read correctness.

@@ -5,4 +5,4 @@
 - **Allowed deps:** none internal (the graph lists `application domain` as the ceiling; nothing is used yet). No external crates.
 - **Invariants:** `intersect` is never wider than any scope in effect; `union_deny` is the union; a lock pins the value (scopes above it are ignored); `security`/`spend` keys cannot use `merge = override`; `secret` keys take a reference only, never a value; a `device` key lives outside the chain.
 - **Not here:** storage (R2-21), service and wire (R2-22), UI.
-- **Tests:** none yet, by ADR-0028 (the test phase comes at the end of M2 run 2).
+- **Tests:** resolver/declaration unit tests cover the pure SET-01…SET-09 rules. Storage, service, wire and process-level settings acceptance remains R2-33 test-phase work.
