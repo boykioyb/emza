@@ -1351,6 +1351,7 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 **SUBMITTED/PARTIAL**, not DONE: plugin-host account environment evidence now has an explicit non-vacuity control for cross-profile contamination. This does not complete the full M3-T42 end-to-end sentinel scan or real Keychain validation.
 - The two-account isolation assertion is factored into a helper; a deliberately wrong account-A→profile-B mapping is spawned and the isolation scan is proven to reject it. Also retries the test-only script spawn around transient Linux ETXTBSY.
 - Commands: `cargo test -p emza-plugin-host --test account_env --locked` exit 0 (5/5).
+- Additional evidence remap in the same security slice: `cargo test -p emza-providers-claude-code --locked` exit 0; `cargo test -p emza-providers-codex --locked` exit 0; `LIBRARY_PATH=/home/ubuntu/repos/emza/target/syslib cargo test -p emza-desktop t14_f01_error_text_from_the_wire_is_never_shown --locked` exit 0 (1/1); `LIBRARY_PATH=/home/ubuntu/repos/emza/target/syslib cargo test -p emza-desktop failed_run_never_shows_the_wire_message_or_an_unknown_code --locked` exit 0 (1/1). These support checklist C5/C10/C11 at fake-binary/headless scope; they do not replace real-CLI validation.
 
 ## M2 run-2 checklist evidence remap (partial) (2026-12-04)
 **SUBMITTED**, documentation/evidence mapping only. This does not close the M2 gate.
