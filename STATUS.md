@@ -1347,3 +1347,7 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 **SUBMITTED/PARTIAL**, not DONE: UI actions are now covered through the persistent live-client transport against a scripted daemon, but this is still not the full real-daemon M3-T46 end-to-end gate.
 - Extended the desktop mock transport with account, assistant, and package command capture. New headless tests cover the initial account/package/assistant load, account check/create/two-step remove with exact wire commands and echo application, assistant save compare-and-swap fields, and typed conflict handling without rendering raw daemon error text.
 - Commands: `cargo test -p emza-desktop chat::tests_m3_settings --locked` exit 0 (3/3).
+
+## M3 account model refresh UI (2026-12-06)
+**SUBMITTED/PARTIAL**, not DONE: the Settings account row can now refresh provider-reported model snapshots over live transport and renders only the returned model id, entitlement text, and source. It does not yet provide a model picker in the composer/onboarding, and real-provider discovery remains `BLOCKED-USER`.
+- Commands: `cargo test -p emza-desktop chat::tests_m3_settings --locked` exit 0 (4/4); `cargo test -p emza-desktop shell::tests_m3_accounts --locked` exit 0 (5/5); `cargo test -p emza-desktop shell::tests_t22 --locked` exit 0 (12/12); `cargo test -p emza-desktop i18n --locked` exit 0 (3/3); `cargo check -p emza-desktop --locked` exit 0.

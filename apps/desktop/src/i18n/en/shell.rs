@@ -86,6 +86,9 @@ pub(super) const KEYS: Entries = &[
         "shell.settings.provider.account_optional",
         "account optional",
     ),
+    ("shell.settings.account.models_refresh", "Refresh models"),
+    ("shell.settings.account.models_refreshing", "Refreshing…"),
+    ("shell.settings.account.models_empty", "No models reported"),
     // Header: breadcrumb steps and the thread's tokens (shell.header)
     ("shell.header.go_to", "Go to {name}"),
     ("shell.header.inspector", "Inspector"),

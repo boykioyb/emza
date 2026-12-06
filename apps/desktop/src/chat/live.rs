@@ -131,6 +131,8 @@ enum Pending {
     AccountCreate,
     /// Recheck one account.
     AccountCheck { account: String },
+    /// Refresh the model snapshot of one account.
+    AccountModels { account: String },
     /// Remove one account with compare-and-swap.
     AccountRemove { account: String },
     /// `project.create` of the dialog submit `ticket`.
@@ -729,6 +731,7 @@ impl Live {
             s.accounts.load = Load::Idle;
             s.accounts.packages_load = Load::Idle;
             s.accounts.busy = false;
+            s.accounts.models_busy = None;
             s.leader_config = crate::shell::state::LeaderConfig::default();
             s.attach = Support::Unknown;
             // Replies to requests in flight are gone with the link: their outcome is unknown.
@@ -749,6 +752,12 @@ impl Live {
                     | Pending::AccountCheck { .. }
                     | Pending::AccountRemove { .. } => {
                         s.accounts.busy = false;
+                        s.accounts.error = Some("error.run.disconnected");
+                    }
+                    Pending::AccountModels { account } => {
+                        if s.accounts.models_busy.as_deref() == Some(account.as_str()) {
+                            s.accounts.models_busy = None;
+                        }
                         s.accounts.error = Some("error.run.disconnected");
                     }
                     Pending::Start { thread, run } => {
@@ -950,6 +959,18 @@ impl Live {
                     _ => s.accounts.error = Some(PROTOCOL),
                 }
             }
+            Pending::AccountModels { account } => {
+                if s.accounts.models_busy.as_deref() == Some(account.as_str()) {
+                    s.accounts.models_busy = None;
+                }
+                match result.account_models {
+                    Some(page) => {
+                        s.accounts.models.insert(account, page.items);
+                        s.accounts.error = None;
+                    }
+                    None => s.accounts.error = Some(PROTOCOL),
+                }
+            }
             Pending::AccountRemove { account } => {
                 s.accounts.busy = false;
                 if result.account_removed.as_deref() == Some(account.as_str()) {
@@ -1137,6 +1158,12 @@ impl Live {
             }
             Pending::Accounts => {
                 s.accounts.load = Load::Failed(account_error_key(error));
+            }
+            Pending::AccountModels { account } => {
+                if s.accounts.models_busy.as_deref() == Some(account.as_str()) {
+                    s.accounts.models_busy = None;
+                }
+                s.accounts.error = Some(account_error_key(error));
             }
             Pending::AccountCreate
             | Pending::AccountCheck { .. }
@@ -1342,6 +1369,23 @@ impl Live {
         self.pending.insert(
             rid,
             Pending::AccountCheck {
+                account: account.to_owned(),
+            },
+        );
+        true
+    }
+
+    /// Refreshes the model snapshot of one account from its provider.
+    pub(crate) fn account_models_refresh(&mut self, account: &str) -> bool {
+        let Some(rid) = self
+            .client()
+            .and_then(|client| client.account_models(account, true, None, Some(100)).ok())
+        else {
+            return false;
+        };
+        self.pending.insert(
+            rid,
+            Pending::AccountModels {
                 account: account.to_owned(),
             },
         );

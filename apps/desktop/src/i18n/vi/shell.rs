@@ -89,6 +89,12 @@ pub(super) const KEYS: Entries = &[
         "shell.settings.provider.account_optional",
         "tài khoản tùy chọn",
     ),
+    ("shell.settings.account.models_refresh", "Làm mới model"),
+    ("shell.settings.account.models_refreshing", "Đang làm mới…"),
+    (
+        "shell.settings.account.models_empty",
+        "Provider chưa báo model",
+    ),
     // Header: breadcrumb steps and the thread's tokens (shell.header)
     ("shell.header.go_to", "Đi tới {name}"),
     ("shell.header.inspector", "Inspector"),

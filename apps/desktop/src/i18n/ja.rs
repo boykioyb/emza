@@ -80,6 +80,12 @@ const SHELL: Entries = &[
     ("shell.settings.provider.count.one", "{count}件のパッケージ"),
     ("shell.settings.provider.account_required", "アカウント必須"),
     ("shell.settings.provider.account_optional", "アカウント任意"),
+    ("shell.settings.account.models_refresh", "モデルを更新"),
+    ("shell.settings.account.models_refreshing", "更新中…"),
+    (
+        "shell.settings.account.models_empty",
+        "モデルは報告されていません",
+    ),
     // Header
     ("shell.header.go_to", "{name}に移動"),
     ("shell.header.inspector", "インスペクター"),

@@ -2,9 +2,10 @@
 //! kept apart (`ui-conventions.md`). Commands the shell cannot execute itself go to `outbox`
 //! for the owning slice (T12 sidebar, T16 wiring) to drain.
 
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-use emza_protocol::{AccountSummary, LeaderSummary, PackageSummary};
+use emza_protocol::{AccountModel, AccountSummary, LeaderSummary, PackageSummary};
 use rune::TextEdit;
 
 /// Moved to `prefs` in T22 so the theme is saved with the other appearance choices.
@@ -66,6 +67,10 @@ pub struct Accounts {
     pub label: TextEdit,
     /// A create/check/remove request is in flight.
     pub busy: bool,
+    /// Discovered model snapshots by account id; missing means unknown/not loaded.
+    pub models: BTreeMap<String, Vec<AccountModel>>,
+    /// Account whose model refresh is in flight.
+    pub models_busy: Option<String>,
     /// Account whose remove button was pressed once; the second press confirms.
     pub confirm_remove: Option<String>,
     /// Catalog key of a safe typed error.
@@ -82,6 +87,8 @@ impl Default for Accounts {
             provider: TextEdit::new(""),
             label: TextEdit::new(""),
             busy: false,
+            models: BTreeMap::new(),
+            models_busy: None,
             confirm_remove: None,
             error: None,
         }

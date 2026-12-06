@@ -191,6 +191,48 @@ fn account_status(status: emza_protocol::AccountStatus) -> &'static str {
     }
 }
 
+fn account_model_rows(s: &State, p: &Theme, account: &emza_protocol::AccountSummary) -> Vec<El> {
+    let Some(models) = s.accounts.models.get(&account.id) else {
+        return Vec::new();
+    };
+    if models.is_empty() {
+        return vec![
+            row()
+                .key(format!("settings-account-models-empty-{}", account.id))
+                .w_full()
+                .px(space::XL)
+                .py(space::SM)
+                .child(
+                    text(t("shell.settings.account.models_empty"))
+                        .font(p.fonts().caption)
+                        .color(p.text_secondary),
+                ),
+        ];
+    }
+    models
+        .iter()
+        .map(|model| {
+            row()
+                .key(format!(
+                    "settings-account-model-{}-{}",
+                    account.id, model.model_id
+                ))
+                .w_full()
+                .px(space::XL)
+                .py(space::SM)
+                .child(
+                    text(format!(
+                        "{} · {} · {}",
+                        model.model_id, model.entitlement, model.source
+                    ))
+                    .font(p.fonts().caption)
+                    .color(p.text_secondary)
+                    .truncate(),
+                )
+        })
+        .collect()
+}
+
 fn provider_need(package: &emza_protocol::PackageSummary) -> &'static str {
     match package.needs_account {
         Some(true) => t("shell.settings.provider.account_required"),
@@ -311,6 +353,7 @@ fn accounts_section(s: &State, p: &Theme) -> El {
     );
     for account in &s.accounts.items {
         rows.push(account_row(s, p, account));
+        rows.extend(account_model_rows(s, p, account));
     }
     rows.extend(provider_package_rows(s, p, false));
     rows.push(provider_input_row(s, p));
@@ -383,6 +426,27 @@ fn account_row(s: &State, p: &Theme, account: &emza_protocol::AccountSummary) ->
                 }
             }),
         )
+        .child({
+            let model_id = account.id.clone();
+            crate::slice_ui::button_enabled(
+                &format!("account-models-{}", account.id),
+                if s.accounts.models_busy.as_deref() == Some(account.id.as_str()) {
+                    t("shell.settings.account.models_refreshing")
+                } else {
+                    t("shell.settings.account.models_refresh")
+                },
+                !busy && s.accounts.models_busy.is_none(),
+                p,
+            )
+            .on_press(move |s: &mut State| {
+                if let Some(live) = s.live.as_mut()
+                    && live.account_models_refresh(&model_id)
+                {
+                    s.accounts.models_busy = Some(model_id.clone());
+                    s.accounts.error = None;
+                }
+            })
+        })
         .child(
             crate::slice_ui::button_enabled(
                 &format!("account-remove-{}", account.id),

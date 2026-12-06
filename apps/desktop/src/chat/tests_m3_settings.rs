@@ -2,9 +2,9 @@
 //! only echoed daemon answers, and keeps typed conflicts safe.
 
 use emza_protocol::{
-    AccountCommand, AccountMode, AccountPage, AccountStatus, AccountSummary, AckResult,
-    LeaderAnswer, LeaderBot, LeaderCommand, LeaderSummary, PackagePage, PackageState,
-    PackageSummary,
+    AccountCommand, AccountMode, AccountModel, AccountModelPage, AccountPage, AccountStatus,
+    AccountSummary, AckResult, LeaderAnswer, LeaderBot, LeaderCommand, LeaderSummary, PackagePage,
+    PackageState, PackageSummary,
 };
 
 use super::tests_composer::Harness;
@@ -135,6 +135,53 @@ fn m3_settings_loads_account_package_and_assistant_over_live_transport() {
     ] {
         assert!(harness.element(key).is_some(), "missing {key}");
     }
+}
+
+#[test]
+fn m3_account_model_refresh_uses_live_command_and_shows_only_reported_entries() {
+    let mut harness = open_settings();
+    harness.click("account-models-acct-1");
+    let request = harness.account_request();
+    assert!(matches!(
+        harness.mock.lock().accounts.last(),
+        Some(AccountCommand::Models {
+            account_id,
+            refresh,
+            limit,
+            ..
+        }) if account_id == "acct-1" && *refresh && *limit == Some(100)
+    ));
+    harness.mock.ack(
+        &request,
+        AckResult {
+            account_models: Some(AccountModelPage {
+                account_id: "acct-1".into(),
+                refreshed: true,
+                items: vec![AccountModel {
+                    model_id: "model-a".into(),
+                    source: "discovered".into(),
+                    fetched_ms: 7,
+                    entitlement: "unknown".into(),
+                    billing_note: None,
+                }],
+                next_after: None,
+            }),
+            ..AckResult::default()
+        },
+    );
+    harness.tick();
+    assert_eq!(harness.rt.state.accounts.models_busy, None);
+    assert_eq!(
+        harness
+            .rt
+            .state
+            .accounts
+            .models
+            .get("acct-1")
+            .map(|models| models.len()),
+        Some(1)
+    );
+    assert!(harness.texts().contains("model-a · unknown · discovered"));
 }
 
 #[test]
