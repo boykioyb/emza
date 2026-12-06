@@ -4,8 +4,8 @@
 #![allow(clippy::expect_used, clippy::panic)] // test helpers outside #[test] fns
 
 use emza_protocol::{
-    AckResult, HEALTH_MAX_BYTES, Health, HealthPhase, ProviderHealth, Reply, ServerFrame,
-    SystemCommand, UNKNOWN_COMMAND_TYPE,
+    AckResult, HEALTH_MAX_BYTES, Health, HealthPhase, ProviderHealth, ProviderSessionHealth, Reply,
+    ServerFrame, SystemCommand, UNKNOWN_COMMAND_TYPE,
 };
 use std::path::PathBuf;
 
@@ -117,6 +117,17 @@ fn the_reply_stays_below_its_limit_with_every_number_at_its_largest() {
         queue_depth: Some(u32::MAX),
         queue_capacity: Some(u32::MAX),
         last_tick_age_ms: Some(u64::MAX),
+        provider_sessions: vec![
+            ProviderSessionHealth {
+                id: "s-4".to_owned(),
+                status: Some(ProviderHealth::Down),
+                alive: true,
+                active_runs: 1,
+                queued_runs: u32::MAX,
+            };
+            4
+        ],
+        provider_sessions_omitted: 0,
         uptime_ms: u64::MAX,
     };
     let body = serde_json::to_vec(&worst).expect("encode");

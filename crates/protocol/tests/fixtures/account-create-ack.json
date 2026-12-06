@@ -1,0 +1,1 @@
+{"type":"ack","request_id":"a-2","result":{"account":{"id":"acct-alpha","provider":"claude-code","label":"Work account","mode":"subscription","status":"unknown","version":1}}}

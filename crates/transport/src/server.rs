@@ -7,11 +7,13 @@
 use crate::backend::{Backend, Level, Log, RunEnd, ThreadFeedScope};
 use crate::wire::{self, Request, SystemCommand, ThreadCommand};
 use emza_protocol::{
-    ATTACHMENT_CHUNK_MAX_BYTES, AckResult, Command, ErrorBody, Event, GROUP_LIST_DEFAULT_LIMIT,
+    ACCOUNT_LIST_DEFAULT_LIMIT, ACCOUNT_LIST_MAX_LIMIT, ACCOUNT_MODEL_LIST_DEFAULT_LIMIT,
+    ACCOUNT_MODEL_LIST_MAX_LIMIT, ATTACHMENT_CHUNK_MAX_BYTES, AccountModelPage, AccountPage,
+    AccountResult, AckResult, Command, ErrorBody, Event, GROUP_LIST_DEFAULT_LIMIT,
     GROUP_LIST_MAX_LIMIT, HISTORY_DEFAULT_LIMIT, HISTORY_MAX_LIMIT, INVALID_LIST_REQUEST,
-    INVALID_UPLOAD_DATA, MAX_FRAME_BYTES, PACKAGE_LIST_DEFAULT_LIMIT, PACKAGE_LIST_MAX_LIMIT,
-    PROJECT_LIST_DEFAULT_LIMIT, PROJECT_LIST_MAX_LIMIT, PackagePage, PackageResult,
-    THREAD_FEED_DEFAULT_LIMIT, THREAD_FEED_MAX_LIMIT, THREAD_LIST_DEFAULT_LIMIT,
+    INVALID_UPLOAD_DATA, LeaderResult, MAX_FRAME_BYTES, PACKAGE_LIST_DEFAULT_LIMIT,
+    PACKAGE_LIST_MAX_LIMIT, PROJECT_LIST_DEFAULT_LIMIT, PROJECT_LIST_MAX_LIMIT, PackagePage,
+    PackageResult, THREAD_FEED_DEFAULT_LIMIT, THREAD_FEED_MAX_LIMIT, THREAD_LIST_DEFAULT_LIMIT,
     THREAD_LIST_MAX_LIMIT, ThreadListKind, error_code,
 };
 use std::collections::BTreeMap;
@@ -488,6 +490,129 @@ impl Conn {
         }
     }
 
+    /// One `account.*` command. The actor is the connection peer uid, never a request field. Pages
+    /// are cut to what one frame holds, like the other list commands.
+    fn account(
+        &self,
+        stream: &UnixStream,
+        rid: &str,
+        command: &wire::AccountCommand,
+    ) -> Result<AckResult, ErrorBody> {
+        let Some(uid) = peer::uid_of(stream) else {
+            return Err(ErrorBody {
+                code: error_code::INTERNAL.to_owned(),
+                message: "caller could not be identified".to_owned(),
+                retryable: false,
+            });
+        };
+        let command = match command {
+            wire::AccountCommand::List {
+                request_id,
+                after,
+                limit,
+            } => wire::AccountCommand::List {
+                request_id: request_id.clone(),
+                after: after.clone(),
+                limit: Some(
+                    limit
+                        .unwrap_or(ACCOUNT_LIST_DEFAULT_LIMIT)
+                        .clamp(1, ACCOUNT_LIST_MAX_LIMIT),
+                ),
+            },
+            wire::AccountCommand::Models {
+                request_id,
+                account_id,
+                refresh,
+                after,
+                limit,
+            } => wire::AccountCommand::Models {
+                request_id: request_id.clone(),
+                account_id: account_id.clone(),
+                refresh: *refresh,
+                after: after.clone(),
+                limit: Some(
+                    limit
+                        .unwrap_or(ACCOUNT_MODEL_LIST_DEFAULT_LIMIT)
+                        .clamp(1, ACCOUNT_MODEL_LIST_MAX_LIMIT),
+                ),
+            },
+            other => other.clone(),
+        };
+        match self.backend.account(&format!("uid:{uid}"), &command)? {
+            AccountResult::Page(page) => {
+                let entries: Vec<_> = page
+                    .items
+                    .into_iter()
+                    .map(|item| {
+                        let cursor = item.id.clone();
+                        (item, cursor)
+                    })
+                    .collect();
+                let ack = |items, next_after| AckResult {
+                    accounts: Some(AccountPage { items, next_after }),
+                    ..AckResult::default()
+                };
+                let (items, next_after) =
+                    paging::fit(rid, entries, page.next_after.is_some(), ack)?;
+                Ok(ack(items, next_after))
+            }
+            AccountResult::One(account) => Ok(AckResult {
+                account: Some(account),
+                ..AckResult::default()
+            }),
+            AccountResult::Removed(id) => Ok(AckResult {
+                account_removed: Some(id),
+                ..AckResult::default()
+            }),
+            AccountResult::Models(page) => {
+                let account_id = page.account_id.clone();
+                let refreshed = page.refreshed;
+                let entries: Vec<_> = page
+                    .items
+                    .into_iter()
+                    .map(|item| {
+                        let cursor = item.model_id.clone();
+                        (item, cursor)
+                    })
+                    .collect();
+                let ack = |items, next_after| AckResult {
+                    account_models: Some(AccountModelPage {
+                        account_id: account_id.clone(),
+                        refreshed,
+                        items,
+                        next_after,
+                    }),
+                    ..AckResult::default()
+                };
+                let (items, next_after) =
+                    paging::fit(rid, entries, page.next_after.is_some(), ack)?;
+                Ok(ack(items, next_after))
+            }
+        }
+    }
+
+    /// One `leader.*` command. Its answer is bounded by the field limits of the protocol, so it is
+    /// sent whole or refused by the backend; there is no page to cut.
+    fn leader(
+        &self,
+        stream: &UnixStream,
+        command: &wire::LeaderCommand,
+    ) -> Result<AckResult, ErrorBody> {
+        let Some(uid) = peer::uid_of(stream) else {
+            return Err(ErrorBody {
+                code: error_code::INTERNAL.to_owned(),
+                message: "caller could not be identified".to_owned(),
+                retryable: false,
+            });
+        };
+        match self.backend.leader(&format!("uid:{uid}"), command)? {
+            LeaderResult::State(answer) => Ok(AckResult {
+                leader: Some(answer),
+                ..AckResult::default()
+            }),
+        }
+    }
+
     fn too_large(&self, stream: &mut UnixStream, conn: &str, len: usize) {
         self.log.log(
             Level::Warn,
@@ -658,6 +783,8 @@ impl Conn {
             }
             Request::Settings(command) => self.settings(stream, &command),
             Request::Package(command) => self.package(stream, &rid, &command),
+            Request::Account(command) => self.account(stream, &rid, &command),
+            Request::Leader(command) => self.leader(stream, &command),
             Request::System(SystemCommand::Health { .. }) => Ok(AckResult {
                 health: Some(self.backend.health()),
                 ..AckResult::default()

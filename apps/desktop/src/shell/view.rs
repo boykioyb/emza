@@ -502,7 +502,7 @@ fn drawer_pane(s: &State, p: &Theme, w: f32, insets: ChromeInsets, layer: &mut V
         )
 }
 
-fn empty_state(p: &Theme) -> El {
+fn empty_state(s: &State, p: &Theme) -> El {
     col()
         .key("empty-state")
         .w_full()
@@ -515,7 +515,7 @@ fn empty_state(p: &Theme) -> El {
                 .color(p.text),
         )
         .child(muted(
-            t_args("shell.empty.hint", &[("bot", crate::chat::bot::NAME)]),
+            t_args("shell.empty.hint", &[("bot", s.bot_name())]),
             p,
         ))
         .child(
@@ -533,7 +533,7 @@ fn main_pane(s: &State, p: &Theme, cx: &mut Cx<State>) -> El {
         .min_h(0.0)
         .fill(p.window);
     match s.phase {
-        Phase::Empty => c.child(empty_state(p)),
+        Phase::Empty => c.child(empty_state(s, p)),
         Phase::Loading => c.child(
             col()
                 .key("main-loading")

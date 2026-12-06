@@ -14,7 +14,7 @@ use rune::{ClipboardContent, El, TextEdit, Tx, col, row, text};
 
 use super::state::{Chat, Run, RunState};
 use crate::attach::ui::{self, Target};
-use crate::i18n::t;
+use crate::i18n::{t, t_args};
 use crate::shell::state::{Connection, State};
 use crate::slice_ui::{button, button_enabled};
 
@@ -150,7 +150,13 @@ fn stop(s: &mut State, tx: &mut Tx, retry: bool) {
 
 /// `placeholder`: what the empty field says (Lô 21: "Send the first message to <thread>…" in a thread with
 /// no message, "Reply in thread…" once it has some).
-pub(super) fn view(chat: &Chat, theme: &Theme, connected: bool, placeholder: &str) -> El {
+pub(super) fn view(
+    chat: &Chat,
+    theme: &Theme,
+    connected: bool,
+    placeholder: &str,
+    identity: Option<&str>,
+) -> El {
     // T26: the kit's `TextArea::plain` (it wraps the same core `text_input` and `auto_grow`), inside
     // the composer frame. Short placeholder (T20); the key help is the field's tooltip. The outer
     // element carries `INPUT`; focus and the IME live on the editor inside it (keyed `input`).
@@ -177,9 +183,22 @@ pub(super) fn view(chat: &Chat, theme: &Theme, connected: bool, placeholder: &st
     let toolbar = ComposerToolbar::view_with_attach(
         ui::button(chat.attach.support, provider, &Target::Thread, theme),
         Some(
-            context
-                .caption_chip(theme, t("chat.composer.context.name"))
-                .key("composer-context"),
+            col()
+                .key("composer-context-column")
+                .gap(2.0)
+                .children(identity.map(|identity| {
+                    text(identity.to_owned())
+                        .key("composer-identity")
+                        .label(t_args("chat.composer.identity", &[("identity", identity)]))
+                        .font(theme.fonts().caption)
+                        .color(theme.text_secondary)
+                        .truncate()
+                }))
+                .child(
+                    context
+                        .caption_chip(theme, t("chat.composer.context.name"))
+                        .key("composer-context"),
+                ),
         ),
         action(chat, theme, connected),
     );

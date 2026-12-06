@@ -101,6 +101,10 @@ fn acks_round_trip_and_absent_stays_absent() {
     assert_eq!(page.items[1].state, PackageState::PendingApproval);
     assert_eq!(page.items[1].pending_version.as_deref(), Some("0.4.0"));
     assert!(page.items[0].pending_version.is_none());
+    assert_eq!(page.items[0].package_type.as_deref(), Some("provider"));
+    assert_eq!(page.items[0].provider_name.as_deref(), Some("alpha"));
+    assert_eq!(page.items[0].needs_account, Some(false));
+    assert!(page.items[1].provider_name.is_none());
     assert!(
         ack("package-list-last-ack.json")
             .packages

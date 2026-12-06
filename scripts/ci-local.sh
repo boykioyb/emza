@@ -36,6 +36,10 @@ gate kit-guard-selftest 1 cargo run --quiet --locked -p xtask -- check-ui-kit \
   --inject 'apps/desktop/src/chat/view.rs:let probe = text_input(&draft, style);'
 gate check-graph        0 check_graph
 gate graph-selftest     1 check_graph --inject-crate domain:storage
+# M2 G5 hard source invariants: no LIMIT -1, raw FTS MATCH only in storage, no DB path literals
+# in provider packages. This is incremental evidence, not the full method-by-method scope matrix.
+gate query-boundaries   0 python3 scripts/check-query-boundaries.py
+gate query-boundaries-selftest 0 scripts/test-check-query-boundaries.sh
 # cargo-deny needs the public RustSec advisory DB (network, free). ci-local is offline by default,
 # so the gate is opt-out only when explicitly asked: EMZA_CI_DENY=0 skips it (prints SKIPPED, never PASS).
 if [ "${EMZA_CI_DENY:-1}" = "0" ]; then

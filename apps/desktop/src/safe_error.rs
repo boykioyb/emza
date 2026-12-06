@@ -16,6 +16,16 @@ pub fn safe_error(code: &str) -> (&'static str, &'static str) {
         wire::TIMEOUT => (wire::TIMEOUT, t("error.run.timeout")),
         wire::AUTH_REQUIRED => (wire::AUTH_REQUIRED, t("error.run.auth_required")),
         wire::PROVIDER_QUOTA => (wire::PROVIDER_QUOTA, t("error.run.provider_quota")),
+        "session_not_found" => ("session_not_found", t("error.run.session_not_found")),
+        "rate_limited" => ("rate_limited", t("error.run.rate_limited")),
+        "billing" => ("billing", t("error.run.billing")),
+        "network" => ("network", t("error.run.network")),
+        "cli_unsupported_version" => (
+            "cli_unsupported_version",
+            t("error.run.cli_unsupported_version"),
+        ),
+        "cli_exited" => ("cli_exited", t("error.run.cli_exited")),
+        "no_leader" => ("no_leader", t("error.run.no_leader")),
         wire::INTERRUPT_UNSUPPORTED => (
             wire::INTERRUPT_UNSUPPORTED,
             t("error.run.interrupt_unsupported"),

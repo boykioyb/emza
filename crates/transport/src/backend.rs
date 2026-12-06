@@ -4,8 +4,9 @@
 //! implementation must be cheap or internally queued, and must never block for long.
 
 use emza_protocol::{
-    AttachmentLimits, AttachmentSummary, ErrorBody, EventEnvelope, Health, PackageCommand,
-    PackageResult, SettingResult, SettingsCommand, ThreadHistory, UploadTicket, error_code,
+    AccountCommand, AccountResult, AttachmentLimits, AttachmentSummary, ErrorBody, EventEnvelope,
+    Health, LeaderCommand, LeaderResult, PackageCommand, PackageResult, SettingResult,
+    SettingsCommand, ThreadHistory, UploadTicket, error_code,
 };
 
 /// Thread as the sidebar needs it: the protocol wire DTO.
@@ -339,6 +340,19 @@ pub trait Backend: Send + Sync + 'static {
     /// refusal uses the codes of [`emza_protocol::package_error`]. The default is a backend that does not serve
     /// packages: it answers as a daemon that predates the command family.
     fn package(&self, _actor: &str, _command: &PackageCommand) -> Result<PackageResult, ErrorBody> {
+        Err(not_served())
+    }
+
+    /// One `account.*` command (contract 16, ADR-0031). `actor` is the principal transport took from
+    /// the connection, never anything the request carried. No result may carry a profile path or
+    /// credential material. The default answers as a daemon that predates the command family.
+    fn account(&self, _actor: &str, _command: &AccountCommand) -> Result<AccountResult, ErrorBody> {
+        Err(not_served())
+    }
+
+    /// One `leader.*` command (contract 16, ADR-0032). `actor` is the principal transport took from
+    /// the connection. The default answers as a daemon that predates the command family.
+    fn leader(&self, _actor: &str, _command: &LeaderCommand) -> Result<LeaderResult, ErrorBody> {
         Err(not_served())
     }
 
