@@ -20,6 +20,28 @@ pub struct Output {
     pub shutdown: bool,
 }
 
+/// Number of attachment chunk requests the mock keeps in flight. Sequential request/response
+/// round-trips dominate large-file reads; eight 32 KiB requests bound the pipeline to 256 KiB.
+const READ_PIPELINE: usize = 8;
+
+fn fill_read_window(reading: &mut Reading, run_id: &str, now: u64, out: &mut Output) {
+    let Some(file) = reading.files.get(reading.index) else {
+        return;
+    };
+    while reading.inflight < READ_PIPELINE && !reading.eof_requested {
+        let offset = reading.next_request_offset;
+        out.events.push(read_request(run_id, now, file, offset));
+        reading.inflight += 1;
+        if offset >= file.size {
+            reading.eof_requested = true;
+        } else {
+            reading.next_request_offset = file
+                .size
+                .min(offset.saturating_add(ATTACHMENT_READ_MAX_BYTES as u64));
+        }
+    }
+}
+
 /// The files of the message being read, one chunk at a time, before the scenario plays.
 #[derive(Debug)]
 struct Reading {
@@ -28,6 +50,12 @@ struct Reading {
     index: usize,
     /// Bytes of that file read so far.
     offset: u64,
+    /// Offset of the next read request. Reads are pipelined, so this is ahead of `offset`.
+    next_request_offset: u64,
+    /// Read requests sent but not yet answered. The host answers in request order.
+    inflight: usize,
+    /// Whether the terminating empty read at `size` has been requested.
+    eof_requested: bool,
     hasher: Sha256Hasher,
     /// One line per file finished: its name, size and shortened hash, as read.
     lines: Vec<String>,
@@ -112,16 +140,19 @@ impl Engine {
                             run_id: run_id.clone(),
                             at_ms: now,
                         });
-                        out.events
-                            .push(read_request(&run_id, now, &attachments[0], 0));
-                        Reading {
+                        let mut reading = Reading {
                             files: attachments,
                             index: 0,
                             offset: 0,
+                            next_request_offset: 0,
+                            inflight: 0,
+                            eof_requested: false,
                             hasher: Sha256Hasher::new(),
                             lines: Vec::new(),
                             script: std::mem::take(&mut script),
-                        }
+                        };
+                        fill_read_window(&mut reading, &run_id, now, &mut out);
+                        reading
                     });
                     self.active = Some(Active {
                         run_id,
@@ -306,11 +337,11 @@ impl Engine {
             self.read_failed(now, out);
             return;
         };
+        reading.inflight = reading.inflight.saturating_sub(1);
         if !bytes.is_empty() {
             reading.hasher.update(&bytes);
             reading.offset += bytes.len() as u64;
-            out.events
-                .push(read_request(run_id, now, file, reading.offset));
+            fill_read_window(reading, run_id, now, out);
             return;
         }
         // The end of the file: what was read is what the message said it was, or it is not.
@@ -368,8 +399,11 @@ impl Engine {
         };
         reading.index += 1;
         reading.offset = 0;
-        if let Some(file) = reading.files.get(reading.index) {
-            out.events.push(read_request(&active.run_id, now, file, 0));
+        reading.next_request_offset = 0;
+        reading.inflight = 0;
+        reading.eof_requested = false;
+        if reading.files.get(reading.index).is_some() {
+            fill_read_window(reading, &active.run_id, now, out);
             return;
         }
         let Some(done) = active.reading.take() else {
