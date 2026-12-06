@@ -11,7 +11,7 @@
   - Logs carry exit codes, signal numbers, attempt numbers, delays and fixed words (`reason=stalled`). No environment, no path, no daemon stderr.
   - `Judge`, `Backoff`, `Breaker` and `classify` (`src/policy.rs`) are pure: time is passed in.
 - **Not done (non-goals of R2-12):** launchd/systemd packaging (M8); self-update (M11-03); crash counts across supervisor restarts; respawn of the provider inside the daemon (M3); disk-full handling (needs R2-01's retryable error); the test matrix and failure injection (R2-13, test phase of ADR-0028).
-- **Tests:** none yet by design (ADR-0028: they come in the test phase, R2-13). `cargo clippy -p emza-supervisor --all-targets`.
+- **Tests:** unit tests cover the pure policy table, backoff/jitter/cap/reset, crash-window breaker, health judgement deadlines and CLI threshold validation. Process-level failure injection and the SUP acceptance matrix remain R2-13 test-phase work. `cargo test -p emza-supervisor --locked`; `cargo clippy -p emza-supervisor --all-targets`.
 - **Filled by:** M2-R2-12 (`docs/delivery/runs/M2/run2/break-task.md`).
 
 ## Run by hand
