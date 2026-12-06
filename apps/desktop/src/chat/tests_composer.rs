@@ -7,8 +7,8 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use emza_client::{Transport, TransportError};
 use emza_protocol::{
-    AckResult, Command, ErrorBody, EventEnvelope, GroupSummary, Reply, ThreadCommand,
-    ThreadListKind, ThreadSummary,
+    AccountCommand, AckResult, Command, ErrorBody, EventEnvelope, GroupSummary, LeaderCommand,
+    PackageCommand, Reply, ThreadCommand, ThreadListKind, ThreadSummary,
 };
 use rune::{ElementInfo, Env, Ime, Key, KeyEvent, Mods, Runtime};
 use serde_json::{Value, json};
@@ -27,6 +27,9 @@ pub(super) const THREAD: &str = "t-1";
 pub(super) struct Inner {
     pub(super) sent: Vec<Command>,
     pub(super) threads: Vec<ThreadCommand>,
+    pub(super) accounts: Vec<AccountCommand>,
+    pub(super) leaders: Vec<LeaderCommand>,
+    pub(super) packages: Vec<PackageCommand>,
     pub(super) inbox: VecDeque<Result<EventEnvelope, TransportError>>,
     pub(super) replies: Vec<Reply>,
     pub(super) down: bool,
@@ -128,6 +131,33 @@ impl Transport for Mock {
             return Err(TransportError);
         }
         inner.threads.push(cmd);
+        Ok(())
+    }
+
+    fn send_account(&mut self, cmd: AccountCommand) -> Result<(), TransportError> {
+        let mut inner = self.lock();
+        if inner.down {
+            return Err(TransportError);
+        }
+        inner.accounts.push(cmd);
+        Ok(())
+    }
+
+    fn send_leader(&mut self, cmd: LeaderCommand) -> Result<(), TransportError> {
+        let mut inner = self.lock();
+        if inner.down {
+            return Err(TransportError);
+        }
+        inner.leaders.push(cmd);
+        Ok(())
+    }
+
+    fn send_package(&mut self, cmd: PackageCommand) -> Result<(), TransportError> {
+        let mut inner = self.lock();
+        if inner.down {
+            return Err(TransportError);
+        }
+        inner.packages.push(cmd);
         Ok(())
     }
 
@@ -272,6 +302,33 @@ impl Harness {
             Some(other) => panic!("not a thread command this helper knows: {other:?}"),
             None => panic!("no thread command sent"),
         }
+    }
+
+    pub(super) fn account_request(&self) -> String {
+        self.mock
+            .lock()
+            .accounts
+            .last()
+            .map(|command| command.request_id().to_owned())
+            .expect("no account command sent")
+    }
+
+    pub(super) fn leader_request(&self) -> String {
+        self.mock
+            .lock()
+            .leaders
+            .last()
+            .map(|command| command.request_id().to_owned())
+            .expect("no leader command sent")
+    }
+
+    pub(super) fn package_request(&self) -> String {
+        self.mock
+            .lock()
+            .packages
+            .last()
+            .map(|command| command.request_id().to_owned())
+            .expect("no package command sent")
     }
 
     /// Lets `seconds` pass in steps of 0.5 s (timeouts are measured on this clock).
