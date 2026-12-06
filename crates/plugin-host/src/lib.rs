@@ -51,6 +51,35 @@ const NATIVE_SESSION_MAX_BYTES: usize = 1024;
 const READ_FOLLOW_UP: Duration = Duration::from_millis(20);
 const READ_BATCH_MAX: Duration = Duration::from_millis(250);
 
+/// Reads exactly up to the requested end when the source gives a short answer. `AttachmentSource`
+/// is allowed to return fewer bytes than `max`; callers that pipeline fixed-offset chunk requests
+/// still need contiguous full chunks (except at the file's declared end).
+fn read_attachment_bytes(
+    source: &Arc<dyn AttachmentSource>,
+    file: &AttachmentRef,
+    offset: u64,
+    max: usize,
+) -> Option<Vec<u8>> {
+    let end = file.size.min(offset.saturating_add(max as u64));
+    if offset >= file.size || end <= offset {
+        return Some(Vec::new());
+    }
+    let wanted = (end - offset) as usize;
+    let mut bytes = Vec::with_capacity(wanted);
+    while bytes.len() < wanted {
+        let at = offset.saturating_add(bytes.len() as u64);
+        let chunk = source.read(file, at, wanted - bytes.len()).ok()?;
+        if chunk.is_empty() {
+            break;
+        }
+        if chunk.len() > wanted - bytes.len() {
+            return None;
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    Some(bytes)
+}
+
 fn application_support(support: emza_sdk::Support) -> Support {
     match support {
         emza_sdk::Support::Supported => Support::Supported,
@@ -348,7 +377,7 @@ impl PluginHost {
                     .find(|a| a.id == request.attachment_id)?;
                 let source = run.source.as_ref()?;
                 let max = (request.len as usize).min(ATTACHMENT_READ_MAX_BYTES);
-                source.read(file, request.offset, max).ok()
+                read_attachment_bytes(source, file, request.offset, max)
             })
             .map_or_else(
                 || HostCommand::AttachmentUnavailable {
