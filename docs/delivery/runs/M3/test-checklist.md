@@ -84,7 +84,7 @@ How to read this checklist:
 | # | Check | Task | Status | Evidence | Verify |
 |---|---|---|---|---|---|
 | E1 | Onboarding: choose a provider, create an account, show exactly one sign-in command, "Check again", show "Retry" for `auth_required`, choose a model (Claude: "entitlement unknown"), name the Leader, and create the first project and thread | T24 | PASS headless | live-transport onboarding tests pass: provider metadata sign-in command/account check/model and ordered project→Leader→group→thread chain | |
-| E2 | Onboarding neither stores nor displays credentials. `mock` appears only in dev/test | T24 | PARTIAL | login command carries no credential and profile paths stay off the wire; no dedicated mock-channel visibility or credential negative-control test yet | |
+| E2 | Onboarding neither stores nor displays credentials. `mock` appears only in dev/test | T24 | PARTIAL | login command carries no credential, profile paths stay off the wire, shell quoting has a negative-control test, and stable-channel package tests refuse the dev/test mock; full real-channel/package evidence remains open | |
 | E3 | Account screen: list, recheck, refresh models, remove with confirmation, and expose no absolute paths | T25 | NOT RUN | | |
 | E4 | Leader: `rg '"Leader"' apps/desktop/src` returns 0 matches outside catalogs. Three locations read from the same source. A thread with no Leader leads to onboarding without a fabricated name. Rewrite `t14_s3_10` and keep the test | T26 | NOT RUN | | |
 | E5 | Composer: provider·account·model chip. Steer/queue/compact are available only when `Supported`. Hide `Unknown` or label it "Unknown" | T27 | NOT RUN | | |

@@ -585,6 +585,43 @@ fn m3_first_run_onboarding_sign_in_is_provider_metadata_driven() {
 }
 
 #[test]
+fn m3_first_run_onboarding_shell_quotes_profile_and_keeps_label_out_of_the_command() {
+    let mut harness = onboarding_ready();
+    harness.click("onboarding-provider-claude-code");
+    harness.rt.update(|s, _| {
+        s.onboarding
+            .account_label
+            .replace_text("work; EMZA_TOKEN=fixture-negative-control".to_owned());
+    });
+    harness.click("onboarding-account-create");
+    let create = harness.account_request();
+    let mut created = account();
+    created.id = "acct-$(touch /tmp/emza-negative-control)".into();
+    created.provider = "claude-code".into();
+    created.status = AccountStatus::AuthRequired;
+    harness.mock.ack(
+        &create,
+        AckResult {
+            account: Some(created),
+            ..AckResult::default()
+        },
+    );
+    harness.tick();
+    let command =
+        crate::shell::onboarding::login_command(&harness.rt.state).expect("login command");
+    assert!(command.starts_with("CLAUDE_CONFIG_DIR='"), "{command}");
+    assert!(command.ends_with("/config' claude auth login"), "{command}");
+    assert!(
+        command.contains("acct-$(touch /tmp/emza-negative-control)"),
+        "the opaque id is still shown inside shell quoting: {command}"
+    );
+    assert!(
+        !command.contains("EMZA_TOKEN=fixture-negative-control"),
+        "account label/credential-shaped text must not enter the command: {command}"
+    );
+}
+
+#[test]
 fn m3_first_run_onboarding_creates_leader_group_and_first_thread_in_order() {
     let mut harness = ready_onboarding_form();
     harness.rt.update(|s, _| {
