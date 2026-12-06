@@ -1346,6 +1346,12 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 - Account references are selectable from the daemon-loaded account list. Unknown/refused data stays Unknown or empty; typed safe errors are rendered without wire free text.
 - Headless coverage now checks daemon-shaped assistant data, explicit absence, account-reference display, and absence of paths/credential material. Validation: focused M3 account/assistant tests 5/5 pass; clippy desktop `-D warnings`, fmt and diff check pass; full desktop regression exposed missing Japanese catalog keys, fixed and rechecked.
 
+
+## M3 account isolation negative control (2026-12-06)
+**SUBMITTED/PARTIAL**, not DONE: plugin-host account environment evidence now has an explicit non-vacuity control for cross-profile contamination. This does not complete the full M3-T42 end-to-end sentinel scan or real Keychain validation.
+- The two-account isolation assertion is factored into a helper; a deliberately wrong account-A→profile-B mapping is spawned and the isolation scan is proven to reject it. Also retries the test-only script spawn around transient Linux ETXTBSY.
+- Commands: `cargo test -p emza-plugin-host --test account_env --locked` exit 0 (5/5).
+
 ## M2 run-2 checklist evidence remap (partial) (2026-12-04)
 **SUBMITTED**, documentation/evidence mapping only. This does not close the M2 gate.
 - Re-ran existing main-branch test suites and updated run-2 checklist rows that already had executable evidence: migration fresh/upgrade/rollback/newer-schema/schema-ledger cases, settings wire fixtures, and pure vault ACL default-deny/deny-precedence/unknown-layer cases.

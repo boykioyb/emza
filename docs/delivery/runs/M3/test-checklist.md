@@ -49,7 +49,7 @@ How to read this checklist:
 | # | Check | Task | Type | Status | Evidence | Verify |
 |---|---|---|---|---|---|---|
 | C1 | Two accounts for the same provider have different spawn environments, working directories, and profile paths. Account A's sentinel does not appear in account B (as in P04) | T03, T10 | sentinel | PASS (environment/filesystem) | `two_accounts_get_different_environments_and_nothing_else_leaks_in` plus daemon profile-isolation tests pass; real Keychain remains BLOCKED-USER | |
-| C2 | Negative control: deliberately pointing account A at profile B must fail the test | T41 | sentinel | NOT RUN | | |
+| C2 | Negative control: deliberately pointing account A at profile B must fail the test | T41 | sentinel | PASS | `pointing_account_a_at_profile_b_is_detected_by_the_isolation_scan` passes: the intentionally wrong profile mapping is detected, so the positive isolation scan is non-vacuous | |
 | C3 | The spawn environment includes only `ALLOWED_ENV` and the fixed injected variables. Arbitrary `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `*_TOKEN`, `*_KEY`, and `HTTP(S)_PROXY` values set in the parent **never** reach the child | T03, T43 | fake binary | PASS | plugin-host env tests and Claude/Codex clean-env spawn tests pass | |
 | C4 | Injected paths: reject symlinks escaping the data directory, directories without mode 0700, and relative paths containing `..` | T03 | synthetic | PASS | plugin-host `env::tests` and spawn refusal tests pass | |
 | C5 | Claude argv includes flags to disable repository hooks/MCP and omits `--bare`. **Actual** effectiveness against a malicious repo with `.claude/settings.json` and `.mcp.json` can only be checked with the real CLI | T12, T43 | fake binary, **real = BLOCKED-USER** | NOT RUN | | |

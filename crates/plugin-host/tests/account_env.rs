@@ -58,7 +58,27 @@ fn spawn_with(root: &Path, program: &Path, injections: &[(&str, &Path)]) -> Plug
         .map(|(n, p)| ((*n).to_owned(), (*p).to_path_buf()))
         .collect();
     spec.stderr_redactor = Some(identity);
-    PluginHost::spawn(&spec).expect("spawn")
+    // The script was just written; Linux can briefly answer ETXTBSY for it on this test host.
+    for attempt in 0..20 {
+        match PluginHost::spawn(&spec) {
+            Err(HostError::Spawn(error)) if error.raw_os_error() == Some(26) && attempt < 19 => {
+                std::thread::sleep(Duration::from_millis(25));
+            }
+            result => return result.expect("spawn"),
+        }
+    }
+    unreachable!()
+}
+
+fn assert_account_env(env: &str, expected: &str, other: &str) {
+    assert!(
+        env.lines().any(|line| line == expected),
+        "missing own injection {expected}: {env}"
+    );
+    assert!(
+        !env.contains(other),
+        "cross-account path {other} leaked into {env}"
+    );
 }
 
 #[test]
@@ -82,15 +102,40 @@ fn two_accounts_get_different_environments_and_nothing_else_leaks_in() {
         "CLAUDE_CONFIG_DIR={}",
         root_c.join("accounts/b/config").display()
     );
-    assert!(env_a.lines().any(|l| l == line_a), "{env_a}");
-    assert!(env_b.lines().any(|l| l == line_b), "{env_b}");
-    assert!(!env_a.contains("accounts/b") && !env_b.contains("accounts/a"));
+    assert_account_env(&env_a, &line_a, "accounts/b");
+    assert_account_env(&env_b, &line_b, "accounts/a");
     for env in [&env_a, &env_b] {
         for never in ["API_KEY", "TOKEN", "PROXY", "HOME="] {
             assert!(!env.contains(never), "{never} in {env}");
         }
     }
     drop((host_a, host_b));
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn pointing_account_a_at_profile_b_is_detected_by_the_isolation_scan() {
+    let root = temp("cross-control");
+    let a = profile(&root, "accounts/a/config");
+    let b = profile(&root, "accounts/b/config");
+    let program = script(&root, "/usr/bin/env >&2");
+    let root_c = root.canonicalize().expect("canonical");
+
+    // Negative control: this is deliberately the wrong mapping. If the scan above ever stops
+    // detecting cross-contamination, this control stops failing and the positive test is vacuous.
+    let wrong = spawn_with(&root, &program, &[("CLAUDE_CONFIG_DIR", &b)]);
+    let env = stderr_until(&wrong, |t| t.contains("CLAUDE_CONFIG_DIR="));
+    let expected_a = format!(
+        "CLAUDE_CONFIG_DIR={}",
+        root_c.join("accounts/a/config").display()
+    );
+    let detected = std::panic::catch_unwind(|| assert_account_env(&env, &expected_a, "accounts/b"));
+    assert!(
+        detected.is_err(),
+        "wrongly using profile B for account A was not detected: {env}"
+    );
+    assert!(a.exists() && b.exists());
+    drop(wrong);
     let _ = std::fs::remove_dir_all(&root);
 }
 
