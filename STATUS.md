@@ -1203,6 +1203,13 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 - Commands: `git diff --check 89a0c91..HEAD` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings); Vietnamese-letter scan found only intentional exact strings; focused scan for common unaccented Vietnamese prose found 13 lines in 11 files, each an exact fixture/output/test identifier or embedded script diagnostic.
 - Docs-only change after the already validated UI localization merge; no Rust source or behavior changed in this branch.
 
+## M2 query-boundary static gate slice (G5 incremental) (2026-12-04)
+**SUBMITTED**, incremental evidence only; this does not complete the G5 scoped/bounded query matrix or the M2 exit gate.
+- Added `scripts/check-query-boundaries.py` and wired it into `scripts/ci-local.sh`: no `LIMIT -1`, raw FTS `MATCH` only inside `crates/storage`, and no database-path literals in provider packages.
+- Added a synthetic positive/negative self-test (`scripts/test-check-query-boundaries.sh`) and wired it into `scripts/ci-local.sh`.
+- Commands: `python3 scripts/check-query-boundaries.py` exit 0 (`QUERY-BOUNDARIES: PASS`); `scripts/test-check-query-boundaries.sh` exit 0 (`QUERY-BOUNDARIES-SELFTEST: PASS`); `bash -n scripts/ci-local.sh scripts/test-check-query-boundaries.sh` exit 0; `git diff --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings).
+- Not covered: method-by-method repository/gateway scope inventory, cross-scope behavior tests, proof that every list query is bounded, or full `scripts/exit-gate-m2.sh`; G5 remains partial.
+
 ## M3 account/leader protocol, client, and daemon slice (M3-T10/T11 partial, M3-T20 interface) (2026-12-04)
 **SUBMITTED**, not DONE: daemon account/leader commands are now served over storage and runs carry Leader snapshots, but per-account runtime execution, successful real-provider model discovery, and UI remain pending.
 - Added additive `account.*` and `leader.*` protocol families with round-trip fixtures, fixed typed error codes, unknown-forward compatibility, strict string tags, actor-field rejection-by-omission, explicit null Leader semantics, and no profile paths or credential material in replies.
@@ -1322,7 +1329,6 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 - Re-ran existing main-branch test suites and updated run-2 checklist rows that already had executable evidence: migration fresh/upgrade/rollback/newer-schema/schema-ledger cases, settings wire fixtures, and pure vault ACL default-deny/deny-precedence/unknown-layer cases.
 - Commands: `LIBRARY_PATH=target/syslib cargo test -p emza-storage --locked` exit 0; `LIBRARY_PATH=target/syslib cargo test -p emza-protocol --test settings --locked` exit 0 (8 passed); `LIBRARY_PATH=target/syslib cargo test -p emza-vault --locked` exit 0 (7 passed); `git diff --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings).
 - Rows left `NOT RUN` are not evidence of missing implementation by themselves; they still need implementation, a correct command mapping, or gate-time execution.
-
 ## Attachment read pipelining and short-read handling (2026-12-04)
 **SUBMITTED**. Backend/test-provider change; no UI or wire contract change.
 ## Audit storage acceptance tests (M2-R2-02 partial) (2026-12-04)
@@ -1358,6 +1364,7 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 - Commands: `cargo test -p emza-supervisor --locked` exit 0 (11 passed); `cargo clippy -p emza-supervisor --all-targets --locked -- -D warnings` exit 0; `cargo fmt --all -- --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings).
 - Not covered here: process restart integration, SIGSTOP/SIGKILL cleanup, log-canary scan, same-name process safety, disk-full behavior, provider grandchild behavior, or end-to-end `scripts/supervisor-check.sh`; those SUP rows must remain NOT RUN/PARTIAL until separately evidenced.## Attachment read pipelining and short-read handling (2026-12-04)**SUBMITTED**. Backend/test-provider change; no UI or wire contract change.- The mock provider now keeps up to eight 32 KiB attachment reads in flight instead of waiting for every chunk round-trip, bounded to 256 KiB of requested file data. The plugin host coalesces short `AttachmentSource` reads into contiguous chunks and answers end-of-file reads inside the declared file span without an extra source read.
 - This fixes the pre-existing Linux performance failure in `attachments::the_largest_file_is_read_without_waiting_a_poll_for_every_chunk` (about 3.5–3.7 s before, about 2.1 s after against a 3 s bound) and preserves short-read correctness.
+- Commands: `cargo test -p emza-providers-mock --locked` exit 0 (31 passed); `cargo test -p emza-plugin-host --locked` exit 0 (28 `mock_provider` tests passed); `cargo clippy -p emza-plugin-host -p emza-providers-mock --all-targets --locked -- -D warnings` exit 0; `LIBRARY_PATH=/home/ubuntu/repos/emza/target/syslib cargo test --workspace --locked --no-fail-fast` exit 0 (1249 passed, 0 failed, 5 ignored); `cargo fmt --all -- --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings).
 - Commands: `cargo test -p emza-providers-mock --locked` exit 0 (31 passed); `cargo test -p emza-plugin-host --locked` exit 0 (28 `mock_provider` tests passed); `cargo clippy -p emza-plugin-host -p emza-providers-mock --all-targets --locked -- -D warnings` exit 0; `LIBRARY_PATH=/home/ubuntu/repos/emza/target/syslib cargo test --workspace --locked --no-fail-fast` exit 0 (1249 passed, 0 failed, 5 ignored); `cargo fmt --all -- --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings).
 ## M3 provider discovery metadata in Settings (2026-12-06)
 **SUBMITTED/PARTIAL**, not DONE: provider choices now come from daemon package metadata rather than client hardcoding, but model discovery/picker and full live-daemon e2e remain open.
