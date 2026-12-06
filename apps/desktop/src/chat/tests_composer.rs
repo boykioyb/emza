@@ -873,6 +873,43 @@ fn s3_run_failed_is_shown_and_unlocks_the_composer() {
 }
 
 #[test]
+fn retryable_typed_errors_keep_their_fixed_message_and_user_retry_action() {
+    for (code, message) in [
+        (
+            "rate_limited",
+            "The provider is rate limited. Retry time is unknown.",
+        ),
+        ("network", "The provider could not reach its service."),
+        ("cli_exited", "The provider CLI exited."),
+    ] {
+        let mut h = Harness::ready();
+        h.send("thử lại", "r-typed");
+        h.mock.events(
+            "r-typed",
+            &[
+                capabilities(true),
+                started(),
+                json!({"type": "run.failed", "error": {"code": code, "message": "raw provider text must stay hidden", "retryable": true}}),
+            ],
+        );
+        h.tick();
+        let error = h.element("run-error-0").expect("typed failure shown");
+        assert_eq!(
+            error.label.as_deref(),
+            Some(format!("{code} · {message}").as_str())
+        );
+        assert!(h.element("retry-0").is_some(), "{code} has retry");
+        let before = h.mock.starts().len();
+        h.click("retry-0");
+        assert_eq!(
+            h.mock.starts().len(),
+            before + 1,
+            "{code} retry is user-initiated"
+        );
+    }
+}
+
+#[test]
 fn auth_required_error_opens_settings_and_loads_accounts() {
     let mut h = Harness::ready();
     h.send("cần đăng nhập", "r-auth");
