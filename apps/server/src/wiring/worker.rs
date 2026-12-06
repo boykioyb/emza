@@ -10,7 +10,8 @@ use emza_application::ports::{GroupSummary, ProjectSummary, ThreadCard, ThreadSc
 use emza_domain::ids::ProjectId;
 use emza_protocol::{
     AttachmentLimits, AttachmentSummary, INVALID_CURSOR, INVALID_GROUP_TITLE, INVALID_LIST_REQUEST,
-    INVALID_PROJECT, INVALID_PROJECT_TITLE, RunStatus, RunSummary, ThreadHistory, UploadTicket,
+    INVALID_PROJECT, INVALID_PROJECT_TITLE, RunSnapshotSummary, RunStatus, RunSummary,
+    ThreadHistory, UploadTicket,
 };
 use emza_storage::DbLock;
 use emza_transport::{
@@ -838,6 +839,13 @@ impl Backend for LocalBackend {
                         .into_iter()
                         .map(super::attachments::attachment_dto)
                         .collect(),
+                    snapshot: stored.snapshot.map(|snapshot| RunSnapshotSummary {
+                        package_id: snapshot.package_id,
+                        package_version: snapshot.package_version,
+                        account_id: snapshot.account_id,
+                        model_id: snapshot.model_id,
+                        bot_name: snapshot.bot_name,
+                    }),
                 })
                 .collect();
             let next_before = page

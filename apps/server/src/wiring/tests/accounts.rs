@@ -315,6 +315,32 @@ fn the_dev_seed_leader_is_snapshotted_and_edits_do_not_rewrite_history() {
 
     let mut events = Vec::new();
     drive_until(&mut wiring, &first_handle, &mut events, terminal);
+    let started_snapshot = events
+        .iter()
+        .find_map(|envelope| match &envelope.event {
+            Event::RunStarted { snapshot, .. } => snapshot.clone(),
+            _ => None,
+        })
+        .expect("run.started carries the immutable snapshot");
+    assert_eq!(started_snapshot.bot_name, "mock");
+    assert!(!started_snapshot.package_id.is_empty());
+    let history = wiring
+        .repository()
+        .list_run_page(
+            &emza_domain::ids::ThreadId::parse(THREAD).expect("thread id"),
+            None,
+            10,
+        )
+        .expect("history")
+        .runs;
+    assert_eq!(
+        history[0]
+            .snapshot
+            .as_ref()
+            .map(|snapshot| snapshot.bot_name.as_str()),
+        Some("mock"),
+        "thread.history carries the same immutable snapshot"
+    );
     set_leader(&mut wiring, None, Some(1)).expect("rename through solo leader edit");
     let second_handle = wiring.start(THREAD, "after rename").expect("second run");
     let second_run = second_handle.split_once(':').expect("handle").1;

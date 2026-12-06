@@ -88,7 +88,7 @@ How to read this checklist:
 | E3 | Account screen: list, recheck, refresh models, remove with confirmation, and expose no absolute paths | T25 | NOT RUN | | |
 | E4 | Leader: `rg '"Leader"' apps/desktop/src` returns 0 matches outside catalogs. Three locations read from the same source. A thread with no Leader leads to onboarding without a fabricated name. Rewrite `t14_s3_10` and keep the test | T26 | NOT RUN | | |
 | E5 | Composer: provider·account·model chip. Steer/queue/compact are available only when `Supported`. Hide `Unknown` or label it "Unknown" | T27 | NOT RUN | | |
-| E6 | Inspector: usage source label, account name, model, shortened session, resume status, and `Unknown` never shown as `0` | T28 | NOT RUN | | |
+| E6 | Inspector: usage source label, account name, model, shortened session, resume status, and `Unknown` never shown as `0` | T28 | PARTIAL | run snapshot reaches `run.started`/`thread.history`; Inspector shows provider/model/account label when loaded, while native session and resume remain explicit Unknown | |
 | E7 | The S6 banner accurately says "The run is still running on the daemon" and makes only claims the daemon has confirmed. `lost` has a resume action | T29 | NOT RUN | | |
 | E8 | Typed errors: each type has a message and an action. Raw stderr stays hidden | T30 | NOT RUN | | |
 | E9 | Existing tested behavior stays the same: ⌘K, ⌘N, ⌘,, ⌘⇧I, Esc, Enter, IME T13, traffic lights, `live_source`, `safe_error` | T20–T30 | NOT RUN | | |

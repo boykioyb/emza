@@ -248,13 +248,43 @@ fn overview(s: &State, run: &Run, theme: &Theme) -> El {
     // own title draws a faint dash placeholder and its accent rule defaults to a dark `icon_base`,
     // so the heading is a plain label above the Card and the rule is the neutral border colour.
     let mut timing_card = Card::new().accent(theme.border);
+    let provider_model = run.snapshot.as_ref().map_or_else(
+        || Reported::unknown(t("inspector.reason.provider_model")),
+        |snapshot| match snapshot.model_id.as_deref() {
+            Some(model) => Reported::Observed(format!("{} · {model}", snapshot.package_id)),
+            None => Reported::unknown(t("inspector.reason.provider_model")),
+        },
+    );
+    let account = run
+        .snapshot
+        .as_ref()
+        .and_then(|snapshot| snapshot.account_id.as_ref())
+        .and_then(|id| {
+            s.accounts
+                .items
+                .iter()
+                .find(|account| &account.id == id)
+                .map(|account| Reported::Observed(account.label.clone()))
+        })
+        .unwrap_or_else(|| Reported::unknown(t("inspector.reason.account")));
     // The first of each pair is the row's key (it does not change with the language), the second the
     // words of its name.
     for (key, name, value) in [
         (
             "Provider / Model",
             t("inspector.metric.provider_model"),
-            Reported::unknown(t("inspector.reason.provider_model")),
+            provider_model,
+        ),
+        ("Account", t("inspector.metric.account"), account),
+        (
+            "Native session",
+            t("inspector.metric.native_session"),
+            Reported::unknown(t("inspector.reason.native_session")),
+        ),
+        (
+            "Resume",
+            t("inspector.metric.resume"),
+            Reported::unknown(t("inspector.reason.resume")),
         ),
         (
             "Queue wait",

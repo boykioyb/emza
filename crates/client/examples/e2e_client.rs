@@ -340,6 +340,7 @@ fn fake_events(run: &str, n: u64, scenario: &str) -> Vec<EventEnvelope> {
             let ev = if s == 1 {
                 Event::RunStarted {
                     thread_id: "t-1".to_owned(),
+                    snapshot: None,
                 }
             } else if s == n && matches!(scenario, "error" | "disconnect") {
                 Event::RunFailed {

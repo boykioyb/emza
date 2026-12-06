@@ -32,6 +32,9 @@ pub(super) const KEYS: Entries = &[
     ("inspector.section.timing", "Performance"),
     ("inspector.section.usage", "Usage"),
     ("inspector.metric.provider_model", "Provider / Model"),
+    ("inspector.metric.account", "Account"),
+    ("inspector.metric.native_session", "Native session"),
+    ("inspector.metric.resume", "Resume"),
     ("inspector.metric.queue_wait", "Queue wait"),
     ("inspector.metric.ttft", "TTFT"),
     ("inspector.metric.stream_time", "Stream time"),
@@ -44,6 +47,18 @@ pub(super) const KEYS: Entries = &[
     (
         "inspector.reason.provider_model",
         "No event has reported the provider and model yet",
+    ),
+    (
+        "inspector.reason.account",
+        "The account label is not loaded or the account was removed",
+    ),
+    (
+        "inspector.reason.native_session",
+        "The provider session handle is not exposed yet",
+    ),
+    (
+        "inspector.reason.resume",
+        "The provider has not reported whether this run resumed",
     ),
     (
         "inspector.reason.queue_wait",

@@ -143,7 +143,12 @@ pub enum Event {
         capabilities: Capabilities,
     },
     #[serde(rename = "run.started")]
-    RunStarted { thread_id: String },
+    RunStarted {
+        thread_id: String,
+        /// Execution identity of the run; absent from old daemons and snapshot-less rows.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        snapshot: Option<RunSnapshotSummary>,
+    },
     #[serde(rename = "message.delta")]
     MessageDelta { text: String },
     #[serde(rename = "tool.started")]
@@ -348,9 +353,9 @@ pub use control::{
     AckResult, GROUP_LIST_DEFAULT_LIMIT, GROUP_LIST_MAX_LIMIT, GroupSummary, HISTORY_DEFAULT_LIMIT,
     HISTORY_MAX_LIMIT, INVALID_CURSOR, INVALID_GROUP_TITLE, INVALID_LIST_REQUEST, INVALID_PROJECT,
     INVALID_PROJECT_TITLE, PROJECT_LIST_DEFAULT_LIMIT, PROJECT_LIST_MAX_LIMIT, ProjectSummary,
-    Reply, RunStatus, RunSummary, ServerFrame, THREAD_FEED_DEFAULT_LIMIT, THREAD_FEED_MAX_LIMIT,
-    THREAD_LIST_DEFAULT_LIMIT, THREAD_LIST_MAX_LIMIT, ThreadCommand, ThreadHistory, ThreadListKind,
-    ThreadSummary, UNKNOWN_COMMAND_TYPE,
+    Reply, RunSnapshotSummary, RunStatus, RunSummary, ServerFrame, THREAD_FEED_DEFAULT_LIMIT,
+    THREAD_FEED_MAX_LIMIT, THREAD_LIST_DEFAULT_LIMIT, THREAD_LIST_MAX_LIMIT, ThreadCommand,
+    ThreadHistory, ThreadListKind, ThreadSummary, UNKNOWN_COMMAND_TYPE,
 };
 
 #[cfg(test)]
@@ -388,6 +393,7 @@ mod tests {
             },
             Event::RunStarted {
                 thread_id: "t1".into(),
+                snapshot: None,
             },
             Event::MessageDelta {
                 text: "xin chào 日本語".into(),

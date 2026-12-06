@@ -1033,6 +1033,7 @@ fn the_files_of_a_run_from_history_are_chips_under_its_message_and_cannot_be_ret
         last_seq: 0,
         duration_ms: None,
         attachments: files,
+        snapshot: None,
     };
     let file = AttachmentSummary {
         attachment_id: "a-1".to_owned(),

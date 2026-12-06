@@ -189,7 +189,7 @@ fn usage_persists_ordered_events_and_replays_only_after_cursor() {
         &mut wiring,
         &run_id,
         &mut events,
-        |event| matches!(event, Event::RunStarted { thread_id } if thread_id == THREAD),
+        |event| matches!(event, Event::RunStarted { thread_id, .. } if thread_id == THREAD),
     );
     let cursor = events.last().expect("started was observed").seq;
     assert_eq!(

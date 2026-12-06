@@ -13,7 +13,9 @@ use emza_application::provider::UsageSource as ProviderUsageSource;
 use emza_domain::ids::{GroupId, IdError, RunId, ThreadId};
 use emza_domain::run::RunState;
 use emza_plugin_host::{PluginHost, SpawnSpec};
-use emza_protocol::{Capabilities, ErrorBody, Event, EventEnvelope, MAX_FRAME_BYTES, UsageSource};
+use emza_protocol::{
+    Capabilities, ErrorBody, Event, EventEnvelope, MAX_FRAME_BYTES, RunSnapshotSummary, UsageSource,
+};
 use emza_runtime::{RunClock, RunEnvelope, RunEventEncoder, RunOutput, RunService, Timestamp};
 use emza_storage::{DbLock, SqliteStore};
 use pool::{ProviderPool, SessionKey};
@@ -624,8 +626,15 @@ fn to_wire(envelope: RunEnvelope) -> EventEnvelope {
                 },
             },
         },
-        RunOutput::Started { thread } => Event::RunStarted {
+        RunOutput::Started { thread, snapshot } => Event::RunStarted {
             thread_id: thread.to_string(),
+            snapshot: snapshot.map(|snapshot| RunSnapshotSummary {
+                package_id: snapshot.package_id,
+                package_version: snapshot.package_version,
+                account_id: snapshot.account_id,
+                model_id: snapshot.model_id,
+                bot_name: snapshot.bot_name,
+            }),
         },
         RunOutput::Delta(text) => Event::MessageDelta { text },
         RunOutput::ToolStarted { id, name } => Event::ToolStarted {

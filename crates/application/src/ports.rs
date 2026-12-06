@@ -1,6 +1,7 @@
 //! Port traits for the M2 vertical slice. Signatures are intentionally small; tasks M2-T03
 //! (storage), M2-T05 (provider session) and M2-T07 (run service) extend them with tests.
 
+use crate::session::NewRunSnapshot;
 use emza_domain::ids::{AttachmentId, GroupId, MessageId, ProjectId, RunId, ThreadId};
 use emza_domain::run::RunState;
 use std::fmt;
@@ -255,6 +256,8 @@ pub struct StoredRun {
     pub ended_by_event: bool,
     /// The attachments of the user's message, in the order they were attached (contract 12).
     pub attachments: Vec<StoredAttachment>,
+    /// Immutable execution identity written with the run; absent for rows before schema v13.
+    pub snapshot: Option<NewRunSnapshot>,
 }
 
 /// A newest-first page of [`StoredRun`]. `more` says older runs exist.

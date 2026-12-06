@@ -45,6 +45,7 @@ pub enum RunOutput {
     Capabilities(SessionCapabilities),
     Started {
         thread: ThreadId,
+        snapshot: Option<NewRunSnapshot>,
     },
     Delta(String),
     ToolStarted {
@@ -107,6 +108,7 @@ struct Queued {
     attachments: Vec<AttachmentRef>,
     options: StartOptions,
     membership_id: Option<String>,
+    snapshot: Option<NewRunSnapshot>,
 }
 
 struct Active {
@@ -116,6 +118,7 @@ struct Active {
     attachments: Vec<AttachmentRef>,
     options: StartOptions,
     membership_id: Option<String>,
+    snapshot: Option<NewRunSnapshot>,
     seq: u64,
     state: RunState,
     started: bool,
@@ -375,6 +378,7 @@ impl<R: ThreadRepository, P: ProviderSession, C: RunClock, E: RunEventEncoder>
             })
             .collect();
         let membership_id = snapshot.and_then(|snapshot| snapshot.membership_id.clone());
+        let snapshot = snapshot.cloned();
         self.queued.push_back(Queued {
             thread,
             run,
@@ -382,6 +386,7 @@ impl<R: ThreadRepository, P: ProviderSession, C: RunClock, E: RunEventEncoder>
             attachments: refs,
             options,
             membership_id,
+            snapshot,
         });
         Ok(stored)
     }
@@ -398,6 +403,7 @@ impl<R: ThreadRepository, P: ProviderSession, C: RunClock, E: RunEventEncoder>
         attachments: Vec<AttachmentRef>,
         options: StartOptions,
         membership_id: Option<String>,
+        snapshot: Option<NewRunSnapshot>,
     ) -> Result<(), PortError> {
         if text.trim().is_empty() {
             return Err(error("invalid_request", "message is empty", false));
@@ -419,6 +425,7 @@ impl<R: ThreadRepository, P: ProviderSession, C: RunClock, E: RunEventEncoder>
             attachments,
             options,
             membership_id,
+            snapshot,
         });
         Ok(())
     }
@@ -474,6 +481,7 @@ impl<R: ThreadRepository, P: ProviderSession, C: RunClock, E: RunEventEncoder>
                 attachments,
                 options,
                 membership_id,
+                snapshot,
             }) = self.queued.pop_front()
             else {
                 return Ok(None);
@@ -485,6 +493,7 @@ impl<R: ThreadRepository, P: ProviderSession, C: RunClock, E: RunEventEncoder>
                 attachments,
                 options,
                 membership_id,
+                snapshot,
                 seq: 0,
                 state: RunState::Queued,
                 started: false,
@@ -542,6 +551,7 @@ impl<R: ThreadRepository, P: ProviderSession, C: RunClock, E: RunEventEncoder>
                 active.state,
                 RunOutput::Started {
                     thread: active.thread.clone(),
+                    snapshot: active.snapshot.clone(),
                 },
             ),
             SessionEvent::Started => return Ok(()),

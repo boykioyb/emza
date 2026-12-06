@@ -231,6 +231,7 @@ fn summary(n: usize, state: RunStatus, text: Option<&str>, last_seq: u64) -> Run
         last_seq,
         duration_ms: (state.is_final() && state != RunStatus::Lost).then_some(1_500),
         attachments: Vec::new(),
+        snapshot: None,
     }
 }
 

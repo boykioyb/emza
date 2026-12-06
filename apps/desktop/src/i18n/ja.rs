@@ -510,6 +510,9 @@ const INSPECTOR: Entries = &[
     ("inspector.section.timing", "パフォーマンス"),
     ("inspector.section.usage", "使用量"),
     ("inspector.metric.provider_model", "プロバイダー / モデル"),
+    ("inspector.metric.account", "アカウント"),
+    ("inspector.metric.native_session", "ネイティブセッション"),
+    ("inspector.metric.resume", "再開"),
     ("inspector.metric.queue_wait", "キュー待機時間"),
     ("inspector.metric.ttft", "TTFT"),
     ("inspector.metric.stream_time", "ストリーミング時間"),
@@ -522,6 +525,18 @@ const INSPECTOR: Entries = &[
     (
         "inspector.reason.provider_model",
         "プロバイダーとモデルを報告するイベントがまだありません",
+    ),
+    (
+        "inspector.reason.account",
+        "アカウント名が読み込まれていないか、削除されています",
+    ),
+    (
+        "inspector.reason.native_session",
+        "プロバイダーのセッションハンドルはまだ公開されていません",
+    ),
+    (
+        "inspector.reason.resume",
+        "この実行が再開されたかどうかはプロバイダーから報告されていません",
     ),
     (
         "inspector.reason.queue_wait",

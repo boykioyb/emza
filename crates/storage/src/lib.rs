@@ -925,8 +925,11 @@ impl SqliteStore {
                           WHERE m.run_id = r.id AND m.thread_id = r.thread_id AND m.author = 'user'),
                         COALESCE((SELECT MAX(e.seq) FROM run_event e WHERE e.run_id = r.id), 0),
                         COALESCE((SELECT e.kind IN {TERMINAL_KINDS} FROM run_event e
-                                   WHERE e.run_id = r.id ORDER BY e.seq DESC LIMIT 1), 0)
+                                   WHERE e.run_id = r.id ORDER BY e.seq DESC LIMIT 1), 0),
+                        rs.package_id, rs.package_version, rs.account_id, rs.model_id,
+                        rs.bot_name, rs.membership_id
                  FROM run r
+                 LEFT JOIN run_snapshot rs ON rs.run_id = r.id
                  WHERE r.thread_id = ?1
                    AND (?2 IS NULL OR (r.created_ms, r.id) < (?2, ?3))
                  ORDER BY r.created_ms DESC, r.id DESC
@@ -943,14 +946,41 @@ impl SqliteStore {
                     r.get::<_, Option<String>>(4)?,
                     r.get::<_, i64>(5)?,
                     r.get::<_, i64>(6)?,
+                    r.get::<_, Option<String>>(7)?,
+                    r.get::<_, Option<String>>(8)?,
+                    r.get::<_, Option<String>>(9)?,
+                    r.get::<_, Option<String>>(10)?,
+                    r.get::<_, Option<String>>(11)?,
+                    r.get::<_, Option<String>>(12)?,
                 ))
             })
             .map_err(sql)?;
         let bad = |_| err("E_STORAGE", "invalid value in database", false);
         let mut runs = Vec::new();
         for row in rows {
-            let (id, state, created_ms, updated_ms, user_text, last_seq, ended) =
-                row.map_err(sql)?;
+            let (
+                id,
+                state,
+                created_ms,
+                updated_ms,
+                user_text,
+                last_seq,
+                ended,
+                package_id,
+                package_version,
+                account_id,
+                model_id,
+                bot_name,
+                membership_id,
+            ) = row.map_err(sql)?;
+            let snapshot = package_id.map(|package_id| NewRunSnapshot {
+                package_id,
+                package_version,
+                account_id,
+                model_id,
+                bot_name: bot_name.unwrap_or_default(),
+                membership_id,
+            });
             let run = RunId::parse(&id).map_err(bad)?;
             runs.push(StoredRun {
                 state: parse_state(&state)?,
@@ -961,6 +991,7 @@ impl SqliteStore {
                     .map_err(|_| err("E_STORAGE", "invalid seq", false))?,
                 ended_by_event: ended != 0,
                 attachments: self.attachments_of_run(&run)?,
+                snapshot,
                 run,
             });
         }

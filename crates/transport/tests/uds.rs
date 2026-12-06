@@ -447,6 +447,7 @@ impl Backend for BadEvents {
             occurred_at: at.to_owned(),
             event: Event::RunStarted {
                 thread_id: "t".to_owned(),
+                snapshot: None,
             },
         };
         Ok(RunEvents {
@@ -513,6 +514,7 @@ impl History {
                 last_seq: 3,
                 duration_ms: Some(10),
                 attachments: Vec::new(),
+                snapshot: None,
             })
             .collect();
         Self {

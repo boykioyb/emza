@@ -45,6 +45,7 @@ struct WaitingRun {
     attachments: Vec<AttachmentRef>,
     options: StartOptions,
     membership_id: Option<String>,
+    snapshot: Option<NewRunSnapshot>,
 }
 
 pub(super) struct Session {
@@ -317,6 +318,7 @@ impl ProviderPool {
             attachments: refs,
             options,
             membership_id,
+            snapshot: snapshot.cloned(),
         });
         Ok(stored)
     }
@@ -383,6 +385,7 @@ impl ProviderPool {
                         waiting.attachments.clone(),
                         waiting.options.clone(),
                         waiting.membership_id.clone(),
+                        waiting.snapshot.clone(),
                     );
                     match admitted {
                         Ok(()) => {

@@ -33,6 +33,9 @@ pub(super) const KEYS: Entries = &[
     ("inspector.section.timing", "Hiệu năng"),
     ("inspector.section.usage", "Usage"),
     ("inspector.metric.provider_model", "Provider / Model"),
+    ("inspector.metric.account", "Account"),
+    ("inspector.metric.native_session", "Native session"),
+    ("inspector.metric.resume", "Resume"),
     ("inspector.metric.queue_wait", "Chờ trong hàng đợi"),
     ("inspector.metric.ttft", "TTFT"),
     ("inspector.metric.stream_time", "Thời gian stream"),
@@ -45,6 +48,18 @@ pub(super) const KEYS: Entries = &[
     (
         "inspector.reason.provider_model",
         "Event chưa báo provider và model",
+    ),
+    (
+        "inspector.reason.account",
+        "Chưa tải được label account hoặc account đã bị xóa",
+    ),
+    (
+        "inspector.reason.native_session",
+        "Handle phiên provider chưa được expose",
+    ),
+    (
+        "inspector.reason.resume",
+        "Provider chưa báo run này có resume hay không",
     ),
     (
         "inspector.reason.queue_wait",

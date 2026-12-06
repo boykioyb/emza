@@ -280,6 +280,20 @@ impl RunStatus {
     }
 }
 
+/// Immutable execution identity of one run, as much as the daemon may expose to the local client.
+/// `account_id` is a reference only; the client resolves its current label through `account.list`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RunSnapshotSummary {
+    pub package_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub package_version: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub account_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub model_id: Option<String>,
+    pub bot_name: String,
+}
+
 /// One run of a thread as `thread.history` lists it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RunSummary {
@@ -300,6 +314,9 @@ pub struct RunSummary {
     /// empty for a run without any, and from a daemon that predates attachments.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub attachments: Vec<AttachmentSummary>,
+    /// Execution identity stored when the run was created; absent from old daemons and old rows.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub snapshot: Option<RunSnapshotSummary>,
 }
 
 /// A page of [`RunSummary`], newest first.

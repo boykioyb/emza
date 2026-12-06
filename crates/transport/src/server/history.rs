@@ -106,6 +106,7 @@ mod tests {
                     sha256: "f".repeat(64),
                 })
                 .collect(),
+            snapshot: None,
         }
     }
 

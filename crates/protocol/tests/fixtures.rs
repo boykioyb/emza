@@ -1488,6 +1488,7 @@ mod attachments_wire {
                     last_seq: u64::MAX,
                     duration_ms: Some(u64::MAX),
                     attachments: worst.clone(),
+                    snapshot: None,
                 }],
                 next_before: Some(format!("t-{}:r-{}", "f".repeat(32), "f".repeat(32))),
             }),

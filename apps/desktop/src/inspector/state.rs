@@ -1,6 +1,6 @@
 use emza_design_system::components::Reported;
 
-use emza_protocol::{Event, EventEnvelope, UsageSource, is_rfc3339_utc};
+use emza_protocol::{Event, EventEnvelope, RunSnapshotSummary, UsageSource, is_rfc3339_utc};
 use serde_json::{Value, json};
 
 use crate::i18n::t;
@@ -65,6 +65,7 @@ pub struct Inspector {
 #[derive(Debug, Default)]
 pub struct Run {
     pub id: String,
+    pub snapshot: Option<RunSnapshotSummary>,
     pub status: Status,
     pub message: String,
     pub error: Option<(&'static str, &'static str)>,
@@ -101,7 +102,8 @@ impl Run {
         self.last_seq = envelope.seq;
         let stamp = timestamp_us(&envelope.occurred_at);
         match &envelope.event {
-            Event::RunStarted { .. } => {
+            Event::RunStarted { snapshot, .. } => {
+                self.snapshot = snapshot.clone();
                 if self.start.is_none() {
                     self.start = stamp;
                     self.started_at = stamp.map(|_| envelope.occurred_at.clone());
@@ -368,6 +370,7 @@ mod tests {
     fn started(thread: &str) -> Event {
         Event::RunStarted {
             thread_id: thread.into(),
+            snapshot: None,
         }
     }
 
@@ -380,6 +383,27 @@ mod tests {
         assert_eq!(timestamp_us("2026-00-10T00:00:00Z"), None);
         assert!(timestamp_us("2024-02-29T00:00:00Z").is_some());
         assert!(timestamp_us("2026-12-31T23:59:59Z").is_some());
+    }
+
+    #[test]
+    fn run_started_keeps_the_immutable_snapshot_for_the_overview() {
+        let snapshot = RunSnapshotSummary {
+            package_id: "emza/mock".into(),
+            package_version: Some("0".into()),
+            account_id: Some("acct-1".into()),
+            model_id: Some("model-a".into()),
+            bot_name: "Planner".into(),
+        };
+        let mut run = Run::default();
+        assert!(run.apply(&envelope(
+            1,
+            Event::RunStarted {
+                thread_id: "t".into(),
+                snapshot: Some(snapshot.clone()),
+            },
+            "2026-12-01T09:00:00Z",
+        )));
+        assert_eq!(run.snapshot, Some(snapshot));
     }
 
     #[test]

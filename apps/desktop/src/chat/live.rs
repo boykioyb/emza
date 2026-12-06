@@ -1327,10 +1327,10 @@ impl Live {
         }
     }
 
-    /// Loads the first bounded page of accounts when Settings is open. Reconnect resets it to idle,
-    /// so it is asked again rather than shown as fresh stale data.
+    /// Loads the first bounded page of accounts when Settings or the Inspector needs account
+    /// labels. Reconnect resets it to idle, so it is asked again rather than shown as fresh stale data.
     fn accounts_probe(&mut self, s: &mut State) {
-        if !s.settings_open || s.connection != Some(Connection::Connected) {
+        if !(s.settings_open || s.inspector_open()) || s.connection != Some(Connection::Connected) {
             return;
         }
         if s.accounts.load != Load::Idle

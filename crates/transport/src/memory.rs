@@ -609,6 +609,7 @@ impl Backend for MemoryBackend {
             &run_id,
             Event::RunStarted {
                 thread_id: thread_id.to_owned(),
+                snapshot: None,
             },
         );
         let (state, rid, deltas, step) = (
