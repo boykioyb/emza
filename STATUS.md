@@ -1317,6 +1317,11 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 - Account references are selectable from the daemon-loaded account list. Unknown/refused data stays Unknown or empty; typed safe errors are rendered without wire free text.
 - Headless coverage now checks daemon-shaped assistant data, explicit absence, account-reference display, and absence of paths/credential material. Validation: focused M3 account/assistant tests 5/5 pass; clippy desktop `-D warnings`, fmt and diff check pass; full desktop regression exposed missing Japanese catalog keys, fixed and rechecked.
 
+## Settings storage acceptance tests (M2-R2-33 partial) (2026-12-04)
+**SUBMITTED**, partial test-phase evidence only. Service/wire settings behavior and process-kill recovery remain pending.
+- Added storage integration tests for settings compare-and-swap (`E_STALE_VERSION` leaves the value unchanged), scope isolation and layer order, audit rows written with a change, secret-looking audit payloads aborting the whole write without a value or audit row, rollback from audited `before_json` with a new version and audit row, clear CAS/`E_NOT_FOUND`, and ordered bounded pagination.
+- Commands: `cargo test -p emza-storage --test settings --locked` exit 0 (5 passed); `cargo clippy -p emza-storage --test settings --locked -- -D warnings` exit 0; `cargo fmt --all -- --check` exit 0; `scripts/secret-scan.sh` exit 0 (0 findings).
+- Not covered here: mid-transaction process kill, service apply modes, wire actor binding, queue bounds, UI inspector, or independent Security review; affected SET rows must not be treated as fully accepted until the run-2 gate evaluation maps this evidence.
 ## Settings resolver and declaration tests (M2-R2-33 partial) (2026-12-04)
 **SUBMITTED**, partial test-phase evidence only. Storage/service/wire settings acceptance rows remain pending.
 - Added deterministic pure tests for the settings resolver and declarations: override precedence across the chain (including the implicit default), Membership over TeamInstance, `intersect` narrowing, `union_deny` union, lock behavior with inspector/reset data, rejection of security/spend `override`, secret-reference validation, invalid namespace/type/range/length, and the separate device dimension.
