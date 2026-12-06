@@ -57,4 +57,18 @@ pub(super) const KEYS: Entries = &[
     ("error.run.failed", "The run ended with an error."),
     ("error.run.unknown_state", "Unrecognized run state."),
     ("error.run.unknown_error", "The run hit an error."),
+    ("error.account.not_found", "The account no longer exists."),
+    ("error.account.invalid", "The account request is invalid."),
+    (
+        "error.account.in_use",
+        "This account is still used by the configured bot.",
+    ),
+    (
+        "error.account.conflict",
+        "The account changed. Refresh and try again.",
+    ),
+    (
+        "error.account.unavailable",
+        "Accounts are unavailable right now.",
+    ),
 ];

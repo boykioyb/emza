@@ -14,13 +14,13 @@
 
 use emza_design_system::components::IconButton;
 use emza_design_system::kit::shell::Toolbar;
-use emza_design_system::kit::{self, ControlSize, SegmentedControl, Switch};
+use emza_design_system::kit::{self, ControlSize, SegmentedControl, Switch, TextInput};
 use emza_design_system::{Theme, icons, radius, size, space};
 use rune::{El, ScrollSpec, col, row, text};
 
 use super::actions;
 use super::state::{Appearance, Connection, State};
-use crate::i18n::{Locale, LocalePref, t};
+use crate::i18n::{Locale, LocalePref, t, t_args};
 
 /// Screen title, also the accessible name of the screen.
 fn title() -> &'static str {
@@ -72,6 +72,7 @@ pub(crate) fn screen(s: &State, p: &Theme) -> El {
             t("shell.settings.section.language"),
             vec![language_row(s, p)],
         ))
+        .child(accounts_section(s, p))
         .child(section(
             p,
             "settings-motion-section",
@@ -176,6 +177,214 @@ fn setting_row(p: &Theme, key: &str, label: &'static str) -> El {
                 .min_w(0.0)
                 .truncate()
                 .a11y_hidden(),
+        )
+}
+
+fn account_status(status: emza_protocol::AccountStatus) -> &'static str {
+    use emza_protocol::AccountStatus;
+    match status {
+        AccountStatus::Ready => t("shell.settings.account.status.ready"),
+        AccountStatus::AuthRequired => t("shell.settings.account.status.auth_required"),
+        AccountStatus::Error => t("shell.settings.account.status.error"),
+        AccountStatus::Unknown => UNKNOWN,
+    }
+}
+
+fn accounts_section(s: &State, p: &Theme) -> El {
+    let mut rows = Vec::new();
+    let summary = match s.accounts.load {
+        crate::workspace::state::Load::Idle => UNKNOWN.to_owned(),
+        crate::workspace::state::Load::Loading => t("shell.settings.accounts.loading").to_owned(),
+        crate::workspace::state::Load::Loaded if s.accounts.items.is_empty() => {
+            t("shell.settings.accounts.empty").to_owned()
+        }
+        crate::workspace::state::Load::Loaded => t_args(
+            "shell.settings.accounts.count",
+            &[("count", &s.accounts.items.len().to_string())],
+        ),
+        crate::workspace::state::Load::Failed(key) => t(key).to_owned(),
+    };
+    rows.push(
+        setting_row(
+            p,
+            "settings-accounts-summary",
+            t("shell.settings.accounts.row"),
+        )
+        .child(
+            text(summary)
+                .key("value")
+                .font(p.fonts().ui)
+                .color(p.text_secondary)
+                .truncate(),
+        ),
+    );
+    for account in &s.accounts.items {
+        rows.push(account_row(s, p, account));
+    }
+    rows.push(provider_input_row(s, p));
+    rows.push(label_input_row(s, p));
+    rows.push(create_account_row(s, p));
+    if let Some(error) = s.accounts.error {
+        rows.push(
+            row()
+                .key("settings-account-error")
+                .role("alert")
+                .w_full()
+                .px(space::MD)
+                .py(space::SM)
+                .child(
+                    text(t(error))
+                        .font(p.fonts().caption)
+                        .color(p.danger)
+                        .wrap(),
+                ),
+        );
+    }
+    section(
+        p,
+        "settings-accounts-section",
+        t("shell.settings.section.accounts"),
+        rows,
+    )
+}
+
+fn account_row(s: &State, p: &Theme, account: &emza_protocol::AccountSummary) -> El {
+    let id = account.id.clone();
+    let check_id = account.id.clone();
+    let remove_id = account.id.clone();
+    let version = account.version;
+    let busy = s.accounts.busy;
+    let confirming = s.accounts.confirm_remove.as_deref() == Some(account.id.as_str());
+    let title = format!("{} · {}", account.label, account.provider);
+    row()
+        .key(format!("settings-account-{}", account.id))
+        .w_full()
+        .min_h(p.setting_row_height())
+        .px(space::MD)
+        .py(space::SM)
+        .items_center()
+        .gap(space::SM)
+        .child(
+            col()
+                .grow(1.0)
+                .min_w(0.0)
+                .child(text(title).font(p.fonts().ui).color(p.text).truncate())
+                .child(
+                    text(account_status(account.status))
+                        .font(p.fonts().caption)
+                        .color(p.text_secondary),
+                ),
+        )
+        .child(
+            crate::slice_ui::button_enabled(
+                &format!("account-check-{}", account.id),
+                t("shell.settings.account.check"),
+                !busy,
+                p,
+            )
+            .on_press(move |s: &mut State| {
+                if let Some(live) = s.live.as_mut()
+                    && live.account_check(&check_id)
+                {
+                    s.accounts.busy = true;
+                    s.accounts.error = None;
+                }
+            }),
+        )
+        .child(
+            crate::slice_ui::button_enabled(
+                &format!("account-remove-{}", account.id),
+                if confirming {
+                    t("shell.settings.account.confirm_remove")
+                } else {
+                    t("shell.settings.account.remove")
+                },
+                !busy,
+                p,
+            )
+            .on_press(move |s: &mut State| {
+                if s.accounts.confirm_remove.as_deref() != Some(remove_id.as_str()) {
+                    s.accounts.confirm_remove = Some(remove_id.clone());
+                    return;
+                }
+                s.accounts.confirm_remove = None;
+                if let Some(live) = s.live.as_mut()
+                    && live.account_remove(&id, version)
+                {
+                    s.accounts.busy = true;
+                    s.accounts.error = None;
+                }
+            }),
+        )
+}
+
+fn provider_input_row(s: &State, p: &Theme) -> El {
+    let input = TextInput::new(&s.accounts.provider)
+        .placeholder(t("shell.settings.account.provider.placeholder"))
+        .label(t("shell.settings.account.provider"))
+        .width(None)
+        .on_edit(|s: &mut State| &mut s.accounts.provider)
+        .build(&p.kit())
+        .key("settings-account-provider");
+    row()
+        .key("settings-account-provider-row")
+        .w_full()
+        .px(space::MD)
+        .py(space::SM)
+        .child(input)
+}
+
+fn label_input_row(s: &State, p: &Theme) -> El {
+    let input = TextInput::new(&s.accounts.label)
+        .placeholder(t("shell.settings.account.label.placeholder"))
+        .label(t("shell.settings.account.label"))
+        .width(None)
+        .on_edit(|s: &mut State| &mut s.accounts.label)
+        .build(&p.kit())
+        .key("settings-account-label");
+    row()
+        .key("settings-account-label-row")
+        .w_full()
+        .px(space::MD)
+        .py(space::SM)
+        .child(input)
+}
+
+fn create_account_row(s: &State, p: &Theme) -> El {
+    let enabled = !s.accounts.busy
+        && !s.accounts.provider.text.trim().is_empty()
+        && !s.accounts.label.text.trim().is_empty()
+        && s.live.is_some();
+    row()
+        .key("settings-account-create-row")
+        .w_full()
+        .h(p.setting_row_height())
+        .px(space::MD)
+        .items_center()
+        .justify_end()
+        .child(
+            crate::slice_ui::button_enabled(
+                "settings-account-create",
+                t("shell.settings.account.create"),
+                enabled,
+                p,
+            )
+            .on_press(|s: &mut State| {
+                let provider = s.accounts.provider.text.trim().to_owned();
+                let label = s.accounts.label.text.trim().to_owned();
+                if provider.is_empty() || label.is_empty() {
+                    s.accounts.error = Some("error.account.invalid");
+                    return;
+                }
+                if let Some(live) = s.live.as_mut()
+                    && live.account_create(&provider, &label)
+                {
+                    s.accounts.busy = true;
+                    s.accounts.error = None;
+                } else {
+                    s.accounts.error = Some("error.run.disconnected");
+                }
+            }),
         )
 }
 

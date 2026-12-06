@@ -81,8 +81,8 @@ impl SeqTracker {
 // ---------------------------------------------------------------------------
 
 use emza_protocol::{
-    AccountCommand, AccountMode, Command, ErrorBody, EventEnvelope, LeaderCommand, Reply,
-    ThreadCommand, ThreadListKind, UNKNOWN_COMMAND_TYPE, error_code,
+    AccountCommand, AccountMode, Command, ErrorBody, EventEnvelope, LeaderCommand, PackageCommand,
+    Reply, ThreadCommand, ThreadListKind, UNKNOWN_COMMAND_TYPE, error_code,
 };
 use std::collections::{BTreeMap, VecDeque};
 
@@ -131,6 +131,10 @@ pub trait Transport {
     }
     /// Queues one `leader.*` command (M3-T20). Default: unsupported, reported as link down.
     fn send_leader(&mut self, _cmd: LeaderCommand) -> Result<(), TransportError> {
+        Err(TransportError)
+    }
+    /// Queues one `package.*` command. Default: unsupported, reported as link down.
+    fn send_package(&mut self, _cmd: PackageCommand) -> Result<(), TransportError> {
         Err(TransportError)
     }
     /// Takes the replies (`ack` / `error`) decoded so far. Additive default: none. Replies are
@@ -1133,6 +1137,27 @@ impl<T: Transport> Client<T> {
         let rid = self.request_id();
         self.transport
             .send_leader(build(rid.clone()))
+            .map(|()| rid)
+            .map_err(|_| ClientError::Disconnected)
+    }
+
+    /// One page of registry packages over the live connection. The ack is read from
+    /// [`Client::take_replies`].
+    pub fn package_list(
+        &mut self,
+        after: Option<&str>,
+        limit: Option<u32>,
+    ) -> Result<String, ClientError> {
+        if !matches!(self.state, ConnectionState::Connected) {
+            return Err(ClientError::Disconnected);
+        }
+        let rid = self.request_id();
+        self.transport
+            .send_package(PackageCommand::List {
+                request_id: rid.clone(),
+                after: after.map(str::to_owned),
+                limit,
+            })
             .map(|()| rid)
             .map_err(|_| ClientError::Disconnected)
     }

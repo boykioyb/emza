@@ -40,4 +40,18 @@ pub(super) const KEYS: Entries = &[
     ("error.run.failed", "Run đã kết thúc với lỗi."),
     ("error.run.unknown_state", "Trạng thái run không nhận ra."),
     ("error.run.unknown_error", "Run gặp lỗi."),
+    ("error.account.not_found", "Tài khoản không còn tồn tại."),
+    ("error.account.invalid", "Yêu cầu tài khoản không hợp lệ."),
+    (
+        "error.account.in_use",
+        "Tài khoản này vẫn đang được bot đã cấu hình sử dụng.",
+    ),
+    (
+        "error.account.conflict",
+        "Tài khoản đã thay đổi. Hãy tải lại rồi thử lại.",
+    ),
+    (
+        "error.account.unavailable",
+        "Tài khoản hiện không khả dụng.",
+    ),
 ];

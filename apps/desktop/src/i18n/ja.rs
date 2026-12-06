@@ -33,6 +33,32 @@ const SHELL: Entries = &[
     ("shell.settings.link.connected", "接続済み"),
     ("shell.settings.link.reconnecting", "再接続中"),
     ("shell.settings.link.disconnected", "未接続"),
+    ("shell.settings.section.accounts", "アカウント"),
+    ("shell.settings.accounts.row", "アカウント"),
+    ("shell.settings.accounts.loading", "読み込み中…"),
+    (
+        "shell.settings.accounts.empty",
+        "アカウントはまだありません",
+    ),
+    ("shell.settings.accounts.count", "{count}件のアカウント"),
+    ("shell.settings.accounts.count.one", "{count}件のアカウント"),
+    ("shell.settings.account.status.ready", "準備完了"),
+    (
+        "shell.settings.account.status.auth_required",
+        "サインインが必要です",
+    ),
+    ("shell.settings.account.status.error", "エラー"),
+    ("shell.settings.account.check", "確認"),
+    ("shell.settings.account.remove", "削除"),
+    ("shell.settings.account.confirm_remove", "削除を確認"),
+    ("shell.settings.account.create", "アカウントを追加"),
+    ("shell.settings.account.provider", "Provider"),
+    ("shell.settings.account.provider.placeholder", "Provider名"),
+    ("shell.settings.account.label", "ラベル"),
+    (
+        "shell.settings.account.label.placeholder",
+        "アカウントラベル",
+    ),
     // Header
     ("shell.header.go_to", "{name}に移動"),
     ("shell.header.inspector", "インスペクター"),
@@ -634,6 +660,20 @@ const ERRORS: Entries = &[
     ("error.run.failed", "実行がエラーで終了しました。"),
     ("error.run.unknown_state", "実行状態を認識できません。"),
     ("error.run.unknown_error", "実行中にエラーが発生しました。"),
+    ("error.account.not_found", "アカウントはもう存在しません。"),
+    ("error.account.invalid", "アカウント要求が不正です。"),
+    (
+        "error.account.in_use",
+        "このアカウントは設定済みのbotで使用中です。",
+    ),
+    (
+        "error.account.conflict",
+        "アカウントが変更されました。再読み込みして再試行してください。",
+    ),
+    (
+        "error.account.unavailable",
+        "アカウントは現在利用できません。",
+    ),
 ];
 
 const BANNER: Entries = &[

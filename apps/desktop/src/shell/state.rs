@@ -4,6 +4,9 @@
 
 use std::path::PathBuf;
 
+use emza_protocol::AccountSummary;
+use rune::TextEdit;
+
 /// Moved to `prefs` in T22 so the theme is saved with the other appearance choices.
 pub use super::prefs::Appearance;
 use super::prefs::Prefs;
@@ -48,6 +51,38 @@ pub enum Command {
     RetryConnection,
 }
 
+/// View state of the Accounts section in Settings (M3-T23). Data comes from the daemon over the
+/// live connection; labels are display data only and are never logged.
+#[derive(Debug)]
+pub struct Accounts {
+    pub load: crate::workspace::state::Load,
+    pub items: Vec<AccountSummary>,
+    /// Provider name and label of the account being created. Free text in this slice: the daemon
+    /// validates the provider instead of the client inventing a package list.
+    pub provider: TextEdit,
+    pub label: TextEdit,
+    /// A create/check/remove request is in flight.
+    pub busy: bool,
+    /// Account whose remove button was pressed once; the second press confirms.
+    pub confirm_remove: Option<String>,
+    /// Catalog key of a safe typed error.
+    pub error: Option<&'static str>,
+}
+
+impl Default for Accounts {
+    fn default() -> Self {
+        Self {
+            load: Default::default(),
+            items: Vec::new(),
+            provider: TextEdit::new(""),
+            label: TextEdit::new(""),
+            busy: false,
+            confirm_remove: None,
+            error: None,
+        }
+    }
+}
+
 #[derive(Debug)]
 pub struct State {
     pub phase: Phase,
@@ -77,6 +112,8 @@ pub struct State {
     pub toast: Option<super::toast::Shown>,
     /// The wall-clock minute the times on screen ("3 hours ago") were last read at.
     pub times_minute: i64,
+    /// Accounts shown on the Settings screen (M3-T23).
+    pub accounts: Accounts,
     /// T22: the Settings screen is the current route of the content panel (instead of the
     /// thread). The thread selection, the chat and its composer draft stay as they were, so
     /// leaving Settings returns to them unchanged.
@@ -115,6 +152,7 @@ impl State {
             palette: Default::default(),
             toast: None,
             times_minute: 0,
+            accounts: Accounts::default(),
             settings_open: false,
             settings_return: None,
             outbox: Vec::new(),

@@ -149,6 +149,25 @@ fn thread_commands_are_sent_in_the_protocol_shape() {
 }
 
 #[test]
+fn package_list_is_sent_in_the_protocol_shape() {
+    let d = Dir::new("package-shape");
+    let l = UnixListener::bind(d.sock()).expect("bind");
+    let peer = std::thread::spawn(move || {
+        let (s, _) = l.accept().expect("accept");
+        let mut r = BufReader::new(s);
+        let mut line = String::new();
+        r.read_line(&mut line).expect("read");
+        line.trim().to_owned()
+    });
+    let mut c = Client::new(UdsTransport::connect(d.sock()).expect("connect"));
+    c.package_list(Some("emza/mock"), Some(25)).expect("send");
+    assert_eq!(
+        peer.join().expect("peer"),
+        r#"{"type":"package.list","request_id":"req-1","after":"emza/mock","limit":25}"#
+    );
+}
+
+#[test]
 fn account_and_leader_commands_are_sent_in_the_protocol_shape() {
     let d = Dir::new("account-leader-shape");
     let l = UnixListener::bind(d.sock()).expect("bind");
