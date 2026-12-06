@@ -90,7 +90,7 @@ How to read this checklist:
 | E5 | Composer: provider·account·model chip. Steer/queue/compact are available only when `Supported`. Hide `Unknown` or label it "Unknown" | T27 | NOT RUN | | |
 | E6 | Inspector: usage source label, account name, model, shortened session, resume status, and `Unknown` never shown as `0` | T28 | NOT RUN | | |
 | E7 | The S6 banner accurately says "The run is still running on the daemon" and makes only claims the daemon has confirmed. `lost` has a resume action | T29 | NOT RUN | | |
-| E8 | Typed errors: each type has a message and an action. Raw stderr stays hidden | T30 | NOT RUN | | |
+| E8 | Typed errors: each type has a message and an action. Raw stderr stays hidden | T30 | PARTIAL | `auth_required` has a localized Sign-in action opening Settings/account loading and raw stderr remains hidden; other kinds still need action/evidence mapping | |
 | E9 | Existing tested behavior stays the same: ⌘K, ⌘N, ⌘,, ⌘⇧I, Esc, Enter, IME T13, traffic lights, `live_source`, `safe_error` | T20–T30 | NOT RUN | | |
 | E10 | `check-ui-kit` passes. Views contain no new hex colors or px values | T20–T30 | NOT RUN | | |
 | E11 | Mutation testing: data-driven Leader, capability gating, chip | T47 | NOT RUN | | |

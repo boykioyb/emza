@@ -120,4 +120,5 @@ pub(super) const KEYS: Entries = &[
         "error.account.unavailable",
         "Accounts are unavailable right now.",
     ),
+    ("error.action.sign_in_again", "Sign in again"),
 ];

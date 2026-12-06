@@ -752,6 +752,7 @@ const ERRORS: Entries = &[
         "error.bot.missing",
         "このプロジェクトにはアシスタントが設定されていません。",
     ),
+    ("error.action.sign_in_again", "再度サインイン"),
 ];
 
 const BANNER: Entries = &[

@@ -97,4 +97,5 @@ pub(super) const KEYS: Entries = &[
         "error.account.unavailable",
         "Tài khoản hiện không khả dụng.",
     ),
+    ("error.action.sign_in_again", "Đăng nhập lại"),
 ];

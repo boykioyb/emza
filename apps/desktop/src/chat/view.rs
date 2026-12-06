@@ -14,7 +14,7 @@ use super::rows::{self, Row, Stamp};
 use super::state::{Chat, Run, RunState, USAGE_INCOMPLETE, USAGE_NOT_REPORTED};
 use crate::i18n::{t, t_args};
 use crate::shell::state::State;
-use crate::slice_ui::icon_text_button;
+use crate::slice_ui::{button, icon_text_button};
 use crate::workspace;
 
 pub(crate) const TRANSCRIPT: &str = "message-list";
@@ -525,17 +525,27 @@ fn bot(run: &Run, theme: &Theme, content_width: f32, can_retry: bool, bot_name: 
         let (code, message) = crate::safe_error::safe_error(&error.code);
         // T26: the kit's `Card` with the danger accent. Only the mapped code and sentence are
         // drawn (`safe_error`); nothing from the wire reaches the screen or the a11y label.
-        body = body.child(
-            Card::new()
-                .accent(theme.danger)
-                .child(text(code).font(theme.fonts().mono).color(theme.text).wrap())
-                .child(
-                    text(message)
-                        .font(theme.fonts().ui)
-                        .color(theme.text)
-                        .wrap(),
+        let mut card = Card::new()
+            .accent(theme.danger)
+            .child(text(code).font(theme.fonts().mono).color(theme.text).wrap())
+            .child(
+                text(message)
+                    .font(theme.fonts().ui)
+                    .color(theme.text)
+                    .wrap(),
+            );
+        if code == emza_protocol::error_code::AUTH_REQUIRED {
+            card = card.child(
+                button(
+                    &format!("run-error-sign-in-{}", run.id),
+                    t("error.action.sign_in_again"),
+                    theme,
                 )
-                .build(&theme.kit())
+                .on_press_tx(crate::shell::actions::open_settings_tx),
+            );
+        }
+        body = body.child(
+            card.build(&theme.kit())
                 .key(format!("run-error-{}", run.id))
                 .role("alert")
                 .label(format!("{code} · {message}")),

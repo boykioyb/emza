@@ -872,6 +872,29 @@ fn s3_run_failed_is_shown_and_unlocks_the_composer() {
     assert!(h.element("retry-0").is_some());
 }
 
+#[test]
+fn auth_required_error_opens_settings_and_loads_accounts() {
+    let mut h = Harness::ready();
+    h.send("cần đăng nhập", "r-auth");
+    h.mock.events(
+        "r-auth",
+        &[
+            capabilities(true),
+            started(),
+            json!({"type": "run.failed", "error": {"code": "auth_required", "message": "raw provider text must stay hidden", "retryable": false}}),
+        ],
+    );
+    h.tick();
+    assert!(h.element("run-error-sign-in-0").is_some());
+    h.click("run-error-sign-in-0");
+    assert!(h.rt.state.settings_open, "the action opens Settings");
+    assert!(h.element("settings-accounts-section").is_some());
+    assert!(matches!(
+        h.mock.lock().accounts.last(),
+        Some(AccountCommand::List { limit, .. }) if *limit == Some(100)
+    ));
+}
+
 /// T16c `window-after-send.png`: after launch nothing had focus, so keys typed into the native
 /// window went nowhere and the transcript stayed empty. The composer takes focus as soon as the
 /// live bootstrap is ready, with no click and no `Harness::focus`.
