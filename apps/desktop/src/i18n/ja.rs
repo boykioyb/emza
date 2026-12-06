@@ -754,6 +754,7 @@ const ERRORS: Entries = &[
     ),
     ("error.action.sign_in_again", "再度サインイン"),
     ("error.action.start_new_session", "新しいセッションを開始"),
+    ("error.action.configure_assistant", "アシスタントを設定"),
 ];
 
 const BANNER: Entries = &[

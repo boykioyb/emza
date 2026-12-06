@@ -99,4 +99,5 @@ pub(super) const KEYS: Entries = &[
     ),
     ("error.action.sign_in_again", "Đăng nhập lại"),
     ("error.action.start_new_session", "Bắt đầu phiên mới"),
+    ("error.action.configure_assistant", "Cấu hình trợ lý"),
 ];

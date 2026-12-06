@@ -896,6 +896,27 @@ fn auth_required_error_opens_settings_and_loads_accounts() {
 }
 
 #[test]
+fn no_leader_error_opens_settings_for_assistant_configuration() {
+    let mut h = Harness::ready();
+    h.type_text("xin chào");
+    h.enter();
+    let (request_id, _) = h.mock.starts().pop().expect("run.start sent");
+    h.mock.lock().replies.push(Reply::Error {
+        request_id: Some(request_id),
+        error: ErrorBody {
+            code: "no_leader".into(),
+            message: "raw daemon text must stay hidden".into(),
+            retryable: false,
+        },
+    });
+    h.tick();
+    assert!(h.element("run-error-configure-assistant-0").is_some());
+    h.click("run-error-configure-assistant-0");
+    assert!(h.rt.state.settings_open, "the action opens Settings");
+    assert!(h.element("settings-bot-section").is_some());
+}
+
+#[test]
 fn session_not_found_error_can_start_a_new_session_by_user_action() {
     let mut h = Harness::ready();
     h.send("tiếp tục", "r-stale");

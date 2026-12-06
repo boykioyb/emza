@@ -122,4 +122,5 @@ pub(super) const KEYS: Entries = &[
     ),
     ("error.action.sign_in_again", "Sign in again"),
     ("error.action.start_new_session", "Start a new session"),
+    ("error.action.configure_assistant", "Configure assistant"),
 ];

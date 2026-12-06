@@ -544,6 +544,16 @@ fn bot(run: &Run, theme: &Theme, content_width: f32, can_retry: bool, bot_name: 
                 .on_press_tx(crate::shell::actions::open_settings_tx),
             );
         }
+        if code == "no_leader" {
+            card = card.child(
+                button(
+                    &format!("run-error-configure-assistant-{}", run.id),
+                    t("error.action.configure_assistant"),
+                    theme,
+                )
+                .on_press_tx(crate::shell::actions::open_settings_tx),
+            );
+        }
         if code == "session_not_found" && run.can_start_new_session() {
             let id = run.id;
             card = card.child(
