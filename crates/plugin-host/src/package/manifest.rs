@@ -44,6 +44,7 @@ const TOP_KEYS: &[&str] = &[
     "sdk",
     "type",
     "provider_name",
+    "account",
     "channels",
     "entrypoint",
     "description",
@@ -285,6 +286,10 @@ pub struct Manifest {
     /// For a `provider`: the name the process announces in its `hello` line (`hello.provider`).
     /// The daemon accepts the session only when the two are equal (ADR-0021).
     pub provider_name: Option<String>,
+    /// Whether the provider needs an isolated account profile before it may run (ADR-0031/0032).
+    /// The default is `true`: a manifest that says nothing is fail-closed. Only a double such as the
+    /// mock may declare `account = "none"`.
+    pub needs_account: bool,
     pub channels: BTreeSet<Channel>,
     /// Relative path inside the package; listed in `files`.
     pub entrypoint: String,
@@ -394,6 +399,16 @@ pub fn parse_manifest(input: &[u8], host_sdk: u32) -> Result<ParsedManifest, Man
         }
     };
 
+    let needs_account = match table.get("account") {
+        None => true,
+        Some(toml::Value::String(value)) if value == "required" => true,
+        Some(toml::Value::String(value)) if value == "none" => false,
+        Some(toml::Value::String(_)) => {
+            return Err(invalid("account", "must be `required` or `none`"));
+        }
+        Some(_) => return Err(invalid("account", "must be a string")),
+    };
+
     let channels = parse_channels(&table)?;
 
     let entrypoint = required_str(&table, "entrypoint", "entrypoint")?;
@@ -416,6 +431,7 @@ pub fn parse_manifest(input: &[u8], host_sdk: u32) -> Result<ParsedManifest, Man
             sdk,
             package_type,
             provider_name,
+            needs_account,
             channels,
             entrypoint: entrypoint.to_owned(),
             description,

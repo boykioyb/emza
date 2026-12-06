@@ -1,7 +1,8 @@
 //! T22: Settings is its own screen (a route of the content panel), laid out as the Rune settings
 //! demo (`examples/settings`, `demo/settings-light.png`). Headless checks for the five points of
 //! the task: (1) a route, not a popover, with every way in and out, the thread and its draft kept;
-//! (2) only real settings, unknown shown as "Unknown"; (3) theme saved across restarts; (4) Tab
+//! (2) only real settings (including the M3 account reference controls), unknown shown as
+//! "Unknown"; (3) theme saved across restarts; (4) Tab
 //! order, focus ring, names, Esc; (5) nothing else regresses (sidebar, inspector, minimum width).
 //! The T21 popover control checks (segmented 28 pt / 13 pt, flat switch row, read-only motion)
 //! moved here, asserted on the screen.
@@ -400,8 +401,9 @@ fn settings_row_selected(r: &Runtime<State>) -> bool {
             .any(|e| e.item_selected)
 }
 
-/// (2) Only settings the app has: theme, density, high contrast, reduced motion (read-only) and
-/// the runtime link (read-only). No invented rows (launch at login, accent), no paths or secrets;
+/// (2) Only settings the app has: theme, density, high contrast, the account reference controls of
+/// M3, reduced motion (read-only) and the runtime link (read-only). No invented rows (launch at
+/// login, accent), no paths or secrets;
 /// a link state the app does not know reads "Unknown".
 #[test]
 fn t22_only_real_settings_and_unknown_is_shown() {
@@ -432,6 +434,10 @@ fn t22_only_real_settings_and_unknown_is_shown() {
             "Density",
             "High contrast",
             "Language",
+            "Accounts",
+            "Providers",
+            "Current assistant",
+            "Providers",
             "Reduce motion",
             "Runtime",
             "Status"
@@ -442,7 +448,17 @@ fn t22_only_real_settings_and_unknown_is_shown() {
         .filter(|e| e.key.as_deref() == Some("title"))
         .filter_map(|e| e.text)
         .collect();
-    assert_eq!(captions, ["Appearance", "Language", "Motion", "Connection"]);
+    assert_eq!(
+        captions,
+        [
+            "Appearance",
+            "Language",
+            "Accounts",
+            "Assistant",
+            "Motion",
+            "Connection",
+        ]
+    );
     let texts: Vec<String> = inside(&r, "settings")
         .into_iter()
         .filter_map(|e| e.text.or(e.label))
@@ -704,6 +720,8 @@ fn t22_layout_follows_the_rune_settings_demo() {
         let sections = [
             "settings-appearance",
             "settings-language-section",
+            "settings-accounts-section",
+            "settings-bot-section",
             "settings-motion-section",
             "settings-connection",
         ];

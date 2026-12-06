@@ -12,6 +12,8 @@ sdk = "^1"
 type = "provider"
 # What the process announces in its `hello.provider`; the daemon accepts the session only when it is equal.
 provider_name = "mock"
+# The fixture double never touches credentials, so it is the one package that may run without an account.
+account = "none"
 # A second condition after the build/profile gate (ADR-0015 #7), never a replacement for it.
 channels = ["dev", "test"]
 entrypoint = "emza-providers-mock"

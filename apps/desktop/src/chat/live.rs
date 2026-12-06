@@ -20,7 +20,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use emza_client::uds::UdsTransport;
-use emza_client::{Client, ConnectionState, Transport, TransportError};
+use emza_client::{Client, ConnectionState, LeaderSet, Transport, TransportError};
 use emza_protocol::{
     AckResult, Command as Wire, ErrorBody, EventEnvelope, GroupSummary, ProjectSummary, Reply,
     RunStatus, ThreadCommand,
@@ -95,6 +95,18 @@ impl Transport for AnyTransport {
         self.0.send_thread(cmd)
     }
 
+    fn send_account(&mut self, cmd: emza_protocol::AccountCommand) -> Result<(), TransportError> {
+        self.0.send_account(cmd)
+    }
+
+    fn send_leader(&mut self, cmd: emza_protocol::LeaderCommand) -> Result<(), TransportError> {
+        self.0.send_leader(cmd)
+    }
+
+    fn send_package(&mut self, cmd: emza_protocol::PackageCommand) -> Result<(), TransportError> {
+        self.0.send_package(cmd)
+    }
+
     fn take_replies(&mut self) -> Vec<Reply> {
         self.0.take_replies()
     }
@@ -107,6 +119,22 @@ enum Pending {
     AttachLimits,
     /// A page of `project.list` (contract 11).
     Projects,
+    /// `leader.get` of `project` (contract 16): the solo Leader shown by the UI.
+    Leader { project: String },
+    /// First page of account references for Settings.
+    Accounts,
+    /// First page of package metadata for provider discovery in Settings.
+    Packages,
+    /// Create or edit the project's solo bot.
+    LeaderSet,
+    /// Create an account from Settings.
+    AccountCreate,
+    /// Recheck one account.
+    AccountCheck { account: String },
+    /// Refresh the model snapshot of one account.
+    AccountModels { account: String },
+    /// Remove one account with compare-and-swap.
+    AccountRemove { account: String },
     /// `project.create` of the dialog submit `ticket`.
     CreateProject { ticket: u64 },
     /// `project.rename` of the dialog submit `ticket`.
@@ -202,6 +230,8 @@ pub(crate) struct Live {
     bootstrap_error: Option<ErrorBody>,
     /// Projects of the pages so far.
     projects: Vec<ProjectSummary>,
+    /// Latest `leader.get` answer per project: `Some(name)`, or `None` when the project has no Leader.
+    leaders: BTreeMap<String, Option<emza_protocol::LeaderSummary>>,
     project_pages: usize,
     /// `project.list` was asked for (answered or refused: a refusal means no projects).
     projects_asked: bool,
@@ -371,6 +401,35 @@ fn list_text(code: &str) -> &'static str {
     }
 }
 
+/// Fixed catalog key for an account refusal. The wire message is never shown.
+fn account_error_key(error: &ErrorBody) -> &'static str {
+    use emza_protocol::account_error as account;
+    match error.code.as_str() {
+        account::NOT_FOUND => "error.account.not_found",
+        account::INVALID => "error.account.invalid",
+        account::IN_USE => "error.account.in_use",
+        account::CONFLICT => "error.account.conflict",
+        account::UNAVAILABLE => "error.account.unavailable",
+        emza_protocol::error_code::UNSUPPORTED => "error.run.unsupported",
+        _ => "error.run.unknown_error",
+    }
+}
+
+/// Fixed catalog key for a solo-bot refusal. The wire message is never shown.
+fn leader_error_key(error: &ErrorBody) -> &'static str {
+    use emza_protocol::leader_error as leader;
+    match error.code.as_str() {
+        leader::NOT_FOUND => "error.bot.not_found",
+        leader::INVALID => "error.bot.invalid",
+        leader::ACCOUNT_REQUIRED => "error.bot.account_required",
+        leader::CONFLICT => "error.bot.conflict",
+        leader::UNAVAILABLE => "error.bot.unavailable",
+        leader::NO_LEADER => "error.bot.missing",
+        emza_protocol::error_code::UNSUPPORTED => "error.run.unsupported",
+        _ => "error.run.unknown_error",
+    }
+}
+
 impl Live {
     /// Never blocks on a missing daemon: the client starts reconnecting with backoff.
     pub(crate) fn connect(path: &Path) -> Self {
@@ -389,6 +448,7 @@ impl Live {
             origin: None,
             bootstrap_error: None,
             projects: Vec::new(),
+            leaders: BTreeMap::new(),
             project_pages: 0,
             projects_asked: false,
             relist_projects: false,
@@ -505,6 +565,8 @@ impl Live {
             s.connection = connection;
         }
         changed |= self.attach_probe(s);
+        self.leader_probe(s);
+        self.accounts_probe(s);
         self.bootstrap(s);
         if std::mem::take(&mut self.focus_composer) {
             // Keys go to the feed's composer from the first frame it shows, without a ring (no key
@@ -664,11 +726,40 @@ impl Live {
             self.create_deadlines.clear();
             // What the daemon said about attachments belonged to the connection that is gone.
             self.attach_asked = false;
+            self.leaders.clear();
+            s.leader_name = None;
+            s.accounts.load = Load::Idle;
+            s.accounts.packages_load = Load::Idle;
+            s.accounts.busy = false;
+            s.accounts.models_busy = None;
+            s.leader_config = crate::shell::state::LeaderConfig::default();
             s.attach = Support::Unknown;
             // Replies to requests in flight are gone with the link: their outcome is unknown.
             for (_, pending) in std::mem::take(&mut self.pending) {
                 match pending {
-                    Pending::AttachLimits => {}
+                    Pending::AttachLimits | Pending::Leader { .. } => {}
+                    Pending::Accounts => {
+                        s.accounts.load = Load::Idle;
+                    }
+                    Pending::Packages => {
+                        s.accounts.packages_load = Load::Idle;
+                    }
+                    Pending::LeaderSet => {
+                        s.leader_config.busy = false;
+                        s.leader_config.error = Some("error.run.disconnected");
+                    }
+                    Pending::AccountCreate
+                    | Pending::AccountCheck { .. }
+                    | Pending::AccountRemove { .. } => {
+                        s.accounts.busy = false;
+                        s.accounts.error = Some("error.run.disconnected");
+                    }
+                    Pending::AccountModels { account } => {
+                        if s.accounts.models_busy.as_deref() == Some(account.as_str()) {
+                            s.accounts.models_busy = None;
+                        }
+                        s.accounts.error = Some("error.run.disconnected");
+                    }
                     Pending::Start { thread, run } => {
                         if let Some(chat) =
                             chat_in(&self.shown, &mut s.chat, &mut self.parked, &thread)
@@ -800,6 +891,102 @@ impl Live {
                     .map_or(Support::Unsupported, Support::Limits);
             }
             Pending::Projects => self.projects_page(s, result),
+            Pending::Leader { project } => {
+                let leader = result.leader.and_then(|answer| answer.leader);
+                let has_account = leader
+                    .as_ref()
+                    .and_then(|leader| leader.account_id.as_ref())
+                    .is_some();
+                self.leaders.insert(project.clone(), leader.clone());
+                if s.ws.project.as_deref() == Some(project.as_str()) {
+                    s.leader_name = leader.as_ref().map(|leader| leader.bot.name.clone());
+                    s.leader_config.fill(leader);
+                }
+                if has_account {
+                    self.accounts_identity_probe(s);
+                }
+            }
+            Pending::LeaderSet => {
+                s.leader_config.busy = false;
+                match result.leader.and_then(|answer| answer.leader) {
+                    Some(leader) => {
+                        if let Some(project) = s.ws.project.clone() {
+                            self.leaders.insert(project, Some(leader.clone()));
+                        }
+                        s.leader_name = Some(leader.bot.name.clone());
+                        s.leader_config.fill(Some(leader));
+                        s.leader_config.error = None;
+                    }
+                    None => s.leader_config.error = Some(PROTOCOL),
+                }
+            }
+            Pending::Accounts => match result.accounts {
+                Some(page) => {
+                    s.accounts.items = page.items;
+                    s.accounts.load = Load::Loaded;
+                    s.accounts.error = None;
+                }
+                None => {
+                    s.accounts.load = Load::Failed(PROTOCOL);
+                }
+            },
+            Pending::Packages => match result.packages {
+                Some(page) => {
+                    s.accounts.packages = page.items;
+                    s.accounts.packages_load = Load::Loaded;
+                }
+                None => {
+                    s.accounts.packages_load = Load::Failed(PROTOCOL);
+                }
+            },
+            Pending::AccountCreate => {
+                s.accounts.busy = false;
+                match result.account {
+                    Some(account) => {
+                        s.accounts.items.retain(|item| item.id != account.id);
+                        s.accounts.items.push(account);
+                        s.accounts.items.sort_by(|a, b| a.id.cmp(&b.id));
+                        s.accounts.label.clear();
+                        s.accounts.error = None;
+                    }
+                    None => s.accounts.error = Some(PROTOCOL),
+                }
+            }
+            Pending::AccountCheck { account } => {
+                s.accounts.busy = false;
+                match result.account {
+                    Some(checked) if checked.id == account => {
+                        if let Some(item) =
+                            s.accounts.items.iter_mut().find(|item| item.id == account)
+                        {
+                            *item = checked;
+                        }
+                        s.accounts.error = None;
+                    }
+                    _ => s.accounts.error = Some(PROTOCOL),
+                }
+            }
+            Pending::AccountModels { account } => {
+                if s.accounts.models_busy.as_deref() == Some(account.as_str()) {
+                    s.accounts.models_busy = None;
+                }
+                match result.account_models {
+                    Some(page) => {
+                        s.accounts.models.insert(account, page.items);
+                        s.accounts.error = None;
+                    }
+                    None => s.accounts.error = Some(PROTOCOL),
+                }
+            }
+            Pending::AccountRemove { account } => {
+                s.accounts.busy = false;
+                if result.account_removed.as_deref() == Some(account.as_str()) {
+                    s.accounts.items.retain(|item| item.id != account);
+                    s.accounts.error = None;
+                } else {
+                    s.accounts.error = Some(PROTOCOL);
+                }
+            }
             Pending::Groups { project } => self.groups_page(s, project, result),
             Pending::RenameProject { ticket } => match result.project {
                 Some(project) => {
@@ -958,6 +1145,42 @@ impl Live {
                     Support::Unknown
                 };
             }
+            Pending::Leader { project } => {
+                // Refusal is an unknown Leader, not a fabricated one; it is asked again after reconnect/retry.
+                self.leaders.remove(&project);
+                if s.ws.project.as_deref() == Some(project.as_str()) {
+                    s.leader_name = None;
+                }
+            }
+            Pending::Packages => {
+                s.accounts.packages_load = Load::Failed(if unsupported {
+                    "error.run.unsupported"
+                } else {
+                    "error.run.unknown_error"
+                });
+            }
+            Pending::LeaderSet => {
+                s.leader_config.busy = false;
+                s.leader_config.error = Some(leader_error_key(error));
+            }
+            Pending::Accounts => {
+                s.accounts.load = Load::Failed(account_error_key(error));
+            }
+            Pending::AccountModels { account } => {
+                if s.accounts.models_busy.as_deref() == Some(account.as_str()) {
+                    s.accounts.models_busy = None;
+                }
+                s.accounts.error = Some(account_error_key(error));
+            }
+            Pending::AccountCreate
+            | Pending::AccountCheck { .. }
+            | Pending::AccountRemove { .. } => {
+                s.accounts.busy = false;
+                s.accounts.error = Some(account_error_key(error));
+                if error.code == emza_protocol::account_error::CONFLICT {
+                    s.accounts.load = Load::Idle;
+                }
+            }
             Pending::Projects if self.stale_cursor(error, self.project_pages) => {
                 // A later page was refused as stale: list again from the first.
                 self.relist_projects = true;
@@ -1080,6 +1303,172 @@ impl Live {
     /// `*_in` calls are only ever used with a project the daemon itself listed.
     pub(super) fn listed_project(&self, s: &State) -> Option<String> {
         s.ws.has_projects().then(|| s.ws.project.clone()).flatten()
+    }
+
+    /// Loads the bounded account page once a project Leader references an account, so the composer
+    /// identity can display the account label rather than a raw id. Unknown stays unknown when the
+    /// daemon has not answered.
+    fn accounts_identity_probe(&mut self, s: &mut State) {
+        if s.connection != Some(Connection::Connected)
+            || s.accounts.load != Load::Idle
+            || self
+                .pending
+                .values()
+                .any(|pending| matches!(pending, Pending::Accounts))
+        {
+            return;
+        }
+        if let Some(rid) = self
+            .client()
+            .and_then(|client| client.account_list(None, Some(100)).ok())
+        {
+            self.pending.insert(rid, Pending::Accounts);
+            s.accounts.load = Load::Loading;
+        }
+    }
+
+    /// Loads the first bounded page of accounts when Settings is open. Reconnect resets it to idle,
+    /// so it is asked again rather than shown as fresh stale data.
+    fn accounts_probe(&mut self, s: &mut State) {
+        if !s.settings_open || s.connection != Some(Connection::Connected) {
+            return;
+        }
+        if s.accounts.load != Load::Idle
+            || self
+                .pending
+                .values()
+                .any(|pending| matches!(pending, Pending::Accounts))
+        {
+            return;
+        }
+        if let Some(rid) = self
+            .client()
+            .and_then(|client| client.account_list(None, Some(100)).ok())
+        {
+            self.pending.insert(rid, Pending::Accounts);
+            s.accounts.load = Load::Loading;
+        }
+        if s.accounts.packages_load == Load::Idle
+            && !self
+                .pending
+                .values()
+                .any(|pending| matches!(pending, Pending::Packages))
+            && let Some(rid) = self
+                .client()
+                .and_then(|client| client.package_list(None, Some(100)).ok())
+        {
+            self.pending.insert(rid, Pending::Packages);
+            s.accounts.packages_load = Load::Loading;
+        }
+    }
+
+    /// The last daemon answer for one project's solo Leader, when one exists. `None` covers both
+    /// an unanswered/absent Leader and a project the daemon has not answered about; callers must
+    /// show unknown rather than inventing provider data.
+    pub(crate) fn leader_summary(&self, project: &str) -> Option<&emza_protocol::LeaderSummary> {
+        self.leaders.get(project).and_then(Option::as_ref)
+    }
+
+    /// Saves the solo bot of the project on screen with the version last read.
+    pub(crate) fn leader_save(&mut self, project: &str, set: LeaderSet) -> bool {
+        let Some(rid) = self
+            .client()
+            .and_then(|client| client.leader_set(project, &set).ok())
+        else {
+            return false;
+        };
+        self.pending.insert(rid, Pending::LeaderSet);
+        true
+    }
+
+    /// Creates an account from the Settings form. Returns false when the request cannot be sent.
+    pub(crate) fn account_create(&mut self, provider: &str, label: &str) -> bool {
+        let Some(rid) = self.client().and_then(|client| {
+            client
+                .account_create(provider, label, emza_protocol::AccountMode::Subscription)
+                .ok()
+        }) else {
+            return false;
+        };
+        self.pending.insert(rid, Pending::AccountCreate);
+        true
+    }
+
+    /// Rechecks one account from Settings.
+    pub(crate) fn account_check(&mut self, account: &str) -> bool {
+        let Some(rid) = self
+            .client()
+            .and_then(|client| client.account_check(account).ok())
+        else {
+            return false;
+        };
+        self.pending.insert(
+            rid,
+            Pending::AccountCheck {
+                account: account.to_owned(),
+            },
+        );
+        true
+    }
+
+    /// Refreshes the model snapshot of one account from its provider.
+    pub(crate) fn account_models_refresh(&mut self, account: &str) -> bool {
+        let Some(rid) = self
+            .client()
+            .and_then(|client| client.account_models(account, true, None, Some(100)).ok())
+        else {
+            return false;
+        };
+        self.pending.insert(
+            rid,
+            Pending::AccountModels {
+                account: account.to_owned(),
+            },
+        );
+        true
+    }
+
+    /// Removes one account from Settings with the version last shown.
+    pub(crate) fn account_remove(&mut self, account: &str, version: u64) -> bool {
+        let Some(rid) = self
+            .client()
+            .and_then(|client| client.account_remove(account, version).ok())
+        else {
+            return false;
+        };
+        self.pending.insert(
+            rid,
+            Pending::AccountRemove {
+                account: account.to_owned(),
+            },
+        );
+        true
+    }
+
+    /// Asks for the solo Leader of the project on screen once per fresh answer cycle. Missing or
+    /// refused data stays unknown; the UI must not invent the historical "Leader" name.
+    fn leader_probe(&mut self, s: &mut State) {
+        if s.connection != Some(Connection::Connected) {
+            self.leaders.clear();
+            return;
+        }
+        let Some(project) = s.ws.project.clone() else {
+            return;
+        };
+        if self.leaders.contains_key(&project)
+            || self
+                .pending
+                .values()
+                .any(|pending| matches!(pending, Pending::Leader { project: p } if p == &project))
+        {
+            return;
+        }
+        if let Some(rid) = self
+            .client()
+            .and_then(|client| client.leader_get(&project).ok())
+        {
+            self.pending.insert(rid, Pending::Leader { project });
+        }
     }
 
     fn bootstrap(&mut self, s: &mut State) {

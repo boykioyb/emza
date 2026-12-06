@@ -7,7 +7,9 @@ use emza_protocol::{
 };
 use serde_json::Value;
 
-pub use emza_protocol::{PackageCommand, SettingsCommand, SystemCommand, ThreadCommand};
+pub use emza_protocol::{
+    AccountCommand, LeaderCommand, PackageCommand, SettingsCommand, SystemCommand, ThreadCommand,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Request {
@@ -16,6 +18,8 @@ pub enum Request {
     System(SystemCommand),
     Settings(SettingsCommand),
     Package(PackageCommand),
+    Account(AccountCommand),
+    Leader(LeaderCommand),
 }
 
 impl Request {
@@ -40,6 +44,8 @@ impl Request {
             | Request::System(SystemCommand::Health { request_id }) => request_id,
             Request::Settings(command) => command.request_id(),
             Request::Package(command) => command.request_id(),
+            Request::Account(command) => command.request_id(),
+            Request::Leader(command) => command.request_id(),
         }
     }
 
@@ -65,6 +71,8 @@ impl Request {
             Request::System(SystemCommand::Health { .. }) => "system.health",
             Request::Settings(command) => command.kind(),
             Request::Package(command) => command.kind(),
+            Request::Account(command) => command.kind(),
+            Request::Leader(command) => command.kind(),
         }
     }
 }
@@ -135,6 +143,21 @@ pub fn parse_request(line: &[u8]) -> Result<Request, (Option<String>, ErrorBody)
             .map_err(|_| match ty {
                 "package.list" | "package.install" | "package.enable" | "package.disable"
                 | "package.uninstall" => bad("malformed package command"),
+                _ => bad(UNKNOWN_COMMAND_TYPE),
+            })
+    } else if ty.starts_with("account.") {
+        serde_json::from_value(v.clone())
+            .map(Request::Account)
+            .map_err(|_| match ty {
+                "account.list" | "account.create" | "account.check" | "account.remove"
+                | "account.models" => bad("malformed account command"),
+                _ => bad(UNKNOWN_COMMAND_TYPE),
+            })
+    } else if ty.starts_with("leader.") {
+        serde_json::from_value(v.clone())
+            .map(Request::Leader)
+            .map_err(|_| match ty {
+                "leader.get" | "leader.set" => bad("malformed leader command"),
                 _ => bad(UNKNOWN_COMMAND_TYPE),
             })
     } else if ty.starts_with("run.") {

@@ -38,7 +38,7 @@ M0–M8 = MVP critical path. M9–M12 may proceed independently after MVP with d
 - Depends on: M3
 - Deliverables: Reusable team/membership, goal/task DAG, leader delegation, parallel worktrees, structured results, adaptive recovery, quality gates, quota.
 - Exit gate: Two independent tasks run concurrently; loop stops across retries; goal verified; no mandatory per-task token cap.
-- Status: NOT STARTED
+- Status: IN PROGRESS (planning baseline 2026-12-05; no implementation yet)
 - Evidence: pending
 - Owner: assigned during planning
 

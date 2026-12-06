@@ -1,0 +1,1 @@
+{"type":"ack","request_id":"a-9","result":{"account":{"id":"acct-future","provider":"future-provider","label":"Future","mode":"enterprise_pool","status":"warming_up","version":4,"extra":"ignored"}}}

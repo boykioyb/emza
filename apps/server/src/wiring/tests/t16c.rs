@@ -65,11 +65,7 @@ fn a_second_daemon_on_the_same_database_is_refused_and_the_first_one_is_untouche
 
     // A's run was not touched by B's start-up: still unfinished, same log.
     let (thread, run) = super::super::parse_run_handle(&run_id).expect("handle");
-    let state = first
-        .service
-        .repository()
-        .run_state(&thread, &run)
-        .expect("state");
+    let state = first.repository().run_state(&thread, &run).expect("state");
     assert!(
         !state.is_terminal(),
         "the live run of daemon A was changed: {state:?}"

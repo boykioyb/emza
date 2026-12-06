@@ -197,5 +197,15 @@ fn stderr_is_thrown_away_without_a_redactor_and_capped_and_redacted_with_one() {
     );
     assert!(!text.contains("fixture-sentinel"), "the redactor ran on it");
     assert!(text.contains("[masked]"));
+
+    // Negative control: the same scan must still see the sentinel when the redactor is the
+    // identity function. Otherwise the zero-match check above would be vacuous.
+    let control = spawn_with(&root, &noisy, &[]);
+    let control_text = stderr_until(&control, |t| t.contains("END-MARK"));
+    assert!(
+        control_text.contains("fixture-sentinel"),
+        "negative control did not detect the planted sentinel"
+    );
+    drop(control);
     let _ = std::fs::remove_dir_all(&root);
 }

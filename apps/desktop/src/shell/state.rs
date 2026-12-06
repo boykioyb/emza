@@ -2,7 +2,11 @@
 //! kept apart (`ui-conventions.md`). Commands the shell cannot execute itself go to `outbox`
 //! for the owning slice (T12 sidebar, T16 wiring) to drain.
 
+use std::collections::BTreeMap;
 use std::path::PathBuf;
+
+use emza_protocol::{AccountModel, AccountSummary, LeaderSummary, PackageSummary};
+use rune::TextEdit;
 
 /// Moved to `prefs` in T22 so the theme is saved with the other appearance choices.
 pub use super::prefs::Appearance;
@@ -48,6 +52,97 @@ pub enum Command {
     RetryConnection,
 }
 
+/// View state of the Accounts section in Settings (M3-T23). Data comes from the daemon over the
+/// live connection; labels are display data only and are never logged.
+#[derive(Debug)]
+pub struct Accounts {
+    pub load: crate::workspace::state::Load,
+    pub items: Vec<AccountSummary>,
+    /// Provider packages discovered from the daemon. `Unknown`/empty stays explicit; no provider is invented.
+    pub packages_load: crate::workspace::state::Load,
+    pub packages: Vec<PackageSummary>,
+    /// Provider name and label of the account being created. Provider rows fill this from daemon package
+    /// metadata; the daemon remains the validator.
+    pub provider: TextEdit,
+    pub label: TextEdit,
+    /// A create/check/remove request is in flight.
+    pub busy: bool,
+    /// Discovered model snapshots by account id; missing means unknown/not loaded.
+    pub models: BTreeMap<String, Vec<AccountModel>>,
+    /// Account whose model refresh is in flight.
+    pub models_busy: Option<String>,
+    /// Account whose remove button was pressed once; the second press confirms.
+    pub confirm_remove: Option<String>,
+    /// Catalog key of a safe typed error.
+    pub error: Option<&'static str>,
+}
+
+impl Default for Accounts {
+    fn default() -> Self {
+        Self {
+            load: Default::default(),
+            items: Vec::new(),
+            packages_load: Default::default(),
+            packages: Vec::new(),
+            provider: TextEdit::new(""),
+            label: TextEdit::new(""),
+            busy: false,
+            models: BTreeMap::new(),
+            models_busy: None,
+            confirm_remove: None,
+            error: None,
+        }
+    }
+}
+
+/// Editable solo-bot configuration of the project on screen. The daemon is authoritative; empty form fields
+/// are shown only after it explicitly says there is no configured bot, never as a fabricated one.
+#[derive(Debug)]
+pub struct LeaderConfig {
+    pub known: bool,
+    pub current: Option<LeaderSummary>,
+    pub name: TextEdit,
+    pub provider: TextEdit,
+    pub model: TextEdit,
+    pub account: Option<String>,
+    pub busy: bool,
+    pub error: Option<&'static str>,
+}
+
+impl Default for LeaderConfig {
+    fn default() -> Self {
+        Self {
+            known: false,
+            current: None,
+            name: TextEdit::new(""),
+            provider: TextEdit::new(""),
+            model: TextEdit::new(""),
+            account: None,
+            busy: false,
+            error: None,
+        }
+    }
+}
+
+impl LeaderConfig {
+    pub fn fill(&mut self, current: Option<LeaderSummary>) {
+        self.known = true;
+        if let Some(leader) = &current {
+            self.name.replace_text(leader.bot.name.clone());
+            self.provider.replace_text(leader.bot.provider.clone());
+            self.model
+                .replace_text(leader.bot.default_model.clone().unwrap_or_default());
+            self.account = leader.account_id.clone();
+        } else {
+            self.name.clear();
+            self.provider.clear();
+            self.model.clear();
+            self.account = None;
+        }
+        self.current = current;
+    }
+}
+
 #[derive(Debug)]
 pub struct State {
     pub phase: Phase,
@@ -57,6 +152,9 @@ pub struct State {
     /// and no id is sent until it answered.
     pub attach: crate::attach::Support,
     pub project: Option<String>,
+    /// Name of the current project's solo Leader as last answered by the daemon; `None` means
+    /// unknown or absent, never a fabricated fallback.
+    pub leader_name: Option<String>,
     pub prefs: Prefs,
     /// The kit's pane states (T25): width, open/closed and the grip drag of the sidebar and the
     /// inspector. They are the truth for those four prefs while the app runs; [`State::sync_prefs`]
@@ -74,6 +172,10 @@ pub struct State {
     pub toast: Option<super::toast::Shown>,
     /// The wall-clock minute the times on screen ("3 hours ago") were last read at.
     pub times_minute: i64,
+    /// Accounts shown on the Settings screen (M3-T23).
+    pub accounts: Accounts,
+    /// Solo bot configuration of the project on screen (M3-T25).
+    pub leader_config: LeaderConfig,
     /// T22: the Settings screen is the current route of the content panel (instead of the
     /// thread). The thread selection, the chat and its composer draft stay as they were, so
     /// leaving Settings returns to them unchanged.
@@ -101,6 +203,7 @@ impl State {
             connection: None,
             attach: crate::attach::Support::default(),
             project: None,
+            leader_name: None,
             sidebar_pane: sidebar_pane(&prefs),
             inspector_pane: inspector_pane(&prefs),
             prefs,
@@ -111,6 +214,8 @@ impl State {
             palette: Default::default(),
             toast: None,
             times_minute: 0,
+            accounts: Accounts::default(),
+            leader_config: LeaderConfig::default(),
             settings_open: false,
             settings_return: None,
             outbox: Vec::new(),
@@ -170,6 +275,16 @@ impl State {
                 .and_then(|_| self.ws.project.clone())
                 .or_else(|| self.prefs.last_project.clone()),
             ..self.prefs.clone()
+        }
+    }
+
+    /// Bot display name for this frame. Fixture mode keeps its labelled fixture bot; live mode shows
+    /// the daemon-provided Leader name or "Unknown", never a fabricated fallback.
+    pub fn bot_name(&self) -> &str {
+        if self.live.is_some() {
+            self.leader_name.as_deref().unwrap_or("Unknown")
+        } else {
+            crate::chat::bot::NAME
         }
     }
 

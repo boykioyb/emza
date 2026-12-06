@@ -107,14 +107,22 @@ impl Engine {
                 resume,
                 ..
             } => {
-                if model.is_some() || resume.is_some() {
-                    // The mock has no models and no sessions to resume (ADR-0030): it says so
-                    // instead of starting a run that ignores what was asked.
+                let expected_resume = (self.scenario == Scenario::Resume && self.turns > 0)
+                    .then(|| format!("native-{}", self.turns - 1));
+                let bad_options = model.is_some()
+                    || if self.scenario == Scenario::Resume {
+                        resume != expected_resume
+                    } else {
+                        resume.is_some()
+                    };
+                if bad_options {
+                    // Outside the explicit resume fixture the mock has no models and no sessions:
+                    // it says so instead of starting a run that ignores what was asked.
                     out.events.push(ProviderEvent::Failed {
                         run_id,
                         at_ms: now,
                         code: "E_OPTIONS_UNSUPPORTED".to_owned(),
-                        message: "the mock takes neither a model nor a resume handle".to_owned(),
+                        message: "unsupported or incorrect model/resume handle".to_owned(),
                         retryable: false,
                         kind: None,
                     });
@@ -154,6 +162,13 @@ impl Engine {
                         fill_read_window(&mut reading, &run_id, now, &mut out);
                         reading
                     });
+                    if self.scenario == Scenario::Resume {
+                        out.events.push(ProviderEvent::SessionBound {
+                            run_id: run_id.clone(),
+                            at_ms: now,
+                            native_session: format!("native-{}", self.turns - 1),
+                        });
+                    }
                     self.active = Some(Active {
                         run_id,
                         started_at: now,

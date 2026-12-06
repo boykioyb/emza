@@ -481,9 +481,10 @@ fn shape(events: &[ProviderEvent]) -> Vec<String> {
 
 #[test]
 fn the_other_scenarios_play_the_same_script_every_time() {
-    // `demo` varies by turn; nothing else may: the turn counter must not leak into them.
+    // `demo` varies by turn and `resume` intentionally requires the handle of the prior turn;
+    // nothing else may vary: the turn counter must not leak into it.
     for s in Scenario::ALL {
-        if s == Scenario::Demo || s == Scenario::Disconnect {
+        if matches!(s, Scenario::Demo | Scenario::Disconnect | Scenario::Resume) {
             continue; // `disconnect` exits the process after its first run
         }
         let turns = run_turns(s, 3);
