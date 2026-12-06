@@ -5,4 +5,4 @@
 - **Allowed deps:** none internal (the graph lists `application domain` as the ceiling; nothing is used yet). No external crates.
 - **Invariants:** `intersect` is never wider than any scope in effect; `union_deny` is the union; a lock pins the value (scopes above it are ignored); `security`/`spend` keys cannot use `merge = override`; `secret` keys take a reference only, never a value; a `device` key lives outside the chain.
 - **Not here:** storage (R2-21), service and wire (R2-22), UI.
-- **Tests:** resolver/declaration unit tests cover the pure SET-01…SET-09 rules. Storage, service, wire and process-level settings acceptance remains R2-33 test-phase work.
+- **Tests:** resolver/declaration and service unit tests cover the pure precedence rules, widening/lock denials, audit redaction, duplicate chains, no-op reset, and M2 apply-mode reporting; storage, wire and process-level acceptance remains separate test-phase work.
