@@ -432,3 +432,385 @@ impl<'a, R: SettingsRepository + AuditLog> SettingsService<'a, R> {
         })
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::decl::{ApplyMode, Merge, Sensitivity, Sync};
+    use crate::key::PackageId;
+    use crate::value::SettingType;
+    use emza_application::audit::AuditPage;
+    use emza_application::settings::SettingsPage;
+    use std::collections::BTreeMap;
+
+    #[derive(Default)]
+    struct MemoryStore {
+        rows: BTreeMap<(String, String), StoredSetting>,
+        write_audits: Vec<SettingAudit>,
+        denials: Vec<NewAuditEvent>,
+    }
+
+    impl MemoryStore {
+        fn row_key(scope: &ScopeRef, key: &str) -> (String, String) {
+            (
+                format!("{}:{}", scope.kind().as_str(), scope.id()),
+                key.to_owned(),
+            )
+        }
+
+        fn seed(&mut self, scope: &ScopeRef, key: &str, value_json: &str, locked: bool) {
+            self.rows.insert(
+                Self::row_key(scope, key),
+                StoredSetting {
+                    scope: scope.clone(),
+                    key: key.to_owned(),
+                    value_json: value_json.to_owned(),
+                    version: 1,
+                    locked,
+                    lock_reason: locked.then(|| "locked by test".to_owned()),
+                    updated_ms: 1,
+                },
+            );
+        }
+    }
+
+    impl SettingsRepository for MemoryStore {
+        fn get(&self, scope: &ScopeRef, key: &str) -> Result<Option<StoredSetting>, PortError> {
+            Ok(self.rows.get(&Self::row_key(scope, key)).cloned())
+        }
+
+        fn layers(&self, key: &str, scopes: &[ScopeRef]) -> Result<Vec<StoredSetting>, PortError> {
+            Ok(scopes
+                .iter()
+                .filter_map(|scope| self.rows.get(&Self::row_key(scope, key)).cloned())
+                .collect())
+        }
+
+        fn set(&mut self, write: &SetSetting) -> Result<StoredSetting, PortError> {
+            let key = Self::row_key(&write.scope, &write.key);
+            let version = self.rows.get(&key).map_or(0, |row| row.version);
+            if version != write.expected_version {
+                return Err(PortError {
+                    code: "E_STALE_VERSION",
+                    message: "stale".to_owned(),
+                    retryable: false,
+                });
+            }
+            let row = StoredSetting {
+                scope: write.scope.clone(),
+                key: write.key.clone(),
+                value_json: write.value_json.clone(),
+                version: version + 1,
+                locked: write.locked,
+                lock_reason: write.lock_reason.clone(),
+                updated_ms: 2,
+            };
+            self.rows.insert(key, row.clone());
+            self.write_audits.push(write.audit.clone());
+            Ok(row)
+        }
+
+        fn clear(
+            &mut self,
+            scope: &ScopeRef,
+            key: &str,
+            expected_version: u64,
+            audit: &SettingAudit,
+        ) -> Result<(), PortError> {
+            let row_key = Self::row_key(scope, key);
+            let Some(row) = self.rows.get(&row_key) else {
+                return Err(PortError {
+                    code: "E_NOT_FOUND",
+                    message: "absent".to_owned(),
+                    retryable: false,
+                });
+            };
+            if row.version != expected_version {
+                return Err(PortError {
+                    code: "E_STALE_VERSION",
+                    message: "stale".to_owned(),
+                    retryable: false,
+                });
+            }
+            self.rows.remove(&row_key);
+            self.write_audits.push(audit.clone());
+            Ok(())
+        }
+
+        fn list_page(
+            &self,
+            _scope: &ScopeRef,
+            _after_key: Option<&str>,
+            _limit: u32,
+        ) -> Result<SettingsPage, PortError> {
+            Ok(SettingsPage {
+                items: Vec::new(),
+                next_after_key: None,
+            })
+        }
+    }
+
+    impl AuditLog for MemoryStore {
+        fn append(&mut self, event: &NewAuditEvent) -> Result<u64, PortError> {
+            self.denials.push(event.clone());
+            Ok(self.denials.len() as u64)
+        }
+
+        fn list_page(
+            &self,
+            _scope: &str,
+            _before_id: Option<u64>,
+            _limit: u32,
+        ) -> Result<AuditPage, PortError> {
+            Ok(AuditPage {
+                events: Vec::new(),
+                more: false,
+            })
+        }
+    }
+
+    fn decl(
+        key: &str,
+        ty: SettingType,
+        default: Option<SettingValue>,
+        sensitivity: Sensitivity,
+        merge: Merge,
+        apply_mode: ApplyMode,
+    ) -> SettingDecl {
+        let decl = SettingDecl {
+            key: SettingKey::parse(key).expect("key"),
+            ty,
+            default,
+            scopes: vec![Scope::User, Scope::Project, Scope::Thread],
+            owner: PackageId::parse("emza/core").expect("owner"),
+            apply_mode,
+            sync: Sync::Synced,
+            sensitivity,
+            merge,
+            lockable: true,
+        };
+        decl.validate().expect("declaration");
+        decl
+    }
+
+    fn registry(decl: SettingDecl) -> Registry {
+        let mut registry = Registry::new();
+        registry.register(decl).expect("register");
+        registry
+    }
+
+    fn scope(kind: ScopeKind, id: &str) -> ScopeRef {
+        ScopeRef::new(kind, id).expect("scope")
+    }
+
+    fn caller() -> Caller {
+        Caller {
+            actor: "uid:test".to_owned(),
+            correlation_id: Some("corr".to_owned()),
+        }
+    }
+
+    fn security_bool(key: &str, default: bool, apply_mode: ApplyMode) -> SettingDecl {
+        decl(
+            key,
+            SettingType::Bool,
+            Some(SettingValue::Bool(default)),
+            Sensitivity::Security,
+            Merge::Intersect,
+            apply_mode,
+        )
+    }
+
+    #[test]
+    fn widening_a_security_setting_is_denied_audited_and_not_written() {
+        let registry = registry(security_bool("emza.core.allow", false, ApplyMode::Instant));
+        let mut store = MemoryStore::default();
+        let user = scope(ScopeKind::User, "u1");
+        let err = {
+            let mut service = SettingsService::new(&registry, &mut store);
+            service
+                .set(&caller(), "emza.core.allow", &user, &Value::Bool(true), &[])
+                .expect_err("widening must be refused")
+        };
+        assert_eq!(err, ServiceError::Denied(Denial::Widens));
+        assert!(store.rows.is_empty());
+        assert_eq!(store.denials.len(), 1);
+        assert_eq!(store.denials[0].result, AuditResult::Denied);
+        assert_eq!(store.denials[0].action, "settings.set");
+        assert_eq!(store.denials[0].actor, "uid:test");
+    }
+
+    #[test]
+    fn narrowing_a_security_setting_is_written_and_combined() {
+        let registry = registry(security_bool("emza.core.allow", true, ApplyMode::NextRun));
+        let mut store = MemoryStore::default();
+        let user = scope(ScopeKind::User, "u1");
+        let change = {
+            let mut service = SettingsService::new(&registry, &mut store);
+            service
+                .set(
+                    &caller(),
+                    "emza.core.allow",
+                    &user,
+                    &Value::Bool(false),
+                    &[],
+                )
+                .expect("narrowing")
+        };
+        assert_eq!(change.effective.value, Some(SettingValue::Bool(false)));
+        assert_eq!(change.version, Some(1));
+        assert_eq!(change.apply, ApplyStatus::Applied);
+        assert_eq!(store.write_audits.len(), 1);
+    }
+
+    #[test]
+    fn clearing_a_restriction_widens_access_and_is_denied() {
+        let registry = registry(security_bool("emza.core.allow", true, ApplyMode::Instant));
+        let mut store = MemoryStore::default();
+        let user = scope(ScopeKind::User, "u1");
+        store.seed(&user, "emza.core.allow", "false", false);
+        let err = {
+            let mut service = SettingsService::new(&registry, &mut store);
+            service
+                .reset(&caller(), "emza.core.allow", &user, &[])
+                .expect_err("reset widens")
+        };
+        assert_eq!(err, ServiceError::Denied(Denial::Widens));
+        assert!(
+            store
+                .rows
+                .contains_key(&MemoryStore::row_key(&user, "emza.core.allow"))
+        );
+        assert_eq!(store.denials.len(), 1);
+        assert_eq!(store.denials[0].action, "settings.clear");
+    }
+
+    #[test]
+    fn a_lower_lock_blocks_an_override_write_above_it() {
+        let registry = registry(decl(
+            "emza.core.mode",
+            SettingType::Bool,
+            Some(SettingValue::Bool(false)),
+            Sensitivity::Normal,
+            Merge::Override,
+            ApplyMode::Instant,
+        ));
+        let mut store = MemoryStore::default();
+        let user = scope(ScopeKind::User, "u1");
+        let project = scope(ScopeKind::Project, "p1");
+        store.seed(&user, "emza.core.mode", "false", true);
+        let err = {
+            let mut service = SettingsService::new(&registry, &mut store);
+            service
+                .set(
+                    &caller(),
+                    "emza.core.mode",
+                    &project,
+                    &Value::Bool(true),
+                    std::slice::from_ref(&user),
+                )
+                .expect_err("lock")
+        };
+        assert_eq!(err, ServiceError::Denied(Denial::Locked));
+        assert_eq!(store.rows.len(), 1);
+        assert_eq!(store.denials.len(), 1);
+    }
+
+    #[test]
+    fn secret_references_are_redacted_from_write_audit_payloads() {
+        let registry = registry(decl(
+            "emza.core.token",
+            SettingType::Text {
+                min_chars: 0,
+                max_chars: 128,
+            },
+            None,
+            Sensitivity::Secret,
+            Merge::Override,
+            ApplyMode::Instant,
+        ));
+        let mut store = MemoryStore::default();
+        let user = scope(ScopeKind::User, "u1");
+        {
+            let mut service = SettingsService::new(&registry, &mut store);
+            service
+                .set(
+                    &caller(),
+                    "emza.core.token",
+                    &user,
+                    &Value::String("keychain:emza/token".to_owned()),
+                    &[],
+                )
+                .expect("secret reference");
+        }
+        assert_eq!(store.write_audits.len(), 1);
+        let audit = &store.write_audits[0];
+        assert_eq!(audit.after_json.as_deref(), Some("\"[redacted]\""));
+        assert!(
+            !audit
+                .after_json
+                .as_deref()
+                .expect("json")
+                .contains("keychain")
+        );
+        assert_eq!(
+            store.rows[&MemoryStore::row_key(&user, "emza.core.token")].value_json,
+            "\"keychain:emza/token\""
+        );
+    }
+
+    #[test]
+    fn unsupported_apply_modes_are_stored_but_reported_not_applied() {
+        for mode in [
+            ApplyMode::SessionRestart,
+            ApplyMode::AppRestart,
+            ApplyMode::Approval,
+        ] {
+            let registry = registry(security_bool("emza.core.allow", true, mode));
+            let mut store = MemoryStore::default();
+            let user = scope(ScopeKind::User, "u1");
+            let change = {
+                let mut service = SettingsService::new(&registry, &mut store);
+                service
+                    .set(
+                        &caller(),
+                        "emza.core.allow",
+                        &user,
+                        &Value::Bool(false),
+                        &[],
+                    )
+                    .expect("set")
+            };
+            assert_eq!(change.apply, ApplyStatus::NotApplied, "{mode:?}");
+        }
+    }
+
+    #[test]
+    fn duplicate_chain_scopes_and_reset_of_an_absent_layer_are_handled() {
+        let registry = registry(security_bool("emza.core.allow", true, ApplyMode::Instant));
+        let mut store = MemoryStore::default();
+        let user = scope(ScopeKind::User, "u1");
+        let other_user = scope(ScopeKind::User, "u2");
+        let project = scope(ScopeKind::Project, "p1");
+        {
+            let mut service = SettingsService::new(&registry, &mut store);
+            assert_eq!(
+                service
+                    .set(
+                        &caller(),
+                        "emza.core.allow",
+                        &project,
+                        &Value::Bool(false),
+                        &[user.clone(), other_user],
+                    )
+                    .expect_err("duplicate user scope"),
+                ServiceError::InvalidChain
+            );
+            let unchanged = service
+                .reset(&caller(), "emza.core.allow", &user, &[])
+                .expect("absent reset is a no-op");
+            assert!(!unchanged.changed);
+            assert_eq!(unchanged.version, None);
+        }
+    }
+}
