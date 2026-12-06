@@ -978,11 +978,15 @@ version = "0.0.0"
 name = "emza-tests-harness"
 version = "0.0.0"
 dependencies = [
+ "emza-application",
  "emza-client",
+ "emza-domain",
  "emza-plugin-host",
  "emza-protocol",
  "emza-runtime",
+ "emza-storage",
  "emza-transport",
+ "emza-vault",
  "serde_json",
 ]
 

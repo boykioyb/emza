@@ -22,10 +22,12 @@ pub enum Scenario {
     /// Rich content for a person looking at the app (Markdown, several tools, three turns that
     /// repeat; see `demo.rs`). Like `Usage` otherwise: interrupt and usage are supported.
     Demo,
+    /// Accepts and requires deterministic native resume handles after the first turn.
+    Resume,
 }
 
 impl Scenario {
-    pub const ALL: [Scenario; 7] = [
+    pub const ALL: [Scenario; 8] = [
         Scenario::Usage,
         Scenario::NoUsage,
         Scenario::Error,
@@ -33,6 +35,7 @@ impl Scenario {
         Scenario::Disconnect,
         Scenario::NoInterrupt,
         Scenario::Demo,
+        Scenario::Resume,
     ];
 
     pub fn name(self) -> &'static str {
@@ -44,6 +47,7 @@ impl Scenario {
             Scenario::Disconnect => "disconnect",
             Scenario::NoInterrupt => "no_interrupt",
             Scenario::Demo => "demo",
+            Scenario::Resume => "resume",
         }
     }
 
@@ -61,7 +65,11 @@ impl Scenario {
             },
             steer: Support::Unsupported,
             queue: Support::Unsupported,
-            resume: Support::Unknown,
+            resume: if self == Scenario::Resume {
+                Support::Supported
+            } else {
+                Support::Unknown
+            },
             usage: if self == Scenario::NoUsage {
                 Support::Unknown
             } else {
@@ -93,6 +101,7 @@ impl Scenario {
     pub fn script_for_turn(self, turn: usize) -> Vec<(u64, Step)> {
         match self {
             Scenario::Demo => crate::demo::script(turn),
+            Scenario::Resume => stream_script(true),
             Scenario::Usage => stream_script(true),
             Scenario::NoUsage => stream_script(false),
             Scenario::Error => {

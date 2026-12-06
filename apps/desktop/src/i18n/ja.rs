@@ -33,6 +33,60 @@ const SHELL: Entries = &[
     ("shell.settings.link.connected", "接続済み"),
     ("shell.settings.link.reconnecting", "再接続中"),
     ("shell.settings.link.disconnected", "未接続"),
+    ("shell.settings.section.accounts", "アカウント"),
+    ("shell.settings.accounts.row", "アカウント"),
+    ("shell.settings.accounts.loading", "読み込み中…"),
+    (
+        "shell.settings.accounts.empty",
+        "アカウントはまだありません",
+    ),
+    ("shell.settings.accounts.count", "{count}件のアカウント"),
+    ("shell.settings.accounts.count.one", "{count}件のアカウント"),
+    ("shell.settings.account.status.ready", "準備完了"),
+    (
+        "shell.settings.account.status.auth_required",
+        "サインインが必要です",
+    ),
+    ("shell.settings.account.status.error", "エラー"),
+    ("shell.settings.account.check", "確認"),
+    ("shell.settings.account.remove", "削除"),
+    ("shell.settings.account.confirm_remove", "削除を確認"),
+    ("shell.settings.account.create", "アカウントを追加"),
+    ("shell.settings.account.provider", "Provider"),
+    ("shell.settings.account.provider.placeholder", "Provider名"),
+    ("shell.settings.account.label", "ラベル"),
+    (
+        "shell.settings.account.label.placeholder",
+        "アカウントラベル",
+    ),
+    ("shell.settings.section.bot", "アシスタント"),
+    ("shell.settings.bot.current", "現在のアシスタント"),
+    ("shell.settings.bot.none", "アシスタントは未設定です"),
+    ("shell.settings.bot.saving", "保存中…"),
+    ("shell.settings.bot.name", "アシスタント名"),
+    ("shell.settings.bot.name.placeholder", "アシスタント名"),
+    ("shell.settings.bot.provider", "Provider"),
+    ("shell.settings.bot.provider.placeholder", "Provider名"),
+    ("shell.settings.bot.model", "デフォルトモデル"),
+    ("shell.settings.bot.model.placeholder", "任意のモデルID"),
+    ("shell.settings.bot.no_account", "アカウントなし"),
+    ("shell.settings.bot.save", "アシスタントを保存"),
+    ("shell.settings.provider.row", "Provider"),
+    (
+        "shell.settings.provider.empty",
+        "Providerパッケージはありません",
+    ),
+    ("shell.settings.provider.count", "{count}件のパッケージ"),
+    ("shell.settings.provider.count.one", "{count}件のパッケージ"),
+    ("shell.settings.provider.account_required", "アカウント必須"),
+    ("shell.settings.provider.account_optional", "アカウント任意"),
+    ("shell.settings.account.checked", "{at} に確認"),
+    ("shell.settings.account.models_refresh", "モデルを更新"),
+    ("shell.settings.account.models_refreshing", "更新中…"),
+    (
+        "shell.settings.account.models_empty",
+        "モデルは報告されていません",
+    ),
     // Header
     ("shell.header.go_to", "{name}に移動"),
     ("shell.header.inspector", "インスペクター"),
@@ -157,6 +211,10 @@ const CHAT: Entries = &[
     (
         "chat.composer.context.reason",
         "このプロバイダーはコンテキスト使用量を報告しません。",
+    ),
+    (
+        "chat.composer.identity",
+        "プロバイダー、アカウント、モデル: {identity}",
     ),
     ("chat.composer.context.name", "コンテキスト"),
     (
@@ -595,6 +653,31 @@ const ERRORS: Entries = &[
         "プロバイダーから利用枠を使い切ったと報告されました。",
     ),
     (
+        "error.run.session_not_found",
+        "プロバイダーに再開できるセッションがありません。",
+    ),
+    (
+        "error.run.rate_limited",
+        "プロバイダーがレート制限中です。再試行時刻は不明です。",
+    ),
+    (
+        "error.run.billing",
+        "プロバイダーが請求上の問題を報告しました。",
+    ),
+    (
+        "error.run.network",
+        "プロバイダーがサービスに接続できませんでした。",
+    ),
+    (
+        "error.run.cli_unsupported_version",
+        "プロバイダー CLI のバージョンはサポートされていません。",
+    ),
+    ("error.run.cli_exited", "プロバイダー CLI が終了しました。"),
+    (
+        "error.run.no_leader",
+        "このプロジェクトには設定済みのアシスタントがありません。",
+    ),
+    (
         "error.run.interrupt_unsupported",
         "プロバイダーは停止操作に対応していません。",
     ),
@@ -634,6 +717,41 @@ const ERRORS: Entries = &[
     ("error.run.failed", "実行がエラーで終了しました。"),
     ("error.run.unknown_state", "実行状態を認識できません。"),
     ("error.run.unknown_error", "実行中にエラーが発生しました。"),
+    ("error.account.not_found", "アカウントはもう存在しません。"),
+    ("error.account.invalid", "アカウント要求が不正です。"),
+    (
+        "error.account.in_use",
+        "このアカウントは設定済みのbotで使用中です。",
+    ),
+    (
+        "error.account.conflict",
+        "アカウントが変更されました。再読み込みして再試行してください。",
+    ),
+    (
+        "error.account.unavailable",
+        "アカウントは現在利用できません。",
+    ),
+    (
+        "error.bot.not_found",
+        "プロジェクトまたはアシスタントが見つかりません。",
+    ),
+    ("error.bot.invalid", "アシスタント設定が不正です。"),
+    (
+        "error.bot.account_required",
+        "このproviderにはアカウントが必要です。",
+    ),
+    (
+        "error.bot.conflict",
+        "アシスタント設定が変更されました。再読み込みして再試行してください。",
+    ),
+    (
+        "error.bot.unavailable",
+        "アシスタント設定は現在利用できません。",
+    ),
+    (
+        "error.bot.missing",
+        "このプロジェクトにはアシスタントが設定されていません。",
+    ),
 ];
 
 const BANNER: Entries = &[

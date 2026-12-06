@@ -1,8 +1,8 @@
 //! M2-T09b: `UdsTransport` + `Client` against a scripted socket peer (no daemon needed).
 #![allow(clippy::expect_used, clippy::panic)] // test helpers outside #[test] fns
 use emza_client::uds::UdsTransport;
-use emza_client::{Client, ClientEvent, ConnectionState};
-use emza_protocol::{Event, Reply};
+use emza_client::{Client, ClientEvent, ConnectionState, LeaderSet};
+use emza_protocol::{AccountMode, Event, Reply};
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixListener;
 use std::path::PathBuf;
@@ -145,6 +145,98 @@ fn thread_commands_are_sent_in_the_protocol_shape() {
     assert_eq!(
         b.trim(),
         r#"{"type":"thread.create","request_id":"req-2","group_id":"g-1","title":"Thử tiếng Việt"}"#
+    );
+}
+
+#[test]
+fn package_list_is_sent_in_the_protocol_shape() {
+    let d = Dir::new("package-shape");
+    let l = UnixListener::bind(d.sock()).expect("bind");
+    let peer = std::thread::spawn(move || {
+        let (s, _) = l.accept().expect("accept");
+        let mut r = BufReader::new(s);
+        let mut line = String::new();
+        r.read_line(&mut line).expect("read");
+        line.trim().to_owned()
+    });
+    let mut c = Client::new(UdsTransport::connect(d.sock()).expect("connect"));
+    c.package_list(Some("emza/mock"), Some(25)).expect("send");
+    assert_eq!(
+        peer.join().expect("peer"),
+        r#"{"type":"package.list","request_id":"req-1","after":"emza/mock","limit":25}"#
+    );
+}
+
+#[test]
+fn account_and_leader_commands_are_sent_in_the_protocol_shape() {
+    let d = Dir::new("account-leader-shape");
+    let l = UnixListener::bind(d.sock()).expect("bind");
+    let peer = std::thread::spawn(move || {
+        let (s, _) = l.accept().expect("accept");
+        let mut r = BufReader::new(s);
+        let (mut a, mut b) = (String::new(), String::new());
+        r.read_line(&mut a).expect("read account");
+        r.read_line(&mut b).expect("read leader");
+        (a, b)
+    });
+    let mut c = Client::new(UdsTransport::connect(d.sock()).expect("connect"));
+    c.account_list(None, Some(10)).expect("send account");
+    c.leader_get("p-1").expect("send leader");
+    let (a, b) = peer.join().expect("peer");
+    assert_eq!(
+        a.trim(),
+        r#"{"type":"account.list","request_id":"req-1","limit":10}"#
+    );
+    assert_eq!(
+        b.trim(),
+        r#"{"type":"leader.get","request_id":"req-2","project_id":"p-1"}"#
+    );
+}
+
+#[test]
+fn account_and_leader_mutation_commands_are_sent_in_the_protocol_shape() {
+    let d = Dir::new("account-leader-mutations");
+    let l = UnixListener::bind(d.sock()).expect("bind");
+    let peer = std::thread::spawn(move || {
+        let (s, _) = l.accept().expect("accept");
+        let mut r = BufReader::new(s);
+        (0..5)
+            .map(|_| {
+                let mut line = String::new();
+                r.read_line(&mut line).expect("read");
+                line.trim().to_owned()
+            })
+            .collect::<Vec<_>>()
+    });
+    let mut c = Client::new(UdsTransport::connect(d.sock()).expect("connect"));
+    c.account_create("mock", "work", AccountMode::Subscription)
+        .expect("create");
+    c.account_check("acct-1").expect("check");
+    c.account_remove("acct-1", 7).expect("remove");
+    c.account_models("acct-1", true, None, Some(10))
+        .expect("models");
+    c.leader_set(
+        "p-1",
+        &LeaderSet {
+            name: "Leader One".into(),
+            provider: "mock".into(),
+            account_id: Some("acct-1".into()),
+            default_model: Some("model-a".into()),
+            avatar_key: Some("leader".into()),
+            expected_bot_version: Some(3),
+        },
+    )
+    .expect("leader set");
+    let lines = peer.join().expect("peer");
+    assert_eq!(
+        lines,
+        [
+            r#"{"type":"account.create","request_id":"req-1","provider":"mock","label":"work","mode":"subscription"}"#,
+            r#"{"type":"account.check","request_id":"req-2","account_id":"acct-1"}"#,
+            r#"{"type":"account.remove","request_id":"req-3","account_id":"acct-1","expected_version":7}"#,
+            r#"{"type":"account.models","request_id":"req-4","account_id":"acct-1","refresh":true,"limit":10}"#,
+            r#"{"type":"leader.set","request_id":"req-5","project_id":"p-1","name":"Leader One","provider":"mock","account_id":"acct-1","default_model":"model-a","avatar_key":"leader","expected_bot_version":3}"#,
+        ]
     );
 }
 

@@ -113,6 +113,8 @@ pub struct LaunchSpec {
     pub entrypoint: PathBuf,
     /// The name the process must announce in `hello.provider` (ADR-0021).
     pub provider_name: String,
+    /// Whether a Leader using this provider must name an account before it may run (ADR-0032).
+    pub needs_account: bool,
 }
 
 /// Lifecycle of packages: files in a [`PackageStore`], state in a [`PackageRegistry`].
@@ -383,6 +385,7 @@ impl<R: PackageRegistry> PackageService<R> {
             dir,
             entrypoint,
             provider_name: manifest.provider_name.unwrap_or_default(),
+            needs_account: manifest.needs_account,
         })
     }
 

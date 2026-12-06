@@ -68,6 +68,10 @@ pub(super) const KEYS: Entries = &[
         "chat.composer.context.reason",
         "Provider này không báo mức dùng context.",
     ),
+    (
+        "chat.composer.identity",
+        "Provider, account và model: {identity}",
+    ),
     ("chat.composer.context.name", "Ngữ cảnh"),
     (
         "chat.composer.offline",
