@@ -21,6 +21,8 @@ mod tests_form;
 #[cfg(test)]
 mod tests_live_daemon; // #[ignore]d: needs a real daemon (scripts/dev-desktop.sh --check)
 #[cfg(test)]
+mod tests_m3_settings;
+#[cfg(test)]
 mod tests_projects;
 #[cfg(test)]
 #[cfg(debug_assertions)] // fixture replay is debug-only

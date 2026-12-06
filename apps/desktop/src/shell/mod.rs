@@ -14,6 +14,8 @@ mod tests;
 #[cfg(test)]
 mod tests_lights;
 #[cfg(test)]
+mod tests_m3_accounts;
+#[cfg(test)]
 mod tests_t19;
 #[cfg(test)]
 mod tests_t20;

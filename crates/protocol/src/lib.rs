@@ -319,7 +319,9 @@ pub use attachment::{
     UPLOAD_INCOMPLETE, UploadTicket, decode_chunk, encode_chunk, is_sha256_hex, sha256_hex,
 };
 mod health;
-pub use health::{HEALTH_MAX_BYTES, Health, HealthPhase, ProviderHealth, SystemCommand};
+pub use health::{
+    HEALTH_MAX_BYTES, Health, HealthPhase, ProviderHealth, ProviderSessionHealth, SystemCommand,
+};
 mod settings;
 pub use settings::{
     ApplyState, LayerOutcome, SETTING_CHAIN_MAX, SETTING_VALUE_MAX_BYTES, SettingLayer,
@@ -330,6 +332,16 @@ mod package;
 pub use package::{
     PACKAGE_GRANT_MAX, PACKAGE_LIST_DEFAULT_LIMIT, PACKAGE_LIST_MAX_LIMIT, PACKAGE_PATH_MAX_BYTES,
     PackageCommand, PackagePage, PackageResult, PackageState, PackageSummary, package_error,
+};
+mod account;
+pub use account::{
+    ACCOUNT_LIST_DEFAULT_LIMIT, ACCOUNT_LIST_MAX_LIMIT, ACCOUNT_MODEL_LIST_DEFAULT_LIMIT,
+    ACCOUNT_MODEL_LIST_MAX_LIMIT, AccountCommand, AccountMode, AccountModel, AccountModelPage,
+    AccountPage, AccountResult, AccountStatus, AccountSummary, account_error,
+};
+mod leader;
+pub use leader::{
+    LeaderAnswer, LeaderBot, LeaderCommand, LeaderResult, LeaderSummary, leader_error,
 };
 mod control;
 pub use control::{

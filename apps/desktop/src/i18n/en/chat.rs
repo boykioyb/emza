@@ -81,6 +81,10 @@ pub(super) const KEYS: Entries = &[
         "chat.composer.context.reason",
         "This provider does not report context usage.",
     ),
+    (
+        "chat.composer.identity",
+        "Provider, account, and model: {identity}",
+    ),
     ("chat.composer.context.name", "Context"),
     (
         "chat.composer.offline",

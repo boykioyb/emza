@@ -3,7 +3,10 @@
 //! std only; the wire shape is JSON lines (see `emza-transport` `wire`).
 
 use crate::{Transport, TransportError};
-use emza_protocol::{Command, EventEnvelope, MAX_FRAME_BYTES, Reply, ServerFrame, ThreadCommand};
+use emza_protocol::{
+    AccountCommand, Command, EventEnvelope, LeaderCommand, MAX_FRAME_BYTES, PackageCommand, Reply,
+    ServerFrame, ThreadCommand,
+};
 use std::collections::VecDeque;
 use std::io::{ErrorKind, Read, Write};
 use std::os::unix::net::UnixStream;
@@ -93,6 +96,18 @@ impl Transport for UdsTransport {
     }
 
     fn send_thread(&mut self, cmd: ThreadCommand) -> Result<(), TransportError> {
+        self.send_frame(serde_json::to_vec(&cmd))
+    }
+
+    fn send_account(&mut self, cmd: AccountCommand) -> Result<(), TransportError> {
+        self.send_frame(serde_json::to_vec(&cmd))
+    }
+
+    fn send_leader(&mut self, cmd: LeaderCommand) -> Result<(), TransportError> {
+        self.send_frame(serde_json::to_vec(&cmd))
+    }
+
+    fn send_package(&mut self, cmd: PackageCommand) -> Result<(), TransportError> {
         self.send_frame(serde_json::to_vec(&cmd))
     }
 

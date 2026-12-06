@@ -99,7 +99,7 @@ Adds five commands `attachment.limits|begin|chunk|finish|cancel`, `attachment_id
 | `attachment-errors.json` | Thirteen fixed error messages in the order specified in ADR-0025 section 6 |
 
 ## Contract 13: `system.health` (R2-10, ADR-0019)
-Adds the `system.health` command and optional `health` field in `result`. Previous frames and fixtures still decode and re-encode unchanged. Fields with unknown values are **omitted** (never `0`). `provider` has an explicit `unknown` value. Reply ≤ 1 KiB (`HEALTH_MAX_BYTES`), with no paths, environment variables, provider names, or run text. Test: `system_health.rs`.
+Adds the `system.health` command and optional `health` field in `result`. Previous frames and fixtures still decode and re-encode unchanged. Fields with unknown values are **omitted** (never `0`). `provider` has an explicit `unknown` value. Reply ≤ 1 KiB (`HEALTH_MAX_BYTES`), with no paths, environment variables, provider names, account identity, or run text. M3-T07 adds optional `provider_sessions` rows (`alive`, `active_runs`, `queued_runs`) and `provider_sessions_omitted`; both are additive/optional. Test: `system_health.rs`.
 
 | File | Case |
 |---|---|
@@ -145,3 +145,23 @@ Adds `package.list`, `package.install`, `package.enable`, `package.disable`, and
 | `package-future-ack.json` | Newer daemon: unrecognized `state` decodes as `Unknown`, and extra fields are ignored |
 | `package-errors.json` | Fourteen fixed error messages in `package_error::*` order |
 | `package-old-daemon-unknown-type.json` | Older daemon: `invalid_request` "unknown command type" (client maps it to `Unsupported`) |
+
+## Contract 16: accounts and the solo Leader (`account.*`, `leader.*`; M3-T11, ADR-0031/0032)
+Adds separate `AccountCommand` and `LeaderCommand` families and optional `accounts`/`account`/`account_removed`/`account_models`/`leader` fields in `result`. Previous frames and fixtures still decode and re-encode unchanged. No profile path, token, credential, or secret travels in either direction. The actor is absent from the wire. `account.models` distinguishes a stored snapshot from a provider refresh. `leader` is a wrapper because `leader: null` inside it means “project has no Leader”, while the whole field absent means an older daemon does not support the family. Test: `account_leader.rs`.
+
+| File | Case |
+|---|---|
+| `account-list-request.json` | `account.list` page request |
+| `account-create-request.json` | `account.create` with an extra `actor` field, ignored and never re-encoded |
+| `account-check-request.json` / `account-remove-request.json` / `account-models-request.json` | check, compare-and-swap remove, and refreshed model page requests |
+| `account-list-ack.json` | Two accounts, one `auth_required`, one unknown; no profile paths |
+| `account-create-ack.json` | New subscription account, status unknown, version 1 |
+| `account-models-ack.json` | Refreshed model page; entitlement stays explicit `unknown` |
+| `account-remove-ack.json` | Removed account id only; profile directory retention is not represented as a path |
+| `account-future-ack.json` | Newer mode/status decode as `Unknown`; extra fields ignored |
+| `account-errors.json` | Six fixed account error codes in `account_error::*` order |
+| `leader-get-request.json` / `leader-set-request.json` | read and create/edit solo Leader; extra `actor` ignored |
+| `leader-get-empty-ack.json` | project exists but `leader` is explicitly null inside the wrapper |
+| `leader-set-ack.json` | solo Leader summary with bot definition version and no credentials |
+| `leader-errors.json` | six fixed leader error codes in `leader_error::*` order |
+| `account-old-daemon-unknown-type.json` / `leader-old-daemon-unknown-type.json` | older daemon: `invalid_request` "unknown command type" (client maps it to `unsupported`) |

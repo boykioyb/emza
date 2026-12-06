@@ -14,13 +14,13 @@
 
 use emza_design_system::components::IconButton;
 use emza_design_system::kit::shell::Toolbar;
-use emza_design_system::kit::{self, ControlSize, SegmentedControl, Switch};
+use emza_design_system::kit::{self, ControlSize, SegmentedControl, Switch, TextInput};
 use emza_design_system::{Theme, icons, radius, size, space};
 use rune::{El, ScrollSpec, col, row, text};
 
 use super::actions;
 use super::state::{Appearance, Connection, State};
-use crate::i18n::{Locale, LocalePref, t};
+use crate::i18n::{Locale, LocalePref, t, t_args};
 
 /// Screen title, also the accessible name of the screen.
 fn title() -> &'static str {
@@ -72,6 +72,8 @@ pub(crate) fn screen(s: &State, p: &Theme) -> El {
             t("shell.settings.section.language"),
             vec![language_row(s, p)],
         ))
+        .child(accounts_section(s, p))
+        .child(bot_section(s, p))
         .child(section(
             p,
             "settings-motion-section",
@@ -176,6 +178,611 @@ fn setting_row(p: &Theme, key: &str, label: &'static str) -> El {
                 .min_w(0.0)
                 .truncate()
                 .a11y_hidden(),
+        )
+}
+
+fn account_detail(account: &emza_protocol::AccountSummary) -> String {
+    let status = account_status(account.status);
+    let Some(ms) = account.status_checked_ms else {
+        return status.to_owned();
+    };
+    format!(
+        "{} · {}",
+        status,
+        t_args(
+            "shell.settings.account.checked",
+            &[("at", &epoch_ms_rfc3339(ms))]
+        )
+    )
+}
+
+/// UTC epoch milliseconds as RFC 3339, without exposing a local path or provider detail.
+fn epoch_ms_rfc3339(ms: i64) -> String {
+    let seconds = ms.div_euclid(1_000);
+    let millis = ms.rem_euclid(1_000);
+    let days = seconds.div_euclid(86_400);
+    let second_of_day = seconds.rem_euclid(86_400);
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
+    let mut year = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = mp + if mp < 10 { 3 } else { -9 };
+    if month <= 2 {
+        year += 1;
+    }
+    format!(
+        "{year:04}-{month:02}-{day:02}T{:02}:{:02}:{:02}.{millis:03}Z",
+        second_of_day / 3_600,
+        (second_of_day / 60) % 60,
+        second_of_day % 60
+    )
+}
+
+fn account_status(status: emza_protocol::AccountStatus) -> &'static str {
+    use emza_protocol::AccountStatus;
+    match status {
+        AccountStatus::Ready => t("shell.settings.account.status.ready"),
+        AccountStatus::AuthRequired => t("shell.settings.account.status.auth_required"),
+        AccountStatus::Error => t("shell.settings.account.status.error"),
+        AccountStatus::Unknown => UNKNOWN,
+    }
+}
+
+fn account_model_rows(s: &State, p: &Theme, account: &emza_protocol::AccountSummary) -> Vec<El> {
+    let Some(models) = s.accounts.models.get(&account.id) else {
+        return Vec::new();
+    };
+    if models.is_empty() {
+        return vec![
+            row()
+                .key(format!("settings-account-models-empty-{}", account.id))
+                .w_full()
+                .px(space::XL)
+                .py(space::SM)
+                .child(
+                    text(t("shell.settings.account.models_empty"))
+                        .font(p.fonts().caption)
+                        .color(p.text_secondary),
+                ),
+        ];
+    }
+    models
+        .iter()
+        .map(|model| {
+            row()
+                .key(format!(
+                    "settings-account-model-{}-{}",
+                    account.id, model.model_id
+                ))
+                .w_full()
+                .px(space::XL)
+                .py(space::SM)
+                .child(
+                    text(format!(
+                        "{} · {} · {}",
+                        model.model_id, model.entitlement, model.source
+                    ))
+                    .font(p.fonts().caption)
+                    .color(p.text_secondary)
+                    .truncate(),
+                )
+        })
+        .collect()
+}
+
+fn provider_need(package: &emza_protocol::PackageSummary) -> &'static str {
+    match package.needs_account {
+        Some(true) => t("shell.settings.provider.account_required"),
+        Some(false) => t("shell.settings.provider.account_optional"),
+        None => UNKNOWN,
+    }
+}
+
+fn provider_package_rows(s: &State, p: &Theme, bot: bool) -> Vec<El> {
+    let mut rows = Vec::new();
+    let summary = match s.accounts.packages_load {
+        crate::workspace::state::Load::Idle => UNKNOWN.to_owned(),
+        crate::workspace::state::Load::Loading => t("shell.settings.accounts.loading").to_owned(),
+        crate::workspace::state::Load::Loaded if s.accounts.packages.is_empty() => {
+            t("shell.settings.provider.empty").to_owned()
+        }
+        crate::workspace::state::Load::Loaded => t_args(
+            "shell.settings.provider.count",
+            &[("count", &s.accounts.packages.len().to_string())],
+        ),
+        crate::workspace::state::Load::Failed(key) => t(key).to_owned(),
+    };
+    rows.push(
+        setting_row(
+            p,
+            if bot {
+                "settings-bot-providers"
+            } else {
+                "settings-provider-packages"
+            },
+            t("shell.settings.provider.row"),
+        )
+        .child(
+            text(summary)
+                .key("value")
+                .font(p.fonts().ui)
+                .color(p.text_secondary)
+                .truncate(),
+        ),
+    );
+    for package in s
+        .accounts
+        .packages
+        .iter()
+        .filter(|package| package.state == emza_protocol::PackageState::Enabled)
+    {
+        let Some(provider) = package.provider_name.clone() else {
+            continue;
+        };
+        let selected = if bot {
+            s.leader_config.provider.text.trim() == provider
+        } else {
+            s.accounts.provider.text.trim() == provider
+        };
+        let title = format!("{provider} · {} · {}", package.id, provider_need(package));
+        rows.push(
+            row()
+                .key(format!(
+                    "settings-{}provider-{provider}",
+                    if bot { "bot-" } else { "" }
+                ))
+                .w_full()
+                .min_h(p.setting_row_height())
+                .px(space::MD)
+                .items_center()
+                .gap(space::SM)
+                .child(
+                    text(if selected { "●" } else { "○" })
+                        .font(p.fonts().ui)
+                        .color(if selected { p.accent } else { p.text_secondary }),
+                )
+                .child(
+                    text(title)
+                        .font(p.fonts().ui)
+                        .color(p.text)
+                        .truncate()
+                        .grow(1.0),
+                )
+                .on_press(move |s: &mut State| {
+                    if bot {
+                        s.leader_config.provider.replace_text(provider.clone());
+                    } else {
+                        s.accounts.provider.replace_text(provider.clone());
+                    }
+                }),
+        );
+    }
+    rows
+}
+
+fn accounts_section(s: &State, p: &Theme) -> El {
+    let mut rows = Vec::new();
+    let summary = match s.accounts.load {
+        crate::workspace::state::Load::Idle => UNKNOWN.to_owned(),
+        crate::workspace::state::Load::Loading => t("shell.settings.accounts.loading").to_owned(),
+        crate::workspace::state::Load::Loaded if s.accounts.items.is_empty() => {
+            t("shell.settings.accounts.empty").to_owned()
+        }
+        crate::workspace::state::Load::Loaded => t_args(
+            "shell.settings.accounts.count",
+            &[("count", &s.accounts.items.len().to_string())],
+        ),
+        crate::workspace::state::Load::Failed(key) => t(key).to_owned(),
+    };
+    rows.push(
+        setting_row(
+            p,
+            "settings-accounts-summary",
+            t("shell.settings.accounts.row"),
+        )
+        .child(
+            text(summary)
+                .key("value")
+                .font(p.fonts().ui)
+                .color(p.text_secondary)
+                .truncate(),
+        ),
+    );
+    for account in &s.accounts.items {
+        rows.push(account_row(s, p, account));
+        rows.extend(account_model_rows(s, p, account));
+    }
+    rows.extend(provider_package_rows(s, p, false));
+    rows.push(provider_input_row(s, p));
+    rows.push(label_input_row(s, p));
+    rows.push(create_account_row(s, p));
+    if let Some(error) = s.accounts.error {
+        rows.push(
+            row()
+                .key("settings-account-error")
+                .role("alert")
+                .w_full()
+                .px(space::MD)
+                .py(space::SM)
+                .child(
+                    text(t(error))
+                        .font(p.fonts().caption)
+                        .color(p.danger)
+                        .wrap(),
+                ),
+        );
+    }
+    section(
+        p,
+        "settings-accounts-section",
+        t("shell.settings.section.accounts"),
+        rows,
+    )
+}
+
+fn account_row(s: &State, p: &Theme, account: &emza_protocol::AccountSummary) -> El {
+    let id = account.id.clone();
+    let check_id = account.id.clone();
+    let remove_id = account.id.clone();
+    let version = account.version;
+    let busy = s.accounts.busy;
+    let confirming = s.accounts.confirm_remove.as_deref() == Some(account.id.as_str());
+    let title = format!("{} · {}", account.label, account.provider);
+    row()
+        .key(format!("settings-account-{}", account.id))
+        .w_full()
+        .min_h(p.setting_row_height())
+        .px(space::MD)
+        .py(space::SM)
+        .items_center()
+        .gap(space::SM)
+        .child(
+            col()
+                .grow(1.0)
+                .min_w(0.0)
+                .child(text(title).font(p.fonts().ui).color(p.text).truncate())
+                .child(
+                    text(account_detail(account))
+                        .font(p.fonts().caption)
+                        .color(p.text_secondary),
+                ),
+        )
+        .child(
+            crate::slice_ui::button_enabled(
+                &format!("account-check-{}", account.id),
+                t("shell.settings.account.check"),
+                !busy,
+                p,
+            )
+            .on_press(move |s: &mut State| {
+                if let Some(live) = s.live.as_mut()
+                    && live.account_check(&check_id)
+                {
+                    s.accounts.busy = true;
+                    s.accounts.error = None;
+                }
+            }),
+        )
+        .child({
+            let model_id = account.id.clone();
+            crate::slice_ui::button_enabled(
+                &format!("account-models-{}", account.id),
+                if s.accounts.models_busy.as_deref() == Some(account.id.as_str()) {
+                    t("shell.settings.account.models_refreshing")
+                } else {
+                    t("shell.settings.account.models_refresh")
+                },
+                !busy && s.accounts.models_busy.is_none(),
+                p,
+            )
+            .on_press(move |s: &mut State| {
+                if let Some(live) = s.live.as_mut()
+                    && live.account_models_refresh(&model_id)
+                {
+                    s.accounts.models_busy = Some(model_id.clone());
+                    s.accounts.error = None;
+                }
+            })
+        })
+        .child(
+            crate::slice_ui::button_enabled(
+                &format!("account-remove-{}", account.id),
+                if confirming {
+                    t("shell.settings.account.confirm_remove")
+                } else {
+                    t("shell.settings.account.remove")
+                },
+                !busy,
+                p,
+            )
+            .on_press(move |s: &mut State| {
+                if s.accounts.confirm_remove.as_deref() != Some(remove_id.as_str()) {
+                    s.accounts.confirm_remove = Some(remove_id.clone());
+                    return;
+                }
+                s.accounts.confirm_remove = None;
+                if let Some(live) = s.live.as_mut()
+                    && live.account_remove(&id, version)
+                {
+                    s.accounts.busy = true;
+                    s.accounts.error = None;
+                }
+            }),
+        )
+}
+
+fn bot_summary(s: &State) -> String {
+    if s.leader_config.busy {
+        return t("shell.settings.bot.saving").to_owned();
+    }
+    if !s.leader_config.known {
+        return UNKNOWN.to_owned();
+    }
+    s.leader_config
+        .current
+        .as_ref()
+        .map(|leader| leader.bot.name.clone())
+        .unwrap_or_else(|| t("shell.settings.bot.none").to_owned())
+}
+
+fn bot_text_row(
+    s: &State,
+    p: &Theme,
+    key: &'static str,
+    label: &'static str,
+    placeholder: &'static str,
+    field: usize,
+) -> El {
+    let edit = match field {
+        0 => &s.leader_config.name,
+        1 => &s.leader_config.provider,
+        _ => &s.leader_config.model,
+    };
+    let input = TextInput::new(edit)
+        .placeholder(placeholder)
+        .label(label)
+        .width(None)
+        .on_edit(move |s: &mut State| match field {
+            0 => &mut s.leader_config.name,
+            1 => &mut s.leader_config.provider,
+            _ => &mut s.leader_config.model,
+        })
+        .build(&p.kit())
+        .key(key);
+    row()
+        .key(format!("{key}-row"))
+        .w_full()
+        .px(space::MD)
+        .py(space::SM)
+        .child(input)
+}
+
+fn bot_account_row(s: &State, p: &Theme, account: Option<&emza_protocol::AccountSummary>) -> El {
+    let selected_id = s.leader_config.account.clone();
+    let id = account.map(|account| account.id.clone());
+    let selected = id == selected_id;
+    let key = id.clone().unwrap_or_else(|| "none".to_owned());
+    let title = account.map_or_else(
+        || t("shell.settings.bot.no_account").to_owned(),
+        |account| format!("{} · {} · {}", account.label, account.provider, account.id),
+    );
+    row()
+        .key(format!("settings-bot-account-{key}"))
+        .w_full()
+        .min_h(p.setting_row_height())
+        .px(space::MD)
+        .items_center()
+        .gap(space::SM)
+        .child(
+            text(if selected { "●" } else { "○" })
+                .font(p.fonts().ui)
+                .color(if selected { p.accent } else { p.text_secondary }),
+        )
+        .child(
+            text(title)
+                .font(p.fonts().ui)
+                .color(p.text)
+                .truncate()
+                .grow(1.0),
+        )
+        .on_press(move |s: &mut State| {
+            s.leader_config.account = id.clone();
+        })
+}
+
+fn bot_section(s: &State, p: &Theme) -> El {
+    let mut rows = vec![
+        setting_row(p, "settings-bot-summary", t("shell.settings.bot.current")).child(
+            text(bot_summary(s))
+                .key("value")
+                .font(p.fonts().ui)
+                .color(p.text_secondary)
+                .truncate(),
+        ),
+    ];
+    rows.push(bot_text_row(
+        s,
+        p,
+        "settings-bot-name",
+        t("shell.settings.bot.name"),
+        t("shell.settings.bot.name.placeholder"),
+        0,
+    ));
+    rows.extend(provider_package_rows(s, p, true));
+    rows.push(bot_text_row(
+        s,
+        p,
+        "settings-bot-provider",
+        t("shell.settings.bot.provider"),
+        t("shell.settings.bot.provider.placeholder"),
+        1,
+    ));
+    rows.push(bot_text_row(
+        s,
+        p,
+        "settings-bot-model",
+        t("shell.settings.bot.model"),
+        t("shell.settings.bot.model.placeholder"),
+        2,
+    ));
+    rows.push(bot_account_row(s, p, None));
+    for account in &s.accounts.items {
+        rows.push(bot_account_row(s, p, Some(account)));
+    }
+    let enabled = !s.leader_config.busy
+        && s.leader_config.known
+        && !s.leader_config.name.text.trim().is_empty()
+        && !s.leader_config.provider.text.trim().is_empty()
+        && s.live.is_some();
+    rows.push(
+        row()
+            .key("settings-bot-save-row")
+            .w_full()
+            .h(p.setting_row_height())
+            .px(space::MD)
+            .items_center()
+            .justify_end()
+            .child(
+                crate::slice_ui::button_enabled(
+                    "settings-bot-save",
+                    t("shell.settings.bot.save"),
+                    enabled,
+                    p,
+                )
+                .on_press(|s: &mut State| {
+                    let Some(project) = s.ws.project.clone() else {
+                        s.leader_config.error = Some("error.bot.not_found");
+                        return;
+                    };
+                    let name = s.leader_config.name.text.trim().to_owned();
+                    let provider = s.leader_config.provider.text.trim().to_owned();
+                    if name.is_empty() || provider.is_empty() {
+                        s.leader_config.error = Some("error.bot.invalid");
+                        return;
+                    }
+                    let model = s.leader_config.model.text.trim().to_owned();
+                    let set = emza_client::LeaderSet {
+                        name,
+                        provider,
+                        account_id: s.leader_config.account.clone(),
+                        default_model: (!model.is_empty()).then_some(model),
+                        avatar_key: s
+                            .leader_config
+                            .current
+                            .as_ref()
+                            .and_then(|leader| leader.bot.avatar_key.clone()),
+                        expected_bot_version: s
+                            .leader_config
+                            .current
+                            .as_ref()
+                            .map(|leader| leader.bot.version),
+                    };
+                    if let Some(live) = s.live.as_mut()
+                        && live.leader_save(&project, set)
+                    {
+                        s.leader_config.busy = true;
+                        s.leader_config.error = None;
+                    } else {
+                        s.leader_config.error = Some("error.run.disconnected");
+                    }
+                }),
+            ),
+    );
+    if let Some(error) = s.leader_config.error {
+        rows.push(
+            row()
+                .key("settings-bot-error")
+                .role("alert")
+                .w_full()
+                .px(space::MD)
+                .py(space::SM)
+                .child(
+                    text(t(error))
+                        .font(p.fonts().caption)
+                        .color(p.danger)
+                        .wrap(),
+                ),
+        );
+    }
+    section(
+        p,
+        "settings-bot-section",
+        t("shell.settings.section.bot"),
+        rows,
+    )
+}
+
+fn provider_input_row(s: &State, p: &Theme) -> El {
+    let input = TextInput::new(&s.accounts.provider)
+        .placeholder(t("shell.settings.account.provider.placeholder"))
+        .label(t("shell.settings.account.provider"))
+        .width(None)
+        .on_edit(|s: &mut State| &mut s.accounts.provider)
+        .build(&p.kit())
+        .key("settings-account-provider");
+    row()
+        .key("settings-account-provider-row")
+        .w_full()
+        .px(space::MD)
+        .py(space::SM)
+        .child(input)
+}
+
+fn label_input_row(s: &State, p: &Theme) -> El {
+    let input = TextInput::new(&s.accounts.label)
+        .placeholder(t("shell.settings.account.label.placeholder"))
+        .label(t("shell.settings.account.label"))
+        .width(None)
+        .on_edit(|s: &mut State| &mut s.accounts.label)
+        .build(&p.kit())
+        .key("settings-account-label");
+    row()
+        .key("settings-account-label-row")
+        .w_full()
+        .px(space::MD)
+        .py(space::SM)
+        .child(input)
+}
+
+fn create_account_row(s: &State, p: &Theme) -> El {
+    let enabled = !s.accounts.busy
+        && !s.accounts.provider.text.trim().is_empty()
+        && !s.accounts.label.text.trim().is_empty()
+        && s.live.is_some();
+    row()
+        .key("settings-account-create-row")
+        .w_full()
+        .h(p.setting_row_height())
+        .px(space::MD)
+        .items_center()
+        .justify_end()
+        .child(
+            crate::slice_ui::button_enabled(
+                "settings-account-create",
+                t("shell.settings.account.create"),
+                enabled,
+                p,
+            )
+            .on_press(|s: &mut State| {
+                let provider = s.accounts.provider.text.trim().to_owned();
+                let label = s.accounts.label.text.trim().to_owned();
+                if provider.is_empty() || label.is_empty() {
+                    s.accounts.error = Some("error.account.invalid");
+                    return;
+                }
+                if let Some(live) = s.live.as_mut()
+                    && live.account_create(&provider, &label)
+                {
+                    s.accounts.busy = true;
+                    s.accounts.error = None;
+                } else {
+                    s.accounts.error = Some("error.run.disconnected");
+                }
+            }),
         )
 }
 

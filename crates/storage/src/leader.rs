@@ -10,7 +10,7 @@ use crate::{SqliteStore, err, map_err, sql};
 use emza_application::leader::{
     BOT_MAX_FIELD_BYTES, BOT_MAX_NAME_BYTES, BotDefinition, BotFields, LeaderRepository,
     MEMBERSHIP_MAX_PAGE, Membership, MembershipPage, NewBotDefinition, NewMembership,
-    PrimaryLeader, ROLE_LEADER, check_leader_id,
+    PrimaryLeader, ROLE_LEADER, SoloLeaderUpsert, check_leader_id,
 };
 use emza_application::ports::PortError;
 use emza_domain::ids::ProjectId;
@@ -372,5 +372,131 @@ impl LeaderRepository for SqliteStore {
         let bot = read_bot(&self.conn, &membership.bot_definition_id)?
             .ok_or_else(|| not_found("bot definition"))?;
         Ok(Some(PrimaryLeader { membership, bot }))
+    }
+
+    fn put_solo_leader(&mut self, upsert: &SoloLeaderUpsert) -> Result<PrimaryLeader, PortError> {
+        check_leader_id(&upsert.bot_definition_id)?;
+        check_leader_id(&upsert.membership_id)?;
+        check_fields(&upsert.fields)?;
+        let now = self.clock.now_ms();
+        let tx = self
+            .conn
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(sql)?;
+        let project_exists: i64 = tx
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM project WHERE id = ?1)",
+                [upsert.project.as_str()],
+                |r| r.get(0),
+            )
+            .map_err(sql)?;
+        if project_exists == 0 {
+            return Err(not_found("project"));
+        }
+        let current_id: Option<String> = tx
+            .query_row(
+                "SELECT primary_leader_membership_id FROM project WHERE id = ?1",
+                [upsert.project.as_str()],
+                |r| r.get(0),
+            )
+            .map_err(sql)?;
+
+        let (membership, bot) = if let Some(current_id) = current_id {
+            let membership =
+                read_membership(&tx, &current_id)?.ok_or_else(|| not_found("membership"))?;
+            let bot = read_bot(&tx, &membership.bot_definition_id)?
+                .ok_or_else(|| not_found("bot definition"))?;
+            if upsert.expected_bot_version != Some(bot.version) {
+                return Err(stale(bot.version));
+            }
+            let expected = i64::try_from(bot.version).unwrap_or(-1);
+            let changed = tx
+                .execute(
+                    "UPDATE bot_definition
+                        SET name = ?3, provider = ?4, default_model = ?5, avatar_key = ?6,
+                            version = version + 1
+                      WHERE id = ?1 AND version = ?2",
+                    params![
+                        membership.bot_definition_id,
+                        expected,
+                        upsert.fields.name,
+                        upsert.fields.provider,
+                        upsert.fields.default_model,
+                        upsert.fields.avatar_key
+                    ],
+                )
+                .map_err(sql)?;
+            if changed != 1 {
+                return Err(stale(bot.version));
+            }
+            tx.execute(
+                "UPDATE membership SET account_id = ?2 WHERE id = ?1",
+                params![current_id, upsert.account_id],
+            )
+            .map_err(|e| match &e {
+                rusqlite::Error::SqliteFailure(f, _)
+                    if f.extended_code == ffi::SQLITE_CONSTRAINT_FOREIGNKEY =>
+                {
+                    not_found("account")
+                }
+                _ => sql(e),
+            })?;
+            let membership =
+                read_membership(&tx, &current_id)?.ok_or_else(|| not_found("membership"))?;
+            let bot = read_bot(&tx, &membership.bot_definition_id)?
+                .ok_or_else(|| not_found("bot definition"))?;
+            (membership, bot)
+        } else {
+            if upsert.expected_bot_version.is_some() {
+                return Err(stale(0));
+            }
+            tx.execute(
+                "INSERT INTO bot_definition(id, name, provider, default_model, avatar_key, version)
+                 VALUES (?1, ?2, ?3, ?4, ?5, 1)",
+                params![
+                    upsert.bot_definition_id,
+                    upsert.fields.name,
+                    upsert.fields.provider,
+                    upsert.fields.default_model,
+                    upsert.fields.avatar_key
+                ],
+            )
+            .map_err(|e| map_err(e, "E_ALREADY_EXISTS"))?;
+            tx.execute(
+                "INSERT INTO membership(id, project_id, bot_definition_id, account_id, role,
+                                        created_ms)
+                 VALUES (?1, ?2, ?3, ?4, 'leader', ?5)",
+                params![
+                    upsert.membership_id,
+                    upsert.project.as_str(),
+                    upsert.bot_definition_id,
+                    upsert.account_id,
+                    now
+                ],
+            )
+            .map_err(leader_rule_err)?;
+            tx.execute(
+                "UPDATE project SET primary_leader_membership_id = ?2 WHERE id = ?1",
+                params![upsert.project.as_str(), upsert.membership_id],
+            )
+            .map_err(leader_rule_err)?;
+            (
+                Membership {
+                    id: upsert.membership_id.clone(),
+                    project: upsert.project.clone(),
+                    bot_definition_id: upsert.bot_definition_id.clone(),
+                    account_id: upsert.account_id.clone(),
+                    role: ROLE_LEADER.to_owned(),
+                    created_ms: now,
+                },
+                BotDefinition {
+                    id: upsert.bot_definition_id.clone(),
+                    fields: upsert.fields.clone(),
+                    version: 1,
+                },
+            )
+        };
+        tx.commit().map_err(sql)?;
+        Ok(PrimaryLeader { membership, bot })
     }
 }

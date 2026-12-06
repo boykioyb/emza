@@ -14,13 +14,13 @@ use rune::El;
 pub(crate) const NAME: &str = "Leader";
 
 /// The bot as the sender of a message.
-pub(crate) fn sender() -> Sender {
+pub(crate) fn sender(name: &str) -> Sender {
     Sender::Bot {
-        name: NAME.to_owned(),
+        name: name.to_owned(),
     }
 }
 
 /// The bot's avatar tile: the same one at the left of its messages.
-pub(crate) fn avatar(theme: &Theme) -> El {
-    MessageBubble::avatar(&sender(), theme)
+pub(crate) fn avatar(theme: &Theme, name: &str) -> El {
+    MessageBubble::avatar(&sender(name), theme)
 }

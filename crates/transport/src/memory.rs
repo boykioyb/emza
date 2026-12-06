@@ -152,6 +152,8 @@ impl Backend for MemoryBackend {
             queue_depth: None,
             queue_capacity: None,
             last_tick_age_ms: None,
+            provider_sessions: Vec::new(),
+            provider_sessions_omitted: 0,
             uptime_ms: u64::try_from(self.started.elapsed().as_millis()).unwrap_or(u64::MAX),
         }
     }

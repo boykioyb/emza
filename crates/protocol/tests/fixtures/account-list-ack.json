@@ -1,0 +1,1 @@
+{"type":"ack","request_id":"a-1","result":{"accounts":{"items":[{"id":"acct-alpha","provider":"claude-code","label":"Work account","mode":"subscription","status":"auth_required","status_checked_ms":1764811200000,"version":3},{"id":"acct-beta","provider":"codex","label":"Backup","mode":"subscription","status":"unknown","version":1}],"next_after":"acct-beta"}}}
