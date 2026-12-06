@@ -360,6 +360,7 @@ mod attachments {
         files: Vec<(String, Vec<u8>)>,
         reads: Mutex<Vec<(String, u64, usize)>>,
         broken: bool,
+        short_reads: bool,
     }
 
     impl AttachmentSource for Files {
@@ -392,6 +393,7 @@ mod attachments {
             let from = usize::try_from(offset)
                 .unwrap_or(usize::MAX)
                 .min(bytes.len());
+            let max = if self.short_reads { max.min(1) } else { max };
             let to = from.saturating_add(max).min(bytes.len());
             Ok(bytes[from..to].to_vec())
         }
@@ -454,10 +456,10 @@ mod attachments {
         );
         assert!(!said.contains("KHÔNG"), "{said}");
         assert_eq!(events.last(), Some(&SessionEvent::Completed));
-        // The host read through the source in bounded pieces: the file, then its end.
+        // The host reads only the declared span; it can answer the empty end-of-file read itself.
         assert_eq!(
             *files.reads.lock().expect("lock"),
-            vec![("a-1".to_owned(), 0, 32_768), ("a-1".to_owned(), 5, 32_768)]
+            vec![("a-1".to_owned(), 0, 5)]
         );
     }
 
@@ -471,6 +473,37 @@ mod attachments {
             let end = self.size.min(offset.saturating_add(max as u64));
             Ok((offset.min(end)..end).map(|n| (n % 251) as u8).collect())
         }
+    }
+
+    #[test]
+    fn short_source_reads_are_joined_into_contiguous_chunks() {
+        let files = Arc::new(Files {
+            files: vec![("a-1".to_owned(), b"hello".to_vec())],
+            short_reads: true,
+            ..Files::default()
+        });
+        let mut host = PluginHost::spawn(&spec("usage")).expect("spawn mock");
+        host.start_with_attachments(
+            "run-short-reads",
+            "xem",
+            &[reference("a-1", "short.txt", b"hello")],
+            files.clone(),
+        )
+        .expect("start");
+        let mut events = vec![host.next(WAIT).expect("started")];
+        events.push(host.next(WAIT).expect("what the mock read"));
+        assert!(
+            deltas(&events).starts_with(
+                "Đã nhận 1 tệp:
+- short.txt: 5 byte"
+            ),
+            "{}",
+            deltas(&events)
+        );
+        assert!(
+            files.reads.lock().expect("lock").len() > 2,
+            "the fixture must exercise short reads"
+        );
     }
 
     #[test]
