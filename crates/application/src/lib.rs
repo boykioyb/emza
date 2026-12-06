@@ -6,6 +6,7 @@
 pub mod account;
 pub mod attachments;
 pub mod audit;
+pub mod goal;
 pub mod leader;
 pub mod package;
 pub mod ports;

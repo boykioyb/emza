@@ -9,6 +9,7 @@ mod account;
 mod audit;
 mod blobs;
 mod db_lock;
+mod goal;
 mod leader;
 mod migrations;
 mod package;
@@ -38,7 +39,7 @@ use std::path::Path;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 /// Schema version this build writes.
-pub const SCHEMA_VERSION: u32 = 13;
+pub const SCHEMA_VERSION: u32 = 14;
 
 /// Largest message body, in bytes.
 pub const MAX_BODY_BYTES: usize = 1024 * 1024;

@@ -860,6 +860,14 @@ name = "emza-domain"
 version = "0.0.0"
 
 [[package]]
+name = "emza-governance"
+version = "0.0.0"
+dependencies = [
+ "emza-application",
+ "emza-domain",
+]
+
+[[package]]
 name = "emza-plugin-host"
 version = "0.0.0"
 dependencies = [
@@ -909,6 +917,14 @@ dependencies = [
 
 [[package]]
 name = "emza-runtime"
+version = "0.0.0"
+dependencies = [
+ "emza-application",
+ "emza-domain",
+]
+
+[[package]]
+name = "emza-scheduler"
 version = "0.0.0"
 dependencies = [
  "emza-application",
