@@ -1359,3 +1359,7 @@ Owner decision: English is the default and source language; Vietnamese and Japan
 ## M3 typed provider failure propagation (2026-12-06)
 **SUBMITTED/PARTIAL**, not DONE: runtime failure staging now preserves the typed provider codes `session_not_found`, `rate_limited`, `billing`, `network`, `cli_unsupported_version`, and `cli_exited` with fixed messages instead of collapsing them to `provider_failed`; desktop `safe_error` has fixed localized text for those codes and `no_leader`. Provider text/stderr is still not rendered. Action routing (for example opening the account screen from `auth_required`) remains incomplete.
 - Commands: `cargo test -p emza-runtime --locked` exit 0 (16/16); `cargo test -p emza-desktop i18n --locked` exit 0 (3/3).
+
+## M3 sentinel negative-control unit evidence (2026-12-06)
+**SUBMITTED/PARTIAL**, not DONE: the plugin-host stderr redaction test now includes a negative control proving that the planted fixture sentinel is still detected when the redactor is the identity function. This makes the zero-match redaction assertion non-vacuous at unit scope, but it is not the full M3-T42 end-to-end scan of daemon logs, event store, database, evidence, and client messages.
+- Commands: `cargo test -p emza-plugin-host --test account_env --locked` exit 0 (4/4).

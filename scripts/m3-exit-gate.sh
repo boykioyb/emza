@@ -39,7 +39,7 @@ run_gate "G3-4" "client close, daemon kill/restart, lost-run sweep, and contiguo
 # Secret scan and redaction unit evidence exist, but the full planted-sentinel negative-control
 # acceptance (M3-T42) is not implemented yet; do not upgrade this row manually without that test.
 if timeout 600 scripts/secret-scan.sh >"$LOG_DIR/G3-5.log" 2>&1; then
-    add "G3-5" "PARTIAL" "secret scan passes; planted-sentinel negative control still missing"
+    add "G3-5" "PARTIAL" "secret scan passes; full e2e planted-sentinel negative control still missing"
 else
     add "G3-5" "FAIL" "secret scan failed (log: $LOG_DIR/G3-5.log)"
     failures=$((failures + 1))
