@@ -263,3 +263,253 @@ impl Breaker {
         u32::try_from(self.crashes.len()).unwrap_or(u32::MAX) >= self.max
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use emza_protocol::{HealthPhase, ProviderHealth};
+
+    fn cfg() -> Config {
+        Config {
+            socket: "sock".into(),
+            daemon: "daemon".into(),
+            poll: Duration::from_millis(10),
+            probe_timeout: Duration::from_millis(5),
+            unresponsive_polls: 3,
+            stall_after: Duration::from_millis(100),
+            start_timeout: Duration::from_millis(200),
+            bind_timeout: Duration::from_millis(50),
+            provider_down_grace: Duration::from_millis(80),
+            backoff_base: Duration::from_millis(100),
+            backoff_cap: Duration::from_millis(250),
+            stable_after: Duration::from_millis(500),
+            max_crashes: 3,
+            crash_window: Duration::from_millis(1_000),
+            stop_grace: Duration::from_millis(20),
+        }
+    }
+
+    fn health(phase: HealthPhase, provider: ProviderHealth, tick_age_ms: Option<u64>) -> Health {
+        let mut health = Health::starting("test", 0);
+        health.phase = phase;
+        health.provider = provider;
+        health.last_tick_age_ms = tick_age_ms;
+        health
+    }
+
+    #[test]
+    fn exit_classification_matches_the_restart_table() {
+        assert_eq!(classify(Exit::Code(0)), Verdict::Stopped);
+        for code in [64, 69, 73, 75, 78] {
+            assert_eq!(
+                classify(Exit::Code(code)),
+                Verdict::NoRestart {
+                    code: u8::try_from(code).expect("small exit code")
+                }
+            );
+        }
+        for exit in [
+            Exit::Code(70),
+            Exit::Code(101),
+            Exit::Code(1),
+            Exit::Signal(9),
+        ] {
+            assert_eq!(classify(exit), Verdict::Crash);
+        }
+    }
+
+    #[test]
+    fn backoff_is_exponential_jittered_capped_and_reset() {
+        let cfg = cfg();
+        let mut backoff = Backoff::new(&cfg);
+        assert_eq!(backoff.next_delay(0.0), Duration::from_millis(80));
+        assert_eq!(backoff.next_delay(1.0), Duration::from_millis(240));
+        assert_eq!(backoff.next_delay(0.5), Duration::from_millis(250));
+        backoff.reset();
+        assert_eq!(backoff.next_delay(0.5), Duration::from_millis(100));
+    }
+
+    #[test]
+    fn breaker_opens_only_for_enough_crashes_inside_the_window() {
+        let cfg = cfg();
+        let start = Instant::now();
+        let mut breaker = Breaker::new(&cfg);
+        assert!(!breaker.record(start));
+        assert!(!breaker.record(start + Duration::from_millis(10)));
+        assert!(breaker.record(start + Duration::from_millis(20)));
+
+        let mut sparse = Breaker::new(&cfg);
+        assert!(!sparse.record(start));
+        assert!(!sparse.record(start + Duration::from_millis(1_001)));
+        assert!(!sparse.record(start + Duration::from_millis(2_002)));
+    }
+
+    #[test]
+    fn silence_before_bind_is_ignored_then_reported_as_never_bound() {
+        let cfg = cfg();
+        let start = Instant::now();
+        let mut judge = Judge::new(&cfg, start);
+        assert_eq!(
+            judge.observe(start + Duration::from_millis(10), Observation::Unreachable),
+            None
+        );
+        for n in 1..3 {
+            let now = start + Duration::from_millis(50 + n);
+            assert_eq!(judge.observe(now, Observation::Unreachable), None);
+        }
+        assert_eq!(
+            judge.observe(start + Duration::from_millis(54), Observation::Unreachable),
+            Some(Reason::NeverBound)
+        );
+    }
+
+    #[test]
+    fn silence_after_health_is_unresponsive_and_a_good_probe_resets_the_count() {
+        let cfg = cfg();
+        let start = Instant::now();
+        let mut judge = Judge::new(&cfg, start);
+        let ready = health(HealthPhase::Ready, ProviderHealth::Up, Some(0));
+        assert_eq!(
+            judge.observe(start, Observation::Health(ready.clone())),
+            None
+        );
+        assert_eq!(
+            judge.observe(start + Duration::from_millis(1), Observation::NoAnswer),
+            None
+        );
+        assert_eq!(
+            judge.observe(start + Duration::from_millis(2), Observation::Health(ready)),
+            None
+        );
+        assert_eq!(
+            judge.observe(start + Duration::from_millis(3), Observation::NoAnswer),
+            None
+        );
+        assert_eq!(
+            judge.observe(start + Duration::from_millis(4), Observation::NoAnswer),
+            None
+        );
+        assert_eq!(
+            judge.observe(start + Duration::from_millis(5), Observation::NoAnswer),
+            Some(Reason::Unresponsive)
+        );
+    }
+
+    #[test]
+    fn stalled_tick_and_provider_down_have_their_own_deadlines() {
+        let cfg = cfg();
+        let start = Instant::now();
+        let mut stalled = Judge::new(&cfg, start);
+        assert_eq!(
+            stalled.observe(
+                start + Duration::from_millis(1),
+                Observation::Health(health(HealthPhase::Ready, ProviderHealth::Up, Some(101)))
+            ),
+            Some(Reason::Stalled)
+        );
+
+        let mut down = Judge::new(&cfg, start);
+        let down_health = health(HealthPhase::Ready, ProviderHealth::Down, Some(0));
+        assert_eq!(
+            down.observe(start, Observation::Health(down_health.clone())),
+            None
+        );
+        assert_eq!(
+            down.observe(
+                start + Duration::from_millis(79),
+                Observation::Health(down_health.clone())
+            ),
+            None
+        );
+        assert_eq!(
+            down.observe(
+                start + Duration::from_millis(80),
+                Observation::Health(down_health)
+            ),
+            Some(Reason::ProviderDown)
+        );
+
+        let mut recovers = Judge::new(&cfg, start);
+        assert_eq!(
+            recovers.observe(
+                start,
+                Observation::Health(health(HealthPhase::Ready, ProviderHealth::Down, Some(0)))
+            ),
+            None
+        );
+        assert_eq!(
+            recovers.observe(
+                start + Duration::from_millis(70),
+                Observation::Health(health(HealthPhase::Ready, ProviderHealth::Up, Some(0)))
+            ),
+            None
+        );
+        assert_eq!(
+            recovers.observe(
+                start + Duration::from_millis(150),
+                Observation::Health(health(HealthPhase::Ready, ProviderHealth::Down, Some(0)))
+            ),
+            None
+        );
+    }
+
+    #[test]
+    fn starting_and_draining_are_not_judged_before_their_deadlines() {
+        let cfg = cfg();
+        let start = Instant::now();
+        let mut starting = Judge::new(&cfg, start);
+        let boot = health(HealthPhase::Starting, ProviderHealth::Unknown, None);
+        assert_eq!(
+            starting.observe(
+                start + Duration::from_millis(200),
+                Observation::Health(boot.clone())
+            ),
+            None
+        );
+        assert_eq!(
+            starting.observe(
+                start + Duration::from_millis(201),
+                Observation::Health(boot)
+            ),
+            Some(Reason::StartedTooLong)
+        );
+
+        let mut draining = Judge::new(&cfg, start);
+        let drain = health(HealthPhase::Draining, ProviderHealth::Up, Some(0));
+        assert_eq!(
+            draining.observe(start, Observation::Health(drain.clone())),
+            None
+        );
+        assert_eq!(
+            draining.observe(
+                start + Duration::from_millis(60),
+                Observation::Health(drain.clone())
+            ),
+            None
+        );
+        assert_eq!(
+            draining.observe(
+                start + Duration::from_millis(61),
+                Observation::Health(drain)
+            ),
+            Some(Reason::DrainingTooLong)
+        );
+    }
+
+    #[test]
+    fn unsupported_refused_and_unknown_health_are_not_fatal() {
+        let cfg = cfg();
+        let start = Instant::now();
+        let mut judge = Judge::new(&cfg, start);
+        for observation in [
+            Observation::Unsupported,
+            Observation::Refused,
+            Observation::Health(health(HealthPhase::Unknown, ProviderHealth::Unknown, None)),
+        ] {
+            assert_eq!(
+                judge.observe(start + Duration::from_secs(10_000), observation),
+                None
+            );
+        }
+    }
+}
