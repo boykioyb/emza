@@ -1,6 +1,8 @@
 # M2 — Test checklist (run 2: outstanding exit-gate criteria)
 
-Status: **all NOT RUN** (plan awaiting owner approval, no code yet). This file lists test cases against the acceptance criteria in [break-task.md](break-task.md) and criteria G0–G10 in section 9 of [plan.md](plan.md).
+Status: **partially evidenced** (2026-12-04). This file lists test cases against the acceptance criteria in [break-task.md](break-task.md) and criteria G0–G10 in section 9 of [plan.md](plan.md). Rows marked PASS below were verified on `main`; rows left NOT RUN still need implementation or gate-time execution.
+
+Evidence commands run on 2026-12-04: `LIBRARY_PATH=target/syslib cargo test -p emza-storage --locked` exit 0; `LIBRARY_PATH=target/syslib cargo test -p emza-protocol --test settings --locked` exit 0 (8 passed); `LIBRARY_PATH=target/syslib cargo test -p emza-vault --locked` exit 0 (7 passed).
 
 - Valid statuses: NOT RUN / PASS / PARTIAL / FAIL / BLOCKED / BLOCKED-USER / PROVISIONAL. Record PASS only with a command and exit code.
 - **Case types:** `A` = acceptance (normal path). `P` = fault case (mid-operation restart, corrupted DB, incorrect permissions, full queue, malicious input).
@@ -24,18 +26,18 @@ Status: **all NOT RUN** (plan awaiting owner approval, no code yet). This file l
 ## B. Foundation — migration and audit (R2-01, R2-02)
 | ID | Task | Type | Test case → expected | Command / test | Status | Follow-up QA |
 |---|---|---|---|---|---|---|
-| MIG-01 | R2-01 | A | New DB → `user_version = SCHEMA_VERSION`. Reopen → same version | `cargo test -p emza-storage` | NOT RUN | Dev-5 |
-| MIG-02 | R2-01 | A | Upgrade from the immediately preceding version to each step N (v1→v2→…→vN) → old data is preserved and new tables are empty | same as above | NOT RUN | Dev-5 |
-| MIG-03 | R2-01 | A | Upgrade directly from v1 to vN in a single open | same as above | NOT RUN | Dev-5 |
-| MIG-04 | R2-01 | A | Roll back one step at a time (dev/test). For steps that contain data, record the data-loss warning in the test | same as above | NOT RUN | Dev-5 |
-| MIG-05 | R2-01 | P | DB created by a **newer** version → rejected, file untouched (hash before/after) | `database_from_a_newer_build_is_refused_untouched` (extend to vN) | NOT RUN | Dev-5 |
+| MIG-01 | R2-01 | A | New DB → `user_version = SCHEMA_VERSION`. Reopen → same version | `cargo test -p emza-storage` | PASS | Dev-5 |
+| MIG-02 | R2-01 | A | Upgrade from the immediately preceding version to each step N (v1→v2→…→vN) → old data is preserved and new tables are empty | same as above | PASS | Dev-5 |
+| MIG-03 | R2-01 | A | Upgrade directly from v1 to vN in a single open | same as above | PASS | Dev-5 |
+| MIG-04 | R2-01 | A | Roll back one step at a time (dev/test). For steps that contain data, record the data-loss warning in the test | same as above | PASS | Dev-5 |
+| MIG-05 | R2-01 | P | DB created by a **newer** version → rejected, file untouched (hash before/after) | `database_from_a_newer_build_is_refused_untouched` (extend to vN) | PASS | Dev-5 |
 | MIG-06 | R2-01 | P | Kill the process mid-migration transaction → on reopen, the old `user_version` and schema are intact, and upgrade can be retried | test killing the child process during `execute_batch` | NOT RUN | Dev-5 |
 | MIG-07 | R2-01 | P | Corrupt DB file (truncated, garbage written, invalid header) → reject with a safe error (no paths/SQL) and **preserve the original file intact** | corrupt DB test | NOT RUN | Dev-5, Security |
 | MIG-08 | R2-01 | P | DB fills during a write (small `PRAGMA max_page_count`) → distinct **retryable** `E_STORAGE` for the currently non-retryable `SQLITE_FULL` case, with no partial write. Running out of disk does not wedge the daemon | `disk_full_is_retryable` | NOT RUN | Dev-5 |
 | MIG-09 | R2-01 | P | Incorrect permissions (0644 on the DB file or 0755 on its directory) → daemon rejects (already implemented in `private_db_path`). Direct opens through storage are also blocked after T03-F01 | `cargo test -p emza-server` + storage | NOT RUN (T03-F01 belongs to the backend track) | Security |
 | MIG-10 | R2-01 | A | A pre-migration DB backup (Online Backup API) can be created and opened when the migration step contains data | backup test | NOT RUN | Dev-5 |
-| MIG-11 | R2-01 | P | `schema_step` name mismatch (dev DB ran v5=settings, current array says v5=package) → reject with `E_SCHEMA_MISMATCH`, apply no steps, leave file unchanged | `schema_step_mismatch_is_refused` | NOT RUN | Dev-5, Security |
-| MIG-12 | R2-01 | A | `schema_step` backfills names for v1 and v2 on upgrade to v3. A newly created DB contains all rows | test | NOT RUN | Dev-5 |
+| MIG-11 | R2-01 | P | `schema_step` name mismatch (dev DB ran v5=settings, current array says v5=package) → reject with `E_SCHEMA_MISMATCH`, apply no steps, leave file unchanged | `schema_step_mismatch_is_refused` | PASS | Dev-5, Security |
+| MIG-12 | R2-01 | A | `schema_step` backfills names for v1 and v2 on upgrade to v3. A newly created DB contains all rows | test | PASS | Dev-5 |
 | AUD-01 | R2-02 | A | `append` then `list_page` by scope → correct `(at_ms,id)` order and all fields | `cargo test -p emza-storage` | NOT RUN | Dev-5 |
 | AUD-02 | R2-02 | P | `UPDATE`/`DELETE` on `audit_event` → trigger aborts (test at the SQL layer) | `audit_rejects_update_and_delete` | NOT RUN | Security |
 | AUD-03 | R2-02 | P | `list_page` with a missing or empty scope → error. Neither scope can see the other's rows | `audit_list_requires_scope_and_caps_page` | NOT RUN | Security |
@@ -102,7 +104,7 @@ Status: **all NOT RUN** (plan awaiting owner approval, no code yet). This file l
 | SET-11 | R2-21 | P | Two scopes with the same key cannot see each other's data. Reject calls with no scope | scope test | NOT RUN | Security |
 | SET-12 | R2-21 | P | `audit_event` has redacted before/after values. Secret canary does not appear in the DB or logs | scan | NOT RUN | Security |
 | SET-13 | R2-21 | P | Kill the process mid-`set` transaction → the old value remains and there is no orphaned audit row | process kill test | NOT RUN | Dev-5 |
-| SET-14 | R2-22 | A | Wire round-trip fixture. Unknown fields do not prevent decoding | `cargo test -p emza-protocol` | NOT RUN | Dev-5 |
+| SET-14 | R2-22 | A | Wire round-trip fixture. Unknown fields do not prevent decoding | `cargo test -p emza-protocol` | PASS | Dev-5 |
 | SET-15 | R2-22 | P | A `set` that expands permissions or spend in **any** scope (`approval` is not implemented yet) → deny and audit the denial. Ignore the actor parameter and use the connection's actor | `cargo test -p emza-settings` | NOT RUN | Security |
 | SET-16 | R2-22 | A | `next_request`: when a value changes, open requests keep their snapshot and new requests see the new value. `instant` sees it immediately (same pattern as P13) | service test | NOT RUN | Dev-5 |
 | SET-17 | R2-22 | P | Unsupported `apply_mode` (`session_restart`, `app_restart`, `approval`) → can be saved, but report `not_applied` and make no claim it took effect | service test | NOT RUN | Dev-5 |
@@ -112,10 +114,10 @@ Status: **all NOT RUN** (plan awaiting owner approval, no code yet). This file l
 ## E. Vault ACL (R2-30…R2-33, M2-07) — Security approval
 | ID | Task | Type | Test case → expected | Command / test | Status | Follow-up QA |
 |---|---|---|---|---|---|---|
-| VAU-01 | R2-31 | A | No grant → deny all actions (default deny) | `default_deny_without_grant` | NOT RUN | Security |
-| VAU-02 | R2-31 | A | Deny takes precedence over allow for the same object | `deny_beats_allow` | NOT RUN | Security |
+| VAU-01 | R2-31 | A | No grant → deny all actions (default deny) | `default_deny_without_grant` | PASS | Security |
+| VAU-02 | R2-31 | A | Deny takes precedence over allow for the same object | `deny_beats_allow` | PASS | Security |
 | VAU-03 | R2-31 | P | Revoke grant between two actions → the next action is denied (no cache) | `revoke_applies_to_next_action` | NOT RUN | Security |
-| VAU-04 | R2-31 | P | Unimplemented policy layer (bot/node/tool) → deny by default | `unknown_layer_fails_closed` | NOT RUN | Security |
+| VAU-04 | R2-31 | P | Unimplemented policy layer (bot/node/tool) → deny by default | `unknown_layer_fails_closed` | PASS | Security |
 | VAU-05 | R2-31 | P | `update` with a stale `version` → conflict, no overwrite | `stale_version_update_is_conflict` | NOT RUN | Dev-5 |
 | VAU-06 | R2-31 | P | Document and test that the composition root constructs the `Principal` and the gateway API rejects free-form actor strings in action parameters. (This cannot be enforced at the type level. Binding the peer UID belongs to M6-04) | API test | NOT RUN | Security |
 | VAU-07 | R2-32 | P | Write a `vault_doc` referencing another vault's `project_id` → blocked by the composite foreign key | `fts_rejects_cross_vault_reference` | NOT RUN | Security |
