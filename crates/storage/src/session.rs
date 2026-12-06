@@ -107,6 +107,21 @@ impl SessionRepository for SqliteStore {
             .map_err(sql)
     }
 
+    fn unbind_native_session(
+        &mut self,
+        thread: &ThreadId,
+        membership: &str,
+    ) -> Result<(), PortError> {
+        check_membership_id(membership)?;
+        self.conn
+            .execute(
+                "DELETE FROM thread_session WHERE thread_id = ?1 AND membership_id = ?2",
+                params![thread.as_str(), membership],
+            )
+            .map(|_| ())
+            .map_err(sql)
+    }
+
     fn native_session(
         &self,
         thread: &ThreadId,

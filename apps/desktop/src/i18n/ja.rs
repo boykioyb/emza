@@ -753,6 +753,7 @@ const ERRORS: Entries = &[
         "このプロジェクトにはアシスタントが設定されていません。",
     ),
     ("error.action.sign_in_again", "再度サインイン"),
+    ("error.action.start_new_session", "新しいセッションを開始"),
 ];
 
 const BANNER: Entries = &[

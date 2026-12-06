@@ -98,4 +98,5 @@ pub(super) const KEYS: Entries = &[
         "Tài khoản hiện không khả dụng.",
     ),
     ("error.action.sign_in_again", "Đăng nhập lại"),
+    ("error.action.start_new_session", "Bắt đầu phiên mới"),
 ];

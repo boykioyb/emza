@@ -165,6 +165,8 @@ pub struct RunService<R, P, C, E> {
     attachment_source: Option<Arc<dyn AttachmentSource>>,
     /// A provider session binding not yet written by the composition root.
     session_binding: Option<(ThreadId, String, String)>,
+    /// A binding the provider explicitly said no longer exists; the composition root deletes it.
+    session_invalidation: Option<(ThreadId, String)>,
 }
 
 impl<R, P, C, E> std::fmt::Debug for RunService<R, P, C, E> {
@@ -192,6 +194,7 @@ impl<R: ThreadRepository, P: ProviderSession, C: RunClock, E: RunEventEncoder>
             pending: None,
             attachment_source: None,
             session_binding: None,
+            session_invalidation: None,
         }
     }
 
@@ -239,6 +242,11 @@ impl<R: ThreadRepository, P: ProviderSession, C: RunClock, E: RunEventEncoder>
     /// persists it; the runtime does not know memberships or the storage schema beyond runs.
     pub fn take_session_binding(&mut self) -> Option<(ThreadId, String, String)> {
         self.session_binding.take()
+    }
+
+    /// A native-session binding the provider explicitly rejected; take once and delete it.
+    pub fn take_session_invalidation(&mut self) -> Option<(ThreadId, String)> {
+        self.session_invalidation.take()
     }
 
     /// Fails the active run because of something the provider did that the service cannot take
@@ -655,6 +663,11 @@ impl<R: ThreadRepository, P: ProviderSession, C: RunClock, E: RunEventEncoder>
             "invalid_input" => ("invalid_request", "provider host rejected the input"),
             _ => ("provider_failed", "provider failed while running"),
         };
+        if code == "session_not_found"
+            && let Some(membership) = active.membership_id.clone()
+        {
+            self.session_invalidation = Some((active.thread.clone(), membership));
+        }
         self.stage(
             state,
             RunOutput::Failed(error(code, message, failure.retryable)),

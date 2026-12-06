@@ -5,8 +5,8 @@
 use crate::scenario::{Scenario, Step};
 use emza_protocol::Sha256Hasher;
 use emza_sdk::{
-    ATTACHMENT_READ_MAX_BYTES, AttachmentInfo, HostCommand, LoginState, ProviderEvent, Support,
-    UsageSource, decode_bytes,
+    ATTACHMENT_READ_MAX_BYTES, AttachmentInfo, HostCommand, LoginState, ProviderErrorKind,
+    ProviderEvent, Support, UsageSource, decode_bytes,
 };
 use std::collections::VecDeque;
 
@@ -109,22 +109,21 @@ impl Engine {
             } => {
                 let expected_resume = (self.scenario == Scenario::Resume && self.turns > 0)
                     .then(|| format!("native-{}", self.turns - 1));
+                let wrong_resume = self.scenario == Scenario::Resume && resume != expected_resume;
                 let bad_options = model.is_some()
-                    || if self.scenario == Scenario::Resume {
-                        resume != expected_resume
-                    } else {
-                        resume.is_some()
-                    };
+                    || wrong_resume
+                    || (self.scenario != Scenario::Resume && resume.is_some());
                 if bad_options {
                     // Outside the explicit resume fixture the mock has no models and no sessions:
-                    // it says so instead of starting a run that ignores what was asked.
+                    // it says so instead of starting a run that ignores what was asked. A wrong
+                    // handle in the resume fixture is the explicit `session_not_found` control.
                     out.events.push(ProviderEvent::Failed {
                         run_id,
                         at_ms: now,
                         code: "E_OPTIONS_UNSUPPORTED".to_owned(),
                         message: "unsupported or incorrect model/resume handle".to_owned(),
                         retryable: false,
-                        kind: None,
+                        kind: wrong_resume.then_some(ProviderErrorKind::SessionNotFound),
                     });
                 } else if self.active.is_some() {
                     out.events.push(ProviderEvent::Failed {

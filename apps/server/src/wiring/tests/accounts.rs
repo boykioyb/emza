@@ -675,6 +675,55 @@ fn positive_native_resume_round_trips_through_daemon_and_mock() {
 }
 
 #[test]
+fn session_not_found_clears_the_stale_native_binding_and_the_next_run_starts_new() {
+    let db = TestDb::new();
+    let mut wiring = db.open("resume");
+    wiring.create_group(GROUP, "Group").expect("group");
+    wiring
+        .create_thread(GROUP, THREAD, "Thread")
+        .expect("thread");
+    let thread = emza_domain::ids::ThreadId::parse(THREAD).expect("thread id");
+    let membership = get_leader(&mut wiring)
+        .leader
+        .expect("leader")
+        .membership_id;
+    wiring
+        .repository_mut()
+        .bind_native_session(&thread, &membership, "native-stale")
+        .expect("bind stale session");
+
+    let failed = wiring.start(THREAD, "stale resume").expect("run");
+    let mut events = Vec::new();
+    drive_until(&mut wiring, &failed, &mut events, terminal);
+    assert!(
+        events.iter().any(|envelope| matches!(
+            &envelope.event,
+            Event::RunFailed { error } if error.code == "session_not_found"
+        )),
+        "typed session_not_found failure: {events:?}"
+    );
+    assert_eq!(
+        wiring
+            .repository()
+            .native_session(&thread, &membership)
+            .expect("native session read"),
+        None,
+        "the stale binding is removed"
+    );
+
+    let fresh = wiring.start(THREAD, "new session").expect("fresh run");
+    drive_until(&mut wiring, &fresh, &mut Vec::new(), terminal);
+    assert_eq!(
+        wiring
+            .repository()
+            .native_session(&thread, &membership)
+            .expect("native session reread")
+            .map(|session| session.native_session),
+        Some("native-0".to_owned())
+    );
+}
+
+#[test]
 fn dropping_the_daemon_wiring_kills_provider_grandchildren() {
     let db = TestDb::new();
     let pid_file =

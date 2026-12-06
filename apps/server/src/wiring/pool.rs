@@ -434,6 +434,13 @@ impl ProviderPool {
                     .borrow_mut()
                     .bind_native_session(&thread, &membership, &native)?;
             }
+            if let Some((thread, membership)) =
+                self.sessions[index].service.take_session_invalidation()
+            {
+                self.store
+                    .borrow_mut()
+                    .unbind_native_session(&thread, &membership)?;
+            }
             let depth = self.sessions[index].service.queue_depth();
             let empty_since = &mut self.sessions[index].empty_since;
             if depth == 0 {

@@ -31,6 +31,18 @@ pub const TABLE: &[(&str, &str, Option<bool>)] = &[
     ("auth_required", c::AUTH_REQUIRED, Some(false)),
     ("E_AUTH_REQUIRED", c::AUTH_REQUIRED, Some(false)),
     ("provider_quota", c::PROVIDER_QUOTA, Some(false)),
+    // ADR-0030 typed provider failures. These codes are additive wire data rather than
+    // members of the original `error_code` constant set; messages remain fixed in runtime.
+    ("session_not_found", "session_not_found", Some(false)),
+    ("rate_limited", "rate_limited", None),
+    ("billing", "billing", Some(false)),
+    ("network", "network", None),
+    (
+        "cli_unsupported_version",
+        "cli_unsupported_version",
+        Some(false),
+    ),
+    ("cli_exited", "cli_exited", Some(false)),
     ("provider_failed", c::PROVIDER_FAILED, None),
     ("provider_disabled", c::PROVIDER_FAILED, Some(false)),
     ("invalid_provider_event", c::PROVIDER_FAILED, Some(false)),
@@ -80,6 +92,12 @@ mod tests {
             c::QUEUE_FULL,
             c::RUN_BUSY,
             c::PROVIDER_QUOTA,
+            "session_not_found",
+            "rate_limited",
+            "billing",
+            "network",
+            "cli_unsupported_version",
+            "cli_exited",
         ];
         for (from, to, _) in TABLE {
             assert!(

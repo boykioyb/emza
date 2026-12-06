@@ -380,6 +380,17 @@ impl Run {
             )
     }
 
+    /// A failed native resume may be started again as a new session once the daemon removed the
+    /// stale binding. This is a user action, never an automatic retry.
+    pub(super) fn can_start_new_session(&self) -> bool {
+        !self.retry_blocked
+            && self.files.iter().all(|file| file.source.is_some())
+            && matches!(
+                &self.state,
+                RunState::Failed(ErrorBody { code, .. }) if code == "session_not_found"
+            )
+    }
+
     /// Applies one envelope; records the duration and clears the stop timer on the terminal one.
     pub(super) fn apply_envelope(
         &mut self,
@@ -930,7 +941,7 @@ impl Chat {
         if self
             .runs
             .last()
-            .is_some_and(|run| run.id == id && run.can_retry())
+            .is_some_and(|run| run.id == id && (run.can_retry() || run.can_start_new_session()))
         {
             if self.runs.last().is_some_and(|run| !run.files.is_empty()) {
                 self.retry_through_composer();

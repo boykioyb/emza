@@ -895,6 +895,29 @@ fn auth_required_error_opens_settings_and_loads_accounts() {
     ));
 }
 
+#[test]
+fn session_not_found_error_can_start_a_new_session_by_user_action() {
+    let mut h = Harness::ready();
+    h.send("tiếp tục", "r-stale");
+    h.mock.events(
+        "r-stale",
+        &[
+            capabilities(true),
+            started(),
+            json!({"type": "run.failed", "error": {"code": "session_not_found", "message": "raw provider text must stay hidden", "retryable": false}}),
+        ],
+    );
+    h.tick();
+    assert!(h.element("run-error-new-session-0").is_some());
+    let before = h.mock.starts().len();
+    h.click("run-error-new-session-0");
+    assert_eq!(
+        h.mock.starts().len(),
+        before + 1,
+        "the action sends one user-initiated new run"
+    );
+}
+
 /// T16c `window-after-send.png`: after launch nothing had focus, so keys typed into the native
 /// window went nowhere and the transcript stayed empty. The composer takes focus as soon as the
 /// live bootstrap is ready, with no click and no `Harness::focus`.

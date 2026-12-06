@@ -754,3 +754,47 @@ fn model_resume_and_native_session_binding_cross_the_runtime_boundary() {
     );
     assert_eq!(service.take_session_binding(), None);
 }
+
+#[test]
+fn session_not_found_marks_the_native_binding_for_removal() {
+    let mut service = service(2, Support::Unsupported);
+    let snapshot = emza_application::session::NewRunSnapshot {
+        package_id: "emza/mock".to_owned(),
+        package_version: Some("0".to_owned()),
+        account_id: Some("acct-1".to_owned()),
+        model_id: None,
+        bot_name: "Leader".to_owned(),
+        membership_id: Some("mem-1".to_owned()),
+    };
+    service
+        .start_with_snapshot_options(
+            thread(),
+            run(),
+            "hello".to_owned(),
+            &[],
+            0,
+            Some(&snapshot),
+            StartOptions {
+                model: None,
+                resume: Some("native-stale".to_owned()),
+            },
+        )
+        .expect("admit");
+    service.advance().expect("capabilities");
+    service.advance().expect("provider start");
+    service
+        .provider
+        .events
+        .push_back(SessionEvent::Failed(error(
+            "session_not_found",
+            "the provider has no session to resume",
+            false,
+        )));
+    let event = service.advance().expect("failure").expect("terminal event");
+    assert!(matches!(event.event, RunOutput::Failed(_)));
+    assert_eq!(
+        service.take_session_invalidation(),
+        Some((thread(), "mem-1".to_owned()))
+    );
+    assert_eq!(service.take_session_invalidation(), None);
+}

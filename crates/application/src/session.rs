@@ -93,6 +93,14 @@ pub trait SessionRepository {
         native_session: &str,
     ) -> Result<(), PortError>;
 
+    /// Removes the native session binding of (thread, membership). Missing is a no-op: the
+    /// provider has already told us the handle is gone.
+    fn unbind_native_session(
+        &mut self,
+        thread: &ThreadId,
+        membership: &str,
+    ) -> Result<(), PortError>;
+
     /// The native session of (thread, membership), if one was bound.
     fn native_session(
         &self,
